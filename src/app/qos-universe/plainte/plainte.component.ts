@@ -95,7 +95,7 @@ export class PlainteComponent implements OnInit {
 
     const chatRequest = {
         question: question,
-        application: "plainte",
+        application: "plaintes",
         historique: this.historique,
     };
 
@@ -108,10 +108,7 @@ export class PlainteComponent implements OnInit {
             // Vérification et extraction du message
             let botResponse = response?.answer?.message;  // Extraire uniquement le message
 
-            if (typeof botResponse !== 'string') {
-                console.warn("🚨 Réponse inattendue :", botResponse);
-                botResponse = "Je n'ai pas pu comprendre la réponse du chatbot.";
-            }
+            
 
             botResponse = botResponse
                 .replace(/\*/g, '') // Supprimer les caractères spéciaux
