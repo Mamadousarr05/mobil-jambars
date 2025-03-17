@@ -1,0 +1,86 @@
+<ion-split-pane contentId="main-content" *ngIf="showMenu">
+  <ion-menu contentId="main-content" class="menu-transparent">
+
+      <ion-header class="ion-no-border">
+
+        <div class="bg"></div>
+
+        <ion-item lines="none">
+          <ion-avatar slot="start">
+            <img src="assets/avatar.png">
+          </ion-avatar>
+
+          <ion-label color="light" *ngIf="currentUser">
+            {{ currentUser.prenom }}      {{ currentUser.nom }}
+
+            <!-- <p>
+              <ion-text color="light">
+                {{ currentUser.email }}
+              </ion-text>
+            </p> -->
+          </ion-label>
+        </ion-item>
+        <!-- <ion-title class="logo-title">COS</ion-title> -->
+      </ion-header>
+      <!-- <ion-toolbar>
+        <ion-title class="logo-title">COS</ion-title>
+        <ion-buttons slot="end" class="close-button-container">
+         <ion-button (click)="closeMenu()">
+            <ion-icon name="close-outline"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar> -->
+
+    <ion-content class="ion-padding menu-content">
+      <!-- <div class="menu-logo flex justify-center items-center my-5">
+        <mat-icon svgIcon="assets/oranfe-logo.svg"></mat-icon>
+      </div> -->
+      <ion-list class="space-y-3 flex-1">
+        <ion-menu-toggle auto-hide="false">
+          <li *ngIf="currentApp === 'byos'">
+          <ion-item routerLink="/home" routerDirection="root" class="menu-item flex items-center space-x-2">
+            <ion-icon slot="start" name="home-outline" class="text-orange-500"></ion-icon>
+            <ion-label class="menu-item-label">Accueil</ion-label>
+          </ion-item>
+          <ion-item routerLink="/site" routerDirection="root" class="menu-item flex items-center space-x-2">
+            <ion-icon slot="start" name="wifi-outline" class="text-orange-500"></ion-icon>
+            <ion-label class="menu-item-label">Sites</ion-label>
+          </ion-item>
+          <ion-item routerLink="/tickets" routerDirection="root" class="menu-item flex items-center space-x-2">
+            <ion-icon slot="start" name="reorder-four-outline" class="text-orange-500"></ion-icon>
+            <ion-label class="menu-item-label">Taches</ion-label>
+          </ion-item>
+          <ion-item routerLink="/site" routerDirection="root" class="menu-item flex items-center space-x-2">
+            <ion-icon slot="start" name="construct-outline" class="text-orange-500"></ion-icon>
+            <ion-label class="menu-item-label">Process</ion-label>
+          </ion-item>
+          </li>
+          <li *ngIf="currentApp === 'nur'">
+          <ion-item routerLink="/home" routerDirection="root" class="menu-item flex items-center space-x-2">
+            <ion-icon slot="start" name="home-outline" class="text-orange-500"></ion-icon>
+            <ion-label class="menu-item-label">Accueil</ion-label>
+          </ion-item>
+          <ion-item routerLink="/nur/dashboard" routerDirection="root" class="menu-item flex items-center space-x-2">
+            <ion-icon slot="start" name="wifi-outline" class="text-orange-500"></ion-icon>
+            <ion-label class="menu-item-label">Dashboard</ion-label>
+          </ion-item>
+          <ion-item routerLink="/nur/sites" routerDirection="root" class="menu-item flex items-center space-x-2">
+            <ion-icon slot="start" name="construct-outline" class="text-orange-500"></ion-icon>
+            <ion-label class="menu-item-label">Sites</ion-label>
+          </ion-item>
+          </li>
+          <ion-item (click)="logout()" class="logout-item menu-item flex items-center space-x-2">
+            <ion-icon slot="start" name="log-out-outline" class="text-orange-500"></ion-icon>
+            <ion-label class="menu-item-label">Déconnexion</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+      </ion-list>
+      <div class="menu-footer text-center text-gray-600 text-sm mt-auto py-2">
+        Version 1.0.0
+      </div>
+    </ion-content>
+  </ion-menu>
+
+  <ion-router-outlet id="main-content"></ion-router-outlet>
+</ion-split-pane>
+

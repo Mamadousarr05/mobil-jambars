@@ -1,0 +1,22 @@
+<div class="w-full">
+  <div class="button-group">
+    <button (click)="setActiveFilter('all')" [ngClass]="{'active': activeFilter === 'all'}">Tout</button>
+    <button (click)="setActiveFilter('nur2g')" [ngClass]="{'active': activeFilter === 'nur2g'}">2G</button>
+    <button (click)="setActiveFilter('nur3g')" [ngClass]="{'active': activeFilter === 'nur3g'}">3G</button>
+    <button (click)="setActiveFilter('nur4g')" [ngClass]="{'active': activeFilter === 'nur4g'}">4G</button>
+    <button (click)="setActiveFilter('nur5g')" [ngClass]="{'active': activeFilter === 'nur5g'}">5G</button>
+  </div>
+
+  <div id="map" style="width: 100%; height: 500px;"></div>
+
+  <div class="legend">
+    <div class="gradient-bar">
+      <div class="gradient"></div>
+    </div>
+    <div class="legend-labels">
+      <span class="legend-label good">Bon</span>
+      <span class="legend-label warning">Raisonnable</span>
+      <span class="legend-label critical">Critique</span>
+    </div>
+  </div>
+</div>

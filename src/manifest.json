@@ -1,0 +1,20 @@
+{
+  "name": "Jambars Mobile",
+  "short_name": "Jambars",
+  "start_url": "index.html",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "assets/images/bg.jpeg",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/images/bg.jpeg",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "background_color": "#21a199",
+  "theme_color": "#3498db"
+}

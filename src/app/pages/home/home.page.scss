@@ -1,0 +1,15 @@
+
+
+/* Personnalisation spécifique pour la carte PrestaPay */
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none; /* Cacher la barre de défilement sur Chrome et Safari */
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none; /* Cacher la barre de défilement sur IE/Edge */
+  scrollbar-width: none; /* Cacher sur Firefox */
+}
+.back{
+  background-color: rgb(26, 25, 25);
+}

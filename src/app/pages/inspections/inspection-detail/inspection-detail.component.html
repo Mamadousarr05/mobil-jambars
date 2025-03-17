@@ -1,0 +1,158 @@
+<ion-header>
+  <ion-toolbar color="colo">
+    
+      <ion-button (click)="goBack()" color="light"><ion-icon name="arrow-back-outline"></ion-icon></ion-button>
+   
+    <ion-title class="ion-text-center">Détails Inspection</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card *ngIf="inspection" class="inspection-card">
+    <ion-card-header>
+      <!-- <ion-card-title>{{ inspection.type.nom }}</ion-card-title> -->
+    </ion-card-header>
+    <ion-card-content>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="6">
+            <p><strong>Description:</strong> {{ inspection.description }}</p>
+          </ion-col>
+          <ion-col size="6">
+            <p><strong>Statut:</strong> <span [class]="getStatusClass(inspection.statut)">{{ inspection.statut }}</span></p>
+            <p><strong>Début:</strong> {{ inspection.debut | date }}</p>
+          </ion-col>
+          <ion-col size="6">
+            <p><strong>Demandeur:</strong> {{ inspection.demandeur.prenom }} {{ inspection.demandeur.nom }}</p>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+      <!-- <ion-item lines="none" (click)="toggleImageVisibility()" class="icon-button">
+        <ion-icon [name]="showImages ? 'eye-off-outline' : 'eye-outline'" slot="start"></ion-icon>
+      </ion-item> -->
+      
+      <!-- Ajouter le spinner pendant le chargement -->
+      <!-- <div *ngIf="isLoadingImages" class="loading-container">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div> -->
+      
+      <!-- Afficher les images une fois que le chargement est terminé -->
+      <div *ngIf="showImages && !isLoadingImages">
+        <ion-row>
+          <ion-col *ngFor="let imageUrl of inspection.imageUrls" size="6" size-md="4" size-lg="3">
+            <ion-img [src]="imageUrl"></ion-img>
+          </ion-col>
+        </ion-row>
+      </div>
+      
+    </ion-card-content>
+  </ion-card>
+  <!-- <div *ngIf="inspection?.imageUrls && inspection?.imageUrls!.length > 0">
+    <h3>Images de l'inspection</h3>
+    <div *ngFor="let imageUrl of inspection?.imageUrls">
+      <img [src]="imageUrl" alt="Image de l'inspection" />
+    </div>
+  </div>
+   -->
+  <div class="comment-header">
+    <h2 class="ion-text-center">Commentaires</h2>
+  </div>
+
+  <ion-list class="comment-list">
+    <ion-item *ngFor="let message of inspection?.messages" class="comment-item">
+      <ion-avatar slot="start">
+        <img [src]=" 'assets/avatar.png'" 
+             alt="{{ message.emetteur.prenom }} {{ message.emetteur.nom }}" />
+      </ion-avatar>
+  
+      <ion-label>
+        <div class="message-header">
+          <h3>{{ message.emetteur.prenom }} {{ message.emetteur.nom }}</h3>
+          <p class="message-date">{{ message.date | date }}</p>
+        </div>
+        <p class="message-content">{{ message.commentaire }}</p>
+        <ion-item lines="none" (click)="loadMessageImages()" class="icon-button">
+          <ion-icon [name]="showImages ? 'eye-off-outline' : 'eye-outline'" slot="start"></ion-icon>
+        </ion-item>
+        <!-- <div *ngIf="isLoadingImages" class="loading-container">
+          <ion-spinner name="crescent"></ion-spinner>
+        </div> -->
+        <!-- Section des images -->
+        <div *ngIf="message && message.files && message.files.length > 0" class="message-images">
+          <div *ngIf="showImages && !isLoadingImages">
+          <ion-row>
+            <ion-col size="6" *ngFor="let file of message.files">
+              <!-- Affichage du loader -->
+              <div *ngIf="isLoading[file.idFile]" class="loading-container">
+                <ion-spinner name="crescent"></ion-spinner>
+              </div>
+              <!-- Affichage de l'image une fois chargée -->
+              <ion-img
+                *ngIf="!isLoading[file.idFile]"
+                [src]="imageCache[file.idFile]"
+                class="message-image"
+              ></ion-img>
+            </ion-col>
+          </ion-row>
+        </div>
+        </div>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+  
+  
+  
+  
+
+  <form [formGroup]="commenterForm" class="comment-form">
+    <div class="file-upload-container">
+      <ion-icon name="attach-outline" (click)="triggerFileInput()" class="file-upload-icon"></ion-icon>
+      <ion-icon name="camera-outline" (click)="addPhotoToGallery()" class="file-upload-icon"></ion-icon>
+      <input
+        id="file-upload"
+        type="file"
+        accept="image/*"
+        (change)="onFileSelectedTest($any($event.target).files, commenterForm)"
+        multiple
+        hidden
+        #fileInput
+      />
+    </div>
+
+    <ion-grid>
+      <ion-row>
+        <ion-col size="3" *ngFor="let photo of photoService.photos; index as position">
+          <ion-img [src]="photo.webviewPath" class="uploaded-photo"></ion-img>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <div class="uploaded-files mt-4">
+      <div *ngFor="let file of ListFileInfo; let i = index" class="flex justify-between items-center mb-2">
+        <img *ngIf="file.type.startsWith('image/')" [src]="'data:image/jpeg;base64,' + file.data" class="uploaded-image"/>
+        <p>{{ file.name }}</p>
+        <ion-button color="danger" size="small" (click)="removeFile(i)">
+          <ion-icon name="close-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+
+    <ion-note *ngIf="fileError" color="danger">
+      Au moins un fichier est requis.
+    </ion-note>
+
+    <ion-item class="comment-form modern-form">
+      <ion-label position="stacked">Message</ion-label>
+      <ion-textarea  (keyup.enter)="commenterInspection()" formControlName="commentaire" placeholder="Message de l'inspection"></ion-textarea>
+    </ion-item>
+    <ion-note *ngIf="commenterForm.get('commentaire')?.invalid && commenterForm.get('commentaire')?.touched" color="danger">
+      Le message est requis.
+    </ion-note>
+
+    <div class="send-button">
+      <ion-button (click)="commenterInspection()" color="oran" class="send-button">
+        <ion-icon slot="icon-only" name="send-outline"></ion-icon>
+      </ion-button>
+    </div>
+  </form>
+</ion-content>

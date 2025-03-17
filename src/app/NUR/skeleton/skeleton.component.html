@@ -1,0 +1,36 @@
+<!-- Skeleton Table -->
+<div  class="overflow-y-auto flex-1" *ngIf="!impact">
+  <table class="table-fixed w-full text-xs sm:text-sm md:text-base">
+    <thead class="sticky top-0 bg-gray-200">
+      <tr>
+        <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Nom</th>
+        <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Oss</th>
+        <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Nur</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Skeleton Rows - 5x more with greater height -->
+      <tr *ngFor="let _ of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]" class="animate-pulse">
+        <td class="px-4 py-4">
+          <div class="h-6 bg-gray-300 rounded w-full"></div>
+        </td>
+        <td class="px-4 py-4">
+          <div class="h-6 bg-gray-300 rounded w-full"></div>
+        </td>
+        <td class="px-4 py-4">
+          <div class="h-6 bg-gray-300 rounded w-full"></div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div role="status" class="max-w-sm animate-pulse mt-4" *ngIf="impact">
+  <div class="h-2.5 bg-gray-200 rounded-full dark:bg-gray-700 w-48 mb-4"></div>
+  <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-700 max-w-[360px] mb-2.5"></div>
+  <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-700 mb-2.5"></div>
+  <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-700 max-w-[330px] mb-2.5"></div>
+  <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-700 max-w-[300px] mb-2.5"></div>
+  <div class="h-2 bg-gray-200 rounded-full dark:bg-gray-700 max-w-[360px]"></div>
+  <span class="sr-only">Loading...</span>
+</div>

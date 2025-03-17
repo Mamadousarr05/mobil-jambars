@@ -1,0 +1,82 @@
+ion-content {
+  --background: #f0f0f5;
+
+  .site-card {
+    margin: 10px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    background-color: #fff;
+    padding: 10px;
+  }
+
+  ion-card-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #ff8000;
+    text-align: center;
+  }
+
+  ion-card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .site-detail {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 10px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    width: 100%;
+
+    p {
+      margin: 0;
+      margin-left: 10px;
+      font-size: 1.1rem;
+      color: #333;
+    }
+
+    .detail-icon {
+      font-size: 1.5rem;
+      color: #ff8000;
+    }
+  }
+
+  ion-tabs {
+    margin-top: 20px;
+
+    ion-tab-bar {
+      background-color: #fff;
+      border-top: 1px solid #e0e0e0;
+
+      ion-tab-button {
+        --color-selected: #ff8000;
+      }
+
+      ion-icon {
+        font-size: 1.5rem;
+      }
+
+      ion-label {
+        font-size: 1rem;
+      }
+    }
+  }
+}
+.ion-buttons{
+  color: white;
+}
+.white-back-button {
+  --color: white;
+}
+ion-tab-button{
+  color: #ff8000;
+}
+.svg{
+  width: 100%;
+  align-content: center;
+  z-index: 5;
+  // margin-right: 20px;
+}

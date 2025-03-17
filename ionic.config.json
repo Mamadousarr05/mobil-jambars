@@ -1,0 +1,9 @@
+{
+  "name": "ping-mobile",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
+
+

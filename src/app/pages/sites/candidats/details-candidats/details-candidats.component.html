@@ -1,0 +1,146 @@
+<ion-header>
+  <ion-toolbar class="bg-gray-900 text-white">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/candidats/{{ siteId }}" class="text-white"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="font-semibold">Détails APS</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding bg-gray-100" *ngIf="aps">
+  <!-- En-tête -->
+  <div class="bg-blue-600 text-white p-6 rounded-b-lg shadow-lg">
+    <h1 class="text-xl font-extrabold uppercase tracking-wide text-center">{{ aps.type }}</h1>
+    <p class="text-sm text-center mt-2">ID: {{ aps.id }}</p>
+    
+    <!-- Statut -->
+    <div class="flex justify-center mt-4">
+      <span
+        class="px-4 py-1 text-sm font-bold rounded-full"
+        [ngClass]="{
+          'bg-green-500 text-white': aps.statut === 'valide',
+          'bg-yellow-500 text-white': aps.statut === 'en cours',
+          'bg-red-500 text-white': aps.statut === 'rejete radio',
+          'bg-red-600 text-white': aps.statut === 'rejete'
+        }"
+      >
+        {{ aps.statut }}
+      </span>
+    </div>
+  </div>
+  
+
+  <!-- Détails -->
+  <div class="p-6 space-y-8 bg-gray-50">
+    <!-- Informations principales -->
+    <div class="bg-white p-6 rounded-lg shadow-md">
+      <h2 class="text-xl font-bold text-gray-800 mb-4">Informations principales</h2>
+      <div class="grid grid-cols-2 gap-6">
+        <div>
+          <span class="text-sm font-semibold text-gray-600">Latitude :</span>
+          <span class="ml-2 text-gray-800">{{ aps.latitude }}</span>
+        </div>
+        <div>
+          <span class="text-sm font-semibold text-gray-600">Longitude :</span>
+          <span class="ml-2 text-gray-800">{{ aps.longitude }}</span>
+        </div>
+        <!-- <div>
+          <span class="text-sm font-semibold text-gray-600">Hba :</span>
+          <span class="ml-2 text-gray-800">{{ aps.altitude }}</span>
+        </div> -->
+        <div>
+          <span class="text-sm font-semibold text-gray-600">HBA :</span>
+          <span class="ml-2 text-gray-800">{{ aps.properties.aps.hba }}</span>
+        </div>
+        <div *ngIf="aps.properties.aps.bailleur.surface">
+          <span class="text-sm font-semibold text-gray-600">Surface :</span>
+          <span class="ml-2 text-gray-800">{{ aps.properties.aps.bailleur.surface }}</span>
+        </div>
+        <div *ngIf="aps.properties.aps.etage">
+          <span class="text-sm font-semibold text-gray-600">Étage :</span>
+          <span class="ml-2 text-gray-800">{{ aps.properties.aps.etage }}</span>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Détails du bailleur -->
+    <div class="bg-white p-6 rounded-lg shadow-md">
+      <h2 class="text-xl font-bold text-gray-800 mb-4">Détails du bailleur</h2>
+      <div class="grid grid-cols-2 gap-6">
+        <div>
+          <span class="text-sm font-semibold text-gray-600">Type :</span>
+          <span class="ml-2 text-gray-800">{{ aps.bailleur.type }}</span>
+        </div>
+        <div *ngIf="aps.properties?.aps?.bailleur?.prenomPrive">
+          <span class="text-sm font-semibold text-gray-600">Prénom :</span>
+          <span class="ml-2 text-gray-800">{{ aps.properties?.aps?.bailleur?.prenomPrive }}</span>
+        </div>
+        <div *ngIf="aps.properties?.aps?.bailleur?.nomPrive">
+          <span class="text-sm font-semibold text-gray-600">Nom :</span>
+          <span class="ml-2 text-gray-800">{{ aps.properties?.aps?.bailleur?.nomPrive }}</span>
+        </div>
+        <div *ngIf="aps.properties?.aps?.bailleur?.nomChefVillage">
+          <span class="text-sm font-semibold text-gray-600">Chef Village :</span>
+          <span class="ml-2 text-gray-800">
+            {{ aps.properties?.aps?.bailleur?.prenomChefVillage }}
+            {{ aps.properties?.aps?.bailleur?.nomChefVillage }}
+          </span>
+        </div>
+        <div *ngIf="aps.properties?.aps?.bailleur?.prenomMaire">
+          <span class="text-sm font-semibold text-gray-600">Maire :</span>
+          <span class="ml-2 text-gray-800">
+            {{ aps.properties?.aps?.bailleur?.prenomMaire }}
+            {{ aps.properties?.aps?.bailleur?.nomMaire }}
+          </span>
+        </div>
+        <div *ngIf="aps.properties?.aps?.bailleur?.occupant">
+          <span class="text-sm font-semibold text-gray-600">Occupant :</span>
+          <span class="ml-2 text-gray-800">{{ aps.properties?.aps?.bailleur?.occupant }}</span>
+        </div>
+        <div *ngIf="aps.properties?.aps?.bailleur?.numero">
+          <span class="text-sm font-semibold text-gray-600">Numéro :</span>
+          <span class="ml-2 text-gray-800">{{ aps.properties?.aps?.bailleur?.numero }}</span>
+        </div>
+        <div *ngIf="aps.properties?.aps?.bailleur?.numeroMaire">
+          <span class="text-sm font-semibold text-gray-600">Numéro :</span>
+          <span class="ml-2 text-gray-800">{{ aps.properties?.aps?.bailleur?.numeroMaire }}</span>
+        </div>
+        <div *ngIf="aps.properties?.aps?.bailleur?.numeroMaire">
+          <span class="text-sm font-semibold text-gray-600">Numéro chef village :</span>
+          <span class="ml-2 text-gray-800">{{ aps.properties?.aps?.bailleur?.numeroChefVillage }}</span>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Informations du prospecteur -->
+    <div class="bg-white p-6 rounded-lg shadow-md">
+      <h2 class="text-xl font-bold text-gray-800 mb-4">Informations du prospecteur</h2>
+      <div class="grid grid-cols-2 gap-6">
+        <div>
+          <span class="text-sm font-semibold text-gray-600">Nom :</span>
+          <span class="ml-2 text-gray-800">{{ aps.prospecteur.nom }}</span>
+        </div>
+        <div>
+          <span class="text-sm font-semibold text-gray-600">Prénom :</span>
+          <span class="ml-2 text-gray-800">{{ aps.prospecteur.prenom }}</span>
+        </div>
+        <div>
+          <span class="text-sm font-semibold text-gray-600">Email :</span>
+          <span class="ml-2 text-gray-800">{{ aps.prospecteur.email }}</span>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Statut et commentaires -->
+    <div class="bg-white p-6 rounded-lg shadow-md">
+      <h2 class="text-xl font-bold text-gray-800 mb-4"></h2> 
+      <div class="mt-4" *ngIf="aps.commentaire">
+        <span class="text-sm font-semibold text-gray-600">Commentaire :</span>
+        <span class="ml-2 text-gray-800">{{ aps.commentaire }}</span>
+      </div>
+    </div>
+  </div>
+  
+</ion-content>
+
+

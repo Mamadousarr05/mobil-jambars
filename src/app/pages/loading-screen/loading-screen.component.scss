@@ -1,0 +1,75 @@
+.loading-screen {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  width: 100vw;
+  background-color: #f4f4f4;
+}
+
+.loading-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.loading-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.welcome-text {
+  color:orange;
+  font-size: 5rem;
+  font-weight: bold;
+  letter-spacing: 8px;
+  display: flex;
+}
+
+.letter {
+  opacity: 0;
+  transform: translateY(30px);
+  display: inline-block;
+  animation: fadeInUp 1.5s ease forwards;
+}
+
+.letter:nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.letter:nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+.letter:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+.letter:nth-child(4) {
+  animation-delay: 0.7s;
+}
+
+/* Animation keyframes */
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px); /* Les lettres commencent par être plus bas */
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0); /* Elles se déplacent vers leur position finale */
+  }
+}

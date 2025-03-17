@@ -1,0 +1,19 @@
+<div class="p-2 flex justify-center items-center">
+    <div class="w-full shadow-sm rounded-2xl border pt-2 border-gray-200 bg-white"> 
+  <apx-chart 
+      [series]="chartOptions.series  || [{ name: 'Default Series', data: [0] }]"
+      [chart]="chartOptions.chart  || { type: 'heatmap', height: 350 }"
+      [dataLabels]="chartOptions.dataLabels  || {  }"
+      [title]="chartOptions.title || { text: '', align: 'center' }"
+      [plotOptions]="chartOptions.plotOptions  || {  }"
+      [xaxis]="chartOptions.xaxis  || {  }"
+      [yaxis]="chartOptions.yaxis  || {  }"
+      [responsive]="chartOptions.responsive || []"
+      [colors]="chartOptions.colors || []"
+      [tooltip]="chartOptions.tooltip  || {  }"
+      [annotations]="chartOptions.annotations  || {  }"
+      [markers]="chartOptions.markers  || {  }"
+    ></apx-chart>
+  </div>  
+  </div>
+  

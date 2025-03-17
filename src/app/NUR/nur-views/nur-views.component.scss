@@ -1,0 +1,524 @@
+.weather-container {
+  width: 100%;
+  overflow: hidden;
+  padding: 1rem 0;
+}
+
+.weather-scroll-container {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  gap: 1rem;
+  padding: 0 1rem;
+  
+  /* Masquer la scrollbar tout en gardant la fonctionnalité */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari and Opera */
+  }
+}
+
+.card {
+  scroll-snap-align: center;
+  flex: 0 0 auto;
+  min-width: 120px; // Ajustez selon vos besoins
+  border: none;
+  border-radius: 15px;
+  background-color: #fdfefe;
+  text-align: center;
+  padding: 30px;
+  max-width: 160px;
+  flex: 0 0 auto;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.highlighted-card {
+  border: 2px solid #ff5733;
+  background-color: rgba(255, 87, 51, 0.1);
+}
+
+.weather-container::-webkit-scrollbar {
+  height: 6px;
+}
+
+.weather-container::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.card:hover {
+  transform: scale(1.05);
+}
+
+.highlighted-card {
+  background-color: #ff7b00; /* Flat orange */
+  color: white;
+  border: none;
+
+  &.focus-animation {
+    animation: cardFocus 1s ease-in-out;
+  }
+}
+
+@keyframes cardFocus {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(255, 123, 0, 0.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.day {
+  font-size: 0.8rem; /* Réduit la taille du texte */
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 5px;
+}
+
+.temperature {
+  font-size: 1rem; /* Réduit légèrement la taille */
+  font-weight: bold;
+  color: #555;
+}
+
+.weather-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 5px 0;
+}
+
+.size-6 {
+  width: 24px;
+  height: 24px;
+}
+
+.floating-chat-icon {
+  position: fixed;
+  bottom: 100px; /* Augmentez cette valeur pour éloigner le bouton du bas */
+  right: 20px;
+  background-color: orange;
+  color: white;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  font-size: 24px;
+  z-index: 1000;
+  transition: transform 0.3s;
+}
+
+.floating-chat-icon:hover {
+  transform: scale(1.1);
+}
+
+.background-color{
+    background-color: #f4f6f7 ;
+  }
+  .floating-chat-icon {
+    position: fixed;
+    bottom: 100px; /* Augmentez cette valeur pour éloigner le bouton du bas */
+    right: 20px;
+    background-color: orange;
+    color: white;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    font-size: 24px;
+    z-index: 1000;
+    transition: transform 0.3s;
+}
+
+.floating-chat-icon:hover {
+    transform: scale(1.1);
+}
+
+  
+  .ion-title{
+    color: white;
+  }
+  .floating-chat-icon:hover {
+    transform: scale(1.1);
+  }
+
+
+  .weather-container {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 10px;
+      overflow-x: auto;
+  }
+
+  .weather-container::-webkit-scrollbar {
+      height: 8px;
+  }
+
+  .weather-container::-webkit-scrollbar-thumb {
+      background-color: #cccccc; 
+      border-radius: 10px; 
+  }.active-button {
+    background-color:#ff5733;
+    color: white; /* Ajustez selon vos besoins */
+}
+
+  .chart-buttons button {
+    padding: 10px 20px;
+    border: none;
+    background-color: #f0f0f0;
+    color: #000;
+    cursor: pointer;
+    border-radius: 5px;
+    margin: 5px;
+    font-size: 14px;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.chart-buttons button:hover {
+    background-color: #ddd;
+}
+
+.chart-buttons button.active-button {
+    background-color:#ff5733;
+    color: white;
+}
+  
+   
+    
+    
+  
+  .temperature {
+      font-size: 1rem;
+      margin-bottom: 5px;  /* Ajout d'espace entre la température et l'icône */
+  }
+
+
+
+    .forecast-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      flex: 1;
+      margin: 0 5px;
+    }
+
+    .forecast-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .temperature {
+      font-size: 1rem;
+      margin-bottom: 5px;
+    }
+
+
+
+    .hour {
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    .vertical-progress-bar-container {
+      width: 30px;
+      height: 25px;
+      background-color: #f0f0f0;
+      border-radius: 5px;
+      margin-top: auto;
+      display: flex;
+      align-items: flex-end;
+      position: relative;
+    }
+
+    .vertical-progress-bar {
+      width: 100%;
+      border-radius: 5px;
+      transition: height 0.3s ease;
+    }
+
+    .threshold-line {
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      background-color: #ff0000;
+      left: 0;
+    }
+
+
+  .forecast-container {
+      display: flex;
+      justify-content: space-between;
+      padding: 20px;
+      background-color: #ffffff;
+      border-radius: 15px;
+      overflow-y: auto;
+      height: max-content;
+    }
+    .circle-chart-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      text-align: center;
+      width: 100%;
+    }
+    
+    
+    
+    .circle-center {
+      position: absolute;
+      background-color: #ffffff;
+      border-radius: 50%;
+      width: 85%; 
+      height: 85%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .circle-chart .segment-dot {
+      position: absolute;
+      width: 20px; /* Taille des points d'extrémité */
+      height: 20px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+    
+    .segment-dot.orange {
+      color: #ffa500;
+      top: 10%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    
+    .segment-dot.red {
+      color: #ff6347;
+      top: 35%;
+      left: 85%;
+      transform: translate(-50%, -50%);
+    }
+    
+    .segment-dot.violet {
+      color: #6a5acd;
+      bottom: 35%;
+      left: 85%;
+      transform: translate(-50%, 50%);
+    }
+    
+    .segment-dot.gray {
+      color: #d3d3d3;
+      bottom: 10%;
+      left: 50%;
+      transform: translate(-50%, 50%);
+    }
+    
+    .circle-center .total-amount {
+      font-size: 2rem;
+      font-weight: bold;
+    }
+    
+    .circle-center .est-total {
+      font-size: 1rem;
+      color: #888;
+    }
+    
+
+    .forecast-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      flex: 1;
+      margin: 0 5px;
+    }
+
+    .forecast-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .temperature {
+      font-size: 1rem;
+      margin-bottom: 5px;
+    }
+
+
+
+
+
+
+
+
+    .threshold-line {
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      background-color: #ff0000;
+      bottom: calc(1.78 / 1.78 * 100%);
+      left: 0;
+    }
+
+    .card {
+      border: none;
+      border-radius: 15px;
+      background-color: #fdfefe;
+      text-align: center;
+      padding: 30px; /* Augmente l'espace intérieur */
+      min-width: 120px; /* Augmente la largeur minimale */
+      max-width: 160px; /* Augmente la largeur maximale */
+      flex: 0 0 auto;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Optionnel : ajoute une ombre légère */
+  }
+
+  .highlighted-card {
+      background-color: #f5f5f5;
+      border: 2px solid orange;
+      border-radius: 10px;
+      padding: 30px; /* Augmente l'espace intérieur */
+      min-width: 140px; /* Augmente la largeur minimale */
+      max-width: 180px; /* Augmente la largeur maximale */
+      flex: 0 0 auto;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Ombre plus prononcée */
+      text-align: center;
+  }
+
+
+  .day {
+      font-size: 0.65rem;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 5px;
+  }
+
+  .weather-icon {
+      font-size: 1.0rem;
+      margin-bottom: 5px;
+  }
+
+  .temperature {
+      font-size: 1rem;
+      font-weight: bold;
+      color: #555;
+  }
+
+
+
+  .forecast-item {
+      text-align: center;
+      flex: 1;
+      margin: 0 5px;
+
+  }
+
+  .hour {
+      font-size: 0.9rem;
+      color: #555;
+  }
+
+  .forecast-header {
+      margin-bottom: 10px;
+      font-weight: bold;
+      font-size: 1rem;
+      color: #333;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 10px 0;
+  }
+
+  .heatmap-container {
+      overflow-x: auto;
+      width: 100%;
+      white-space: nowrap;
+  }
+
+  .heatmap-container::-webkit-scrollbar {
+      height: 8px;
+  }
+
+  .heatmap-container::-webkit-scrollbar-thumb {
+      background-color: #cccccc;
+      border-radius: 10px;
+  }
+  .scroll-wrapper {
+      width: 100%;
+      overflow-x: auto;
+  }
+
+  .chart-container {
+      min-width: 200vw;
+      height: 400px;
+      padding: 10px;
+  }
+
+  .chart-container::-webkit-scrollbar {
+      height: 8px;
+  }
+
+  .chart-container::-webkit-scrollbar-thumb {
+      background-color: #cccccc;
+      border-radius: 10px;
+  }
+
+
+
+  .total-amount {
+    font-size: 1.5em;
+    font-weight: bold;
+  }
+
+  .est-total {
+    font-size: 0.9em;
+    color: gray;
+  }
+
+  .chart-legend {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 20px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    font-size: 0.9em;
+  }
+
+  .legend-box {
+    width: 15px;
+    height: 15px;
+    margin-right: 5px;
+    display: inline-block;
+  }
+  

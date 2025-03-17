@@ -1,0 +1,10 @@
+version: '3'
+services:
+  web:
+    build:
+      context: .
+      args:
+        ENV: recette
+    image: mbyos-rec:1.0  # Nom personnalisé de l'image
+    ports:
+      - "80:8081"

@@ -1,0 +1,68 @@
+<ion-header >
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button class="white-back-button"></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Taches</ion-title>
+    <ion-buttons slot="end">
+      <!-- <ion-button (click)="toggleCamera()">
+         {{ useFrontCamera ? 'arrière' : 'avant' }}
+      </ion-button> -->
+      <!-- Bouton pour scanner le QR code -->
+      <!-- <ion-button >
+        <ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
+      </ion-button> -->
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+
+<ion-content class="bg-gray-100">
+  <div *ngIf="isLoading" class="flex items-center justify-center h-full">
+    <div class="custom-loader">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+  <div class="p-4 space-y-4" *ngIf="!isLoading">
+    <!-- Liste des tâches -->
+    <div
+    
+      *ngFor="let task of taches"
+      class="bg-white rounded-xl shadow-lg border border-gray-200 p-4"
+    >
+      <!-- Nom de l'instance -->
+      <div class="flex justify-between items-center mb-2">
+        <h2 class="text-lg font-bold title">
+          {{ task.instance.nominstance }}
+        </h2>
+        <!-- Statut avec badge -->
+        <span
+          [ngClass]="{
+            'bg-green-100 text-green-800': task.statut === 'en cours',
+            'bg-yellow-100 text-yellow-800': task.statut === 'en attente',
+            'bg-red-100 text-red-800': task.statut === 'terminée'
+          }"
+          class="px-3 py-1 text-xs font-bold rounded-lg"
+        >
+          {{ task.statut }}
+        </span>
+      </div>
+      <!-- Détails -->
+      <p class="text-sm text-gray-600">
+        <span class="font-semibold">Site:</span> {{ task.site.nomSite }}
+      </p>
+      <p class="text-sm text-gray-600">
+        <span class="font-semibold">Début:</span>
+        {{ task.debut | date: 'd MMM' }}
+      </p>
+      <p class="text-sm text-gray-600">
+        <span class="font-semibold">Projet:</span> {{ task.projet.nomProjet }}
+      </p>
+    </div>
+  </div>
+<!-- <ion-infinite-scroll (ionInfinite)="onIonInfinite($event)">
+    <ion-infinite-scroll-content></ion-infinite-scroll-content>
+  </ion-infinite-scroll> -->
+</ion-content>

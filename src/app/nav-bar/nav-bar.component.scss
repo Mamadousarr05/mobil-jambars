@@ -1,0 +1,104 @@
+
+ion-menu.menu-transparent {
+ 
+  @apply bg-transparent;
+ 
+  ion-header {
+    @apply bg-orange-500 text-white relative;
+
+    ion-toolbar {
+      @apply bg-orange-500;
+      text-align: center;
+    }
+    
+    .close-button-container {
+      position: absolute;
+      color:white;
+      top: 0;
+      right: 0;
+      margin: 10px;
+
+      ion-button {
+        @apply text-white;
+        --background: transparent;
+      }
+
+      ion-icon {
+        @apply text-2xl;
+      }
+    }
+  }
+
+  ion-content.menu-content {
+  
+    @apply flex flex-col h-full p-0 w-full bg-white bg-opacity-60;
+
+    .menu-logo {
+      @apply flex justify-center items-center my-5;
+    }
+
+    ion-list {
+      @apply flex flex-col items-start w-full px-5 space-y-3 flex-1;
+
+      ion-item {
+        @apply bg-white rounded-lg w-full text-lg mb-3 flex items-center px-4 py-2 hover:bg-gray-200;
+
+        ion-icon {
+          @apply text-orange-500 mr-2;
+        }
+
+        ion-label {
+          @apply font-semibold text-orange-500;
+        }
+      }
+
+      .logout-item {
+        @apply w-full justify-center;
+
+        ion-label {
+          @apply text-center;
+        }
+      }
+    }
+
+    .menu-footer {
+      @apply text-center py-2 text-sm text-gray-600 mt-auto;
+    }
+  }
+}
+ion-header {
+  height: 10rem;
+  div.bg {
+      height: 10rem;
+      background:  linear-gradient(90deg, #0D9CA4 0%, #0D9CA4 100%);
+      transform: rotate(-15deg);
+      width: 130%;
+      border-radius: 10px 10px 10px 50px;
+      margin-top: -3rem;
+      margin-left: -1rem;
+      box-shadow: 0 1px 10px rgba(255, 98, 169, 0.5);
+  }
+  ion-item {
+      --background: transparent;
+      position: absolute;
+      top: 1rem;
+      left: 0;
+      ion-avatar {
+          height: 5rem;
+          width: 5rem;
+          border: 5px solid #ff8a7e;
+          margin-right: 0.6rem;
+      }
+      ion-label {
+          font-size: 1rem;
+          font-weight: bold;
+          width: auto;
+          letter-spacing: 0.5px;
+          p {
+              margin-top: 2px;
+              font-size: 0.7rem;
+              font-weight: normal;
+          }
+      }
+  }
+}

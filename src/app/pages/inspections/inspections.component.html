@@ -1,0 +1,130 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title class="title">{{ site?.nomSite }}</ion-title>
+      <ion-button (click)="goBack()" color="light"><ion-icon name="arrow-back-outline"></ion-icon></ion-button>
+   
+   
+  </ion-toolbar>
+  
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-button shape="round" (click)="openModal()" class="add-button" >
+    <ion-icon slot="icon-only" name="add-outline" class="green"></ion-icon>
+  </ion-button>
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner name="crescent" class="loading-spinner"></ion-spinner>
+  </div>
+
+  <div *ngIf="!loading && inspectionProcesses.length">
+    <!-- <ion-button shape="round" (click)="openModal()" class="add-button" >
+      <ion-icon slot="icon-only" name="add-outline" class="green"></ion-icon>
+    </ion-button>
+    -->
+    <ion-list>
+      <ion-item *ngFor="let inspection of inspectionProcesses" (click)="goToInspectionDetail(inspection.idprocess)">
+        <ion-grid>
+          <ion-row>
+            <ion-col size="2" class="ion-text-center">
+              <ion-icon [name]="getStatusIcon(inspection.statut)" [color]="getStatusColor(inspection.statut)"></ion-icon>
+            </ion-col>
+            <ion-col size="8">
+              <h3 class="ion-text-start">{{ inspection.demandeur.prenom }} {{ inspection.demandeur.nom }}</h3>
+              <p class="ion-text-start"><strong>Statut:</strong> <span [class]="getStatusClass(inspection.statut)">{{ inspection.statut }}</span></p>
+            </ion-col>
+            <ion-col size="2" class="ion-text-end">
+              <ion-icon name="chevron-forward-outline"></ion-icon>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-item>
+    </ion-list>
+  </div>
+
+  <div *ngIf="!loading && !inspectionProcesses.length" class="no-inspection">
+   
+   
+    <p class="no-inspection-text">Pas d'inspection sur ce site.</p>
+  </div>
+</ion-content>
+
+<ion-modal [isOpen]="isModalOpen" (willDismiss)="onWillDismiss($event)">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar>
+        <ion-buttons slot="start" class="white-back-button">
+          <ion-button (click)="cancel()" class="white-back-button">Annuler</ion-button>
+        </ion-buttons>
+        <ion-buttons slot="end">
+          <ion-button (click)="confirm()" class="white-back-button" [disabled]="isLoading">
+            <ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
+            <span *ngIf="!isLoading" class="white-back-button">Confirmer</span>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <form [formGroup]="processForm">
+        
+          <ion-textarea label="Description" labelPlacement="stacked" class="textera" formControlName="description" placeholder="description"></ion-textarea>
+        
+        <div class="file-upload-container">
+          <!-- <ion-icon name="attach-outline" (click)="triggerFileInput()" class="file-upload-icon"></ion-icon>
+          <ion-icon name="camera-outline" (click)="addPhotoToGallery()" class="file-upload-icon"></ion-icon>
+          -->
+          <!-- <input
+            id="file-upload"
+            type="file"
+            accept="image/*"
+            (change)="onFileSelectedTest($any($event.target).files, processForm)"
+            multiple
+            hidden
+            #fileInput
+          /> -->
+        </div>
+        <!-- <ion-grid>
+          <ion-row>
+            <ion-col size="3" *ngFor="let photo of photoService.photos; index as position">
+              <ion-img [src]="photo.webviewPath" class="uploaded-photo"></ion-img>
+            </ion-col>
+          </ion-row>
+        </ion-grid> -->
+        <div class="uploaded-files mt-4">
+          <div *ngFor="let file of ListFileInfo; let i = index" class="flex justify-between items-center mb-2">
+            <img *ngIf="file.type.startsWith('image/')" [src]="'data:image/jpeg;base64,' + file.data" class="uploaded-image"/>
+            <p>{{ file.name }}</p>
+            <ion-button color="danger" size="small" (click)="removeFile(i)">
+              <ion-icon name="close-outline"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+        <ion-note *ngIf="fileError" color="danger">
+          Au moins un fichier est requis.
+        </ion-note>
+      </form>
+      <!-- <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-button (click)="cancel()">Annuler</ion-button>
+        </ion-buttons>
+        <ion-buttons slot="end">
+          <ion-button (click)="confirm()" [disabled]="isLoading">
+            <ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
+            <span *ngIf="!isLoading">Confirmer</span>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar> -->
+    </ion-content>
+    <!-- <ion-footer>
+      <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-button (click)="cancel()">Annuler</ion-button>
+        </ion-buttons>
+        <ion-buttons slot="end">
+          <ion-button (click)="confirm()" [disabled]="isLoading">
+            <ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
+            <span *ngIf="!isLoading">Confirmer</span>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-footer> -->
+ 

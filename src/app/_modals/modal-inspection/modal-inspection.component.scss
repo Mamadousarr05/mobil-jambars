@@ -1,0 +1,58 @@
+.ion-padding {
+  background-color: #f4f4f4;
+}
+
+ion-item-divider {
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+ion-item {
+  margin-bottom: 15px;
+}
+
+ion-button {
+  --background: #3880ff;
+  --background-hover: #3171e0;
+  --background-activated: #4c8dff;
+  --border-radius: 8px;
+  font-weight: bold;
+}
+
+ion-label {
+  font-weight: bold;
+}
+
+.file-upload-container {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.file-upload-icon {
+  font-size: 2rem;
+  cursor: pointer;
+  color: #ff8000;
+  transition: transform 0.2s ease-in-out;
+  margin-right: 15px;
+}
+
+.file-upload-icon:hover {
+  transform: scale(1.1);
+}
+
+.uploaded-files {
+  margin-top: 20px;
+}
+
+.uploaded-image {
+  width: 50px;
+  height: 50px;
+  border-radius: 8px;
+  object-fit: cover;
+  margin-right: 10px;
+}
+.color-band{
+  background-color: rgb(103, 101, 101);
+  color: white;
+}

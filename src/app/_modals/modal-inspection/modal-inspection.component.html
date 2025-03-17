@@ -1,0 +1,210 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button color="medium" (click)="cancel()">Cancel</ion-button>
+    </ion-buttons>
+    <ion-title>Chargement APS</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="confirm()" [strong]="true">Confirm</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="candidatForm" >
+    <ion-list lines="full">
+      <!-- Commentaire -->
+     
+
+      <!-- APS Information -->
+      <ion-item-divider color="oran" class="color-band">
+        <ion-label>Information du Site</ion-label>
+      </ion-item-divider>
+      <div formGroupName="properties">
+        <div formGroupName="aps">
+          <ion-grid>
+            <ion-row>
+              <ion-col size="6">
+                <ion-item>
+                  <ion-label position="floating">Latitude</ion-label>
+                  <ion-input formControlName="latitude" type="number"></ion-input>
+                </ion-item>
+              </ion-col>
+              <ion-col size="6">
+                <ion-item>
+                  <ion-label position="floating">Longitude</ion-label>
+                  <ion-input formControlName="longitude" type="number"></ion-input>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+            <ion-row>
+              <ion-col size="6">
+                <ion-item>
+                  <ion-label position="floating">Altitude</ion-label>
+                  <ion-input formControlName="altitude" type="number"></ion-input>
+                </ion-item>
+              </ion-col>
+              <ion-col size="6">
+                <ion-item>
+                  <ion-label position="floating">Type</ion-label>
+                  <ion-select formControlName="type">
+                    <ion-select-option *ngFor="let site of typeSite" [value]="site">{{ site }}</ion-select-option>
+                  </ion-select>
+                </ion-item>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+       
+      
+
+      <!-- Bailleur Information -->
+      <ion-item-divider color="ora" class="color-band">
+        <ion-label>Information du Bailleur</ion-label>
+      </ion-item-divider>
+      <div formGroupName="bailleur">
+        <ion-grid>
+          <ion-row>
+            <ion-col size="6">
+              <ion-item>
+                <ion-label position="floating">Type</ion-label>
+                <ion-select formControlName="type">
+                  <ion-select-option *ngFor="let bailleur of typeBailleur" [value]="bailleur">{{ bailleur }}</ion-select-option>
+                </ion-select>
+              </ion-item>
+            </ion-col>
+            <ion-col size="6">
+              <ion-item>
+                <ion-label position="floating">Prénom</ion-label>
+                <ion-input formControlName="prenom" type="text"></ion-input>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+            <ion-row>
+            <ion-col size="6">
+              <ion-item>
+                <ion-label position="floating">Nom</ion-label>
+                <ion-input formControlName="nom" type="text"></ion-input>
+              </ion-item>
+            </ion-col>
+         
+          
+           
+            <ion-col size="6">
+              <ion-item>
+                <ion-label position="floating">Numéro</ion-label>
+                <ion-input formControlName="numero" type="text"></ion-input>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="6">
+              <ion-item>
+                <ion-label position="floating">Adresse</ion-label>
+                <ion-input formControlName="adresse" type="text"></ion-input>
+              </ion-item>
+            </ion-col>
+          
+            <ion-col size="6">
+              <ion-item>
+                <ion-label position="floating">Email</ion-label>
+                <ion-input formControlName="email" type="email"></ion-input>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </div>
+
+      <!-- Information de la Négociation -->
+       <div *ngIf="showNego">
+      <ion-item-divider color="ora" class="color-band">
+        <ion-label>Information de la Négociation</ion-label>
+      </ion-item-divider>
+      <ion-grid>
+        <ion-row>
+          <ion-col size="6">
+            <ion-item>
+              <ion-label position="floating">Propriété</ion-label>
+              <ion-select formControlName="titre_propriete">
+                <ion-select-option *ngFor="let propriete of typePropriete" [value]="propriete">{{ propriete }}</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+         
+          <ion-col size="6">
+            <ion-item>
+              <ion-label position="floating">Contrat</ion-label>
+              <ion-select formControlName="type_contrat">
+                <ion-select-option *ngFor="let contrat of typeContrat" [value]="contrat">{{ contrat }}</ion-select-option>
+              </ion-select>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col size="6">
+            <ion-item>
+              <ion-label position="floating">duree</ion-label>
+              <ion-input formControlName="duree_contrat" type="number"></ion-input>
+            </ion-item>
+          </ion-col>
+          <ion-col size="6">
+            <ion-item>
+              <ion-label position="floating">Surface</ion-label>
+              <ion-input formControlName="surface" type="number"></ion-input>
+            </ion-item>
+          </ion-col>
+          <ion-col size="6">
+            <ion-item>
+              <ion-label position="floating">Prix</ion-label>
+              <ion-input formControlName="prix" type="number"></ion-input>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          
+        </ion-row>
+      </ion-grid>
+    </div>
+      <!-- Files -->
+      <ion-item-divider color="ora" class="color-band">
+        <ion-label>Fichiers</ion-label>
+      </ion-item-divider>
+      <div class="file-upload-container">
+        <ion-icon name="attach-outline" (click)="triggerFileInput()" class="file-upload-icon"></ion-icon>
+        <input
+          id="file-upload"
+          type="file"
+          accept="image/*"
+          (change)="onFileSelectedTest($any($event.target).files,candidatForm)"
+          multiple
+          hidden
+          #fileInput
+        />
+      </div>
+      <div class="uploaded-files mt-4">
+        <ion-row>
+          <ion-col size="12" *ngFor="let file of ListFileInfo; let i = index">
+            <div class="flex justify-between items-center mb-2">
+              <img *ngIf="file.type.startsWith('image/')" [src]="'data:image/jpeg;base64,' + file.data" class="uploaded-image"/>
+              <p>{{ file.name }}</p>
+              <ion-button color="danger" size="small" (click)="removeFile(i)">
+                <ion-icon name="close-outline"></ion-icon>
+              </ion-button>
+            </div>
+          </ion-col>
+        </ion-row>
+      </div>
+      <ion-note *ngIf="fileError" color="danger">
+        Au moins un fichier est requis.
+      </ion-note>
+    </div>
+  
+    </div>
+    <ion-item>
+      <ion-label position="stacked">Commentaire</ion-label>
+      <ion-textarea formControlName="commentaire" placeholder="Entrez votre commentaire"></ion-textarea>
+    </ion-item>
+      <!-- Submit Button -->
+     
+    </ion-list>
+  </form>
+</ion-content>

@@ -1,0 +1,126 @@
+import { Injectable } from '@angular/core';
+import { Process } from '../_models/process';
+import { ApiResponse, ResApiService } from './rest-api.service';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable, catchError, map, of } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ProcessService extends ResApiService<Process> {
+  constructor(http: HttpClient) {
+    super(http, 'oto/process');
+  }
+
+  private listProcess: Process[] = [];
+
+  demarrerProcess(
+    id: number,
+    data: Partial<Process>,
+    params?: Record<string, string | number>
+  ) {
+    this.updating = true;
+
+    return this.http
+      .post<ApiResponse<Process>>(`${this.url}/demarrer/${id}`, data, {
+        params,
+      })
+      .pipe(
+        map((data) => {
+          this.updating = false;
+          return data;
+        }),
+        catchError(this.handleError)
+      );
+  }
+  abandonner(id: number, data: any): Observable<Process> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+      }),
+    };
+
+    return this.http.post<Process>(
+      `${this.url}/abandonner/${id}`,
+      data,
+      httpOptions
+    );
+  }
+
+  geler(id: number, data: any): Observable<Process> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+      }),
+    };
+
+    return this.http.post<Process>(
+      `${this.url}/geler/${id}`,
+      data,
+      httpOptions
+    );
+  }
+
+  degeler(id: number, data: any): Observable<Process> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+      }),
+    };
+
+    return this.http.post<Process>(
+      `${this.url}/degeler/${id}`,
+      data,
+      httpOptions
+    );
+  }
+
+  getListProcess() {
+    this.getAll().subscribe({
+      next: (apiResponse: any) => {
+        this.listProcess = apiResponse.data;
+      },
+      error: (err) => {
+        console.log(err);
+      },
+    });
+  }
+  getListProcessByType(idType: number) {
+    this.getAll().subscribe({
+      next: (apiResponse: any) => {
+        this.listProcess = apiResponse.data;
+      },
+      error: (err) => {
+        console.log(err);
+      },
+    });
+  }
+
+  commenter(id: number, data: any): Observable<Process> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+      }),
+    };
+
+    return this.http.post<Process>(
+      `${this.url}/commenter/${id}`,
+      data,
+      httpOptions
+    );
+  }
+  getAllBySite(
+    id: string | null,
+    params?: Record<string, string | number>
+  ) {
+    this.fetching = true;
+
+    return this.http.get<any>(`${this.url}/site/${id}`).pipe(
+      map((data) => {
+        this.fetching = false;
+        return data;
+      }),
+      catchError(this.handleError)
+    );
+  }
+}

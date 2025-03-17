@@ -1,0 +1,65 @@
+<ion-app>
+  <app-navbar></app-navbar>
+  <ion-router-outlet *ngIf="!showMenu" id="main-content"></ion-router-outlet>
+
+  <!-- Pop-up d'installation PWA -->
+  <div *ngIf="showInstallPrompt" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex justify-center items-center">
+    <div class="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full text-center">
+      <h2 class="text-2xl font-bold mb-4">Installer l'application ?</h2>
+      <p class="mb-4 text-gray-600">Vous pouvez installer cette application pour une meilleure expérience.</p>
+      <div class="flex justify-center space-x-4">
+        <button
+          class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded"
+          (click)="closePrompt()"
+        >
+          Non, merci
+        </button>
+        <button
+          class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded"
+          (click)="installApp()"
+        >
+          Installer
+        </button>
+      </div>
+    </div>
+  </div>
+<!-- Pop-up d'installation iOS -->
+<div *ngIf="showInstallPrompt && isIosDevice()" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex justify-center items-center">
+  <div class="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full text-center">
+    <h2 class="text-2xl font-bold mb-4">Ajouter à l'écran d'accueil</h2>
+    <p class="mb-4 text-gray-600">
+      Installez cette application sur votre appareil iOS : appuyez sur le bouton 
+      <strong>"Partager"</strong>, puis sur <strong>"Ajouter à l'écran d'accueil"</strong>.
+    </p>
+    <button
+      class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded"
+      (click)="closePrompt()"
+    >
+      Fermer
+    </button>
+  </div>
+</div>
+
+  <!-- Pop-up de mise à jour -->
+  <div *ngIf="showUpdatePrompt" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex justify-center items-center">
+    <div class="bg-white p-6 rounded-lg shadow-lg max-w-sm w-full text-center">
+      <h2 class="text-2xl font-bold mb-4">Nouvelle version disponible</h2>
+      <p class="mb-4 text-gray-600">Une mise à jour est disponible. Voulez-vous mettre à jour maintenant ?</p>
+      <div class="flex justify-center space-x-4">
+        <button
+          class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded"
+          (click)="closePrompt()"
+        >
+          Plus tard
+        </button>
+        <button
+          class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded"
+          (click)="updateApp()"
+        >
+          Mettre à jour
+        </button>
+      </div>
+    </div>
+  </div>
+
+</ion-app>

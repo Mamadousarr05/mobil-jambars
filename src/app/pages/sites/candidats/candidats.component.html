@@ -1,0 +1,442 @@
+<ion-header>
+
+  <ion-toolbar>
+    <ion-buttons slot="start" >
+      <ion-back-button defaultHref="/site-detail/{{ siteId }}" class="white-back-button"></ion-back-button>
+    </ion-buttons>
+    <ion-title class="title">Liste APS</ion-title>
+   </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding ">
+  <ion-button shape="round" class="add-button"  (click)="presentModal(0)">
+    <ion-icon slot="icon-only" name="add-outline" class="oran"></ion-icon>
+  </ion-button>
+  <div *ngIf="!loading" class="p-4 min-h-screen text-white">
+    <ul class="space-y-4">
+      <li
+        *ngFor="let item of aps; let i = index"
+        (click)="goToApsDetail(item)"
+        class="flex items-center p-4 rounded-lg shadow-lg bg-gray-800 transition transform hover:-translate-y-1 hover:shadow-xl cursor-pointer"
+      >
+        <!-- Avatar -->
+        <div class="flex-shrink-0">
+          <img
+            class="w-14 h-14 rounded-full border-2 border-pink-500"
+            alt="Avatar"
+            src="https://ionicframework.com/docs/img/demos/avatar.svg"
+          />
+        </div>
+  
+        <!-- Informations -->
+        <div class="flex-grow ml-4">
+          <!-- ID de l'APS -->
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-sm font-medium text-gray-400">ID: </span>
+            <span class="px-2 py-1 text-sm font-bold text-blue-500 bg-blue-100 rounded-lg shadow-sm">
+              {{ item.id }}
+            </span>
+          </div>
+  
+          <h2 class="text-lg font-bold text-white">
+            {{ item.properties?.aps?.bailleur?.prenomPrive }} {{ item.properties?.aps?.bailleur?.nomPrive }}
+          </h2>
+          <h2 class="text-lg font-bold text-white">
+            {{ item.properties?.aps?.bailleur?.prenomMaire }} {{ item.properties?.aps?.bailleur?.nomMaire }}
+          </h2>
+          <h2 class="text-lg font-bold text-white">
+            {{ item.properties?.aps?.bailleur?.nomColoc }} 
+          </h2>
+  
+  <!-- État -->
+  <div class="mt-2">
+    <span
+      *ngIf="item.active"
+      class="inline-flex items-center px-3 py-1 text-sm font-bold text-green-500 bg-green-100 rounded-full"
+    >
+      <ion-icon name="checkmark-circle-outline" class="mr-2"></ion-icon> Actif
+    </span>
+    <!-- <span
+      *ngIf="!item.active"
+      class="inline-flex items-center px-3 py-1 text-sm font-bold text-red-500 bg-red-100 rounded-full"
+    >
+      
+    </span> -->
+  </div>
+  <!-- Statut -->
+  <div class="mt-2">
+    <span
+      class="inline-block px-3 py-1 text-xs font-bold uppercase rounded-full"
+      [ngClass]="{
+        'bg-blue-500 text-white': item.statut === '',
+        'bg-yellow-500 text-white': item.statut === 'en cours',
+        'bg-green-500 text-white': item.statut === 'valide',
+        'bg-red-500 text-white': item.statut === 'rejete radio',
+        'bg-red-600 text-white': item.statut === 'rejete'
+      }"
+    >
+      {{ item.statut }}
+    </span>
+  </div>
+
+  
+          <!-- État d'envoi -->
+          <div class="mt-2">
+            <!-- <span
+              *ngIf="item.envoye"
+              class="inline-flex items-center px-3 py-1 text-sm font-bold text-green-500 bg-green-100 rounded-full"
+            > -->
+              <!-- <ion-icon name="checkmark-circle-outline" class="mr-2"></ion-icon>  -->
+            <!-- </span> -->
+            <span
+              *ngIf="!item.envoye"
+              class="inline-flex items-center px-3 py-1 text-sm font-bold text-red-500 bg-red-100 rounded-full"
+              (click)="retryAps(item)"
+            >
+              <ion-icon name="sync-outline" class="mr-2"></ion-icon> Non Envoyé 
+            </span>
+          </div>
+        </div>
+      </li>
+    </ul>
+  </div>
+  
+  
+  
+  
+  
+  
+</ion-content>
+
+
+<ion-modal [isOpen]="isModalOpen" (willDismiss)="onWillDismiss($event)">
+
+  <ng-template>
+    <ion-header>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="#ff8000" fill-opacity="1" d="M0,64L40,64C80,64,160,64,240,90.7C320,117,400,171,480,202.7C560,235,640,245,720,229.3C800,213,880,171,960,165.3C1040,160,1120,192,1200,181.3C1280,171,1360,117,1400,90.7L1440,64L1440,320L1400,320C1360,320,1280,320,1200,320C1120,320,1040,320,960,320C880,320,800,320,720,320C640,320,560,320,480,320C400,320,320,320,240,320C160,320,80,320,40,320L0,320Z"></path></svg>
+    </ion-header>
+    <ion-content class="ion-padding">
+     
+      <form [formGroup]="candidatForm">
+        <div *ngIf="currentModalIndex === 0" formGroupName="properties">
+          
+          <div formGroupName="aps">
+            <ion-list lines="full">
+              <ion-item-divider color="oran" class="color-band">
+                <ion-label class="section-title">Information du Site</ion-label>
+              </ion-item-divider>
+              <ion-item lines="none">
+                <ion-button expand="full" (click)="getCurrentPosition()" class="position-button">
+                  charger position
+                </ion-button>
+              </ion-item>
+              <ion-item class="horizontal-item">
+                <ion-label class="flex items-center">Latitude<span class="text-red-500 ml-1">*</span>
+                </ion-label>
+                <ion-input formControlName="latitude" type="text" placeholder="latitude" ></ion-input>
+              </ion-item>
+              <ion-item class="horizontal-item">
+                <ion-label class="flex items-center">Longitude<span class="text-red-500 ml-1">*</span></ion-label>
+                <ion-input formControlName="longitude" type="text" placeholder="longitude" ></ion-input>
+              </ion-item>
+              <ion-item class="horizontal-item">
+                <ion-label class="flex items-center">Hba</ion-label>
+                <ion-input formControlName="hba" type="number" placeholder="hba"></ion-input>
+              </ion-item>
+              <ion-item class="horizontal-item">
+                <ion-label class="flex items-center"> Distance Aps/site</ion-label>
+                <strong>{{ distanceInMeters }}</strong> m              </ion-item>
+              <!-- <ion-label class="flex items-center">  Distance Aps/site: <strong>{{ distanceInMeters }}</strong> m</ion-label> -->
+              <ion-item class="horizontal-item">
+                <ion-label class="flex items-center">Type<span class="text-red-500 ml-1">*</span></ion-label>
+                <ion-select formControlName="type" placeholder="Select Type" (ionChange)="onTypeChange($event)">
+                  <ion-select-option *ngFor="let site of typeSite" [value]="site">{{ site }}</ion-select-option>
+                </ion-select>
+              </ion-item>
+          
+              <ion-item *ngIf="isRooftopSelected" class="horizontal-item">
+                <ion-label class="flex items-center">Étage<span class="text-red-500 ml-1">*</span></ion-label>
+                <ion-select formControlName="etage" placeholder="Sélectionnez l'étage">
+                  <ion-select-option *ngFor="let etage of etages" [value]="etage">{{ etage }}</ion-select-option>
+                </ion-select>
+              </ion-item>
+              
+            </ion-list>
+          </div>
+          
+        </div>
+
+        <div *ngIf="currentModalIndex === 1">
+          <div  formGroupName="properties">
+          <div formGroupName="aps">
+            <ion-list lines="full">
+              <ion-item-divider color="ora" class="color-band">
+                <ion-label class="section-title">Information du Bailleur</ion-label>
+              </ion-item-divider>
+              <div formGroupName="bailleur">
+                <ion-item class="horizontal-item">
+                  <ion-label class="flex items-center">Type<span class="text-red-500 ml-1">*</span></ion-label>
+                  <ion-select formControlName="type" (ionChange)="getNego($event)" placeholder="Select Type">
+                    <ion-select-option *ngFor="let bailleur of typeBailleur" [value]="bailleur">{{ bailleur }}</ion-select-option>
+                  </ion-select>
+                </ion-item>
+                <div *ngIf="showNego">
+                <ion-item class="horizontal-item">
+                  <ion-label class="flex items-center">Prénom<span class="text-red-500 ml-1">*</span></ion-label>
+                  <ion-input formControlName="prenomPrive" type="text" placeholder="prenom"></ion-input>
+                </ion-item>
+                <ion-item class="horizontal-item">
+                  <ion-label class="flex items-center">Nom<span class="text-red-500 ml-1">*</span></ion-label>
+                  <ion-input formControlName="nomPrive" type="text" placeholder="nom"></ion-input>
+                </ion-item>
+                <ion-item class="horizontal-item">
+                  <ion-label>Numéro</ion-label>
+                  <ion-input formControlName="numero" type="text" placeholder="numero"></ion-input>
+                </ion-item>
+                <ion-item class="horizontal-item">
+                  <ion-label class="flex items-center">Adresse<span class="text-red-500 ml-1">*</span></ion-label>
+                  <ion-input formControlName="adressePrive" type="text" placeholder="adresse"></ion-input>
+                </ion-item>
+                <ion-item class="horizontal-item">
+                  <ion-label>Email</ion-label>
+                  <ion-input formControlName="emailPrive" type="email" placeholder="email"></ion-input>
+                </ion-item>
+              </div>
+              <div *ngIf="showMairi">
+                <ion-item class="horizontal-item">
+                  <ion-label class="flex items-center">PrénomMaire<span class="text-red-500 ml-1">*</span></ion-label>
+                  <ion-input formControlName="prenomMaire" type="text" placeholder="prenom"></ion-input>
+                </ion-item>
+                <ion-item class="horizontal-item">
+                  <ion-label class="flex items-center">NomMaire<span class="text-red-500 ml-1">*</span></ion-label>
+                  <ion-input formControlName="nomMaire" type="text" placeholder="nom"></ion-input>
+                </ion-item>
+                <ion-item class="horizontal-item">
+                  <ion-label>NuméroMaire</ion-label>
+                  <ion-input formControlName="numeroMaire" type="text" placeholder="numero"></ion-input>
+                </ion-item>
+                <ion-item class="horizontal-item">
+                  <ion-label class="flex items-center">AdresseMairie<span class="text-red-500 ml-1">*</span></ion-label>
+                  <ion-input formControlName="adresseMaire" type="text" placeholder="adresse"></ion-input>
+                </ion-item>
+                <ion-item class="horizontal-item">
+                  <ion-label class="flex items-center">PrénomChefVillage<span class="text-red-500 ml-1">*</span></ion-label>
+                  <ion-input formControlName="prenomChefVillage" type="text" placeholder="prenom"></ion-input>
+                </ion-item>
+                <ion-item class="horizontal-item">
+                  <ion-label class="flex items-center">NomChefVillage<span class="text-red-500 ml-1">*</span></ion-label>
+                  <ion-input formControlName="nomChefVillage" type="text" placeholder="nom"></ion-input>
+                </ion-item>
+                <ion-item class="horizontal-item">
+                  <ion-label>NuméroChefVillage</ion-label>
+                  <ion-input formControlName="numeroChefVillage" type="text" placeholder="numero"></ion-input>
+                </ion-item>
+                <ion-item class="horizontal-item">
+                  <ion-label class="flex items-center">Occupant<span class="text-red-500 ml-1">*</span></ion-label>
+                  <ion-input formControlName="occupant" type="text" placeholder="prenom nom"></ion-input>
+                </ion-item>
+                
+                <ion-item class="horizontal-item">
+                  <ion-label>NumeroOccupant</ion-label>
+                  <ion-input formControlName="numeroOccupant" type="text" placeholder="numero"></ion-input>
+                </ion-item>
+              </div>
+              <div *ngIf="showColoc">
+                <ion-item class="horizontal-item">
+                  <ion-label class="flex items-center">nomColoc<span class="text-red-500 ml-1">*</span></ion-label>
+                  <ion-input formControlName="nomColoc" type="text" placeholder="nom"></ion-input>
+                </ion-item>
+               
+                <ion-item class="horizontal-item">
+                  <ion-label>NuméroColoc</ion-label>
+                  <ion-input formControlName="numeroColoc" type="text" placeholder="numero"></ion-input>
+                </ion-item>
+                <ion-item class="horizontal-item">
+                  <ion-label class="flex items-center">AdresseColoc<span class="text-red-500 ml-1">*</span></ion-label>
+                  <ion-input formControlName="adresseColoc" type="text" placeholder="adresse"></ion-input>
+                </ion-item>
+                <ion-item class="horizontal-item">
+                  <ion-label>EmailColoc</ion-label>
+                  <ion-input formControlName="emailColoc" type="email" placeholder="email"></ion-input>
+                </ion-item>
+              </div>
+              </div>
+            </ion-list>
+          </div>
+        </div>
+        <ion-item class="horizontal-item">
+          <ion-label class="flex items-center">Vue<span class="text-red-500 ml-1">*</span></ion-label>
+          <ion-select  placeholder="Sélectionnez le type de vue" (ionChange)="onCaptureTypeChange($event)">
+            <ion-select-option value="page-de-garde">Page de Garde</ion-select-option>
+            <ion-select-option value="azimuts">Azimuts</ion-select-option>
+            <ion-select-option value="emplacement">Emplacement</ion-select-option>
+            <ion-select-option value="vueRouteAcces">Route d’Accès</ion-select-option>
+          </ion-select>
+        </ion-item>
+        
+        
+        <div class="file-upload-container">
+          <!-- <ion-icon name="attach-outline" (click)="triggerFileInput()" class="file-upload-icon"></ion-icon> -->
+          <ion-icon name="camera-outline" (click)="addPhotoToGallery()" class="file-upload-icon"></ion-icon>
+          <!-- <input
+            id="file-upload"
+            type="file"
+            accept="image/*"
+            (change)="onFileSelectedTest($any($event.target).files, candidatForm)"
+            multiple
+            hidden
+            #fileInput
+          /> -->
+        </div>
+    
+        <!-- <ion-grid>
+          <ion-row>
+            <ion-col size="3" *ngFor="let photo of photoService.photos; index as position">
+              <ion-img [src]="photo.webviewPath" class="uploaded-photo"></ion-img>
+            </ion-col>
+          </ion-row>
+        </ion-grid> -->
+    
+        <div class="uploaded-files mt-4">
+          <div *ngFor="let file of ListFileInfo; let i = index" class="flex justify-between items-center mb-2">
+            <img *ngIf="file.type.startsWith('image/')" [src]="'data:image/jpeg;base64,' + file.data" class="uploaded-image"/>
+            <p>{{ file.name }}</p>
+            <ion-button color="danger" size="small" (click)="removeFile(i)">
+              <ion-icon name="close-outline"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+        
+    
+        <ion-note *ngIf="fileError" color="danger">
+          Au moins un fichier est requis.
+        </ion-note>
+    
+        <ion-item>
+          <ion-label position="stacked">Commentaire</ion-label>
+          <ion-textarea formControlName="commentaire" placeholder="commentaire"></ion-textarea>
+        </ion-item>
+        <ion-note *ngIf="candidatForm.get('commentaire')?.invalid && candidatForm.get('commentaire')?.touched" color="danger">
+          Le message est requis.
+        </ion-note>
+       </div>
+
+        <div *ngIf="currentModalIndex === 2 && showNego" formGroupName="properties">
+          <div formGroupName="aps">
+           <div formGroupName="bailleur">
+            <ion-list lines="full">
+              <ion-item-divider color="ora" class="color-band">
+                <ion-label class="section-title">Information de la Négociation</ion-label>
+              </ion-item-divider>
+              <ion-item class="horizontal-item">
+                <ion-label class="flex items-center">Propriété<span class="text-red-500 ml-1">*</span></ion-label>
+                <ion-select formControlName="titre_propriete" placeholder="Select type">
+                  <ion-select-option *ngFor="let propriete of typePropriete" [value]="propriete">{{ propriete }}</ion-select-option>
+                </ion-select>
+              </ion-item>
+              <ion-item class="horizontal-item">
+                <ion-label class="flex items-center">Contrat<span class="text-red-500 ml-1">*</span></ion-label>
+                <ion-select formControlName="type_contrat" placeholder="Select Contract">
+                  <ion-select-option *ngFor="let contrat of typeContrat" [value]="contrat">{{ contrat }}</ion-select-option>
+                </ion-select>
+              </ion-item>
+              <ion-item class="horizontal-item">
+                <ion-label class="flex items-center">Durée</ion-label>
+                <ion-input formControlName="duree_contrat" type="number" placeholder="duree"></ion-input>
+              </ion-item>
+              <ion-item class="horizontal-item">
+                <ion-label class="flex items-center">Surface</ion-label>
+                <ion-input formControlName="surface" type="number" placeholder="surface"></ion-input>
+              </ion-item>
+              <ion-item class="horizontal-item">
+                <ion-label class="flex items-center">Prix</ion-label>
+                <ion-input formControlName="prix" type="number" placeholder="prix"></ion-input>
+              </ion-item>
+            </ion-list>
+          </div>
+          </div>
+        </div>
+
+        <div *ngIf="currentModalIndex === 3">
+          <ion-list lines="full">
+            <ion-item-divider color="ora" class="color-band">
+              <ion-label class="section-title"></ion-label>
+            </ion-item-divider>
+            <ion-item class="horizontal-item">
+              <ion-label>Latitude</ion-label>
+              <ion-note>{{ candidatForm.get('properties.aps.latitude')?.value }}</ion-note>
+            </ion-item>
+            <ion-item class="horizontal-item">
+              <ion-label>Longitude</ion-label>
+              <ion-note>{{ candidatForm.get('properties.aps.longitude')?.value }}</ion-note>
+            </ion-item>
+            <ion-item class="horizontal-item">
+              <ion-label>Hba</ion-label>
+              <ion-note>{{ candidatForm.get('properties.aps.hba')?.value }}</ion-note>
+            </ion-item>
+            <ion-item class="horizontal-item">
+              <ion-label>Distance</ion-label>
+              <ion-note>{{ candidatForm.get('properties.aps.distance')?.value }}</ion-note>
+            </ion-item>
+            <ion-item class="horizontal-item">
+              <ion-label>Type</ion-label>
+              <ion-note>{{ candidatForm.get('properties.aps.type')?.value }}</ion-note>
+            </ion-item>
+            <ion-item class="horizontal-item">
+              <ion-label>Bailleur</ion-label>
+              <ion-note>{{ candidatForm.get('properties.aps.bailleur.prenom')?.value }} {{ candidatForm.get('properties.aps.bailleur.nom')?.value }}</ion-note>
+              <ion-note>{{ candidatForm.get('properties.aps.bailleur.prenomMaire')?.value }} {{ candidatForm.get('properties.aps.bailleur.nomMaire')?.value }}</ion-note>
+
+            </ion-item>
+            <ion-item class="horizontal-item">
+              <ion-label>Adresse</ion-label>
+              <ion-note>{{ candidatForm.get('properties.aps.bailleur.adresse')?.value }}</ion-note>
+            </ion-item>
+            <ion-item class="horizontal-item">
+              <ion-label>Type Contrat</ion-label>
+              <ion-note>{{ candidatForm.get('properties.aps.bailleur.type_contrat')?.value }}</ion-note>
+            </ion-item>
+            <ion-item class="horizontal-item">
+              <ion-label>Prix</ion-label>
+              <ion-note>{{ candidatForm.get('properties.aps.bailleur.prix')?.value }}</ion-note>
+            </ion-item>
+            <ion-item class="horizontal-item">
+              <ion-label>Surface</ion-label>
+              <ion-note>{{ candidatForm.get('properties.aps.bailleur.surface')?.value }}</ion-note>
+            </ion-item>
+            <ion-item class="horizontal-item">
+              <ion-label>commentaire</ion-label>
+              <ion-note>{{ candidatForm.get('commentaire')?.value }}</ion-note>
+            </ion-item>
+          </ion-list>
+        </div>
+      </form>
+    </ion-content>
+  
+      <!-- <ion-toolbar>
+        <div class="ion-padding-horizontal ion-padding-vertical">
+          <ion-button expand="full" strong (click)="previousModal()">Previous</ion-button>
+          <ion-button expand="full" strong (click)="nextModal()" color="oran" [disabled]="!isFormValid()">{{ currentModalIndex === 3 ? 'Confirm' : 'Next' }}</ion-button>
+        </div>
+      </ion-toolbar> -->
+     
+     
+      <div class="button-container">
+        <ion-button expand="full" strong (click)="previousModal()" color="medium">
+          <ion-icon name="arrow-back-outline">retour</ion-icon>
+        </ion-button>
+        <ion-button expand="full" strong (click)="nextModal()" color="oran" class="submit" [disabled]="!isFormValid()">
+          <ion-icon *ngIf="currentModalIndex !== 3" name="arrow-forward-outline"></ion-icon>
+          <ion-icon *ngIf="currentModalIndex === 3" name="checkmark-outline"></ion-icon>
+        </ion-button>
+      </div>
+     
+   
+  </ng-template>
+</ion-modal>
+
+
+
+
+
+
+

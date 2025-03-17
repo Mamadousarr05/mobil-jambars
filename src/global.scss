@@ -1,0 +1,45 @@
+/* App Global CSS */
+
+/* Tailwind CSS */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Ionic Core CSS */
+@import "assets/css/core.css";
+@import "assets/css/normalize.css";
+@import "assets/css/structure.css";
+@import "assets/css/typography.css";
+@import "assets/css/display.css";
+
+/* Optional CSS utils */
+@import "assets/css/padding.css";
+@import "assets/css/float-elements.css";
+@import "assets/css/text-alignment.css";
+@import "assets/css/text-transformation.css";
+@import "assets/css/flex-utils.css";
+
+/* Custom Variables */
+:root {
+  --ion-background-color: #ffffff;
+  --ion-text-color: #000000;
+  --ion-toolbar-background: #ef6c00;
+  --ion-toolbar-text-color: #ffffff;
+}
+
+.light-theme {
+  --ion-background-color: #ffffff;
+  --ion-text-color: #000000;
+  --ion-toolbar-background: #0D9CA4;
+  --ion-toolbar-text-color: #ffffff;
+}
+
+body {
+  background-color: var(--ion-background-color);
+  color: var(--ion-text-color);
+}
+
+ion-toolbar {
+  background-color: var(--ion-toolbar-background);
+  color: var(--ion-toolbar-text-color);
+}

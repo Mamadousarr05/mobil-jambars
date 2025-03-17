@@ -1,0 +1,112 @@
+<!-- <app-loading-screen *ngIf="showLoadingScreen"></app-loading-screen> -->
+<ion-header >
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button class="white-back-button"></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Sites</ion-title>
+    <ion-buttons slot="end">
+      <!-- <ion-button (click)="toggleCamera()">
+         {{ useFrontCamera ? 'arrière' : 'avant' }}
+      </ion-button> -->
+      <!-- Bouton pour scanner le QR code -->
+      <ion-button (click)="scanQRCode()">
+        <ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-searchbar
+    (ionInput)="search($event.target.value || '')"
+    debounce="500"
+    placeholder="Search site">
+  </ion-searchbar>
+  <ion-list *ngIf="!isLoading">
+    <ion-item *ngFor="let site of searchResults" lines="none" (click)="goToSiteDetail(site)" class="clickable-item">
+      <ion-icon name="location-outline" slot="start"></ion-icon>
+      <ion-label>{{ site.nomSite }}</ion-label>
+    </ion-item>
+  </ion-list>
+  <ion-infinite-scroll (ionInfinite)="onIonInfinite($event)">
+    <ion-infinite-scroll-content></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+</ion-content>
+
+
+
+<ion-modal [isOpen]="isModalOpen" (willDismiss)="onWillDismiss($event)">
+
+  <ng-template>
+    <ion-header>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="#ff8000" fill-opacity="1" d="M0,64L40,64C80,64,160,64,240,90.7C320,117,400,171,480,202.7C560,235,640,245,720,229.3C800,213,880,171,960,165.3C1040,160,1120,192,1200,181.3C1280,171,1360,117,1400,90.7L1440,64L1440,320L1400,320C1360,320,1280,320,1200,320C1120,320,1040,320,960,320C880,320,800,320,720,320C640,320,560,320,480,320C400,320,320,320,240,320C160,320,80,320,40,320L0,320Z"></path></svg>
+    </ion-header>
+    <ion-content class="ion-padding">
+      <ion-item lines="none">
+     
+      </ion-item>
+      <form [formGroup]="siteForm" >
+        <div  >
+          <div >
+            <ion-list lines="full">
+              <ion-item-divider color="oran" class="color-band">
+                <ion-label class="section-title">Information du Site</ion-label>
+              </ion-item-divider>
+              <ion-item class="horizontal-item">
+                <ion-label>Latitude</ion-label>
+                <ion-input formControlName="latitude" type="text" placeholder="latitude"></ion-input>
+              </ion-item>
+              <ion-item class="horizontal-item">
+                <ion-label>Longitude</ion-label>
+                <ion-input formControlName="longitude" type="text" placeholder="longitude"></ion-input>
+              </ion-item>
+              <ion-item class="horizontal-item">
+                <ion-label>Altitude</ion-label>
+                <ion-input formControlName="altitude" type="number" placeholder="altitude"></ion-input>
+              </ion-item>
+             
+              <ion-item class="horizontal-item">
+                <ion-label>Localite</ion-label>
+                <ion-select formControlName="localite" placeholder="Select Type">
+                  <ion-select-option *ngFor="let localite of localites" [value]="localite">{{ localite.nom }}</ion-select-option>
+                </ion-select>
+              </ion-item>
+               
+              <ion-item class="horizontal-item">
+                <ion-label>Zone</ion-label>
+                <ion-select formControlName="zone" placeholder="Select Type">
+                  <ion-select-option *ngFor="let zone of zones" [value]="zone">{{ zone.nom }}</ion-select-option>
+                </ion-select>
+              </ion-item>
+          
+             
+            </ion-list>
+          </div>
+          
+        </div>
+ 
+      </form>
+    </ion-content>
+  
+      <!-- <ion-toolbar>
+        <div class="ion-padding-horizontal ion-padding-vertical">
+          <ion-button expand="full" strong (click)="previousModal()">Previous</ion-button>
+          <ion-button expand="full" strong (click)="nextModal()" color="oran" [disabled]="!isFormValid()">{{ currentModalIndex === 3 ? 'Confirm' : 'Next' }}</ion-button>
+        </div>
+      </ion-toolbar> -->
+     
+     
+      <div class="button-container">
+        <ion-button expand="full" strong  (click)="dismissModal()" color="medium">
+          <ion-icon name="arrow-back-outline">retour</ion-icon>
+        </ion-button>
+        <ion-button expand="full" strong  color="oran" class="submit" >
+          <!-- <ion-icon  name="arrow-forward-outline"></ion-icon> -->
+          <ion-icon name="checkmark-outline"></ion-icon>
+        </ion-button>
+      </div>
+     
+   
+  </ng-template>
+</ion-modal>
