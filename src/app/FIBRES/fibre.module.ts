@@ -8,9 +8,11 @@ import { IonicModule } from '@ionic/angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { fibreRoutes } from './fibre-router.module';
 import { FibreComponent } from './fibre/fibre.component'; 
+import { HomeComponent } from './home/home.component';
+import { CardInfosComponent } from './card-infos/card-infos.component';
 
 @NgModule({
-  declarations: [ FibreComponent,],
+  declarations: [ FibreComponent,HomeComponent,CardInfosComponent],
   imports: [
     CommonModule,
 FormsModule,

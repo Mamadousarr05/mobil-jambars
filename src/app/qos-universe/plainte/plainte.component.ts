@@ -107,9 +107,6 @@ export class PlainteComponent implements OnInit {
 
             // Vérification et extraction du message
             let botResponse = response?.answer?.message;  // Extraire uniquement le message
-
-            
-
             botResponse = botResponse
                 .replace(/\*/g, '') // Supprimer les caractères spéciaux
                 .replace(/\/n/g, '<br>'); // Remplacer les sauts de ligne

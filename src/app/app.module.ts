@@ -51,7 +51,8 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     DetailTacheComponent,
     CandidatsComponent,
     DetailsCandidatsComponent,
-    TachesComponent
+    TachesComponent,
+    
 
   ],
   imports: [

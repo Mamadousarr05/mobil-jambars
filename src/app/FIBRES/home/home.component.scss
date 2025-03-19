@@ -1,0 +1,14 @@
+.flex {
+    &.overflow-x-auto {
+      // Cacher la barre de défilement pour Chrome, Safari et Opera
+      &::-webkit-scrollbar {
+        display: none;
+      }
+      
+      // Cacher la barre de défilement pour Firefox
+      scrollbar-width: none;
+      
+      // Cacher la barre de défilement pour IE et Edge
+      -ms-overflow-style: none;
+    }
+  }
