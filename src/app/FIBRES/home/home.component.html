@@ -13,26 +13,304 @@
   <div class="flex justify-center items-center p-6 w-full h-auto">
     <div class="min-w-full flex shadow-md rounded-md bg-orange-400 h-auto p-4 text-white">
       <div class="flex flex-col pl-4 pb-2 basis-1/2 space-y-4">
-        <div class="text-2xl font-sans font-bold">FIBRE</div>
+        <app-sparkline></app-sparkline>
+        <div class="text-2xl font-sans font-bold">FIBRE FTTH</div>
         <div class="text-base font-sans font-semibold">Scope global</div>
       </div>
-      <div class="flex basis-1/2 justify-center items-center">
+      <div class="flex basis-1/2 flex-col justify-center items-center">
+        <i class="fas fa-wifi text-3xl mb-2"></i>
+        <br> <!-- Icône WiFi au-dessus -->
         <span class="text-4xl font-sans font-bold">935</span>
       </div>
     </div>
   </div>
 
+  <div class="forecast-header" style="margin-left: 25px;">📈 Détail Information sur la fibre FTTH</div>
+
+  <br>
   <div class="flex overflow-x-auto scrollbar-hide no-scrollbar flex-nowrap justify-start items-center pl-6 h-auto space-x-2 snap-x">
-    <div *ngFor="let kpi of kpis" class="snap-start scroll-ml-2 w-40 flex-shrink-0">
-      <div class="flex shadow-md rounded-md {{kpi.color}} h-auto p-2 text-white w-40 snap-start scroll-ml-6">
-        <div class="flex flex-col space-y-2 pl-4">
-          <div class="text-base font-sans font-bold">{{kpi.value}}</div>
-          <div class="text-xs font-sans font-semibold">{{kpi.title}}</div>
+    <div *ngFor="let kpi of kpis" class="snap-start scroll-ml-2 flex-shrink-0 min-w-max">
+      <div class="flex shadow-md rounded-md {{kpi.color}} h-auto p-2 text-white snap-start scroll-ml-6">
+        <div class="flex flex-col space-y-2 pl-4 min-w-max">
+          <app-sparkline></app-sparkline>
+          <div class="text-base font-sans font-bold whitespace-nowrap min-w-max">
+            {{ kpi.scope }}
+          </div>
+          <div class="text-base font-sans font-bold" style="font-size: 25px;">
+            {{ kpi.value }}
+          </div>
+          <div class="text-xs font-sans font-semibold whitespace-nowrap min-w-max">
+            {{ kpi.title }}
+          </div>
         </div>
       </div>
     </div>
-    
   </div>
+  
+  
+  
+
+  <div class="container mt-4 p-4">
+    <div class="forecast-header" style="margin-left: 10px;">📈 Courbe Evolutive Perfomance Fibre</div>
+   <br>
+    <div class="col-6">
+      <div class="card justify-center items-center">
+        
+          <div class="body" >
+            <app-range></app-range>                      
+          </div>
+      </div>
+    </div> 
+  </div>
+
+  <div class="row clearfix">
+    <div class="container mt-4 p-4">
+        <div class="forecast-header" style="margin-left: 5px;">✅ Tableau de donnée Fibre</div>
+        <br>
+
+        <div class="nav-tabs-container">
+            <div class="button-group">
+                <button class="nav-link" [class.active]="activeTab === 'plaqueadeployee'" (click)="setActiveTab('plaqueadeployee')">
+                    Tableau Planning Plaques à déployer
+                </button>
+                <button class="nav-link" [class.active]="activeTab === 'plaqueNondeployee'" (click)="setActiveTab('plaqueNondeployee')">
+                    Tableau Planning Plaques Non déployées
+                </button>
+                <button class="nav-link" [class.active]="activeTab === 'globalPlaquesOuvertes'" (click)="setActiveTab('globalPlaquesOuvertes')">
+                    Tableau Global Plaques Ouvertes
+                </button>
+                <button class="nav-link" [class.active]="activeTab === 'globalPlaquesFIOO'" (click)="setActiveTab('globalPlaquesFIOO')">
+                    Tableau Global Plaques FIOO
+                </button>
+            </div>
+        </div>
+
+        <div class="tab-content">
+            <!-- Tableau Planning Plaques à Déployer -->
+            <div *ngIf="activeTab === 'plaqueadeployee'">
+                <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                    📌 Planning Plaques à déployer ce mois ou en retard
+                </div>
+                <br>
+                <table class="table table-fixed w-full text-xs sm:text-sm md:text-base">
+                    <thead class="sticky top-0 bg-gray-200">
+                        <tr>
+                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Programme</th>
+                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Fournisseur</th>
+                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Zone</th>
+                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Plaque</th>
+                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Date</th>
+                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Etat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
+                            <td class="px-4 py-2 text-gray-800">Gpon Programme-2025</td>
+                            <td class="px-4 py-2 text-gray-800">Camusat</td>
+                            <td class="px-4 py-2 text-gray-800">Kaolack</td>
+                            <td class="px-4 py-2 text-gray-800">KLK_A08</td>
+                            <td class="px-4 py-2 text-gray-800">21-février-2024</td>
+                            <td class="px-4 py-2 text-gray-800">En Design</td>
+                        </tr>
+                        <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
+                          <td class="px-4 py-2 text-gray-800">Gpon Programme-2025</td>
+                          <td class="px-4 py-2 text-gray-800">Mutelec</td>
+                          <td class="px-4 py-2 text-gray-800">Dakar</td>
+                          <td class="px-4 py-2 text-gray-800">DK_A08</td>
+                          <td class="px-4 py-2 text-gray-800">21-février-2024</td>
+                          <td class="px-4 py-2 text-gray-800">En Travaux</td>
+                       </tr>
+                       <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
+                          <td class="px-4 py-2 text-gray-800">Gpon Programme-2025</td>
+                          <td class="px-4 py-2 text-gray-800">Sagemcom</td>
+                          <td class="px-4 py-2 text-gray-800">Kedougou</td>
+                          <td class="px-4 py-2 text-gray-800">KDG_A08</td>
+                          <td class="px-4 py-2 text-gray-800">21-février-2024</td>
+                          <td class="px-4 py-2 text-gray-800">En Design</td>
+                      </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tableau Planning Plaques Non Déployées -->
+            <div *ngIf="activeTab === 'plaqueNondeployee'">
+                <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                    📌 Planning Plaques Non Déployées
+                </div>
+                <br>
+                <table class="table table-fixed w-full text-xs sm:text-sm md:text-base">
+                    <thead class="sticky top-0 bg-gray-200">
+                        <tr>
+                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Zone</th>
+                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Plaque</th>
+                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Date</th>
+                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Etat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
+                            <td class="px-4 py-2 text-gray-800">Dakar</td>
+                            <td class="px-4 py-2 text-gray-800">DKR_B07</td>
+                            <td class="px-4 py-2 text-gray-800">10-mars-2024</td>
+                            <td class="px-4 py-2 text-gray-800">En Travaux</td>
+                        </tr>
+                        <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
+                          <td class="px-4 py-2 text-gray-800">Louga</td>
+                          <td class="px-4 py-2 text-gray-800">LG_B07</td>
+                          <td class="px-4 py-2 text-gray-800">10-mars-2024</td>
+                          <td class="px-4 py-2 text-gray-800">En Design</td>
+                      </tr>
+                      <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
+                        <td class="px-4 py-2 text-gray-800">Diourbel</td>
+                        <td class="px-4 py-2 text-gray-800">DB_B07</td>
+                        <td class="px-4 py-2 text-gray-800">10-mars-2024</td>
+                        <td class="px-4 py-2 text-gray-800">En Design</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tableau Global Plaques Ouvertes -->
+            <div *ngIf="activeTab === 'globalPlaquesOuvertes'">
+                <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                    📌 Global Plaques Ouvertes avec les taux d'occupation
+                </div>
+                <br>
+                <table class="table table-fixed w-full text-xs sm:text-sm md:text-base">
+                  <thead class="sticky top-0 bg-gray-200">
+                      <tr>
+                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Zone</th>
+                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Plaque</th>
+                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">EQLS R</th>
+                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">EQLS RC</th>
+                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Taux</th>
+                      </tr>
+                  </thead>
+                  <tbody>
+                      <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
+                          <td class="px-4 py-2 text-gray-800">Dakar</td>
+                          <td class="px-4 py-2 text-gray-800">DKR_B07</td>
+                          <td class="px-4 py-2 text-gray-800">288</td>
+                          <td class="px-4 py-2 text-gray-800">345</td>
+                          <td class="px-4 py-2 text-gray-800">80%</td>
+                      </tr>
+                      <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
+                        <td class="px-4 py-2 text-gray-800">Louga</td>
+                        <td class="px-4 py-2 text-gray-800">LG_B07</td>
+                        <td class="px-4 py-2 text-gray-800">288</td>
+                        <td class="px-4 py-2 text-gray-800">234</td>
+                        <td class="px-4 py-2 text-gray-800">80%</td>
+
+                    </tr>
+                    <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
+                      <td class="px-4 py-2 text-gray-800">Diourbel</td>
+                      <td class="px-4 py-2 text-gray-800">DB_B07</td>
+                      <td class="px-4 py-2 text-gray-800">288</td>
+                      <td class="px-4 py-2 text-gray-800">834</td>
+                      <td class="px-4 py-2 text-gray-800">80%</td>
+                  </tr>
+                  </tbody>
+              </table>
+            </div>
+
+            <!-- Tableau Global Plaques FIOO -->
+            <div *ngIf="activeTab === 'globalPlaquesFIOO'">
+                <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                    📌 Global Plaques FIOO et le Nombre de Client Rattachés
+                </div>
+                <br>
+                <table class="table table-fixed w-full text-xs sm:text-sm md:text-base">
+                  <thead class="sticky top-0 bg-gray-200">
+                      <tr>
+                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Plaque</th>
+                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Nbre Client</th>
+                      </tr>
+                  </thead>
+                  <tbody>
+                      <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
+                          <td class="px-4 py-2 text-gray-800">DKR_B07</td>
+                          <td class="px-4 py-2 text-gray-800">288</td>
+                      </tr>
+                      <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
+                        <td class="px-4 py-2 text-gray-800">LG_B07</td>
+                        <td class="px-4 py-2 text-gray-800">288</td>
+
+                    </tr>
+                    <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
+                      <td class="px-4 py-2 text-gray-800">DB_B07</td>
+                      <td class="px-4 py-2 text-gray-800">288</td>
+                  </tr>
+                  </tbody>
+              </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+  <div class="flex justify-center items-center min-h-screen bg-white-100 p-2">
+    <div class="container  p-4 rounded-md shadow-md w-full">
+      <div class="forecast-header" style="margin-left: 20px;">Diagramme Circulaire du nombre de plaque en fonction des régions</div>
+      <br>
+      <br>
+      <h2 class="text-xl font-semibold text-gray-800 text-center mb-4">
+        📊 Nombre de plaques par région</h2>
+  
+      <div class="card ">
+        <div class="header text-center">
+        </div>
+        <div class="body flex justify-center mt-4">
+          <app-pie></app-pie>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+ 
+  <div class="container bg-white p-6 rounded-lg shadow-lg w-full ">
+
+        <div class="card">
+            <div class="header">
+                <h2 style="margin-left: 40px;"><strong>📊 EQLS</strong> Par région</h2>
+                
+            </div>
+            <div class="body">
+              <app-basic></app-basic>
+            </div>
+
+        </div>
+      
+                         
+  </div>
+
+  <div class="container bg-white p-6 rounded-lg shadow-lg w-full ">
+
+    <div class="card">
+        <div class="header">
+            <h2 style="margin-left: 10px;"><strong>Carte géographique regroupant l'ensemble des plaques FTTH</strong></h2>
+            <br>
+            
+            
+        </div>
+        <div class="body">
+          <app-mapbox></app-mapbox>
+        </div>
+
+    </div>
+  
+      <br>
+      <br>
+      <br>
+      <br>
+                     
+</div>
+
+
+  <app-footer></app-footer>
+
+
   
 
 </ion-content>
