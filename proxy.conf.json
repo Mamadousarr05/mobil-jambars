@@ -1,26 +1,26 @@
 {
   "/ping": {
-   "target": "https://gateway.jambars.orange-sonatel.com",
+   "target": "https://gateway.jambars-rec.orange-sonatel.com",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"
   },
 
   "/nurb": {
-      "target": "https://gateway.jambars.orange-sonatel.com",
+      "target": "https://gateway.jambars-rec.orange-sonatel.com",
       "secure": false,
       "changeOrigin": true,
       "logLevel": "debug"
     }
   ,
   "/predict": {
-    "target": "https://gateway.jambars.orange-sonatel.com",
+    "target": "https://gateway.jambars-rec.orange-sonatel.com",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"
   },
   "/xai": {
-    "target": "https://gateway.jambars.orange-sonatel.com",
+    "target": "https://gateway.jambars-rec.orange-sonatel.com",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"

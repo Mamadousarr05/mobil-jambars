@@ -24,8 +24,7 @@ FROM nginx:alpine
 COPY --from=build /app/www /usr/share/nginx/html
 
 # Ajouter un fichier de configuration Nginx en fonction de l'environnement
-ARG ENV=prod
-COPY nginx.$ENV.conf /etc/nginx/conf.d/default.conf
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Exposer le port 80 pour l'application
 EXPOSE 80
