@@ -18,6 +18,12 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
     (mapboxgl as any).accessToken = 'pk.eyJ1IjoibWNpc3MiLCJhIjoiY2w5ZnR4ZjVvMGp6dTNucnFwaW51dW1veSJ9.QKLe5EHtREISWKRHYd6zIw';
   }
 
+  activeTab = 'touteslesplaques';
+
+  setActiveTab(tabId: string) {
+    this.activeTab = tabId;
+  }
+
   ngAfterViewInit(): void {
     this.map = new mapboxgl.Map({
       container: 'map',

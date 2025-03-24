@@ -15,6 +15,7 @@ import { MapboxComponent } from './mapbox/mapbox.component';
 import { SparklineComponent } from './sparkline/sparkline.component';
 import { ChatbotComponent } from './chatbot/chatbot.component';
 import { FooterComponent } from './footer/footer.component';
+import { FibredatatableComponent } from './fibredatatable/fibredatatable.component';
 
 @NgModule({
 
@@ -31,7 +32,8 @@ import { FooterComponent } from './footer/footer.component';
     MapboxComponent,
     SparklineComponent,
     ChatbotComponent,
-    FooterComponent
+    FooterComponent,
+    FibredatatableComponent
   ],
     
 
