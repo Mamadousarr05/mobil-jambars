@@ -10,6 +10,7 @@ import { QuestionService } from 'src/app/NUR/nurServices/chatbot-service';
   styleUrls: ['./plainte.component.scss'],
 })
 export class PlainteComponent implements OnInit {
+  @ViewChild('scrollAnchor') scrollAnchor!: ElementRef;
 
     chatbotOptions: string[] = [];
     userInput: string = '';
@@ -43,7 +44,7 @@ export class PlainteComponent implements OnInit {
   }
 
   getPlaintes() {
-    this.plainteService.getUserPlaintes(this.userId).subscribe(
+    this.plainteService.getUserPlaintes(this.currentUser.email).subscribe(
       (res: any) => {
         this.plaintes = res;
         console.log('plaintes', this.plaintes);
@@ -70,7 +71,52 @@ export class PlainteComponent implements OnInit {
     }
   }
 
-  
+  animateResponseDisplay(response: string): void {
+    let index = 0;
+    let displayText = '';
+    this.isTyping = true;
+    const interval = 50; // Vitesse d'affichage des caractères
+
+    if (this.displayInterval) {
+      clearInterval(this.displayInterval);
+    }
+
+    this.displayInterval = setInterval(() => {
+      displayText += response.charAt(index);
+      this.chatHistory[this.chatHistory.length - 1].response = displayText;
+      this.cdr.detectChanges(); // Met à jour l'affichage pour chaque caractère
+      index++;
+
+      // Arrêter l'animation de "typing" dès que la réponse commence à s'afficher
+      if (index === 1) {
+        this.isTyping = false;
+        this.scrollToBottom();
+      }
+
+      // Fin de l'affichage de la réponse
+      if (index === response.length) {
+        clearInterval(this.displayInterval);
+        this.scrollToBottom(); // Assure un scroll à la fin de l'affichage
+      }
+    }, interval);
+  }
+
+  // 🔥 Fonction pour scroller automatiquement vers le bas
+  private scrollToBottom(): void {
+    setTimeout(() => {
+      if (this.scrollAnchor) {
+        this.scrollAnchor.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      }
+    }, 100);
+  }
+
+  sendMessage(): void {
+    if (this.userInput.trim()) {
+      this.sendQuestion(this.userInput.trim());
+      this.userInput = '';
+      this.scrollToBottom(); // Scroll aussi après envoi du message
+    }
+  }
 
  
 
@@ -97,6 +143,7 @@ export class PlainteComponent implements OnInit {
         question: question,
         application: "plaintes",
         historique: this.historique,
+        user:this.currentUser.email,
     };
 
     console.log('📨 Envoi de la question :', chatRequest);
@@ -132,31 +179,6 @@ export class PlainteComponent implements OnInit {
   // cleanResponse(response: string): string {
   //   return response.replace(/*/g, '');
   // }
-  animateResponseDisplay(response: string): void {
-    let index = 0;
-    let displayText = '';
-    this.isTyping = true;
-    const interval = 50; // Vitesse d'affichage des caractères
-    if (this.displayInterval) {
-      clearInterval(this.displayInterval);
-    }
-    this.displayInterval = setInterval(() => {
-      displayText += response.charAt(index);
-      this.chatHistory[this.chatHistory.length - 1].response = displayText;
-      this.cdr.detectChanges(); // Rafraîchir l'affichage pour chaque caractère
-      index++;
-  
-      // Arrêter l'animation des trois points lorsque le texte commence à s'afficher
-      if (index === 1) {
-        this.isTyping = false;
-      }
-  
-      // Fin de l'affichage de la réponse
-      if (index === response.length) {
-        clearInterval(this.displayInterval);
-      }
-    }, interval);
-  }
   onScroll(): void {
     if (this.chatBody) {
       const threshold = 50;
@@ -168,12 +190,7 @@ export class PlainteComponent implements OnInit {
     }
   }
 
-  sendMessage(): void {
-    if (this.userInput.trim()) {
-      this.sendQuestion(this.userInput.trim());
-      this.userInput = '';
-    }
-  }
+ 
 }
 function Output(): (target: PlainteComponent, propertyKey: "close") => void {
   throw new Error('Function not implemented.');

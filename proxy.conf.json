@@ -5,6 +5,12 @@
     "changeOrigin": true,
     "logLevel": "debug"
   },
+  "/qosuniverse": {
+    "target": "https://gateway.jambars.orange-sonatel.com",
+     "secure": false,
+     "changeOrigin": true,
+     "logLevel": "debug"
+   },
 
   "/nurb": {
       "target": "https://gateway.jambars.orange-sonatel.com",
