@@ -19,4 +19,9 @@ export class KpiService {
     });
   }
 
+  public getNro() {
+    return this.httpClient.get(`${environment.apiFibre}/hitdocuments/nro`, {
+    });
+  }
+
 }

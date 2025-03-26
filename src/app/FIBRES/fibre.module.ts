@@ -16,6 +16,9 @@ import { SparklineComponent } from './sparkline/sparkline.component';
 import { ChatbotComponent } from './chatbot/chatbot.component';
 import { FooterComponent } from './footer/footer.component';
 import { FibredatatableComponent } from './fibredatatable/fibredatatable.component';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatSortModule } from '@angular/material/sort';
+import { MatTableModule } from '@angular/material/table';
 
 @NgModule({
 
@@ -43,6 +46,10 @@ import { FibredatatableComponent } from './fibredatatable/fibredatatable.compone
     ReactiveFormsModule,
     IonicModule,
     NgApexchartsModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatSortModule,
+    
     
     RouterModule.forChild(fibreRoutes) ,
   ],

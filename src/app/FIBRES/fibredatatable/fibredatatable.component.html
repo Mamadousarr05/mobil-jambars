@@ -1,183 +1,184 @@
 <div class="row clearfix">
-  <div class="container mt-4 p-4">
-      <div class="forecast-header" style="margin-left: 5px;">✅ Tableau de donnée Fibre</div>
-      <br>
+    <div class="container mt-4 p-4">
+        <div class="forecast-header" style="margin-left: 5px;">✅ Tableau de donnée Fibre</div>
+        <br>
 
-      <div class="nav-tabs-container">
-          <div class="button-group">
-              <button class="nav-link" [class.active]="activeTab === 'plaqueadeployee'" (click)="setActiveTab('plaqueadeployee')">
-                  Tableau Planning Plaques à déployer
-              </button>
-              <button class="nav-link" [class.active]="activeTab === 'plaqueNondeployee'" (click)="setActiveTab('plaqueNondeployee')">
-                  Tableau Planning Plaques Non déployées
-              </button>
-              <button class="nav-link" [class.active]="activeTab === 'globalPlaquesOuvertes'" (click)="setActiveTab('globalPlaquesOuvertes')">
-                  Tableau Global Plaques Ouvertes
-              </button>
-              <button class="nav-link" [class.active]="activeTab === 'globalPlaquesFIOO'" (click)="setActiveTab('globalPlaquesFIOO')">
-                  Tableau Global Plaques FIOO
-              </button>
-          </div>
-      </div>
+        <div class="nav-tabs-container">
+            <div class="button-group">
+                <button class="nav-link" [class.active]="activeTab === 'plaqueadeployee'" (click)="setActiveTab('plaqueadeployee')">
+                    Tableau Planning Plaques à déployer
+                </button>
+                <button class="nav-link" [class.active]="activeTab === 'plaqueNondeployee'" (click)="setActiveTab('plaqueNondeployee')">
+                    Tableau Planning Plaques Non déployées
+                </button>
+                <button class="nav-link" [class.active]="activeTab === 'globalPlaquesOuvertes'" (click)="setActiveTab('globalPlaquesOuvertes')">
+                    Tableau Global Plaques Ouvertes
+                </button>
+                <button class="nav-link" [class.active]="activeTab === 'globalPlaquesFIOO'" (click)="setActiveTab('globalPlaquesFIOO')">
+                    Tableau Global Plaques FIOO
+                </button>
+            </div>
+        </div>
 
-      <div class="tab-content">
-          <!-- Tableau Planning Plaques à Déployer -->
-          <div *ngIf="activeTab === 'plaqueadeployee'">
-              <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
-                  📌 Planning Plaques à déployer ce mois ou en retard
-              </div>
-              <br>
-              <table class="table table-fixed w-full text-xs sm:text-sm md:text-base">
-                  <thead class="sticky top-0 bg-gray-200">
-                      <tr>
-                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Programme</th>
-                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Fournisseur</th>
-                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Zone</th>
-                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Plaque</th>
-                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Date</th>
-                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Etat</th>
-                      </tr>
-                  </thead>
-                  <tbody>
-                      <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
-                          <td class="px-4 py-2 text-gray-800">Gpon Programme-2025</td>
-                          <td class="px-4 py-2 text-gray-800">Camusat</td>
-                          <td class="px-4 py-2 text-gray-800">Kaolack</td>
-                          <td class="px-4 py-2 text-gray-800">KLK_A08</td>
-                          <td class="px-4 py-2 text-gray-800">21-février-2024</td>
-                          <td class="px-4 py-2 text-gray-800">En Design</td>
-                      </tr>
-                      <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
-                        <td class="px-4 py-2 text-gray-800">Gpon Programme-2025</td>
-                        <td class="px-4 py-2 text-gray-800">Mutelec</td>
-                        <td class="px-4 py-2 text-gray-800">Dakar</td>
-                        <td class="px-4 py-2 text-gray-800">DK_A08</td>
-                        <td class="px-4 py-2 text-gray-800">21-février-2024</td>
-                        <td class="px-4 py-2 text-gray-800">En Travaux</td>
-                     </tr>
-                     <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
-                        <td class="px-4 py-2 text-gray-800">Gpon Programme-2025</td>
-                        <td class="px-4 py-2 text-gray-800">Sagemcom</td>
-                        <td class="px-4 py-2 text-gray-800">Kedougou</td>
-                        <td class="px-4 py-2 text-gray-800">KDG_A08</td>
-                        <td class="px-4 py-2 text-gray-800">21-février-2024</td>
-                        <td class="px-4 py-2 text-gray-800">En Design</td>
-                    </tr>
-                  </tbody>
-              </table>
-          </div>
+        <div class="tab-content">
+            <!-- Tableau Planning Plaques à Déployer -->
+            <div [ngClass]="{'d-block': activeTab === 'plaqueadeployee', 'd-none': activeTab !== 'plaqueadeployee'}">
+                <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                    📌 Planning Plaques à déployer ce mois ou en retard ({{plaqueRetards.length}})
+                </div>
+                <br>
+                <div class="card-body" style="overflow-x: auto;">
+                    <table matSort mat-table [dataSource]="dataSourceRetard" class="table table-fixed w-full text-xs sm:text-sm md:text-base">
+                       
+                        <ng-container matColumnDef="programme">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Programme</th>
+                            <td mat-cell *matCellDef="let plaqueretard" class="px-4 py-2 text-gray-800">{{ plaqueretard.programme }}</td>
+                        </ng-container>
 
-          <!-- Tableau Planning Plaques Non Déployées -->
-          <div *ngIf="activeTab === 'plaqueNondeployee'">
-              <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
-                  📌 Planning Plaques Non Déployées
-              </div>
-              <br>
-              <table class="table table-fixed w-full text-xs sm:text-sm md:text-base">
-                  <thead class="sticky top-0 bg-gray-200">
-                      <tr>
-                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Zone</th>
-                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Plaque</th>
-                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Date</th>
-                          <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Etat</th>
-                      </tr>
-                  </thead>
-                  <tbody>
-                      <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
-                          <td class="px-4 py-2 text-gray-800">Dakar</td>
-                          <td class="px-4 py-2 text-gray-800">DKR_B07</td>
-                          <td class="px-4 py-2 text-gray-800">10-mars-2024</td>
-                          <td class="px-4 py-2 text-gray-800">En Travaux</td>
-                      </tr>
-                      <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
-                        <td class="px-4 py-2 text-gray-800">Louga</td>
-                        <td class="px-4 py-2 text-gray-800">LG_B07</td>
-                        <td class="px-4 py-2 text-gray-800">10-mars-2024</td>
-                        <td class="px-4 py-2 text-gray-800">En Design</td>
-                    </tr>
-                    <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
-                      <td class="px-4 py-2 text-gray-800">Diourbel</td>
-                      <td class="px-4 py-2 text-gray-800">DB_B07</td>
-                      <td class="px-4 py-2 text-gray-800">10-mars-2024</td>
-                      <td class="px-4 py-2 text-gray-800">En Design</td>
-                  </tr>
-                  </tbody>
-              </table>
-          </div>
+                        <ng-container matColumnDef="fournisseur">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700" >Fournisseur</th>
+                            <td mat-cell *matCellDef="let plaqueretard" class="px-4 py-2 text-gray-800">{{ plaqueretard.fournisseur }}</td>
+                        </ng-container>
 
-          <!-- Tableau Global Plaques Ouvertes -->
-          <div *ngIf="activeTab === 'globalPlaquesOuvertes'">
-              <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
-                  📌 Global Plaques Ouvertes avec les taux d'occupation
-              </div>
-              <br>
-              <table class="table table-fixed w-full text-xs sm:text-sm md:text-base">
-                <thead class="sticky top-0 bg-gray-200">
-                    <tr>
-                        <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Zone</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Plaque</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">EQLS R</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">EQLS RC</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Taux</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
-                        <td class="px-4 py-2 text-gray-800">Dakar</td>
-                        <td class="px-4 py-2 text-gray-800">DKR_B07</td>
-                        <td class="px-4 py-2 text-gray-800">288</td>
-                        <td class="px-4 py-2 text-gray-800">345</td>
-                        <td class="px-4 py-2 text-gray-800">80%</td>
-                    </tr>
-                    <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
-                      <td class="px-4 py-2 text-gray-800">Louga</td>
-                      <td class="px-4 py-2 text-gray-800">LG_B07</td>
-                      <td class="px-4 py-2 text-gray-800">288</td>
-                      <td class="px-4 py-2 text-gray-800">234</td>
-                      <td class="px-4 py-2 text-gray-800">80%</td>
+                        <ng-container matColumnDef="nro_rattachement">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Zone</th>
+                            <td mat-cell *matCellDef="let plaqueretard" class="px-4 py-2 text-gray-800">{{ plaqueretard.nro_rattachement }}</td>
+                        </ng-container>
 
-                  </tr>
-                  <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
-                    <td class="px-4 py-2 text-gray-800">Diourbel</td>
-                    <td class="px-4 py-2 text-gray-800">DB_B07</td>
-                    <td class="px-4 py-2 text-gray-800">288</td>
-                    <td class="px-4 py-2 text-gray-800">834</td>
-                    <td class="px-4 py-2 text-gray-800">80%</td>
-                </tr>
-                </tbody>
-            </table>
-          </div>
+                        <ng-container matColumnDef="nro_plaque">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Plaque</th>
+                            <td mat-cell *matCellDef="let plaqueretard" class="px-4 py-2 text-gray-800">{{ plaqueretard.nro_plaque }}</td>
+                        </ng-container>
 
-          <!-- Tableau Global Plaques FIOO -->
-          <div *ngIf="activeTab === 'globalPlaquesFIOO'">
-              <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
-                  📌 Global Plaques FIOO et le Nombre de Client Rattachés
-              </div>
-              <br>
-              <table class="table table-fixed w-full text-xs sm:text-sm md:text-base">
-                <thead class="sticky top-0 bg-gray-200">
-                    <tr>
-                        <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Plaque</th>
-                        <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Nbre Client</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
-                        <td class="px-4 py-2 text-gray-800">DKR_B07</td>
-                        <td class="px-4 py-2 text-gray-800">288</td>
-                    </tr>
-                    <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
-                      <td class="px-4 py-2 text-gray-800">LG_B07</td>
-                      <td class="px-4 py-2 text-gray-800">288</td>
+                        <ng-container matColumnDef="date_livraison">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Date Livraison</th>
+                            <td mat-cell *matCellDef="let plaqueretard" class="px-4 py-2 text-gray-800">{{ plaqueretard.date_livraison }}</td>
+                        </ng-container>
 
-                  </tr>
-                  <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
-                    <td class="px-4 py-2 text-gray-800">DB_B07</td>
-                    <td class="px-4 py-2 text-gray-800">288</td>
-                </tr>
-                </tbody>
-            </table>
-          </div>
-      </div>
-  </div>
+                        <ng-container matColumnDef="status_dep">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Etat d'avancement</th>
+                            <td mat-cell *matCellDef="let plaqueretard" class="px-4 py-2 text-gray-800">{{ plaqueretard.status_dep }}</td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumnsRetard" class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50" style="font-weight: 100;"></tr>
+                        <tr mat-row *matRowDef="let row; columns: displayedColumnsRetard;" class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50" style="font-weight: 100;"></tr>
+                    </table>
+                      
+                        <br>
+                        <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons style="transform: scale(0.88); max-width: 100%;"></mat-paginator>
+                      
+                      
+                </div>
+            </div>
+
+            <!-- Tableau Planning Plaques Non Déployées -->
+            <div [ngClass]="{'d-block': activeTab === 'plaqueNondeployee', 'd-none': activeTab !== 'plaqueNondeployee'}">
+                <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                    📌 Planning Plaques Non Déployées ({{plaqueNonDeployees.length}})
+                </div>
+                <br>
+                <div class="card-body" style="overflow-x: auto;">
+                    <table matSort mat-table [dataSource]="dataSourceNonDeployee" class="table table-fixed w-full text-xs sm:text-sm md:text-base">
+                       
+                        <ng-container matColumnDef="programme">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Programme</th>
+                            <td mat-cell *matCellDef="let plaquenondeployee" class="px-4 py-2 text-gray-800">{{ plaquenondeployee.programme }}</td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="fournisseur">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700" >Fournisseur</th>
+                            <td mat-cell *matCellDef="let plaquenondeployee" class="px-4 py-2 text-gray-800">{{ plaquenondeployee.fournisseur }}</td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="nro_rattachement">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Zone</th>
+                            <td mat-cell *matCellDef="let plaquenondeployee" class="px-4 py-2 text-gray-800">{{ plaquenondeployee.nro_rattachement }}</td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="nro_plaque">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Plaque</th>
+                            <td mat-cell *matCellDef="let plaquenondeployee" class="px-4 py-2 text-gray-800">{{ plaquenondeployee.nro_plaque }}</td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="date_livraison">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Date Livraison</th>
+                            <td mat-cell *matCellDef="let plaquenondeployee" class="px-4 py-2 text-gray-800">{{ plaquenondeployee.date_livraison }}</td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="status_dep">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Etat d'avancement</th>
+                            <td mat-cell *matCellDef="let plaquenondeployee" class="px-4 py-2 text-gray-800">{{ plaquenondeployee.status_dep }}</td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumnsNonDeployee" class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50" style="font-weight: 100;"></tr>
+                        <tr mat-row *matRowDef="let row; columns: displayedColumnsNonDeployee;" class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50" style="font-weight: 100;"></tr>
+                    </table>
+                      
+                        <br>
+                        <mat-paginator #paginatorNonDeployee [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons style="transform: scale(0.88); max-width: 100%;"></mat-paginator>
+                      
+                      
+                </div>
+            </div>
+
+            <!-- Tableau Global Plaques Ouvertes -->
+            <div [ngClass]="{'d-block': activeTab === 'globalPlaquesOuvertes', 'd-none': activeTab !== 'globalPlaquesOuvertes'}">
+                <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                    📌 Global Plaques Ouvertes avec les taux d'occupation
+                </div>
+                <br>
+                <table class="table table-fixed w-full text-xs sm:text-sm md:text-base">
+                    <thead class="sticky top-0 bg-gray-200">
+                        <tr>
+                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Zone</th>
+                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Plaque</th>
+                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">EQLS R</th>
+                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">EQLS RC</th>
+                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Taux</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
+                            <td class="px-4 py-2 text-gray-800">Dakar</td>
+                            <td class="px-4 py-2 text-gray-800">DKR_B07</td>
+                            <td class="px-4 py-2 text-gray-800">288</td>
+                            <td class="px-4 py-2 text-gray-800">345</td>
+                            <td class="px-4 py-2 text-gray-800">80%</td>
+                        </tr>
+                        <!-- Other rows go here... -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tableau Global Plaques FIOO -->
+            <div [ngClass]="{'d-block': activeTab === 'globalPlaquesFIOO', 'd-none': activeTab !== 'globalPlaquesFIOO'}" class="card mg-b-120">
+                <div class="card-header">
+                    <h4 class="card-header-title">
+                        📌 Global Plaques FIOO et le Nombre de Clients Rattachés ({{globalFioos.length}})
+                    </h4>
+                </div>
+                <br>
+                <div class="card-body">
+                    <table matSort mat-table [dataSource]="dataSourceFIOO" class="table table-fixed w-full text-xs sm:text-sm md:text-base">
+                       
+                        <ng-container matColumnDef="plaque">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Plaques</th>
+                            <td mat-cell *matCellDef="let global" class="px-4 py-2 text-gray-800">{{ global.plaque }}</td>
+                        </ng-container>
+
+                
+                        <ng-container matColumnDef="nbre_client">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700" style="margin-left: 60px;">Nombre de client</th>
+                            <td mat-cell *matCellDef="let global" class="px-4 py-2 text-gray-800" style="padding-left: 60px ;">{{ global.nbre_client }}</td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumnsFIOO" class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50" style="font-weight: 100;"></tr>
+                        <tr mat-row *matRowDef="let row; columns: displayedColumnsFIOO;" class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50" style="font-weight: 100;"></tr>
+                    </table>
+                    <br>
+                    <mat-paginator #paginatorFIOO [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons style="transform: scale(0.88); max-width: 100%;"></mat-paginator>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

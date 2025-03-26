@@ -1,10 +1,10 @@
 <div class="w-full">
   <div class="nav-tabs-container">
     <div class="button-group">
-      <button class="nav-link active" >TOUTES LES PLAQUES</button>
-      <button class="nav-link" >FTTH_DENSIFICATION_PLAQUES</button>
-      <button class="nav-link">FTTH_DEPLOIEMENT_PLAQUES</button>
-      <button class="nav-link">FTTH_EXTENSIONS_PLAQUES</button>
+      <button class="nav-link active" [class.active]="activeTab === 'touteslesplaques'" (click)="setActiveTab('touteslesplaques')" >TOUTES LES PLAQUES</button>
+      <button class="nav-link" [class.active]="activeTab === 'densification'" (click)="setActiveTab('densification')" >FTTH_DENSIFICATION_PLAQUES</button>
+      <button class="nav-link" [class.active]="activeTab === 'deploiement'" (click)="setActiveTab('deploiement')">FTTH_DEPLOIEMENT_PLAQUES</button>
+      <button class="nav-link" [class.active]="activeTab === 'extension'" (click)="setActiveTab('extension')">FTTH_EXTENSIONS_PLAQUES</button>
     </div>
   </div>  
     <br>

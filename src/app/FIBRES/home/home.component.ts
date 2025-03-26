@@ -15,6 +15,7 @@ export interface Kpi {
 })
 export class HomeComponent implements OnInit {
   statistiqueKpi: any = {};
+  statistiquenro: any = {};
 
   kpis: Kpi[] = [];
 
@@ -24,6 +25,7 @@ export class HomeComponent implements OnInit {
 
   ngOnInit() {
     this.getStatistiqueKpi();
+    this.getnro();
   }
 
   activeTab = 'plaqueadeployee';
@@ -36,7 +38,7 @@ export class HomeComponent implements OnInit {
     this.kpiService.getAllStatistiqueKpi().subscribe(
       (res: any) => {
         this.statistiqueKpi = res;
-        console.log(this.statistiqueKpi);
+        
         this.kpis = [
           {
             color: "bg-amber-400",
@@ -47,13 +49,13 @@ export class HomeComponent implements OnInit {
           {
             color: "bg-blue-400",
             title: "EQL déployés",
-            value: 739809,
+            value: this.statistiqueKpi?.eql_total || 0,
             scope: "EQL Total",
           },
           {
             color: "bg-indigo-400",
             title: "Plaques en retard",
-            value: 5,
+            value: this.statistiqueKpi?.nb_plaques_retard || 5,
             scope: "Total Plaques En Retard",
           },
           {
@@ -71,7 +73,7 @@ export class HomeComponent implements OnInit {
           {
             color: "bg-red-400",
             title: "Plaques en cours de travaux",
-            value: 6,
+            value: this.statistiqueKpi?.nb_plaques_travaux || 0,
             scope: "Total Plaques En Travaux",
           },
           {
@@ -80,12 +82,7 @@ export class HomeComponent implements OnInit {
             value: this.statistiqueKpi?.nb_plaques_recette || 0,
             scope: "Total Plaques En Recette",
           },
-          {
-            color: "bg-cyan-400",
-            title: "NRO sans constitution",
-            value: 45,
-            scope: "Constitutions Fictives",
-          },
+          
         ];
       },
       (error) => {
@@ -94,4 +91,18 @@ export class HomeComponent implements OnInit {
       }
     );
   }
+
+  getnro(): void {
+    this.kpiService.getNro().subscribe(
+      (res: any) => {
+        this.statistiquenro = res;
+        //console.log(this.statistiquenro);
+        }, (error) => {
+        console.error('Erreur lors de la récupération des statistiques ', error);
+        this.loading = false;
+        }
+      );
+  
+  }
+
 }
