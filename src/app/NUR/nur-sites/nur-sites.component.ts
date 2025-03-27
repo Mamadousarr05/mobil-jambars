@@ -4,6 +4,12 @@ import { NurData } from '../models/nur_data.model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { QuestionService } from '../nurServices/chatbot-service';
 
+interface QuickDate {
+  label: string;
+  date: Date;
+  day: string;
+}
+
 @Component({
   selector: 'app-nur-sites',
   templateUrl: './nur-sites.component.html',
@@ -22,11 +28,58 @@ export class NurSitesComponent implements OnInit {
   
   selectedDate = this.today;
   skeletonArray = Array(5); 
+  showDatePicker = false;
+  selectedQuickDate: string | null = "Aujourd'hui";
+  quickDates: QuickDate[] = [];
 
-  constructor(private weatherService: WeatherDataService, private questionService:QuestionService) {}
+  constructor(private weatherService: WeatherDataService, private questionService:QuestionService) {
+    this.initializeQuickDates();
+  }
 
   ngOnInit(): void {
     this.statement(this.today)
+  }
+
+  initializeQuickDates() {
+    const today = new Date();
+    const dates = [];
+    
+    for (let i = 4; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - i);
+      
+      let label: string;
+      switch (i) {
+        case 0:
+          label = "Aujourd'hui";
+          break;
+        case 1:
+          label = "Hier";
+          break;
+        case 2:
+          label = "Avant-hier";
+          break;
+        default:
+          label = `Il y a ${i} jours`;
+      }
+
+      dates.push({
+        label,
+        date: date,
+        day: this.formatDay(date)
+      });
+    }
+    
+    this.quickDates = dates;
+  }
+
+  getWeekday(date: Date): string {
+    const weekdays = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+    return weekdays[date.getDay()];
+  }
+
+  formatDay(date: Date): string {
+    return date.getDate().toString().padStart(2, '0');
   }
 
   loadTopData(date: string): void {
@@ -113,5 +166,41 @@ export class NurSitesComponent implements OnInit {
     }
   }
 
-  
+  toggleDatePicker() {
+    this.showDatePicker = !this.showDatePicker;
+  }
+
+  setQuickDate(quickDate: QuickDate) {
+    this.selectedQuickDate = quickDate.label;
+    this.selectedDate = this.formatDateForInput(quickDate.date);
+    this.onDateChange();
+  }
+
+  isSelectedQuickDate(quickDate: QuickDate): boolean {
+    return this.selectedQuickDate === quickDate.label;
+  }
+
+  setToday() {
+    const today = new Date();
+    this.selectedDate = this.formatDateForInput(today);
+    this.onDateChange();
+  }
+
+  setYesterday() {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    this.selectedDate = this.formatDateForInput(yesterday);
+    this.onDateChange();
+  }
+
+  setDayBeforeYesterday() {
+    const dayBeforeYesterday = new Date();
+    dayBeforeYesterday.setDate(dayBeforeYesterday.getDate() - 2);
+    this.selectedDate = this.formatDateForInput(dayBeforeYesterday);
+    this.onDateChange();
+  }
+
+  private formatDateForInput(date: Date): string {
+    return date.toISOString().slice(0, 16); // Format YYYY-MM-DDTHH:mm
+  }
 }

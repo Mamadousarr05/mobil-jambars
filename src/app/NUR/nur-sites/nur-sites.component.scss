@@ -25,3 +25,82 @@
   color: white;
 }
 
+/* Styles pour les boutons de date rapide */
+.date-button {
+  width: 55px;
+  height: 55px;
+  border: 1px solid #e2e8f0;
+  background-color: white;
+  color: #4a5568;
+  cursor: pointer;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: all 0.3s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.date-button:hover:not(.active-date) {
+  background-color: #f7fafc;
+  border-color: #cbd5e0;
+}
+
+.active-date {
+  background-color: #ff5733;
+  color: white;
+  border-color: #ff5733;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.active-date:hover {
+  background-color: #ff5733;
+  border-color: #ff5733;
+}
+
+/* Style pour les jours de la semaine dans les boutons */
+.date-button .weekday {
+  font-size: 0.625rem;
+  color: #718096;
+  font-weight: 500;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.active-date .weekday {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Style pour le numéro du jour */
+.date-button .day-number {
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.active-date .day-number {
+  font-weight: 700;
+}
+
+/* Conteneur des boutons de date */
+.date-buttons-container {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+/* Style spécifique pour le bouton calendrier */
+.calendar-button {
+  width: auto !important;
+  height: auto !important;
+  padding: 6px 12px !important;
+  border-radius: 8px !important;
+  flex-direction: row !important;
+  gap: 4px;
+}
+
