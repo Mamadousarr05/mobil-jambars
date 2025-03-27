@@ -7,12 +7,14 @@ import { qosRoutes } from './qos-universe-routing.module';
 import { RouterModule } from '@angular/router';
 import { qosUniverseService } from './qos-service/qos-universe.service';
 import { PlainteService } from './qos-service/plainte.service';
+import { ChatComponent } from '../chat/chat.component';
 
 
 
 @NgModule({
   declarations: [
-    PlainteComponent
+    PlainteComponent,
+    ChatComponent
   ],
   imports: [
      CommonModule,

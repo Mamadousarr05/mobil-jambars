@@ -1,0 +1,84 @@
+/* 🔥 Animation des trois points indiquant que le bot écrit */
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  
+  .animate-bounce {
+    animation: bounce 1.5s infinite ease-in-out;
+  }
+  .chat-contenair{
+    z-index:200
+  }
+  .head{
+    background-color: #0D9CA4;
+  }
+  
+  @keyframes typing {
+    0% { opacity: 0.3; transform: translateY(0px); }
+    50% { opacity: 1; transform: translateY(-5px); }
+    100% { opacity: 0.3; transform: translateY(0px); }
+  }
+  
+  /* 🔥 Animation moderne des trois points */
+  .typing-indicator {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .typing-indicator .dot {
+    width: 8px;
+    height: 8px;
+    margin: 0 4px;
+    background-color: #ff9800;
+    border-radius: 50%;
+    display: inline-block;
+    animation: typing 1.5s infinite ease-in-out;
+  }
+  
+  .typing-indicator .dot:nth-child(1) {
+    animation-delay: 0s;
+  }
+  
+  .typing-indicator .dot:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  
+  .typing-indicator .dot:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+  
+  
+  .chatbot-button {
+    position: fixed;
+    bottom: 20px;
+    right: 0; /* 👈 C’est ce qui fait que le bouton déborde à moitié */
+    width: 64px;
+    height: 64px;
+    background: url('/assets/images/chatSide.png') no-repeat center center;
+    background-size: 70%;
+    background-color: white;
+    border-radius: 50% 0 0 50%;
+    border: 2px solid #ff9800;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    z-index: 999;
+  }
+  
+  /* 🔥 Effet : le bouton glisse entièrement vers l'intérieur */
+  .chatbot-button:hover {
+    right: 0; /* 👈 Le bouton rentre complètement au survol */
+    box-shadow: 0 8px 20px rgba(255, 152, 0, 0.5);
+  }
+  
+  @keyframes pulseGlow {
+    0% { box-shadow: 0 0 0 0 rgba(255, 152, 0, 0.4); }
+    70% { box-shadow: 0 0 0 12px rgba(255, 152, 0, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 152, 0, 0); }
+  }
+  
+  .chatbot-button {
+    animation: pulseGlow 2.8s infinite;
+  }
+  
