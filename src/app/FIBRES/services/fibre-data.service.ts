@@ -4,6 +4,7 @@ import { environment } from 'src/environments/environment';
 import { PlaqueRetard } from '../models/plaqueRetard';
 import { map } from 'rxjs';
 import { PlaqueNonDeployee } from '../models/plaqueNonDeployee';
+import { PlaqueOuvertes } from '../models/plaqueOuvertes';
 
 @Injectable({
   providedIn: 'root'
@@ -31,6 +32,14 @@ export class FibreDataService {
       );
     }
 
+    public getPlaqueOuvertes() {
+      return this.httpClient.get<any[]>(`${environment.apiFibre}/plaques_ouvertes`, {
+      }).pipe(
+        map((data: any[]) => data.map((item: any) => this.mapPlaqueOuverte(item)))
+      );
+    }
+
+
     private mapPlaque(item: any): PlaqueRetard | PlaqueNonDeployee {
       return {
         nro_rattachement: item['NRO de rattachement'] || '',
@@ -41,5 +50,19 @@ export class FibreDataService {
         status_dep: item['status_dep'] || '',
       };
     }
+
+    private mapPlaqueOuverte(item: any): PlaqueOuvertes {
+    return {
+        nro_rattachement: item['NRO de rattachement'] || '',
+        date_livraison: item['DATE LIVRAISON'] || '',
+        nro_plaque: item['NRO_PLAQUE'] || '',
+        programme: item['programme'] || '',
+        brin_total: item['brin_total'] !== undefined ? Number(item['brin_total']) : 0,
+        brin_occupe: item['brin_occupe'] !== undefined ? Number(item['brin_occupe']) : 0,
+        taux: item['taux'] !== undefined ? Number(item['taux']) : 0,
+        status_dep: item['status_dep'] || ''
+    };
+}
+
   
 }

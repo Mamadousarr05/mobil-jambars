@@ -124,38 +124,59 @@
             <!-- Tableau Global Plaques Ouvertes -->
             <div [ngClass]="{'d-block': activeTab === 'globalPlaquesOuvertes', 'd-none': activeTab !== 'globalPlaquesOuvertes'}">
                 <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
-                    📌 Global Plaques Ouvertes avec les taux d'occupation
+                    📌 Global Plaques Ouvertes avec les taux d'occupation ({{plaqueOuvertes.length}})
                 </div>
                 <br>
-                <table class="table table-fixed w-full text-xs sm:text-sm md:text-base">
-                    <thead class="sticky top-0 bg-gray-200">
-                        <tr>
-                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Zone</th>
-                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Plaque</th>
-                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">EQLS R</th>
-                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">EQLS RC</th>
-                            <th class="px-4 py-2 text-left font-medium text-gray-700 uppercase">Taux</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50">
-                            <td class="px-4 py-2 text-gray-800">Dakar</td>
-                            <td class="px-4 py-2 text-gray-800">DKR_B07</td>
-                            <td class="px-4 py-2 text-gray-800">288</td>
-                            <td class="px-4 py-2 text-gray-800">345</td>
-                            <td class="px-4 py-2 text-gray-800">80%</td>
-                        </tr>
-                        <!-- Other rows go here... -->
-                    </tbody>
-                </table>
+                <div class="card-body" style="overflow-x: auto;">
+                    <table matSort mat-table [dataSource]="dataSourceOuverts" class="table table-fixed w-full text-xs sm:text-sm md:text-base">
+                       
+                        <ng-container matColumnDef="programme">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Programme</th>
+                            <td mat-cell *matCellDef="let plaqueouverte" class="px-4 py-2 text-gray-800">{{ plaqueouverte.programme }}</td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="nro_rattachement">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Zone</th>
+                            <td mat-cell *matCellDef="let plaqueouverte" class="px-4 py-2 text-gray-800">{{ plaqueouverte.nro_rattachement }}</td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="nro_plaque">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Plaque</th>
+                            <td mat-cell *matCellDef="let plaqueouverte" class="px-4 py-2 text-gray-800">{{ plaqueouverte.nro_plaque }}</td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="eqls_r">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Eqls Raccordé</th>
+                            <td mat-cell *matCellDef="let plaqueouverte" class="px-4 py-2 text-gray-800">{{ plaqueouverte.brin_occupe }}</td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="eqls_racc">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Eqls Raccordé</th>
+                            <td mat-cell *matCellDef="let plaqueouverte" class="px-4 py-2 text-gray-800">{{ plaqueouverte.brin_total }}</td>
+                        </ng-container>
+
+                        <ng-container matColumnDef="taux">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Taux</th>
+                            <td mat-cell *matCellDef="let plaqueouverte" class="px-4 py-2 text-gray-800">{{ plaqueouverte.taux }}</td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumnsOuvertes" class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50" style="font-weight: 100;"></tr>
+                        <tr mat-row *matRowDef="let row; columns: displayedColumnsOuvertes;" class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50" style="font-weight: 100;"></tr>
+                    </table>
+                      
+                        <br>
+                        <mat-paginator #paginatorOuvertes [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons style="transform: scale(0.88); max-width: 100%;"></mat-paginator>
+                      
+                      
+                </div>
             </div>
 
             <!-- Tableau Global Plaques FIOO -->
             <div [ngClass]="{'d-block': activeTab === 'globalPlaquesFIOO', 'd-none': activeTab !== 'globalPlaquesFIOO'}" class="card mg-b-120">
                 <div class="card-header">
-                    <h4 class="card-header-title">
+                    <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
                         📌 Global Plaques FIOO et le Nombre de Clients Rattachés ({{globalFioos.length}})
-                    </h4>
+                    </div>
                 </div>
                 <br>
                 <div class="card-body">
