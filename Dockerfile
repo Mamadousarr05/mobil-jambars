@@ -39,12 +39,11 @@ COPY nginx.conf /etc/nginx/nginx.conf.template
 COPY entrypoint.sh /entrypoint.sh
 
 
-# Forcer l'exécution avec root pour éviter les permissions refusées
-USER root
-
 # Assurez-vous que les répertoires nécessaires existent et ont les bonnes permissions
-RUN mkdir -p /var/cache/nginx /var/run && chmod -R 777 /var/cache/nginx /var/run
-RUN chmod +x /entrypoint.sh
-RUN chmod -R 777 /etc/nginx/conf.d
-EXPOSE 80
+RUN mkdir -p /var/cache/nginx /var/run && \
+    chmod -R 777 /var/cache/nginx /var/run /etc/nginx/conf.d && \
+    chmod +x /entrypoint.sh
+
+# Passer en utilisateur non root pour plus de sécurité
+USER nginx
 ENTRYPOINT ["/entrypoint.sh"]

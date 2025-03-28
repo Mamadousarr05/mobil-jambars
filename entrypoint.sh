@@ -15,11 +15,15 @@ if [ ! -w /var/run ]; then
   chmod -R 755 /var/run || { echo "Erreur lors de la modification des permissions"; exit 1; }
 fi
 
-# Remplacer les variables dans le fichier de configuration Nginx
-envsubst < /etc/nginx/nginx.conf.template > /etc/nginx/conf.d/default.conf
+# Vérifier si les dossiers existent et corriger les permissions
+mkdir -p /var/cache/nginx /var/run
+chmod -R 755 /var/cache/nginx /var/run
 
-# Vérification de la configuration Nginx avant de démarrer
+# Remplacer les variables dans le fichier de configuration Nginx
+envsubst < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
+
+# Vérifier la configuration de Nginx avant de démarrer
 nginx -t || exit 1
 
-# Démarrage de Nginx
+# Démarrer Nginx
 exec nginx -g 'daemon off;'
