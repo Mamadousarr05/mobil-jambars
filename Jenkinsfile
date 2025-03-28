@@ -150,7 +150,7 @@ pipeline {
             steps {
                 script {
                     sh "echo 'THIS IS THE BUILD SECTION' "
-                    sh "npm install -g npm@10"
+                    sh "npm install npm@10"
                     sh "npm install --legacy-peer-deps"
                     sh "npm run build --${getProfileFromBranch(env.BRANCH_NANE)}"
                     stash includes: '**/*', name: 'app'
