@@ -46,5 +46,10 @@ USER root
 RUN mkdir -p /var/cache/nginx /var/run && chmod -R 777 /var/cache/nginx /var/run
 RUN chmod +x /entrypoint.sh
 RUN chmod -R 777 /etc/nginx/conf.d
-EXPOSE 8080
+RUN chmod 777 /etc/nginx/nginx.conf # Assurez-vous que le fichier nginx.conf est accessible
+
+EXPOSE 80
+
+ENTRYPOINT ["/entrypoint.sh"]
+
 ENTRYPOINT ["/entrypoint.sh"]
