@@ -48,8 +48,6 @@ RUN chmod +x /entrypoint.sh
 RUN chmod -R 777 /etc/nginx/conf.d
 RUN chmod 777 /etc/nginx/nginx.conf # Assurez-vous que le fichier nginx.conf est accessible
 
-EXPOSE 80
-
-ENTRYPOINT ["/entrypoint.sh"]
+EXPOSE 8080
 
 ENTRYPOINT ["/entrypoint.sh"]

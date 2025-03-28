@@ -15,7 +15,10 @@ if [ ! -w /var/run ]; then
   chmod -R 755 /var/run || { echo "Erreur lors de la modification des permissions"; exit 1; }
 fi
 
-
+if [ ! -w /etc/nginx/nginx.conf ]; then
+  echo "Permissions insuffisantes sur /etc/nginx/nginx.conf, modification en cours..."
+  chmod 755 /etc/nginx/nginx.conf || { echo "Erreur lors de la modification des permissions"; exit 1; }
+fi
 
 # Remplacer les variables dans le fichier de configuration Nginx
 envsubst < /etc/nginx/nginx.conf.template > /etc/nginx/conf.d/default.conf
