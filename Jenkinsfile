@@ -121,7 +121,7 @@ pipeline {
       OPENSHIFT_GENERIC_TEMPLATE_NAME = "sonatel-docker-image-deployment"
       OPENSHIFT_TEMPLATE_NAME = 'jambars-mobile-app-template'
       //ISOPROD_NAMESPACE = 'dsiovto-isoprod'
-      PORT = 80
+      PORT = 8080
       TECH_LEADS_EMAILS = 'papemandaw.diop@orange-sonatel.com, mor.sarr@orange-sonatel.com'
     }
 
@@ -145,7 +145,7 @@ pipeline {
             }
           }
         }
- 
+
         stage('Build') {
             steps {
                 script {
@@ -338,7 +338,7 @@ def argoCdSynchronize() {
 
 
 
-/// CUSTOMIZING IMAGE BUILD 
+/// CUSTOMIZING IMAGE BUILD
 
 def customBuildDocker() {
     def VERSION = versioning.getVersion()
@@ -354,7 +354,7 @@ def customBuildDocker() {
 
   	sh "docker build --build-arg APP_NAME=${APP_NAME} --build-arg VERSION=${VERSION} -t ${IMAGE_INT} -t ${REMOTE_IMAGE} ."
     //sh "trivy image --skip-db-update --no-progress --severity HIGH,CRITICAL --exit-code ${exitCode} ${IMAGE_INT} --server http://trivy-server.apps.malaw-prod.orange-sonatel.com"
-    sh "docker push ${IMAGE_INT}" 
+    sh "docker push ${IMAGE_INT}"
 
     if(env.BRANCH_NAME ==~ "${env.RELEASE_BRANCHES}"){
         withCredentials([usernamePassword(credentialsId: 'docker-hub-creds', usernameVariable: 'DOCKER_HUB_USERNAME', passwordVariable: 'DOCKER_HUB_PASSWORD')]) {
@@ -362,10 +362,10 @@ def customBuildDocker() {
             sh 'echo "$DOCKER_HUB_PASSWORD" | docker login ${HUB_DOCKER} --username $DOCKER_HUB_USERNAME --password-stdin && docker push ${REMOTE_IMAGE} && docker logout &'
             //sh 'echo "$DOCKER_HUB_PASSWORD" | docker login ${HUB_DOCKER} --username $DOCKER_HUB_USERNAME --password-stdin'
             sh 'echo ${REMOTE_IMAGE} ${APP_NAME} ${VERSION}'
-          	//sh 'docker push ${REMOTE_IMAGE}' 
+          	//sh 'docker push ${REMOTE_IMAGE}'
           	//sh 'docker logout &'
         }
-    }     
+    }
 }
 
 def projectName() {
@@ -407,15 +407,15 @@ def buildDockerTrivyScan() {
         keepAll: false,
         reportDir: '',
         reportFiles: 'trivy-image-report.html',
-        reportName: 'HTML Report', 
-        reportTitles: '', 
+        reportName: 'HTML Report',
+        reportTitles: '',
         useWrapperFileDirectly: true
-    ])                 
-    sh "docker push ${IMAGE_INT}" 
+    ])
+    sh "docker push ${IMAGE_INT}"
 
     if(env.BRANCH_NAME ==~ "${env.RELEASE_BRANCHES}"){
         withCredentials([usernamePassword(credentialsId: 'docker-hub-creds', usernameVariable: 'DOCKER_HUB_USERNAME', passwordVariable: 'DOCKER_HUB_PASSWORD')]) {
             sh 'echo "$DOCKER_HUB_PASSWORD" | docker login ${HUB_DOCKER} --username $DOCKER_HUB_USERNAME --password-stdin && docker push ${REMOTE_IMAGE} && docker logout &'
         }
-    }     
+    }
 }
