@@ -119,7 +119,7 @@ pipeline {
       RELEASE_BRANCHES = 'master'
       DEV_NAMESPACE = 'drpsjambars-dev'
       OPENSHIFT_GENERIC_TEMPLATE_NAME = "sonatel-docker-image-deployment"
-      OPENSHIFT_TEMPLATE_NAME = 'jambars-angular-app-template'
+      OPENSHIFT_TEMPLATE_NAME = 'jambars-mobile-app-template'
       //ISOPROD_NAMESPACE = 'dsiovto-isoprod'
       PORT = 80
       TECH_LEADS_EMAILS = 'papemandaw.diop@orange-sonatel.com, mor.sarr@orange-sonatel.com'
