@@ -1,0 +1,58 @@
+<div
+  class="chatbot-button transition-all duration-300 ease-in-out"
+  [ngClass]="{ 'hidden': showChatbot }"
+  (click)="toggleChat()">
+</div>
+
+
+  <!-- ðŸ”¥ Overlay flou lorsque le chatbot est ouvert -->
+  <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-md transition-opacity duration-300 z-40"
+    *ngIf="showChatbot" (click)="toggleChat()"></div>
+
+  <!-- ðŸ”¥ BoÃ®te de discussion du chatbot (z-index augmentÃ© pour Ãªtre au-dessus du header) -->
+  <div class="fixed inset-0 bg-white transform transition-all duration-500 ease-in-out chat-contenair"
+    [ngClass]="{'translate-x-0 opacity-100': showChatbot, 'translate-x-full opacity-0': !showChatbot}">
+
+    <!-- ðŸ”¹ En-tÃªte du chatbot -->
+    <div class="bg-gradient-to-r head text-white p-4 flex justify-between items-center">
+      <h3 class="text-lg font-bold">Assistant IA</h3>
+      <ion-icon name="close" (click)="toggleChat()" class="text-2xl cursor-pointer"></ion-icon>
+    </div>
+
+    <!-- ðŸ”¹ Corps du chatbot -->
+    <div class="p-4 h-[80vh] overflow-y-auto space-y-3">
+      <div class="bg-gray-100 text-gray-800 p-3 rounded-xl shadow">
+        Bonjour 👋 Bonjour ! Comment puis-je vous aider..
+      </div>
+
+      <div *ngFor="let chat of chatHistory">
+        <!-- ðŸ”¹ Question de l'utilisateur -->
+        <div class="bg-orange-500 text-white p-3 rounded-xl shadow-md self-end max-w-xs ml-auto" >
+          {{ chat.question }}
+        </div>
+      
+        <!-- ðŸ”¹ RÃ©ponse du chatbot -->
+        <div *ngIf="chat.response" class="bg-gray-100 text-gray-800 p-3 rounded-xl shadow-md max-w-xs">
+          <p [innerHTML]="chat.response"></p>
+        </div>
+      </div>
+      
+      <!-- ðŸ”¥ Animation de chargement moderne lorsqu'on attend la rÃ©ponse -->
+      <div *ngIf="isTyping" class="flex items-center space-x-1 p-3">
+        <div class="typing-indicator">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+      
+      <div #scrollAnchor></div>
+    </div>
+
+    <!-- ðŸ”¹ Zone de saisie utilisateur -->
+    <div class="p-4 flex items-center bg-white border-t border-gray-300">
+      <ion-input [(ngModel)]="userInput" (keydown.enter)="sendMessage()" placeholder="Écrivez votre message..."
+        class="flex-1 p-3 rounded-lg border border-gray-300 shadow-sm"></ion-input>
+      <ion-icon name="send" class="text-orange-500 text-3xl ml-3 cursor-pointer" (click)="sendMessage()"></ion-icon>
+    </div>
+  </div>

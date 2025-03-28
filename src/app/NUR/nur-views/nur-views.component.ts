@@ -434,12 +434,13 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
 
 
   loadWeatherData(date: string): void {
+    
+    const cacheKey = 'daily+'+this.formatDate(new Date(date),0);
     this.searching = true;
     this.searchingDayRang = true;
-
-    this.weatherService.getDailyData(date).subscribe({
-      next: (data: any) => {
-        this.weatherData = data;
+    if (this.cacheService.has(cacheKey)) {
+      const data:any = this.cacheService.get(cacheKey)?.value;
+      this.weatherData = data;
         this.previousDays = data.dayRange.slice(-3);
         this.nur2G=data.nur2G.nur;
         this.nur3G=data.nur3G.nur;
@@ -463,10 +464,37 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
         setTimeout(() => {
           this.scrollToTodayCard();
         }, 0);
-      },
-      error: (error: HttpErrorResponse) => {
-        this.dataLoaded.next(false);
-      }
+      return;
+    }
+    this.cacheService.cachedRequest(
+      cacheKey,
+      this.weatherService.getDailyData(date),
+      10
+    ).subscribe((data:any) => {
+      this.weatherData = data;
+        this.previousDays = data.dayRange.slice(-3);
+        this.nur2G=data.nur2G.nur;
+        this.nur3G=data.nur3G.nur;
+        this.nur4G=data.nur4G.nur;
+        this.nur5G=data.nur5G.nur;
+        this.loadPreviousMonthData();
+        this.appliStyle();
+        const sortedDayRanges = data.dayRange ? data.dayRange.sort((a:any, b:any) => {
+          const dateA = new Date(a.date as any);
+          const dateB = new Date(b.date as any);
+          return dateB.getTime() - dateA.getTime();
+        }) : [];
+
+        const lastFiveDays = sortedDayRanges.slice(0, 15);
+        this.dayRanges = lastFiveDays.reverse();
+        this.getPredictions();
+        this.searchingDayRang = false;
+        this.readyDayRang = true;
+        this.ready = true;
+        this.isDataLoaded = true;
+        setTimeout(() => {
+          this.scrollToTodayCard();
+        }, 0);
     });
   }
   getLast7Days(): string[] {
