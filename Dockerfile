@@ -39,11 +39,12 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY entrypoint.sh /entrypoint.sh
 
 
-RUN chmod +x /entrypoint.sh
-# Passer à root pour éviter les problèmes de permissions
+# Forcer l'exécution avec root pour éviter les permissions refusées
 USER root
-# Exposer le port 80 pour l'application
-EXPOSE 80
 
-# Démarrer Nginx en mode foreground
+RUN chmod +x /entrypoint.sh
+RUN chmod -R 777 /etc/nginx/conf.d
+RUN chmod -R 777 /var/run
+
+EXPOSE 80
 ENTRYPOINT ["/entrypoint.sh"]
