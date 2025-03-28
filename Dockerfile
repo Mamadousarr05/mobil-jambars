@@ -32,6 +32,8 @@ RUN rm -rf ./*
 # Copier les fichiers générés lors de la construction dans le dossier Nginx
 COPY --from=build /app/www .
 
+# Ajouter un fichier de configuration Nginx en fonction de l'environnement
+COPY nginx.conf /etc/nginx/nginx.conf.template
 
 
 COPY entrypoint.sh /entrypoint.sh
