@@ -17,8 +17,8 @@ if [ ! -w /var/run ]; then
   chmod -R 777 /var/run
 fi
 # Remplace les variables dans le fichier de configuration Nginx
-sudo envsubst < /etc/nginx/conf.d/default.conf > /etc/nginx/conf.d/default.conf.tmp
-sudo mv /etc/nginx/conf.d/default.conf.tmp /etc/nginx/conf.d/default.conf
+envsubst < /etc/nginx/conf.d/default.conf > /etc/nginx/conf.d/default.conf.tmp
+mv /etc/nginx/conf.d/default.conf.tmp /etc/nginx/conf.d/default.conf
 
 
 # Vérification de la configuration Nginx avant de démarrer
