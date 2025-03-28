@@ -151,7 +151,7 @@ pipeline {
                 script {
                     sh "echo 'THIS IS THE BUILD SECTION' "
                     sh "npm install --legacy-peer-deps"
-                    sh "npm run build --${getProfileFromBranch(env.BRANCH_NANE)}"
+                    sh "npm run build "
                     stash includes: '**/*', name: 'app'
                 }
             }
