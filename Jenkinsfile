@@ -208,6 +208,10 @@ def customDeploy() {
     def OPENSHIFT_GENERIC_TEMPLATE_NAME = env.OPENSHIFT_GENERIC_TEMPLATE_NAME
     def OPENSHIFT_TEMPLATE_NAME = env.OPENSHIFT_TEMPLATE_NAME
     def ENV_CLUSTER = getEnvFromBranch()
+    echo "DEBUG: ENV_CLUSTER = ${ENV_CLUSTER}"
+    if (!ENV_CLUSTER) {
+        error "getEnvFromBranch() returned null!"
+    }
     def PROFILE = ENV_CLUSTER['env']
     def IMAGE_INT = "${REGISTRY_INT}/${env.TEAM}_${APPLICATION_NAME}_${PROFILE}"
     def DEPLOYMENT_FILE_NAME = ENV_CLUSTER['deploymentFileName']
