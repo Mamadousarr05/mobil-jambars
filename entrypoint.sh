@@ -17,7 +17,8 @@ if [ ! -w /var/run ]; then
   chmod -R 777 /var/run
 fi
 # Remplace les variables dans le fichier de configuration Nginx
-envsubst '${ENV_API_GATEWAY} ${PING_GATEWAY} \$MOBILE_JAMBARS_URL' < /etc/nginx/conf.d/default.conf
+
+envsubst < /etc/nginx/nginx.conf.template > /etc/nginx/conf.d/default.conf
 
 
 
