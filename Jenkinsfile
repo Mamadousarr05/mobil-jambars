@@ -201,7 +201,7 @@ def static getProfileFromBranch(branch) {
 
 /// CUSTOMIZING DEPLOYMENT
 
-def customDeploy () {
+def customDeploy() {
     def VERSION = versioning.getVersion()
     def REGISTRY_INT = "registry.tools.orange-sonatel.com"
     def APPLICATION_NAME = buildDockerImage.projectName()
@@ -291,13 +291,13 @@ def customDeploy () {
         sh'oc logout'
     }
 }
- def confirmDeploy () {
+ def confirmDeploy() {
     timeout(time: 60, unit: 'SECONDS') {
         input(message: 'Okay to Deploy?', ok: 'Let\'s Do it!')
     }
  }
 
-def deployPreprod () {
+def deployPreprod() {
   try {
     def APPLICATION_NAME = buildDockerImage.projectName()
     def VERSION = versioning.getVersion()
@@ -310,17 +310,17 @@ def deployPreprod () {
 
 }
 
-def verifyArgoCD () {
+def verifyArgoCD() {
     echo "Verifier qu'un repertoire ayant le nom du ms existe avec les fichiers kustomize/preprod/${env.APPLICATION_NAME_GITOPS}/kustomize.yaml & path_deploy_volume.yaml"
     sh "pwd && ls"
     sh "ls -hal kustomize/preprod/${env.APPLICATION_NAME_GITOPS}/"
 }
 
-def syncArgo () {
+def syncArgo() {
     echo "Step to synchronize with ArgoCD"
 }
 
-def argoCdSynchronize () {
+def argoCdSynchronize() {
     withCredentials([usernamePassword(credentialsId: 'argocd-creds', passwordVariable: 'password', usernameVariable: 'username')]) {
             echo "étape de synchronisation de argocd pour contourner l'impossibilité de configurer un webhooh directement"
             sh "curl -k -sSL  -N -o /tmp/argocd https://openshift-gitops-server-openshift-gitops.apps.malaw-prod.orange-sonatel.com/download/argocd-linux-amd64"
