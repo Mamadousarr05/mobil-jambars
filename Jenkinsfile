@@ -109,7 +109,7 @@ pipeline {
 
   	environment {
 
-      APP_NAME = 'shell'
+      APP_NAME = 'mobile-jambars'
       PACKAGE_FILENAME = 'package.json'
       TEAM = 'drps_sdn'
       TECHNOLOGY = 'NodeJS'
