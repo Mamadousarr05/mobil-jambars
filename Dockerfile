@@ -24,9 +24,6 @@ RUN npm run build --${ENVIRONMENT}
 # Étape 2 : Utiliser une image Nginx pour servir l'application
 FROM nginx:alpine
 
-RUN mkdir -p /var/cache/nginx/client_temp && \
-    chown -R nginx:nginx /var/cache/nginx && \
-    chmod -R 755 /var/cache/nginx
 WORKDIR /usr/share/nginx/html
 
 # Supprimer les fichiers par défaut de Nginx (index.html)
