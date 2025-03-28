@@ -38,8 +38,10 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 COPY entrypoint.sh /entrypoint.sh
 
-RUN chmod +x /entrypoint.sh
 
+RUN chmod +x /entrypoint.sh
+# Passer à root pour éviter les problèmes de permissions
+USER root
 # Exposer le port 80 pour l'application
 EXPOSE 80
 
