@@ -162,14 +162,14 @@ pipeline {
             steps {
               script {
                   unstash 'app'
-                  buildDockerImage.buildDocker()
+                  customBuildDocker()
                 }
             }
         }
         stage ('Deploy') {
           steps {
             script {
-              deployment.deploy()
+                customDeploy()
             }
           }
         }
