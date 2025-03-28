@@ -18,7 +18,7 @@ fi
 
 
 # Remplacer les variables dans le fichier de configuration Nginx
-envsubst < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
+envsubst < /etc/nginx/nginx.conf.template > /etc/nginx/conf.d/default.conf
 
 # Vérifier la configuration de Nginx avant de démarrer
 nginx -t || exit 1
