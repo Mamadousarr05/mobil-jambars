@@ -267,8 +267,8 @@ def customDeploy() {
                     error "OPENSHIFT_TEMPLATE_NAME is not defined, is null, or is only whitespace."
                 } else {
                     def models = openshift.withCluster(openshiftUrl, openshiftToken) {
-                        openshift.withProject("openshift") {
-                            def models =  openshift.process("openshift//${OPENSHIFT_GENERIC_TEMPLATE_NAME}",
+                        openshift.withProject("${DEST_ENV}") {
+                            def models =  openshift.process("${DEST_ENV}//${OPENSHIFT_TEMPLATE_NAME}",
                             "--param=APPLICATION_NAME=${APPLICATION_NAME}",
                             "--param=IMAGE_DOCKER_NAME=${IMAGE_INT}",
                             "--param=IMAGE_DOCKER_TAG=${VERSION}",
