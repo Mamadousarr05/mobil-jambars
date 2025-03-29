@@ -21,7 +21,8 @@ if [ ! -w /etc/nginx/nginx.conf ]; then
 fi
 
 # Remplacer les variables dans le fichier de configuration Nginx
-envsubst < /etc/nginx/nginx.conf.template > /etc/nginx/conf.d/default.conf
+# Utiliser un fichier template avec des variables explicites, sans toucher aux variables internes de Nginx comme $uri
+envsubst '${MOBILE_JAMBARS_URL} ${ENV_API_GATEWAY}' < /etc/nginx/nginx.conf.template > /etc/nginx/conf.d/default.conf
 
 # Vérifier la configuration de Nginx avant de démarrer
 nginx -t || exit 1
