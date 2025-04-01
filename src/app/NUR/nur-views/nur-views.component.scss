@@ -23,24 +23,24 @@
 .card {
   scroll-snap-align: center;
   flex: 0 0 auto;
-  width: 110px;
-  height: 150px;
+  width: 90px;
+  height: 120px;
   background: white;
   border-radius: 16px;
-  padding: 16px 12px;
+  padding: 4px 4px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   transition: all 0.3s ease;
   border: none;
 
   .day {
-    font-size: 0.6rem;
+    font-size: 0.9rem;
     font-weight: 600;
     color: #64748b;
-    margin-bottom: 8px;
+    margin-bottom: 2px;
   }
 
   .weather-icon {
@@ -53,7 +53,7 @@
   }
 
   .temperature {
-    font-size: 1.2rem;
+    font-size: 1.4rem;
     font-weight: 700;
     color: #1e293b;
     background: linear-gradient(135deg, #ff5733 0%, #ff8c66 100%);
@@ -68,31 +68,46 @@
 }
 
 .highlighted-card {
-  width: 140px;
-  height: 160px;
+  width: 110px;
+  height: 130px;
   background: linear-gradient(135deg, #ff5733 0%, #ff8c66 100%);
-  border: none;
+  border: none !important;
   position: relative;
   z-index: 10;
   box-shadow: 0 8px 20px rgba(255, 87, 51, 0.2);
-  padding: 16px 8px;
+  padding: 4px 4px;
+  outline: none;
+  
+  &:focus, &:active, &:hover {
+    outline: none;
+    border: none !important;
+    box-shadow: 0 8px 20px rgba(255, 87, 51, 0.2);
+  }
+
+  &::before, &::after {
+    display: none;
+  }
+
+  * {
+    border: none !important;
+    outline: none !important;
+  }
 
   .day {
     color: rgba(255, 255, 255, 0.95);
     font-weight: 700;
-    font-size: 0.8rem;
-    margin-bottom: 8px;
+    font-size: 1rem;
   }
 
   .temperature {
     color: white;
-    font-size: 1rem;
+    font-size: 1.3rem;
     font-weight: 800;
     -webkit-text-fill-color: white;
     text-align: center;
     
     span {
-      font-size: 0.9rem;
+      font-size: 1.1rem;
       display: inline-block;
     }
   }
@@ -104,25 +119,6 @@
       height: 24px;
       color: white !important;
     }
-  }
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: -2px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.1) 100%);
-    z-index: -1;
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-
-  &:hover::before {
-    opacity: 1;
-  }
-
-  &.focus-animation {
-    animation: cardFocus 1.5s ease-in-out;
   }
 }
 

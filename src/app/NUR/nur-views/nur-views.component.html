@@ -13,28 +13,11 @@
       <div class="weather-container" *ngIf="(dayRanges && dayRanges.length > 0) && weatherData">
         <div class="weather-scroll-container">
           <div class="card" *ngFor="let item of dayRanges">
-            <div class="day">{{ formatsDate(item.date) }}
-            </div>
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-              stroke="currentColor" class="size-6 text-orange-600">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M8.288 15.038a5.25 5.25 0 0 1 7.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 0 1 1.06 0Z" />
-            </svg>
-
-            <div class="temperature">{{ formatNumber(item.nur) }}
-
-            </div>
+            <div class="day">{{ formatsDate(item.date) }}</div>
+            <div class="temperature">{{ formatNumber(item.nur) }}</div>
           </div>
           <div class="card highlighted-card" id="todayCard"  #todayCard>
             <div class="day">Aujourd'hui</div>
-            <div class="weather-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                stroke="currentColor" class="size-6 text-orange-600">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M8.288 15.038a5.25 5.25 0 0 1 7.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 0 1 1.06 0Z" />
-              </svg>
-            </div>
-
             <div *ngIf="weatherData?.today as todayData">
               <div class="temperature">
                 {{ formatNumber(todayData.nur) }}/
@@ -52,13 +35,6 @@
           </div>
           <div class="card" *ngFor="let prediction of prediction | slice:1:4">
             <div class="day">{{ formatsDate(prediction.ds) }}</div>
-            <div class="weather-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                stroke="currentColor" class="size-6 text-orange-600">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M8.288 15.038a5.25 5.25 0 0 1 7.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 0 1 1.06 0Z" />
-              </svg>
-            </div>
             <div class="temperature" style="color: red;">
               {{ formatNumber((prediction.yhat_upper+prediction.yhat)/2) }}
             </div>
