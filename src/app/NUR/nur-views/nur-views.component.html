@@ -8,9 +8,9 @@
 </ion-header>
 <ion-content class="loading-screen">
   <div class="background-color">
-    <div class="container" *ngIf="!searching && ready">
+    <div class="container" *ngIf="!searching && ready && (dayRanges && dayRanges.length > 0)">
 
-      <div class="weather-container" *ngIf="(dayRanges && dayRanges.length > 0) && weatherData">
+      <div class="weather-container" *ngIf="(dayRanges && dayRanges.length > 0)">
         <div class="weather-scroll-container">
           <div class="card" *ngFor="let item of dayRanges">
             <div class="day">{{ formatsDate(item.date) }}</div>
@@ -196,6 +196,8 @@
 
 
   </div>
+  <app-skeleton *ngIf="searching && !ready" [impact]="true"></app-skeleton>
+  <app-skeleton *ngIf="searching && !ready" [impact]="true"></app-skeleton>
   <app-skeleton *ngIf="searching && !ready" [impact]="true"></app-skeleton>
 
 
