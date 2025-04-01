@@ -1,0 +1,135 @@
+<div
+  class="chatbot-button transition-all duration-300 ease-in-out"
+  [ngClass]="{ 'hidden': showChatbot }"
+  (click)="toggleChat()">
+</div>
+
+
+  <!-- ðŸ”¥ Overlay flou lorsque le chatbot est ouvert -->
+  <div class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-md transition-opacity duration-300 z-40"
+    *ngIf="showChatbot" (click)="toggleChat()"></div>
+
+  <!-- ðŸ”¥ BoÃ®te de discussion du chatbot (z-index augmentÃ© pour Ãªtre au-dessus du header) -->
+  <div class="fixed inset-0 bg-white transform transition-all duration-500 ease-in-out chat-contenair"
+    [ngClass]="{'translate-x-0 opacity-100': showChatbot, 'translate-x-full opacity-0': !showChatbot}">
+
+    <!-- ðŸ”¹ En-tÃªte du chatbot -->
+    <div class="bg-gradient-to-r head text-white p-4 flex justify-between items-center">
+      <h3 class="text-lg font-bold">Assistant IA</h3>
+      <ion-icon name="close" (click)="toggleChat()" class="text-2xl cursor-pointer"></ion-icon>
+    </div>
+
+    <!-- ðŸ”¹ Corps du chatbot -->
+    <div class="p-4 h-[80vh] overflow-y-auto space-y-3">
+      <div class="bg-gray-100 text-gray-800 p-3 rounded-xl shadow">
+        Bonjour 👋 Bonjour ! Comment puis-je vous aider..
+      </div>
+
+    <!-- 🎤 Si audio enregistré -->
+    <div *ngFor="let chat of chatHistory">
+
+      <!-- 🔊 Message vocal -->
+      <div *ngIf="chat.audioUrl" class="bg-orange-100 p-3 rounded-xl shadow-md self-end max-w-xs ml-auto">
+        <audio *ngIf="chat.audioUrl" [src]="chat.audioUrl" controls class="w-full"></audio>
+      </div>
+    
+      <!-- ✍️ Message texte utilisateur -->
+      <div *ngIf="chat.question && !chat.audioUrl" class="bg-orange-500 text-white p-3 rounded-xl shadow-md self-end max-w-xs ml-auto">
+        {{ chat.question }}
+      </div>
+    
+      <!-- 🤖 Réponse du bot -->
+      <div *ngIf="chat.response" class="bg-gray-100 text-gray-800 p-3 rounded-xl shadow-md max-w-xs">
+        <p [innerHTML]="chat.response"></p>
+      </div>
+    </div>
+    
+
+      
+      <!-- ðŸ”¥ Animation de chargement moderne lorsqu'on attend la rÃ©ponse -->
+      <div *ngIf="isTyping" class="flex items-center space-x-1 p-3">
+        <div class="typing-indicator">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+      
+      <div #scrollAnchor></div>
+    </div>
+
+    <!-- ðŸ”¹ Zone de saisie utilisateur -->
+   <!-- 🔹 Zone de saisie utilisateur -->
+<!-- 🔹 Zone de saisie moderne et responsive -->
+<!-- 🔹 Zone de saisie utilisateur -->
+<div class="p-4 flex items-center bg-white border-t border-gray-300 min-h-[70px]">
+
+  <!-- 🎙️ Enregistrement en cours -->
+  <ng-container *ngIf="isRecording">
+    <div class="flex justify-between items-center w-full">
+      <div class="flex items-center gap-3 animate-pulse text-red-600 font-medium">
+        <div class="w-3 h-3 rounded-full bg-red-500 animate-ping"></div>
+        <span>Enregistrement...</span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- 🛑 Stop -->
+        <button
+          (click)="stopRecording()"
+          class="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center shadow hover:scale-110 transition"
+        >
+          <ion-icon name="stop" class="text-white text-xl"></ion-icon>
+        </button>
+
+        <!-- ❌ Annuler -->
+        <button
+          (click)="cancelRecording()"
+          class="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center shadow hover:scale-110 transition"
+        >
+          <ion-icon name="close" class="text-white text-xl"></ion-icon>
+        </button>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ✅ Zone normale : input + micro + envoyer -->
+  <ng-container *ngIf="!isRecording && !isWaitingForSend">
+    <ion-input
+      [(ngModel)]="userInput"
+      (keydown.enter)="sendMessage()"
+      placeholder="Écrivez votre message..."
+      class="flex-1 p-3 rounded-lg border border-gray-300 shadow-sm"
+    ></ion-input>
+
+    <!-- 🎤 Micro -->
+    <button
+      (click)="startRecording();"
+      class="ml-3 w-10 h-10 rounded-full bg-orange-500 flex items-center justify-center hover:scale-110 transition-all shadow-lg"
+    >
+      <ion-icon name="mic" class="text-white text-xl"></ion-icon>
+    </button>
+  </ng-container>
+
+  <!-- 🟢 Bouton envoyer vocal après stop -->
+  <ng-container *ngIf="isWaitingForSend && !isRecording">
+    <ion-input
+      [(ngModel)]="userInput"
+      placeholder="Transcription en attente…"
+      class="flex-1 p-3 rounded-lg border border-gray-300 shadow-sm bg-gray-100"
+      disabled
+    ></ion-input>
+
+    <button
+      (click)="sendMessage(); isWaitingForSend = false"
+      class="ml-3 w-10 h-10 rounded-full bg-green-500 flex items-center justify-center hover:scale-110 transition-all shadow-lg"
+    >
+      <ion-icon name="send" class="text-white text-xl"></ion-icon>
+    </button>
+  </ng-container>
+
+</div>
+
+
+
+    
+  </div>
