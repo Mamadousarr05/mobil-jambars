@@ -153,21 +153,43 @@ export class PlainteComponent implements OnInit {
             console.log("📩 Réponse brute du chatbot :", response);
 
             // Vérification et extraction du message
-            let botResponse = response?.answer?.message;  // Extraire uniquement le message
+            console.log('response',response?.answer)
+            if (typeof response?.answer === 'object' && response?.answer !== null) {
+  console.log('✅ C’est un objet :', response.answer);
+  let botResponse = response?.answer?.message; botResponse = botResponse
+  .replace(/\*/g, '') // Supprimer les caractères spéciaux
+  .replace(/\/n/g, '<br>'); 
+  this.historique.push({ role: 'user', content: chatRequest.question });
+  this.historique.push({ role: "assistant", content: botResponse });
 
+  this.messagesIA.push({ text: '', sender: 'bot' });
+
+  this.animateResponseDisplay(botResponse);
+} else if (typeof response?.answer === 'string') {
+  console.log('✅ C’est une chaîne de caractères :', response.answer);
+  let botResponse = response?.answer?.message;
+  botResponse = botResponse
+  .replace(/\*/g, '') // Supprimer les caractères spéciaux
+  .replace(/\/n/g, '<br>'); 
+  this.historique.push({ role: 'user', content: chatRequest.question });
+  this.historique.push({ role: "assistant", content: botResponse });
+
+  this.messagesIA.push({ text: '', sender: 'bot' });
+
+  this.animateResponseDisplay(botResponse);
+} else {
+  console.log('❌ Ce n’est ni un objet ni une string, ou c’est undefined/null');
+}
+
+
+
+              // Extraire uniquement le message
             
 
-            botResponse = botResponse
-                .replace(/\*/g, '') // Supprimer les caractères spéciaux
-                .replace(/\/n/g, '<br>'); // Remplacer les sauts de ligne
+           // Remplacer les sauts de ligne
 
             // Ajout de l'historique
-            this.historique.push({ role: 'user', content: chatRequest.question });
-            this.historique.push({ role: "assistant", content: botResponse });
-
-            this.messagesIA.push({ text: '', sender: 'bot' });
-
-            this.animateResponseDisplay(botResponse);
+           
         },
         (error) => {
             console.error("❌ Erreur lors de l'envoi de la question :", error);

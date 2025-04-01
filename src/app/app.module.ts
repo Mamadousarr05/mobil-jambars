@@ -29,7 +29,6 @@ import { HttpTokenInterceptor } from './services/_interceptors/http-token.interc
 import { NurModule } from './NUR/nur.module';
 import { environment } from 'src/environments/environment';
 import { TachesComponent } from './pages/taches/taches.component';
-import { ChatComponent } from './chat/chat.component';
 // import { SwiperModule } from 'swiper/angular';
 // import { GoogleMap } from '@capacitor/google-maps';
 
@@ -49,13 +48,14 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     ModalInspectionComponent,
     InspectionDetailComponent,
     TachesSiteComponent,
-    
+   
     DetailTacheComponent,
     CandidatsComponent,
     DetailsCandidatsComponent,
     TachesComponent
 
   ],
+ 
   imports: [
 
     BrowserModule,
