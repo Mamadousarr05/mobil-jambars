@@ -85,8 +85,9 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
       (res: any) => {
         this.globalFioos = res;
         this.dataSourceFIOO = new MatTableDataSource<GlobalFioo>(this.globalFioos);
+        console.log(this.dataSourceFIOO)
         this.dataSourceFIOO.paginator = this.paginatorFIOO
-        this.dataSourceFIOO.sort = this.sort
+        this.dataSourceFIOO.sort = this.sortFIOO
       },
       (error) => {
         console.error('Erreur lors de la récupération des plaques globales', error);
@@ -114,7 +115,7 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
         this.plaqueNonDeployees = res;
         this.dataSourceNonDeployee = new MatTableDataSource<PlaqueNonDeployee>(this.plaqueNonDeployees);
         this.dataSourceNonDeployee.paginator = this.paginatorNonDeployee
-        this.dataSourceNonDeployee.sort = this.sort
+        this.dataSourceNonDeployee.sort = this.sortNonDeployee
       },
       (error) => {
         console.error('Erreur lors de la récupération des plaques non deployees', error);
@@ -128,7 +129,7 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
         this.plaqueOuvertes = res;
         this.dataSourceOuverts = new MatTableDataSource<PlaqueNonDeployee>(this.plaqueOuvertes);
         this.dataSourceOuverts.paginator = this.paginatorOuvertes
-        this.dataSourceOuverts.sort = this.sort
+        this.dataSourceOuverts.sort = this.sortOuvertes
       },
       (error) => {
         console.error('Erreur lors de la récupération des plaques non deployees', error);
@@ -136,7 +137,23 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
     );
   }
 
-  applyFilter(event: Event) {
+  applyFilterRetard(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
+    this.dataSourceRetard.filter = filterValue;
+  }
+
+  applyFilterOuvertes(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
+    this.dataSourceOuverts.filter = filterValue;
+
+  }
+  
+  applyFilterNonDeployee(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
+    this.dataSourceNonDeployee.filter = filterValue;
+  }
+
+  applyFilterFIOO(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
     this.dataSourceFIOO.filter = filterValue;
   }

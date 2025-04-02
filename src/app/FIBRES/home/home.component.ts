@@ -55,7 +55,7 @@ export class HomeComponent implements OnInit {
           {
             color: "bg-indigo-400",
             title: "Plaques en retard",
-            value: this.statistiqueKpi?.nb_plaques_retard || 5,
+            value: this.statistiqueKpi?.nb_plaques_retard || 0,
             scope: "Total Plaques En Retard",
           },
           {

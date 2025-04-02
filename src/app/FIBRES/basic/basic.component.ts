@@ -16,6 +16,7 @@ export type ChartOptions = {
   plotOptions: ApexPlotOptions;
   xaxis: ApexXAxis;
   stroke: ApexStroke;
+  colors: string[]; // Ajout de colors dans le type
 };
 
 @Component({
@@ -39,16 +40,15 @@ export class BasicComponent {
         type: "bar",
         height: 400
       },
+      colors: ["#FF4500"], // Ajout de la couleur ici
       plotOptions: {
         bar: {
           horizontal: true,
-          borderRadius: 5, 
+          borderRadius: 5
         }
       },
       stroke: {
-        show: true,
-        width: 2,   
-        colors: ["#FFA500"] 
+        show: false // Suppression des contours
       },
       dataLabels: {
         enabled: false

@@ -27,6 +27,15 @@
                     📌 Planning Plaques à déployer ce mois ou en retard ({{plaqueRetards.length}})
                 </div>
                 <br>
+                <div style="display: flex; align-items: center; justify-content: center;">
+                    <label for="search" style="margin-right: 8px; font-weight: bold;">Rechercher :</label>
+                    <input id="search" matInput class="form-control" placeholder="Rechercher" (keyup)="applyFilterRetard($event)"
+                           style="max-width: 200px; margin-right: 24px; border: 1px solid #ccc; padding: 6px; border-radius: 4px;" />
+                </div>
+
+            
+            
+                <br>
                 <div class="card-body" style="overflow-x: auto;">
                     <table matSort mat-table [dataSource]="dataSourceRetard" class="table table-fixed w-full text-xs sm:text-sm md:text-base">
                        
@@ -77,8 +86,15 @@
                     📌 Planning Plaques Non Déployées ({{plaqueNonDeployees.length}})
                 </div>
                 <br>
+                <div style="display: flex; align-items: center; justify-content: center;">
+                    <label for="search" style="margin-right: 8px; font-weight: bold;">Rechercher :</label>
+                    <input id="search" matInput class="form-control" placeholder="Rechercher" (keyup)="applyFilterNonDeployee($event)"
+                           style="max-width: 200px; margin-right: 24px; border: 1px solid #ccc; padding: 6px; border-radius: 4px;" />
+                </div>
+            
+                <br>
                 <div class="card-body" style="overflow-x: auto;">
-                    <table matSort mat-table [dataSource]="dataSourceNonDeployee" class="table table-fixed w-full text-xs sm:text-sm md:text-base">
+                    <table matSort #sortNonDeployee="matSort" mat-table [dataSource]="dataSourceNonDeployee" class="table table-fixed w-full text-xs sm:text-sm md:text-base">
                        
                         <ng-container matColumnDef="programme">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Programme</th>
@@ -127,8 +143,15 @@
                     📌 Global Plaques Ouvertes avec les taux d'occupation ({{plaqueOuvertes.length}})
                 </div>
                 <br>
+                <div style="display: flex; align-items: center; justify-content: center;">
+                    <label for="search" style="margin-right: 8px; font-weight: bold;">Rechercher :</label>
+                    <input id="search" matInput class="form-control" placeholder="Rechercher" (keyup)="applyFilterOuvertes($event)"
+                           style="max-width: 200px; margin-right: 24px; border: 1px solid #ccc; padding: 6px; border-radius: 4px;" />
+                </div>
+            
+                <br>
                 <div class="card-body" style="overflow-x: auto;">
-                    <table matSort mat-table [dataSource]="dataSourceOuverts" class="table table-fixed w-full text-xs sm:text-sm md:text-base">
+                    <table matSort #sortOuvertes="matSort" mat-table [dataSource]="dataSourceOuverts" class="table table-fixed w-full text-xs sm:text-sm md:text-base">
                        
                         <ng-container matColumnDef="programme">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Programme</th>
@@ -157,7 +180,7 @@
 
                         <ng-container matColumnDef="taux">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Taux</th>
-                            <td mat-cell *matCellDef="let plaqueouverte" class="px-4 py-2 text-gray-800">{{ plaqueouverte.taux }}</td>
+                            <td mat-cell *matCellDef="let plaqueouverte" class="px-4 py-2 text-gray-800">{{ plaqueouverte.taux }}%</td>
                         </ng-container>
 
                         <tr mat-header-row *matHeaderRowDef="displayedColumnsOuvertes" class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50" style="font-weight: 100;"></tr>
@@ -179,8 +202,15 @@
                     </div>
                 </div>
                 <br>
+                <div style="display: flex; align-items: center; justify-content: center;">
+                    <label for="search" style="margin-right: 8px; font-weight: bold;">Rechercher :</label>
+                    <input id="search" matInput class="form-control" placeholder="Rechercher" (keyup)="applyFilterFIOO($event)"
+                           style="max-width: 200px; margin-right: 24px; border: 1px solid #ccc; padding: 6px; border-radius: 4px;" />
+                </div>
+            
+                <br>
                 <div class="card-body">
-                    <table matSort mat-table [dataSource]="dataSourceFIOO" class="table table-fixed w-full text-xs sm:text-sm md:text-base">
+                    <table matSort #sortFIOO="matSort" mat-table [dataSource]="dataSourceFIOO" class="table table-fixed w-full text-xs sm:text-sm md:text-base">
                        
                         <ng-container matColumnDef="plaque">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Plaques</th>
