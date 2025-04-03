@@ -13,8 +13,8 @@ export class NurRegionsService {
 
   constructor(private http: HttpClient, private nurbService: NurbService) {}
 
-  getDailyData(date: string): Observable<NurRegion> {
-    const url = `mobile/nurT/daily/${date}`;
+  getMap(date: string): Observable<NurRegion> {
+    const url = `mobile/nurT/map/${date}`;
     return this.nurbService.get(url);
   }
 }

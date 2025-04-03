@@ -421,7 +421,7 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
           }
         },
         (error) => {
-          reject(error); // Rejeter la Promise en cas d'erreur lors du chargement
+          reject(error); 
         }
       );
     });

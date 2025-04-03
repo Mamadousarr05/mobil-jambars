@@ -14,20 +14,40 @@ RUN npm install --legacy-peer-deps
 # Copier le reste des fichiers du projet
 COPY . .
 
+ARG ENVIRONMENT
+
+ENV ENVIRONMENT=$ENVIRONMENT
+
 # Construire l'application Ionic pour la production
-RUN npm run build --prod
+RUN npm run build --${ENVIRONMENT}
 
 # Étape 2 : Utiliser une image Nginx pour servir l'application
 FROM nginx:alpine
 
+WORKDIR /usr/share/nginx/html
+
+# Supprimer les fichiers par défaut de Nginx (index.html)
+RUN rm -rf ./*
+
 # Copier les fichiers générés lors de la construction dans le dossier Nginx
-COPY --from=build /app/www /usr/share/nginx/html
+COPY --from=build /app/www .
 
 # Ajouter un fichier de configuration Nginx en fonction de l'environnement
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY nginx.conf /etc/nginx/nginx.conf.template
 
-# Exposer le port 80 pour l'application
-EXPOSE 80
 
-# Démarrer Nginx en mode foreground
-CMD ["nginx", "-g", "daemon off;"]
+COPY entrypoint.sh /entrypoint.sh
+
+
+# Forcer l'exécution avec root pour éviter les permissions refusées
+USER root
+
+# Assurez-vous que les répertoires nécessaires existent et ont les bonnes permissions
+RUN mkdir -p /var/cache/nginx /var/run && chmod -R 777 /var/cache/nginx /var/run
+RUN chmod +x /entrypoint.sh
+RUN chmod -R 777 /etc/nginx/conf.d
+RUN chmod 777 /etc/nginx/nginx.conf # Assurez-vous que le fichier nginx.conf est accessible
+
+EXPOSE 8080
+
+ENTRYPOINT ["/entrypoint.sh"]

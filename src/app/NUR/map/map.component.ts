@@ -67,7 +67,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         this.regionsData = data;
 
         const todayDate = new Date().toISOString().split('T')[0];
-        this.nurRegionsService.getDailyData(todayDate).subscribe(
+        this.nurRegionsService.getMap(todayDate).subscribe(
           (nurData: any) => {
             this.nurData = nurData;
 
