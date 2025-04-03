@@ -1,12 +1,12 @@
-<ion-header >
+<ion-header *ngIf="!showChatbot">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-menu-button class="white-back-button"></ion-menu-button>
     </ion-buttons>
-    <ion-title>Plaintes</ion-title>
-    
+    <ion-title>QOS UNIVERSE</ion-title>
   </ion-toolbar>
 </ion-header>
+
 <ion-content>
   <div *ngIf="plaintes?.length > 0">
     <ion-list>
@@ -19,57 +19,23 @@
     </ion-list>
   </div>
 
-  <!-- 🔥 Bouton flottant du chatbot -->
-  <button (click)="toggleChat()" 
-    class="fixed bottom-6 right-6 bg-orange-500 hover:bg-orange-600 text-white p-4 rounded-full shadow-xl transition-all duration-300 transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-orange-300 flex items-center justify-center">
-  <ion-icon name="add-circle-outline" class="text-4xl"></ion-icon>
-</button>
+  <!-- 🔥 Bouton flottant du chatbot (caché si modal ouverte) -->
+ <!-- 🔥 Bouton flottant du chatbot avec hover stylé -->
+<!-- <button (click)="toggleChat()" 
 
+>
+<img  
+  src="src/assets/images/chatSide.png" 
+  class="fixed bottom-6 right-0 w-16 h-16 cursor-pointer shadow-lg transition-all duration-300 transform hover:scale-110 focus:outline-none focus:ring-4 
+  hover:bg-gradient-to-r  hover:to-red-500 hover:shadow-2xl hover:animate-glow z-50"
+  [ngClass]="{'hidden': showChatbot}"
+  alt="">  
+</button> -->
+<!-- 🔥 Bouton flottant moderne (collé à droite) -->
+<!-- 🔥 Bouton flottant stylé avec effet hover slide-out -->
+<!-- 🔥 Bouton chatbot collé au bord droit, slide au hover -->
 
-  
-
-  <!-- 🔥 Boîte de discussion du chatbot -->
- <!-- 🔥 Boîte de discussion du chatbot -->
-<!-- 🔥 Overlay flou lorsque le chatbot est ouvert -->
-<div class="chat-overlay" *ngIf="showChatbot" (click)="toggleChat()"></div>
-
-<!-- 🔥 Boîte de discussion du chatbot avec animation -->
-<div class="chatbot-container" [ngClass]="{'open': showChatbot, 'closed': !showChatbot}">
-  
-  <!-- 🔹 En-tête du chatbot -->
-  <div class="chat-header">
-    <h3>Assistant Plaintes</h3>
-    <ion-icon name="close" (click)="toggleChat()"></ion-icon>
-  </div>
-
-  <div class="chat-body">
-    <div class="message received bg-gray-100 text-gray-800 rounded-xl p-3 shadow">
-      Bonjour 👋! Décrivez votre problème et je vais vous aider à déposer une plainte.
-    </div>
-
-    <div *ngFor="let chat of chatHistory">
-      <div class="message user-message rounded-xl p-3 shadow-md ml-auto">
-        {{ chat.question }}
-      </div>
-      <div class="message bot-message" *ngIf="chat.response">
-        <p [innerHTML]="chat.response"></p>
-      </div>
-    </div>
-
-    <div *ngIf="isTyping" class="message bot-message typing-animation">
-      <span class="dot"></span>
-      <span class="dot"></span>
-      <span class="dot"></span>
-    </div>
-  </div>
-
-  <div class="chat-input-container">
-    <ion-input [(ngModel)]="userInput"
-    (keydown.enter)="sendMessage()" placeholder="Décrivez votre plainte..."></ion-input>
-    <ion-icon name="send" class="send-icon" (click)="sendMessage()"></ion-icon>
-  </div>
-
-</div>
-
+ 
 
 </ion-content>
+<app-chat [application]="'plaintes'"></app-chat>

@@ -1,7 +1,7 @@
 .weather-container {
   width: 100%;
   overflow: hidden;
-  padding: 1rem 0;
+  padding: 1.5rem 0;
 }
 
 .weather-scroll-container {
@@ -9,39 +9,132 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
-  gap: 1rem;
-  padding: 0 1rem;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
   
   /* Masquer la scrollbar tout en gardant la fonctionnalité */
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   &::-webkit-scrollbar {
-    display: none; /* Chrome, Safari and Opera */
+    display: none;
   }
 }
 
 .card {
   scroll-snap-align: center;
   flex: 0 0 auto;
-  min-width: 120px; // Ajustez selon vos besoins
-  border: none;
-  border-radius: 15px;
-  background-color: #fdfefe;
-  text-align: center;
-  padding: 30px;
-  max-width: 160px;
-  flex: 0 0 auto;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  width: 90px;
+  height: 120px;
+  background: white;
+  border-radius: 16px;
+  padding: 4px 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  transition: all 0.3s ease;
+  border: none;
+
+  .day {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 2px;
+
+    /////
+  }
+
+  .weather-icon {
+    margin: 10px 0;
+    svg {
+      width: 28px;
+      height: 28px;
+      color: #ff5733;
+    }
+  }
+
+  .temperature {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1e293b;
+    background: linear-gradient(135deg, #ff5733 0%, #ff8c66 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  }
 }
 
 .highlighted-card {
-  border: 2px solid #ff5733;
-  background-color: rgba(255, 87, 51, 0.1);
+  width: 110px;
+  height: 130px;
+  background: linear-gradient(135deg, #ff5733 0%, #ff8c66 100%);
+  border: none !important;
+  position: relative;
+  z-index: 10;
+  box-shadow: 0 8px 20px rgba(255, 87, 51, 0.2);
+  padding: 4px 4px;
+  outline: none;
+  
+  &:focus, &:active, &:hover {
+    outline: none;
+    border: none !important;
+    box-shadow: 0 8px 20px rgba(255, 87, 51, 0.2);
+  }
+
+  &::before, &::after {
+    display: none;
+  }
+
+  * {
+    border: none !important;
+    outline: none !important;
+  }
+
+  .day {
+    color: rgba(255, 255, 255, 0.95);
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .temperature {
+    color: white;
+    font-size: 1.3rem;
+    font-weight: 800;
+    -webkit-text-fill-color: white;
+    text-align: center;
+    
+    span {
+      font-size: 1.1rem;
+      display: inline-block;
+    }
+  }
+
+  .weather-icon {
+    margin: 8px 0;
+    svg {
+      width: 24px;
+      height: 24px;
+      color: white !important;
+    }
+  }
+}
+
+@keyframes cardFocus {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(255, 87, 51, 0.3);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .weather-container::-webkit-scrollbar {
@@ -53,44 +146,17 @@
   border-radius: 3px;
 }
 
-.card:hover {
-  transform: scale(1.05);
-}
-
-.highlighted-card {
-  background-color: #ff7b00; /* Flat orange */
-  color: white;
-  border: none;
-
-  &.focus-animation {
-    animation: cardFocus 1s ease-in-out;
-  }
-}
-
-@keyframes cardFocus {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.1);
-    box-shadow: 0 0 20px rgba(255, 123, 0, 0.5);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
 .day {
-  font-size: 0.8rem; /* Réduit la taille du texte */
-  font-weight: bold;
-  color: #333;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #4a5568;
   margin-bottom: 5px;
 }
 
 .temperature {
-  font-size: 1rem; /* Réduit légèrement la taille */
-  font-weight: bold;
-  color: #555;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #2d3748;
 }
 
 .weather-icon {
@@ -98,7 +164,7 @@
   justify-content: center;
   align-items: center;
   width: 100%;
-  margin: 5px 0;
+  margin: 8px 0;
 }
 
 .size-6 {

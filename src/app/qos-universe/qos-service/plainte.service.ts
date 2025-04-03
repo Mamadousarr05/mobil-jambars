@@ -51,9 +51,9 @@ export class PlainteService {
 //     return this.qosService.get('/plaintes?filter={"where":{"and": [{"dateReception": {"gte": "' + dateDebut + '" }},{"dateReception": {"lte": "' + dateFin + '"}}]},"order":["dateReception DESC"],"include": [{"relation": "statut"},{"relation": "origine"},{"relation": "type"},{"relation": "priorite"},{"relation": "typologie"},  {"relation": "sousDomaine","scope": {"include": [{"relation":"domaine"}]}}]}')
 //   }
 
-  getUserPlaintes(userId:any) {
-    return this.qosService.get('/plaintes?filter={"where": { "expediteurId": "' + userId + '"},"include": [{"relation": "statut"},{"relation": "origine"},{"relation": "type"},{"relation": "priorite"},{"relation": "typologie"},  {"relation": "sousDomaine","scope": {"include": [{"relation":"domaine"}]}}  ]}');
-  }
+getUserPlaintes(emailUser: any) {
+  return this.qosService.get(`plaintes?filter={"where": {"expediteur": {"like": "%${emailUser}%", "options": "i"}},"include": [{"relation": "statut"},{"relation": "origine"},{"relation": "type"},{"relation": "priorite"},{"relation": "typologie"},{"relation": "sousDomaine","scope": {"include": [{"relation":"domaine"}]}}]}`);
+}
 //   getGroupPlaintes(groupId) {
 //     return this.qosUniverseService.get('/plaintes?filter={"where": { "groupeAssocieId": "' + groupId + '"},"include": [{"relation": "statut"},{"relation": "origine"},{"relation": "type"},{"relation": "priorite"},{"relation": "typologie"},  {"relation": "sousDomaine","scope": {"include": [{"relation":"domaine"}]}}  ]}');
 //   }

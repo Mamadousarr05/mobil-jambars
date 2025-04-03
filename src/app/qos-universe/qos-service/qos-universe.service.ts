@@ -8,7 +8,7 @@ import { HttpClient,HttpHeaders, HttpParams  } from '@angular/common/http';
 })
 export class qosUniverseService {
   // recette
-  serverURL = "/api/qosuniverse/"
+  serverURL = "qosuniverse/"
 
  //prod
   // serverURL = "https://devs.jambars.orange-sonatel.com/qosuniverse/";
@@ -82,6 +82,7 @@ getFileType(filename: string): string {
     this.headers.delete("username");
   }
   
+  
   post(url:any, data:any,options?:any): any {
     url = this.serverURL+ url;
     return this.httpClient?.post<any>(encodeURI(url), data,options);
@@ -89,6 +90,8 @@ getFileType(filename: string): string {
 
   get(url:any, params?:any): any {
     url = this.serverURL+ url;
+    console.log('url',url);
+    
     return this.httpClient?.get<any>(encodeURI(url),params)
   }
 

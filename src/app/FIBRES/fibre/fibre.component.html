@@ -11,55 +11,7 @@
 
 <ion-content class="relative flex flex-col items-center justify-center p-0">
   <!-- Iframe du Dashboard -->
-  <iframe 
-    class="w-full h-screen FRAM " 
-    src="https://jambars.seetlu.orange-sonatel.com/app/dashboards#/view/15ed9720-058b-11ef-bd37-59696b50aa7e?_g=(filters%3A!()%2CrefreshInterval%3A(pause%3A!t%2Cvalue%3A0)%2Ctime%3A(from%3Anow-4d%2Fd%2Cto%3Anow))">
-  </iframe>
-  <div class="chatbot-icon" (click)="toggleChat()">
-    <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
-  </div>
-  
-
-  <!-- 🔥 Boîte de discussion du chatbot -->
- <!-- 🔥 Boîte de discussion du chatbot -->
-<!-- 🔥 Overlay flou lorsque le chatbot est ouvert -->
-<div class="chat-overlay" *ngIf="showChatbot" (click)="toggleChat()"></div>
-
-<!-- 🔥 Boîte de discussion du chatbot avec animation -->
-<div class="chatbot-container" [ngClass]="{'open': showChatbot, 'closed': !showChatbot}">
-  
-  <!-- 🔹 En-tête du chatbot -->
-  <div class="chat-header">
-    <h3>FIBRE</h3>
-    <ion-icon name="close" (click)="toggleChat()"></ion-icon>
-  </div>
-
-  <div class="chat-body">
-    <div class="message received bg-gray-100 text-gray-800 rounded-xl p-3 shadow">
-      👋 Bonjour ! Comment puis-je vous aider aujourd'hui ?
-    </div>
-
-    <div *ngFor="let chat of chatHistory">
-      <div class="message user-message rounded-xl p-3 shadow-md ml-auto">
-        {{ chat.question }}
-      </div>
-      <div class="message bot-message" *ngIf="chat.response">
-        <p [innerHTML]="chat.response"></p>
-      </div>
-    </div>
-
-    <div *ngIf="isTyping" class="message bot-message typing-animation">
-      <span class="dot"></span>
-      <span class="dot"></span>
-      <span class="dot"></span>
-    </div>
-  </div>
-
-  <div class="chat-input-container">
-    <ion-input [(ngModel)]="userInput"
-    (keydown.enter)="sendMessage()" placeholder="Écrivez votre message..."></ion-input>
-    <ion-icon name="send" class="send-icon" (click)="sendMessage()"></ion-icon>
-  </div>
-
-</div>
+ 
+  <!-- <app-chat [application]="'ftth'"></app-chat> -->
 </ion-content>
+<app-chat [application]="'ftth'"></app-chat>
