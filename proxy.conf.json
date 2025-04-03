@@ -17,8 +17,7 @@
       "secure": false,
       "changeOrigin": true,
       "logLevel": "debug"
-    }
-  ,
+    },
   "/predict": {
     "target": "https://gateway.jambars-rec.orange-sonatel.com",
     "secure": false,
