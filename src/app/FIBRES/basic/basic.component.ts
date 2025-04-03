@@ -1,4 +1,4 @@
-import { Component, ViewChild } from "@angular/core";
+import { Component, ViewChild, OnInit } from "@angular/core";
 import {
   ApexAxisChartSeries,
   ApexChart,
@@ -8,6 +8,8 @@ import {
   ApexPlotOptions,
   ApexStroke
 } from "ng-apexcharts";
+import { StatistiquedashboardService } from "../services/statistiquedashboard.service";
+import { EQLByRegion } from "../models/EqlRegion";
 
 export type ChartOptions = {
   series: ApexAxisChartSeries;
@@ -16,7 +18,7 @@ export type ChartOptions = {
   plotOptions: ApexPlotOptions;
   xaxis: ApexXAxis;
   stroke: ApexStroke;
-  colors: string[]; // Ajout de colors dans le type
+  colors: string[];
 };
 
 @Component({
@@ -24,42 +26,71 @@ export type ChartOptions = {
   templateUrl: './basic.component.html',
   styleUrls: ['./basic.component.scss'],
 })
-export class BasicComponent {
+export class BasicComponent implements OnInit {
   @ViewChild("chart") chart: ChartComponent | undefined;
-  public chartOptions: Partial<ChartOptions>;
+  public chartOptions: Partial<ChartOptions> = {};
+  eqlByRegions: EQLByRegion[] = [];
+  loading: boolean = false;
 
-  constructor() {
-    this.chartOptions = {
-      series: [
-        {
-          name: "basic",
-          data: [400, 430, 448, 470, 540, 580, 690, 720, 800, 900, 1000, 1100, 1200, 1380]
-        }
-      ],
-      chart: {
-        type: "bar",
-        height: 400
+  constructor(private statistiqueGraphe: StatistiquedashboardService) {}
+
+  ngOnInit(): void {
+    this.getEqlRegions();
+  }
+
+  getEqlRegions(): void {
+    this.statistiqueGraphe.getAllEqlByRegion().subscribe(
+      (res: any) => {
+        this.eqlByRegions = res;
+
+        // Filtrer les régions valides et extraire les données
+        const categories = this.eqlByRegions
+          .filter(item => item.region !== "-") // Exclure les valeurs "-"
+          .map(item => item.region);
+        const data = this.eqlByRegions
+          .filter(item => item.region !== "-")
+          .map(item => item.total_eql)
+          .filter((value): value is number => value !== undefined);
+
+        // Mise à jour du graphique
+        this.chartOptions = {
+          series: [
+            {
+              name: "Total EQL",
+              data: data
+            }
+          ],
+          chart: {
+            type: "bar",
+            height: 400
+          },
+          colors: ["#FF4500"],
+          plotOptions: {
+            bar: {
+              horizontal: true,
+              borderRadius: 5
+            }
+          },
+          stroke: {
+            show: false
+          },
+          dataLabels: {
+            enabled: true,
+            formatter: (val) => val.toLocaleString(), // Format avec séparateurs
+            style: {
+              fontSize: "12px",
+              colors: ["#ffffff"]
+            }
+          },
+          xaxis: {
+            categories: categories
+          }
+        };
       },
-      colors: ["#FF4500"], // Ajout de la couleur ici
-      plotOptions: {
-        bar: {
-          horizontal: true,
-          borderRadius: 5
-        }
-      },
-      stroke: {
-        show: false // Suppression des contours
-      },
-      dataLabels: {
-        enabled: false
-      },
-      xaxis: {
-        categories: [
-          "Dakar", "Diourbel", "Fatick", "Kaffrine", "Kaolack",
-          "Kédougou", "Kolda", "Louga", "Matam", "Saint-Louis",
-          "Sédhiou", "Tambacounda", "Thiès", "Ziguinchor"
-        ]
+      (error) => {
+        console.error('Erreur lors de la récupération des statistiques', error);
+        this.loading = false;
       }
-    };
+    );
   }
 }

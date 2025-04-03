@@ -3,7 +3,9 @@
   <apx-chart
     [series]="chartOptions.series || []"
     [chart]="chartOptions.chart || { type: 'pie' }"
-    [labels]="chartOptions.labels"
+    [labels]="chartOptions.labels || []"
     [responsive]="chartOptions.responsive || []"
+    [colors]="chartOptions.colors || []"
+    [dataLabels]="chartOptions.dataLabels || { enabled: true }"
   ></apx-chart>
 </div>
