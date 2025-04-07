@@ -116,6 +116,27 @@
 .headere{
   z-index:200
 }
+
+.chart-buttons button {
+  padding: 10px 20px;
+  border: none;
+  background-color: #f0f0f0;
+  color: #000;
+  cursor: pointer;
+  border-radius: 5px;
+  margin: 5px;
+  font-size: 14px;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.chart-buttons button:hover {
+  background-color: #ddd;
+}
+
+.chart-buttons button.active-button {
+  background-color:#ff5733;
+  color: white;
+}
   .weather-icon {
     margin: 8px 0;
     svg {
