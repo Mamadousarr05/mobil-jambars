@@ -8,13 +8,17 @@
     animation: bounce 1.5s infinite ease-in-out;
   }
   .chat-contenair{
-    z-index:200
+    padding-bottom: 6rem;
+    z-index:200;
+    margin-bottom: 20px;
   }
   .head{
     background-color: #0D9CA4;
     z-index: 9999; 
   }
   
+
+
   @keyframes typing {
     0% { opacity: 0.3; transform: translateY(0px); }
     50% { opacity: 1; transform: translateY(-5px); }
