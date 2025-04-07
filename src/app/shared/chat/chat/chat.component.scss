@@ -12,6 +12,7 @@
   }
   .head{
     background-color: #0D9CA4;
+    z-index: 9999; 
   }
   
   @keyframes typing {
@@ -52,14 +53,14 @@
   
   .chatbot-button {
     position: fixed;
-    bottom: 20px;
-    right: 0; /* 👈 C’est ce qui fait que le bouton déborde à moitié */
+    bottom: 50px;
+    right: 20px; /* 👈 C’est ce qui fait que le bouton déborde à moitié */
     width: 64px;
     height: 64px;
     background: url('/assets/images/chatSide.png') no-repeat center center;
     background-size: 70%;
     background-color: white;
-    border-radius: 50% 0 0 50%;
+    border-radius: 50% 50% 50% 50%;
     border: 2px solid #ff9800;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
     cursor: pointer;

@@ -27,6 +27,6 @@ import { ChatModule } from '../shared/chat/chat.module';
         ReactiveFormsModule
    
   ],
-  providers:[qosUniverseService,PlainteService]
+  providers:[PlainteService]
 })
 export class QosUniverseModule { }

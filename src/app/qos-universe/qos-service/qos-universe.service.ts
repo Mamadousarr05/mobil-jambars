@@ -1,118 +1,136 @@
-import { Injectable } from '@angular/core';
-import { HttpClient,HttpHeaders, HttpParams  } from '@angular/common/http';
-// import 'rxjs/add/operator/map';
-// import 'rxjs/add/operator/catch';
-// import { Observable } from 'rxjs/Observable';
-@Injectable({
-  providedIn: 'root' // 🔥 S'assurer que c'est bien défini ici
-})
-export class qosUniverseService {
-  // recette
-  serverURL = "qosuniverse/"
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { catchError, map, of } from 'rxjs';
 
- //prod
-  // serverURL = "https://devs.jambars.orange-sonatel.com/qosuniverse/";
-
-  //local
-  // serverURL = "http://127.0.0.1:3007/";
-  headers = new Headers({
-    "content-type": "application/json"
-  });
-  constructor(private httpClient?: HttpClient) { }
-  
-  download(file: any) {
-   
-   
-
-   
-
-    const fileUrl = `${this.serverURL}download/${file.id}/${file.nom}`;
-
-    this.httpClient?.get(fileUrl, { responseType: 'blob' }).subscribe(response => {
-        console.log("Fichier récupéré avec succès :", file.filename);
-
-        // Détecte le bon type MIME
-        let fileType = this.getFileType(file.filename);
-
-        // Crée un Blob et une URL
-        const blob = new Blob([response], { type: fileType });
-        const url = window.URL.createObjectURL(blob);
-
-        // Crée un lien de téléchargement
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = file.nom; // Garde le nom original avec l'extension
-        document.body.appendChild(a);
-        a.click();
-
-        // Nettoyage
-        document.body.removeChild(a);
-        window.URL.revokeObjectURL(url);
-    }, error => {
-        console.error("Erreur lors du téléchargement :", error);
-    });
+interface ApiPagination {
+  currentPage: number;
+  from: number;
+  lastPage: number;
+  perPage: number;
+  to: number;
+  total: number;
 }
 
-// Fonction pour détecter le type MIME en fonction de l'extension
-getFileType(filename: string): string {
-    const extension = filename.split('.').pop()?.toLowerCase();
-    const mimeTypes: { [key: string]: string } = {
-        'pdf': 'application/pdf',
-        'jpg': 'image/jpeg',
-        'jpeg': 'image/jpeg',
-        'png': 'image/png',
-        'doc': 'application/msword',
-        'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'xls': 'application/vnd.ms-excel',
-        'xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'txt': 'text/plain',
-        'csv': 'text/csv'
-    };
-    return mimeTypes[extension!] || 'application/octet-stream'; // Par défaut, fichier binaire
+export interface ApiResponse<T> {
+  data: T;
+  message?: string;
+  status?: string;
+  pagination?: ApiPagination;
 }
 
+export class qosUniverseService<T> {
+  public fetching = false;
+  public updating = false;
+  public baseUrl: string = '/qosuniverse/v2';
+  public url = '';
 
-
-  // Fonction pour détecter le type MIME en fonction de l'extension
- 
-   updateHeaders(){
-    this.headers.delete('Authorization');
-  }
-  basicHeader() {
-    this.headers.delete("username");
-  }
-  
-  
-  post(url:any, data:any,options?:any): any {
-    url = this.serverURL+ url;
-    return this.httpClient?.post<any>(encodeURI(url), data,options);
+  constructor(protected http: HttpClient, private endpoint: string) {
+    this.url = `${this.baseUrl}/${this.endpoint}`;
   }
 
-  get(url:any, params?:any): any {
-    url = this.serverURL+ url;
-    console.log('url',url);
-    
-    return this.httpClient?.get<any>(encodeURI(url),params)
+  getAll(params?: Record<string, string | number>) {
+    this.fetching = true;
+
+    return this.http.get<ApiResponse<T[]>>(`${this.url}`, { params }).pipe(
+      map((data) => {
+        this.fetching = false;
+        return data;
+      }),
+      catchError(this.handleError)
+    );
   }
 
-  put(url:any,id:any, data:any): any {
-    url = this.serverURL+ url + '/'+id;
-    return this.httpClient?.put<any>(encodeURI(url), data)
+  getOne(id: string | null, params?: Record<string, string | number>) {
+    this.fetching = true;
+
+    return this.http.get<ApiResponse<T>>(`${this.url}/${id}`, { params }).pipe(
+      map((data) => {
+        this.fetching = false;
+        return data;
+      }),
+      catchError(this.handleError)
+    );
+  }
+  getAllByTypeId(
+    type: string,
+    id: string,
+    params?: Record<string, string | number>
+  ) {
+    this.fetching = true;
+
+    return this.http
+      .get<ApiResponse<T>>(`${this.url}/${type}/${id}`, { params })
+      .pipe(
+        map((data) => {
+          this.fetching = false;
+          return data;
+        }),
+        catchError(this.handleError)
+      );
+  }
+  create<R>(data: any, params?: Record<string, string | number>) {
+    if (this.updating) return of();
+
+    this.updating = true;
+
+    return this.http.post<ApiResponse<R>>(`${this.url}`, data, { params }).pipe(
+      map((data) => {
+        this.updating = false;
+        return data;
+      }),
+      catchError(this.handleError)
+    );
   }
 
-  patch(url:any,id:any, data:any): any {
-    url = this.serverURL+ url + '/'+id;
-    return this.httpClient?.patch<any>(encodeURI(url), data)
-  }
-  delete(url:any,id:any): any {
-    url = this.serverURL+ url + '/'+id;
-    return this.httpClient?.delete<any>(encodeURI(url), id)
-  }
-  
-  postFile(type:any,file:any){
-    return this.post('files/'+type,file);
+  update(
+    id: number,
+    data: Partial<T>,
+    params?: Record<string, string | number>
+  ) {
+    this.updating = true;
+
+    return this.http
+      .put<ApiResponse<T>>(`${this.url}/${id}`, data, { params })
+      .pipe(
+        map((data) => {
+          this.updating = false;
+          return data;
+        }),
+        catchError(this.handleError)
+      );
   }
 
- 
+  delete(id: number, params?: Record<string, string | number>) {
+    if (this.updating) return of();
 
+    this.updating = true;
+
+    return this.http
+      .delete<ApiResponse<T>>(`${this.url}/${id}`, { params })
+      .pipe(
+        map((data) => {
+          this.updating = false;
+          return data;
+        }),
+        catchError(this.handleError)
+      );
+  }
+
+  protected handleError = (error: any) => {
+    this.fetching = false;
+    this.updating = false;
+    return of({ error: true, message: error.error.message });
+  };
+  download(idFile: number) {
+    this.fetching = true;
+    // window.open(`${this.url}/idFile` );
+    return this.http.get<ApiResponse<T>>(`${this.url}/${idFile}`).pipe(
+      map((data) => {
+        console.log('data:', data);
+
+        this.fetching = false;
+        return data;
+      }),
+      catchError(this.handleError)
+    );
+  }
 }

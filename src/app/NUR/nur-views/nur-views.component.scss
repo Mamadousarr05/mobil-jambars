@@ -113,7 +113,9 @@
       display: inline-block;
     }
   }
-
+.headere{
+  z-index:200
+}
   .weather-icon {
     margin: 8px 0;
     svg {

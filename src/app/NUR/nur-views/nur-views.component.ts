@@ -107,7 +107,7 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
   private readonly SCROLL_DELAY = 300;
 
   private isDataLoaded = false;
-
+  modalchat=false;
   constructor(private weatherService: WeatherDataService,private predictionService: PredictService,
     private datePipe: DatePipe, private cdr: ChangeDetectorRef, private cacheService: CacheService) {
     const todayDate = new Date();

@@ -81,3 +81,11 @@
 .chatbot-button {
   animation: pulseGlow 2.8s infinite;
 }
+
+ion-segment-button {
+  --indicator-color: orange;
+  --color-checked: #fff;
+  --background-checked: orange;
+  --color: #444;
+  font-weight: 600;
+}

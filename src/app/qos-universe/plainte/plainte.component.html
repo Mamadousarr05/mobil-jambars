@@ -1,4 +1,4 @@
-<ion-header *ngIf="!showChatbot">
+<ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-menu-button class="white-back-button"></ion-menu-button>
@@ -8,34 +8,52 @@
 </ion-header>
 
 <ion-content>
-  <div *ngIf="plaintes?.length > 0">
-    <ion-list>
-      <ion-item *ngFor="let plainte of plaintes" (click)="goToPlainteDetails(plainte.id)">
-        <ion-label>
-          <h2>{{ plainte.titre }}</h2>
-          <p>{{ plainte.description }}</p>
-        </ion-label>
-      </ion-item>
-    </ion-list>
+  <div *ngFor="let plainte of plaintes" class="bg-white rounded-2xl shadow-md p-4 mb-4 border border-gray-100 relative overflow-hidden transition hover:shadow-lg">
+
+    <!-- Numéro plainte + date -->
+    <div class="flex items-center justify-between mb-2">
+      <div class="text-sm font-semibold text-orange-600">#{{ plainte.plainteNumber }}</div>
+      <div class="text-xs text-gray-400">{{ plainte.dateReception | date: 'short' }}</div>
+    </div>
+  
+    <!-- Objet de la plainte -->
+    <div class="text-base font-bold text-gray-800 leading-snug mb-1">
+      {{ plainte.objet }}
+    </div>
+  
+    <!-- Description courte -->
+    <div class="text-sm text-gray-600 line-clamp-2 mb-3">
+      {{ plainte.description }}
+    </div>
+  
+    <!-- Bas de carte : porteur + statut -->
+    <div class="flex items-center justify-between text-xs text-gray-500">
+  
+      <span class="truncate max-w-[60%]">
+        <b class="text-gray-700">Porteur:</b> {{ plainte.porteur }}
+      </span>
+  
+      <!-- Statut stylé -->
+      <span [ngClass]="getStatusStyle(plainte.statut)"
+            class="px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide capitalize">
+        {{ plainte.statut || 'inconnu' }}
+      </span>
+  
+    </div>
+  
+    <!-- Action -->
+    <!-- <div class="mt-3 text-right">
+      <button class="text-orange-600 text-sm font-medium hover:underline" (click)="goToPlainteDetails(plainte.id)">
+        Voir détails →
+      </button>
+    </div> -->
   </div>
+  
+  
 
-  <!-- 🔥 Bouton flottant du chatbot (caché si modal ouverte) -->
- <!-- 🔥 Bouton flottant du chatbot avec hover stylé -->
-<!-- <button (click)="toggleChat()" 
-
->
-<img  
-  src="src/assets/images/chatSide.png" 
-  class="fixed bottom-6 right-0 w-16 h-16 cursor-pointer shadow-lg transition-all duration-300 transform hover:scale-110 focus:outline-none focus:ring-4 
-  hover:bg-gradient-to-r  hover:to-red-500 hover:shadow-2xl hover:animate-glow z-50"
-  [ngClass]="{'hidden': showChatbot}"
-  alt="">  
-</button> -->
-<!-- 🔥 Bouton flottant moderne (collé à droite) -->
-<!-- 🔥 Bouton flottant stylé avec effet hover slide-out -->
-<!-- 🔥 Bouton chatbot collé au bord droit, slide au hover -->
+ 
 
  
 
 </ion-content>
-<app-chat [application]="'plaintes'"></app-chat>
+<app-chat [application]="'plaintes'" ></app-chat>

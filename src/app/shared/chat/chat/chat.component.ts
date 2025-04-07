@@ -1,5 +1,5 @@
 import { chatService } from './../chat.service';
-import { Component, OnInit, EventEmitter, ViewChild, ElementRef, ChangeDetectorRef, Input } from '@angular/core';
+import { Component, OnInit, EventEmitter, ViewChild, ElementRef, ChangeDetectorRef,Output, Input } from '@angular/core';
 import { QuestionService } from 'src/app/NUR/nurServices/chatbot-service';
 import { AuthenticationService } from 'src/app/services/_auth/authentication.services';
 
@@ -12,6 +12,8 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 })
 export class ChatComponent implements OnInit {
   @ViewChild('scrollAnchor') scrollAnchor!: ElementRef;
+  @Output() chatClosed = new EventEmitter<void>();
+
   @Input() application: string = '';
  
      chatbotOptions: string[] = [];
@@ -21,9 +23,10 @@ export class ChatComponent implements OnInit {
      showScrollToBottom: boolean = false;
    @ViewChild('chatBody') chatBody!: ElementRef;
      displayInterval: any;
-   plaintes: any;
-   plaintesTotale: number = 0;
-   
+  
+   hasRecordedAudio: boolean = false;
+recordedBlob: Blob | null = null;
+
    currentUser: any;
    showChatbot = false;
    userId='66d0727263a1f97fb17a1035'
@@ -58,16 +61,17 @@ export class ChatComponent implements OnInit {
   
  
  
-   toggleChat() {
-     if (this.showChatbot) {
-       // Ajoute une légère pause avant de cacher complètement pour l'effet d'animation
-       setTimeout(() => {
-         this.showChatbot = false;
-       }, 200);
-     } else {
-       this.showChatbot = true;
-     }
-   }
+  toggleChat() {
+  if (this.showChatbot) {
+    setTimeout(() => {
+      this.showChatbot = false;
+      this.chatClosed.emit(); // 🔥 Émet aussi ici
+    }, 200);
+  } else {
+    this.showChatbot = true;
+  }
+}
+
  
    animateResponseDisplay(response: string): void {
     let index = 0;
@@ -127,6 +131,7 @@ export class ChatComponent implements OnInit {
  
    closeChatbot(): void {
      this.isVisible = false;
+     this.chatClosed.emit();
    }
  
    handleOptionClick(option: string): void {
@@ -216,49 +221,50 @@ export class ChatComponent implements OnInit {
    mediaRecorder: any;
    audioChunks: any[] = [];
    isRecording = false;
-   
-  startRecording() {
-
-  navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
-
-    this.isRecording = true;
-    if (navigator.vibrate) {
-      navigator.vibrate(200); 
+   startRecording() {
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      this.isRecording = true;
+      this.audioChunks = [];
+  
+      this.mediaRecorder = new MediaRecorder(stream);
+      this.mediaRecorder.start();
+  
+      this.mediaRecorder.addEventListener('dataavailable', (event: any) => {
+        this.audioChunks.push(event.data);
+      });
+  
+      this.mediaRecorder.addEventListener('stop', () => {
+        this.recordedBlob = new Blob(this.audioChunks, { type: 'audio/ogg' });
+      });
+  
+      // Pas besoin de stop ici, l’utilisateur clique sur "envoyer"
+    });
+  }
+  
+  cancelRecording() {
+    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+      this.mediaRecorder.stop();
     }
     this.audioChunks = [];
-
-    this.mediaRecorder = new MediaRecorder(stream);
-    this.mediaRecorder.start();
-
-    this.mediaRecorder.addEventListener('dataavailable', (event:any) => {
-      this.audioChunks.push(event.data);
-    });
-
-    this.mediaRecorder.addEventListener('stop', () => {
-      const audioBlob = new Blob(this.audioChunks, { type: 'audio/ogg' });
-      this.uploadAudio(audioBlob);
-    });
-
-    // ⛔️ on n'arrête pas automatiquement — on attend le clic utilisateur
-   
-  });
-}
-cancelRecording() {
-  if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
-    this.mediaRecorder.stop();
+    this.recordedBlob = null;
+    this.isRecording = false;
   }
-  this.isRecording = false;
-  this.isWaitingForSend = false;
-  this.audioChunks = [];
-}
-
-stopRecording() {
-  if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
-    this.mediaRecorder.stop();
+  
+  sendRecordedAudio() {
+    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+      this.mediaRecorder.stop();
+    }
+  
+    setTimeout(() => {
+      if (this.recordedBlob) {
+        this.uploadAudio(this.recordedBlob);
+      }
+      this.isRecording = false;
+    }, 200); // petit délai pour s'assurer que le blob est prêt
   }
-  this.isWaitingForSend = false;
-  this.isRecording = false;
-}
+  
+
+  showChat = false;
   
 isWaitingForSend = false; // après avoir enregistré
 
@@ -297,7 +303,5 @@ createAudioUrl(blob: Blob): SafeUrl {
 
   
  }
- function Output(): (target: ChatComponent, propertyKey: "close") => void {
-   throw new Error('Function not implemented.');
- }
+ 
  

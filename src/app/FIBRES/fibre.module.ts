@@ -14,7 +14,7 @@ import { ChatModule } from '../shared/chat/chat.module';
   declarations: [ FibreComponent],
   imports: [
     CommonModule,
-ChatModule,
+    ChatModule,
 FormsModule,
 ReactiveFormsModule,
     IonicModule,
