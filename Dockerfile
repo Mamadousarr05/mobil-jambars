@@ -43,10 +43,10 @@ COPY entrypoint.sh /entrypoint.sh
 USER root
 
 # Assurez-vous que les répertoires nécessaires existent et ont les bonnes permissions
-RUN mkdir -p /var/cache/nginx /var/run && chmod -R 777 /var/cache/nginx /var/run
-RUN chmod +x /entrypoint.sh
-RUN chmod -R 777 /etc/nginx/conf.d
-RUN chmod 777 /etc/nginx/nginx.conf # Assurez-vous que le fichier nginx.conf est accessible
+RUN mkdir -p /var/cache/nginx /var/run && chmod -R 777 /var/cache/nginx /var/run \
+    && chmod +x /entrypoint.sh \
+    && chmod -R 777 /etc/nginx/conf.d \
+    && chmod 777 /etc/nginx/nginx.conf 
 
 EXPOSE 8080
 
