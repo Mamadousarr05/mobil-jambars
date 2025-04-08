@@ -52,6 +52,7 @@ export class PieComponent implements OnInit {
           series: series,
           chart: {
             width: 550,
+            height: 550,
             type: "pie"
           },
           labels: labels,

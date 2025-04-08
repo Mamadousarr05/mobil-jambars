@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 
@@ -20,4 +20,15 @@ export class StatistiquedashboardService {
       return this.httpClient.get(`${environment.apiFibre}/plaques_eqls`, {
       });
     }
+
+    public getAllCartes() {
+      return this.httpClient.get(`${environment.apiFibre}/cartes`, {
+      });
+    }
+
+    public getCartesByOrderType(ordertype: string) {
+      const params = new HttpParams().set('ordertype', ordertype);
+      return this.httpClient.get(`${environment.apiFibre}/cartes`, { params });
+    }
+    
 }

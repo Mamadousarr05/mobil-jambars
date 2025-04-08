@@ -43,16 +43,16 @@ export class BasicComponent implements OnInit {
       (res: any) => {
         this.eqlByRegions = res;
 
-        // Filtrer les régions valides et extraire les données
+  
         const categories = this.eqlByRegions
-          .filter(item => item.region !== "-") // Exclure les valeurs "-"
+          .filter(item => item.region !== "-") 
           .map(item => item.region);
         const data = this.eqlByRegions
           .filter(item => item.region !== "-")
           .map(item => item.total_eql)
           .filter((value): value is number => value !== undefined);
 
-        // Mise à jour du graphique
+       
         this.chartOptions = {
           series: [
             {
@@ -76,7 +76,7 @@ export class BasicComponent implements OnInit {
           },
           dataLabels: {
             enabled: true,
-            formatter: (val) => val.toLocaleString(), // Format avec séparateurs
+            formatter: (val) => val.toLocaleString(),
             style: {
               fontSize: "12px",
               colors: ["#ffffff"]

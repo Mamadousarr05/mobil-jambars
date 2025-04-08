@@ -1,0 +1,27 @@
+<div class="w-full">
+  <div class="nav-tabs-container" style="display: flex; justify-content: center; margin: 1rem 0;">
+    <div class="button-group" style="display: flex; gap: 10px;">
+      <button class="nav-link" [class.active]="activeTab === 'region'" (click)="setActiveTab('region')">Région</button>
+      <button class="nav-link" [class.active]="activeTab === 'departement'" (click)="setActiveTab('departement')">Département</button>
+      <button class="nav-link" [class.active]="activeTab === 'commune'" (click)="setActiveTab('commune')">Commune</button>
+    </div>
+  </div>   
+
+  <div id="map" style="width: 100%; height: 600px; border-radius: 10px;"></div>
+
+  <div class="legend">
+    <label class="legend-title">Légende</label>
+    <br>
+    <div class="gradient-bar">
+      <div class="gradient"></div>
+    </div>  
+    <div class="legend-labels">
+      <span class="legend-label good">Bon</span>
+      <span class="legend-label warning">Raisonnable</span>
+      <span class="legend-label critical">Critique</span>
+    </div>
+  </div>
+  
+</div>
+
+ 

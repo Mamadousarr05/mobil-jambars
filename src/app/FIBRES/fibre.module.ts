@@ -19,6 +19,9 @@ import { FibredatatableComponent } from './fibredatatable/fibredatatable.compone
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
+import { DataComponent } from './data/data.component';
+import { CarteComponent } from './carte/carte.component';
+import { MapboxOccupationComponent } from './mapbox-occupation/mapbox-occupation.component';
 
 @NgModule({
 
@@ -36,7 +39,10 @@ import { MatTableModule } from '@angular/material/table';
     SparklineComponent,
     ChatbotComponent,
     FooterComponent,
-    FibredatatableComponent
+    FibredatatableComponent,
+    DataComponent,
+    CarteComponent,
+    MapboxOccupationComponent
   ],
     
 
