@@ -26,6 +26,7 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     (mapboxgl as any).accessToken = 'pk.eyJ1IjoibWNpc3MiLCJhIjoiY2w5ZnR4ZjVvMGp6dTNucnFwaW51dW1veSJ9.QKLe5EHtREISWKRHYd6zIw';
     this.setActiveTab('touteslesplaques');
+    this.initializeMap();
   }
 
   setActiveTab(activeTab: string) {
@@ -44,7 +45,11 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    this.initializeMap();
+    if (!this.map?.loaded()) {
+      this.initializeMap();
+    } else {
+      setTimeout(() => this.map?.resize(), 100);
+    }
   }
 
   initializeMap(): void {
@@ -78,26 +83,26 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
 
   setupMapEvents(): void {
     this.map.on('load', () => {
-      // Force resize and data loading with multiple checks
+      this.fetchRegionsData();
       setTimeout(() => {
         this.map.resize();
-        if (this.regionsData) {
-          this.fetchRegionsData();
+        if (this.cartes.length) {
+          this.addMarkersToMap(this.cartes);
         } else {
           setTimeout(() => {
-            if (this.regionsData) {
-              this.fetchRegionsData();
+            if (this.cartes.length) {
+              this.addMarkersToMap(this.cartes);
             }
           }, 500);
         }
       }, 200);
-      
-      // Additional resize after a delay
+
       setTimeout(() => this.map.resize(), 1000);
     });
 
     this.map.on('error', (error: any) => {
       console.error('Map error:', error);
+      setTimeout(() => this.initializeMap(), 1000);
     });
   }
 
@@ -117,49 +122,87 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   addRegionsBorders(): void {
-    this.map.addSource('regions-borders', {
-      type: 'geojson',
-      data: {
-        type: 'FeatureCollection',
-        features: this.regionsData.map((region: any) => ({
-          type: 'Feature',
-          geometry: { type: 'Polygon', coordinates: region.ring },
-          properties: { name: region.region },
-        })),
-      },
-    });
+    if (!this.regionsData || !this.map) return;
 
-    this.map.addLayer({
-      id: 'regions-border-line',
-      type: 'line',
-      source: 'regions-borders',
-      layout: {},
-    });
-  }
+    try {
+      if (this.map.getSource('regions-borders')) {
+        this.map.removeLayer('regions-border-line');
+        this.map.removeSource('regions-borders');
+      }
 
-  addSenegalBorder(): void {
-    const senegalBorder = this.regionsData.find((region: any) => region.region === 'Senegal');
-
-    if (senegalBorder?.ring) {
-      this.map.addSource('senegal-border', {
+      this.map.addSource('regions-borders', {
         type: 'geojson',
         data: {
-          type: 'Feature',
-          geometry: { type: 'Polygon', coordinates: senegalBorder.ring },
-          properties: { name: 'Sénégal' },
+          type: 'FeatureCollection',
+          features: this.regionsData.map((region: any) => ({
+            type: 'Feature',
+            geometry: { 
+              type: 'Polygon', 
+              coordinates: region.ring 
+            },
+            properties: { 
+              name: region.region 
+            },
+          })),
         },
       });
 
       this.map.addLayer({
-        id: 'senegal-border-line',
+        id: 'regions-border-line',
         type: 'line',
-        source: 'senegal-border',
+        source: 'regions-borders',
         layout: {},
         paint: {
           'line-color': '#000000',
-          'line-width': 7,
+          'line-width': 2,
+          'line-opacity': 0.8
         },
       });
+    } catch (e) {
+      console.error('Error adding regions borders:', e);
+    }
+  }
+
+  addSenegalBorder(): void {
+    if (!this.regionsData || !this.map) return;
+
+    const senegalBorder = this.regionsData.find((region: any) => region.region === 'Senegal');
+
+    if (senegalBorder?.ring) {
+      try {
+        if (this.map.getSource('senegal-border')) {
+          this.map.removeLayer('senegal-border-line');
+          this.map.removeSource('senegal-border');
+        }
+
+        this.map.addSource('senegal-border', {
+          type: 'geojson',
+          data: {
+            type: 'Feature',
+            geometry: { 
+              type: 'Polygon', 
+              coordinates: senegalBorder.ring 
+            },
+            properties: { 
+              name: 'Sénégal' 
+            },
+          },
+        });
+
+        this.map.addLayer({
+          id: 'senegal-border-line',
+          type: 'line',
+          source: 'senegal-border',
+          layout: {},
+          paint: {
+            'line-color': '#000000',
+            'line-width': 3,
+            'line-opacity': 1
+          },
+        });
+      } catch (e) {
+        console.error('Error adding Senegal border:', e);
+      }
     }
   }
 
@@ -192,7 +235,7 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
     this.loading = true;
     this.carteService.getCartesByOrderType(ordertype).subscribe(
       (res: any) => {
-        this.cartes = res;
+        this.cartes = res || [];
         this.clearMarkers();
         this.addMarkersToMap(this.cartes);
         this.loading = false;
@@ -209,7 +252,7 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
 
     cartes.forEach((carte) => {
       if (carte.location?.lon !== undefined && carte.location?.lat !== undefined) {
-        const color = this.getColorForOrderType((carte.ordertype || '').toString());
+        const color = this.getColorForOrderType(String(carte.ordertype || ''));
         const popupContent = this.createPopupContent(carte);
 
         const marker = new mapboxgl.Marker({ color })
@@ -223,21 +266,21 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getColorForOrderType(orderType: string): string {
-    switch(orderType) {
-      case 'FTTH_DENSIFICATION_PLAQUES': return '#e74c3c'; 
-      case 'FTTH_DÉPLOIEMENT_PLAQUES': return '#1abc9c';  
-      case 'FTTH_EXTENSIONS_PLAQUES': return '#f39c12';   
-      default: return '#FF0000';                          
+    switch(orderType.toUpperCase()) {
+      case 'FTTH_DENSIFICATION_PLAQUES': return '#FFD700';
+      case 'FTTH_DÉPLOIEMENT_PLAQUES': return '#138d75';   
+      case 'FTTH_EXTENSIONS_PLAQUES': return '#E67E22';    
+      default: return '#3498DB';                           
     }
   }
 
   createPopupContent(carte: Carte): string {
     return `
-      <div>
-        <p><strong>Plaque:</strong> ${carte.plaque}</p>
-        <p><strong>Type:</strong> ${carte.ordertype}</p>
-        <p><strong>Code:</strong> ${carte.codeequipement}</p>
-        <p><strong>Équipement:</strong> ${carte.typedéquipement}</p>
+      <div style="min-width: 250px">
+        <p style="margin: 3px 0;"><strong>Plaque :</strong> ${carte.plaque || 'Plaque'}</p>
+        <p style="margin: 3px 0;"><strong>Type :</strong> ${carte.ordertype || 'Non spécifié'}</p>
+        <p style="margin: 3px 0;"><strong>Code :</strong> ${carte.codeequipement || 'N/A'}</p>
+        <p style="margin: 3px 0;"><strong>Équipement :</strong> ${carte.typedéquipement || 'N/A'}</p>
       </div>
     `;
   }
@@ -248,8 +291,10 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.map) {
+    if (this.map && typeof this.map.remove === 'function') {
+      this.clearMarkers();
       this.map.remove();
+      this.map = null as any;
     }
   }
 }

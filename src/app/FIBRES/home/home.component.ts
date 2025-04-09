@@ -20,12 +20,18 @@ export class HomeComponent implements OnInit {
   kpis: Kpi[] = [];
 
   loading: boolean | undefined;
+  isMapReady = false;
 
   constructor(private kpiService: KpiService) {}
 
   ngOnInit() {
     this.getStatistiqueKpi();
     this.getnro();
+    // Simule un délai de chargement
+    setTimeout(() => {
+      this.isMapReady = true;
+    }, 500);
+  
   }
 
   activeTab = 'plaqueadeployee';
