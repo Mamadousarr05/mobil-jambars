@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { PlainteService } from '../qos-service/plainte.service';
 import { AuthenticationService } from 'src/app/services/_auth/authentication.services';
 import { Router } from '@angular/router';
@@ -10,93 +10,100 @@ import { QuestionService } from 'src/app/NUR/nurServices/chatbot-service';
   styleUrls: ['./plainte.component.scss'],
 })
 export class PlainteComponent implements OnInit {
-   
-  selectedView: 'all' | 'me' = 'me';
+ 
 
-  plaintes: any;
+  plaintes: any[] = [];
   plaintesTotale: number = 0;
-  
   currentUser: any;
   isLoading = false;
 
+  page: number = 0;
+  totalPages: number = 1;
+  pageSize: number = 20;
+  isFetching: boolean = false;
 
-  constructor(private plainteService: PlainteService, private authService: AuthenticationService, private router: Router,private questionService:QuestionService, private cdr: ChangeDetectorRef) {}
+  constructor(
+    private plainteService: PlainteService,
+    private authService: AuthenticationService,
+    private router: Router,
+    private questionService: QuestionService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit() {
     this.getCurrentUser();
-    //  this.getPlaintes();
-    this.getPlaintesByUser()
   }
-  
+
   getCurrentUser() {
     this.currentUser = this.authService.getUser();
-    console.log('user', this.currentUser);
+    this.page = 0;
+    this.plaintes = [];
+  this.loadPlaintes();
   }
-  loadPlaintes() {
-    this.isLoading = true;
-  
-    const callback = (res: any) => {
-      this.plaintes = res.data;
-      this.plaintesTotale = this.plaintes.length;
-      this.isLoading = false;
-    };
-  
-    if (this.selectedView === 'all') {
-      this.plainteService.getAll().subscribe(callback, () => this.isLoading = false);
-    } else {
-      this.plainteService.getPlainteByUser(this.currentUser.email).subscribe(callback, () => this.isLoading = false);
-    }
-  }
+
   getStatusStyle(statut: string): string {
     switch ((statut || '').toLowerCase()) {
-      case 'NON PRISE EN CHARGE':
+      case 'non prise en charge':
         return 'bg-blue-100 text-blue-600';
-      case 'EN COURS':
+      case 'en cours':
         return 'bg-yellow-100 text-yellow-700';
-      case 'FERME':
+      case 'ferme':
         return 'bg-green-100 text-green-700';
-      case 'TRANSFERE':
+      case 'transfere':
         return 'bg-red-100 text-red-600';
       default:
         return 'bg-gray-200 text-gray-600';
     }
-   
   }
-  
 
-  getPlaintes() {
-    this.plainteService.getAll().subscribe(
+  loadPlaintes(event?: any) {
+    if (this.isFetching || this.page >= this.totalPages) return;
+    this.isFetching = true;
+
+    this.plainteService.getAllPlainteByUser(this.currentUser.email, this.page, this.pageSize).subscribe(
       (res: any) => {
-        this.plaintes = res.data;
-        console.log('toutes plaintes', this.plaintes);
-        this.plaintesTotale = res.length;
+        if (res?.data?.content) {
+          this.plaintes.push(...res.data.content);
+          this.totalPages = res.data.totalPages;
+          this.plaintesTotale = res.data.totalElements;
+        }
+        this.isFetching = false;
+        if (event) {
+          event.target.complete();
+        }
       },
-      (error: any) => {
-        console.error(error);
-      }
+      () => (this.isFetching = false)
     );
   }
-  getPlaintesByUser() {
-    this.plainteService.getAllPlainteByUser(this.currentUser.email,0,20).subscribe(
-      (res: any) => {
-        this.plaintes =res.data.content;
-        console.log('plaintes', this.plaintes);
-        this.plaintesTotale = res.length;
-      },
-      (error: any) => {
-        console.error(error);
-      }
-    );
+
+  onIonInfinite(event: any) {
+    this.page++;
+    this.loadPlaintes(event);
   }
 
   goToPlainteDetails(plainteId: string): void {
-    this.router.navigate(["qosUniverse/plainte", plainteId]);
+    this.router.navigate(['qosUniverse/plainte', plainteId]);
   }
 
- 
- 
+  search(term: string) {
+    term = term.toLowerCase();
+    if (!term) {
+      this.page = 0;
+      this.plaintes = [];
+       this.loadPlaintes();
+      return;
+    }
+
+    this.plaintes = this.plaintes.filter(plainte =>
+      plainte.plainteNumber.toLowerCase().includes(term) ||
+      plainte.objet?.toLowerCase().includes(term)
+    );
+  }
+  getRowStyle(index: number): string {
+    return index % 2 === 0 ? 'bg-blue-100' : 'bg-green-100'; // Par exemple, alterner entre bleu clair et vert clair
 }
-function Output(): (target: PlainteComponent, propertyKey: "close") => void {
-  throw new Error('Function not implemented.');
 }
 
+function Output(): (target: PlainteComponent, propertyKey: 'close') => void {
+  throw new Error('Function not implemented.');
+}

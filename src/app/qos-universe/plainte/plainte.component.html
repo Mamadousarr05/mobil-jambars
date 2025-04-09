@@ -7,53 +7,55 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-  <div *ngFor="let plainte of plaintes" class="bg-white rounded-2xl shadow-md p-4 mb-4 border border-gray-100 relative overflow-hidden transition hover:shadow-lg">
+<ion-content class="ion-padding">
+  <!-- 🔍 Barre de recherche -->
+  <ion-searchbar
+    (ionInput)="search($event.target.value || '')"
+    debounce="500"
+    placeholder="Rechercher une plainte">
+  </ion-searchbar>
 
-    <!-- Numéro plainte + date -->
-    <div class="flex items-center justify-between mb-2">
-      <div class="text-sm font-semibold text-orange-600">#{{ plainte.plainteNumber }}</div>
-      <div class="text-xs text-gray-400">{{ plainte.dateReception | date: 'short' }}</div>
-    </div>
-  
-    <!-- Objet de la plainte -->
-    <div class="text-base font-bold text-gray-800 leading-snug mb-1">
-      {{ plainte.objet }}
-    </div>
-  
-    <!-- Description courte -->
-    <div class="text-sm text-gray-600 line-clamp-2 mb-3">
-      {{ plainte.description }}
-    </div>
-  
-    <!-- Bas de carte : porteur + statut -->
-    <div class="flex items-center justify-between text-xs text-gray-500">
-  
-      <span class="truncate max-w-[60%]">
-        <b class="text-gray-700">Porteur:</b> {{ plainte.porteur }}
-      </span>
-  
+  <!-- ⏳ Liste des plaintes -->
+  <div *ngIf="!isLoading">
+    <div *ngFor="let plainte of plaintes; let i = index" [ngClass]="getRowStyle(i)" (click)="goToPlainteDetails(plainte.id)"
+    class="rounded-2xl shadow-md p-4 mb-4 border border-gray-100 relative overflow-hidden transition hover:shadow-lg cursor-pointer">
+      <!-- Numéro plainte + date -->
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-sm font-semibold text-orange-600">#{{ plainte.plainteNumber }}</div>
+        <div class="text-xs text-gray-400">{{ plainte.dateReception | date: 'short' }}</div>
+      </div>
+
+      <!-- Objet de la plainte -->
+      <div class="text-base font-bold text-gray-800 leading-snug mb-1">
+        {{ plainte.objet }}
+      </div>
+
       <!-- Statut stylé -->
-      <span [ngClass]="getStatusStyle(plainte.statut)"
-            class="px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide capitalize">
-        {{ plainte.statut || 'inconnu' }}
-      </span>
-  
+      <div class="flex items-center justify-between text-xs text-gray-500">
+        <span [ngClass]="getStatusStyle(plainte.statut)"
+              class="px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide capitalize">
+          {{ plainte.statut || 'inconnu' }}
+        </span>
+      </div>
+
     </div>
-  
-    <!-- Action -->
-    <!-- <div class="mt-3 text-right">
-      <button class="text-orange-600 text-sm font-medium hover:underline" (click)="goToPlainteDetails(plainte.id)">
-        Voir détails →
-      </button>
-    </div> -->
   </div>
-  
-  
 
- 
+  <!-- 🤍 Aucune plainte trouvée -->
+  <div *ngIf="!isLoading && plaintes?.length === 0" 
+       class="flex flex-col items-center justify-center text-center h-[60vh] text-gray-500 p-6 space-y-4 bg-red-100">
+    <img src="assets/img/empty-box.svg" alt="" class="w-32 opacity-70" />
+    <h2 class="text-xl font-semibold text-gray-600">Aucune plainte trouvée</h2>
+    <p class="text-sm text-gray-400 max-w-xs">
+      <!-- Aucune plainte pour le moment. Revenez plus tard pour consulter les réclamations. -->
+    </p>
+  </div>
 
- 
-
+  <!-- ↓ Chargement infini -->
+  <ion-infinite-scroll (ionInfinite)="onIonInfinite($event)">
+    <ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Chargement...">
+    </ion-infinite-scroll-content>
+  </ion-infinite-scroll>
 </ion-content>
-<app-chat [application]="'plaintes'" ></app-chat>
+
+<app-chat [application]="'plaintes'" (chatClosed)="loadPlaintes()"></app-chat>
