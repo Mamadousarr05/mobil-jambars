@@ -1,178 +1,111 @@
-import { ChangeDetectorRef, Component, ElementRef, EventEmitter, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { PlainteService } from '../qos-service/plainte.service';
 import { AuthenticationService } from 'src/app/services/_auth/authentication.services';
 import { Router } from '@angular/router';
 import { QuestionService } from 'src/app/NUR/nurServices/chatbot-service';
-
+ 
 @Component({
   selector: 'app-plainte',
   templateUrl: './plainte.component.html',
   styleUrls: ['./plainte.component.scss'],
 })
 export class PlainteComponent implements OnInit {
-
-    chatbotOptions: string[] = [];
-    userInput: string = '';
-    isTyping: boolean = false;
-    isVisible: boolean = true;
-    showScrollToBottom: boolean = false;
-  @ViewChild('chatBody') chatBody!: ElementRef;
-    chatHistory: { question: string; response: string }[] = [];
-    displayInterval: any;
-  plaintes: any;
+ 
+ 
+  plaintes: any[] = [];
   plaintesTotale: number = 0;
-  
   currentUser: any;
-  showChatbot = false;
-  userId='66d0727263a1f97fb17a1035'
-  userMessage = '';
-  messages = [
-    { sender: 'bot', text: 'Bonjour 👋! Décris ton problème et je vais t’aider à déposer une plainte.' }
-  ];
-
-  constructor(private plainteService: PlainteService, private authService: AuthenticationService, private router: Router,private questionService:QuestionService, private cdr: ChangeDetectorRef) {}
-
+  isLoading = false;
+ 
+  page: number = 0;
+  totalPages: number = 1;
+  pageSize: number = 20;
+  isFetching: boolean = false;
+ 
+  constructor(
+    private plainteService: PlainteService,
+    private authService: AuthenticationService,
+    private router: Router,
+    private questionService: QuestionService,
+    private cdr: ChangeDetectorRef
+  ) {}
+ 
   ngOnInit() {
     this.getCurrentUser();
-    this.getPlaintes()
   }
-
+ 
   getCurrentUser() {
     this.currentUser = this.authService.getUser();
-    console.log('user', this.currentUser);
+    this.page = 0;
+    this.plaintes = [];
+  this.loadPlaintes();
   }
-
-  getPlaintes() {
-    this.plainteService.getUserPlaintes(this.userId).subscribe(
-      (res: any) => {
-        this.plaintes = res;
-        console.log('plaintes', this.plaintes);
-        this.plaintesTotale = res.length;
-      },
-      (error: any) => {
-        console.error(error);
-      }
-    );
-  }
-
-  goToPlainteDetails(plainteId: string): void {
-    this.router.navigate(["qosUniverse/plainte", plainteId]);
-  }
-
-  toggleChat() {
-    if (this.showChatbot) {
-      // Ajoute une légère pause avant de cacher complètement pour l'effet d'animation
-      setTimeout(() => {
-        this.showChatbot = false;
-      }, 200);
-    } else {
-      this.showChatbot = true;
-    }
-  }
-
-  
-
  
-
-  closeChatbot(): void {
-    this.isVisible = false;
-  }
-
-  handleOptionClick(option: string): void {
-    this.sendQuestion(option);
-  }
-  historique:{role : string, content: string  }[] = [];
-  messagesIA: { text: string, sender: 'user' | 'bot' }[] = [];
-  sendQuestion(question: string): void {
-    if (this.displayInterval) {
-        clearInterval(this.displayInterval);
+  getStatusStyle(statut: string): string {
+    switch ((statut || '').toLowerCase()) {
+      case 'non prise en charge':
+        return 'bg-blue-100 text-blue-600';
+      case 'en cours':
+        return 'bg-yellow-100 text-yellow-700';
+      case 'ferme':
+        return 'bg-green-100 text-green-700';
+      case 'transfere':
+        return 'bg-red-100 text-red-600';
+      default:
+        return 'bg-gray-200 text-gray-600';
     }
-
-    this.isTyping = true;
-    this.chatHistory.push({ question, response: '' });
-
-    this.messagesIA.push({ text: question, sender: 'user' });
-
-    const chatRequest = {
-        question: question,
-        application: "plaintes",
-        historique: this.historique,
-    };
-
-    console.log('📨 Envoi de la question :', chatRequest);
-
-    this.questionService.sendQuestion(chatRequest).subscribe(
-        (response) => {
-            console.log("📩 Réponse brute du chatbot :", response);
-
-            // Vérification et extraction du message
-            let botResponse = response?.answer?.message;  // Extraire uniquement le message
-            botResponse = botResponse
-                .replace(/\*/g, '') // Supprimer les caractères spéciaux
-                .replace(/\/n/g, '<br>'); // Remplacer les sauts de ligne
-
-            // Ajout de l'historique
-            this.historique.push({ role: 'user', content: chatRequest.question });
-            this.historique.push({ role: "assistant", content: botResponse });
-
-            this.messagesIA.push({ text: '', sender: 'bot' });
-
-            this.animateResponseDisplay(botResponse);
-        },
-        (error) => {
-            console.error("❌ Erreur lors de l'envoi de la question :", error);
-            this.animateResponseDisplay('Une erreur est survenue.');
+  }
+ 
+  loadPlaintes(event?: any) {
+    if (this.isFetching || this.page >= this.totalPages) return;
+    this.isFetching = true;
+ 
+    this.plainteService.getAllPlainteByUser(this.currentUser.email, this.page, this.pageSize).subscribe(
+      (res: any) => {
+        if (res?.data?.content) {
+          this.plaintes.push(...res.data.content);
+          this.totalPages = res.data.totalPages;
+          this.plaintesTotale = res.data.totalElements;
         }
+        this.isFetching = false;
+        if (event) {
+          event.target.complete();
+        }
+      },
+      () => (this.isFetching = false)
     );
+  }
+ 
+  onIonInfinite(event: any) {
+    this.page++;
+    this.loadPlaintes(event);
+  }
+ 
+  goToPlainteDetails(plainteId: string): void {
+    this.router.navigate(['qosUniverse/plainte', plainteId]);
+  }
+ 
+  search(term: string) {
+    term = term.toLowerCase();
+    if (!term) {
+      this.page = 0;
+      this.plaintes = [];
+       this.loadPlaintes();
+      return;
+    }
+ 
+    this.plaintes = this.plaintes.filter(plainte =>
+      plainte.plainteNumber.toLowerCase().includes(term) ||
+      plainte.objet?.toLowerCase().includes(term)
+    );
+  }
+  getRowStyle(index: number): string {
+    return index % 2 === 0 ? 'bg-blue-100' : 'bg-green-100'; // Par exemple, alterner entre bleu clair et vert clair
 }
-
-  // cleanResponse(response: string): string {
-  //   return response.replace(/*/g, '');
-  // }
-  animateResponseDisplay(response: string): void {
-    let index = 0;
-    let displayText = '';
-    this.isTyping = true;
-    const interval = 50; // Vitesse d'affichage des caractères
-    if (this.displayInterval) {
-      clearInterval(this.displayInterval);
-    }
-    this.displayInterval = setInterval(() => {
-      displayText += response.charAt(index);
-      this.chatHistory[this.chatHistory.length - 1].response = displayText;
-      this.cdr.detectChanges(); // Rafraîchir l'affichage pour chaque caractère
-      index++;
-  
-      // Arrêter l'animation des trois points lorsque le texte commence à s'afficher
-      if (index === 1) {
-        this.isTyping = false;
-      }
-  
-      // Fin de l'affichage de la réponse
-      if (index === response.length) {
-        clearInterval(this.displayInterval);
-      }
-    }, interval);
-  }
-  onScroll(): void {
-    if (this.chatBody) {
-      const threshold = 50;
-      const position =
-        this.chatBody.nativeElement.scrollHeight -
-        this.chatBody.nativeElement.scrollTop -
-        this.chatBody.nativeElement.clientHeight;
-      this.showScrollToBottom = position > threshold;
-    }
-  }
-
-  sendMessage(): void {
-    if (this.userInput.trim()) {
-      this.sendQuestion(this.userInput.trim());
-      this.userInput = '';
-    }
-  }
+ 
+ 
 }
-function Output(): (target: PlainteComponent, propertyKey: "close") => void {
+ 
+function Output(): (target: PlainteComponent, propertyKey: 'close') => void {
   throw new Error('Function not implemented.');
 }
-

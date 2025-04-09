@@ -107,7 +107,7 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
   private readonly SCROLL_DELAY = 300;
 
   private isDataLoaded = false;
-
+  modalchat=false;
   constructor(private weatherService: WeatherDataService,private predictionService: PredictService,
     private datePipe: DatePipe, private cdr: ChangeDetectorRef, private cacheService: CacheService) {
     const todayDate = new Date();
@@ -210,6 +210,16 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     setTimeout(() => {
       this.scrollToToday();
     }, 500);
+
+    // Attendre que les données soient chargées
+    this.dataLoaded.subscribe(loaded => {
+      if (loaded) {
+        // Ajouter un petit délai pour s'assurer que les cartes sont rendues
+        setTimeout(() => {
+          this.scrollToTodayCard();
+        }, 300);
+      }
+    });
   }
 
   private scrollToToday() {
@@ -411,7 +421,7 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
           }
         },
         (error) => {
-          reject(error); // Rejeter la Promise en cas d'erreur lors du chargement
+          reject(error); 
         }
       );
     });
@@ -434,39 +444,72 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
 
 
   loadWeatherData(date: string): void {
+    const cacheKey = 'daily+'+this.formatDate(new Date(date),0);
     this.searching = true;
     this.searchingDayRang = true;
 
-    this.weatherService.getDailyData(date).subscribe({
-      next: (data: any) => {
-        this.weatherData = data;
-        this.previousDays = data.dayRange.slice(-3);
-        this.nur2G=data.nur2G.nur;
-        this.nur3G=data.nur3G.nur;
-        this.nur4G=data.nur4G.nur;
-        this.nur5G=data.nur5G.nur;
-        this.loadPreviousMonthData();
-        this.appliStyle();
-        const sortedDayRanges = data.dayRange ? data.dayRange.sort((a:any, b:any) => {
-          const dateA = new Date(a.date as any);
-          const dateB = new Date(b.date as any);
-          return dateB.getTime() - dateA.getTime();
-        }) : [];
+    if (this.cacheService.has(cacheKey)) {
+      const data:any = this.cacheService.get(cacheKey)?.value;
+      this.weatherData = data;
+      this.previousDays = data.dayRange.slice(-3);
+      this.nur2G=data.nur2G.nur;
+      this.nur3G=data.nur3G.nur;
+      this.nur4G=data.nur4G.nur;
+      this.nur5G=data.nur5G.nur;
+      this.loadPreviousMonthData();
+      this.appliStyle();
+      const sortedDayRanges = data.dayRange ? data.dayRange.sort((a:any, b:any) => {
+        const dateA = new Date(a.date as any);
+        const dateB = new Date(b.date as any);
+        return dateB.getTime() - dateA.getTime();
+      }) : [];
 
-        const lastFiveDays = sortedDayRanges.slice(0, 15);
-        this.dayRanges = lastFiveDays.reverse();
-        this.getPredictions();
-        this.searchingDayRang = false;
-        this.readyDayRang = true;
-        this.ready = true;
-        this.isDataLoaded = true;
-        setTimeout(() => {
-          this.scrollToTodayCard();
-        }, 0);
-      },
-      error: (error: HttpErrorResponse) => {
-        this.dataLoaded.next(false);
-      }
+      const lastFiveDays = sortedDayRanges.slice(0, 15);
+      this.dayRanges = lastFiveDays.reverse();
+      this.getPredictions();
+      this.searchingDayRang = false;
+      this.readyDayRang = true;
+      this.ready = true;
+      this.isDataLoaded = true;
+
+      // Attendre que le DOM soit mis à jour
+      setTimeout(() => {
+        this.scrollToTodayCard();
+      }, 100);
+      return;
+    }
+
+    this.cacheService.cachedRequest(
+      cacheKey,
+      this.weatherService.getDailyData(date),
+      10
+    ).subscribe((data:any) => {
+      this.weatherData = data;
+      this.previousDays = data.dayRange.slice(-3);
+      this.nur2G=data.nur2G.nur;
+      this.nur3G=data.nur3G.nur;
+      this.nur4G=data.nur4G.nur;
+      this.nur5G=data.nur5G.nur;
+      this.loadPreviousMonthData();
+      this.appliStyle();
+      const sortedDayRanges = data.dayRange ? data.dayRange.sort((a:any, b:any) => {
+        const dateA = new Date(a.date as any);
+        const dateB = new Date(b.date as any);
+        return dateB.getTime() - dateA.getTime();
+      }) : [];
+
+      const lastFiveDays = sortedDayRanges.slice(0, 15);
+      this.dayRanges = lastFiveDays.reverse();
+      this.getPredictions();
+      this.searchingDayRang = false;
+      this.readyDayRang = true;
+      this.ready = true;
+      this.isDataLoaded = true;
+
+      // Attendre que le DOM soit mis à jour
+      setTimeout(() => {
+        this.scrollToTodayCard();
+      }, 100);
     });
   }
   getLast7Days(): string[] {
@@ -729,11 +772,13 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     if (!date) {
       return 'Date non disponible';
     }
+    
     const d = new Date(date);
-    const day = d.getDate().toString().padStart(2, '0');
-    const month = (d.getMonth() + 1).toString().padStart(2, '0');
-    const year = d.getFullYear();
-    return `${day}/${month}/${year}`;
+    const weekdays = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+    const weekday = weekdays[d.getDay()];
+    const day = d.getDate();
+    
+    return `${weekday}. ${day}`;
   }
 
 
@@ -1130,27 +1175,27 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
   }
 
   private scrollToTodayCard(): void {
-    // Utiliser querySelector comme solution de secours
-    const todayElement = this.todayCard?.nativeElement || document.querySelector('.highlighted-card');
-    const container = document.querySelector('.weather-container');
-    
-    if (todayElement && container) {
-      // Calculer la position centrale
+    const todayCard = document.querySelector('.weather-scroll-container .card.highlighted-card');
+    const container = document.querySelector('.weather-scroll-container');
+
+    if (todayCard && container) {
       const containerRect = container.getBoundingClientRect();
-      const elementRect = todayElement.getBoundingClientRect();
-      const scrollLeft = elementRect.left - containerRect.left - 
-                        (containerRect.width / 2) + (elementRect.width / 2);
+      const cardRect = todayCard.getBoundingClientRect();
+      const scrollLeft = (todayCard as HTMLElement).offsetLeft - (containerRect.width / 2) + (cardRect.width / 2);
 
-      // Scroll
-      container.scrollLeft = scrollLeft;
+      container.scrollTo({
+        left: scrollLeft,
+        behavior: 'smooth'
+      });
 
-      // Animation
-      todayElement.classList.add('focus-animation');
+      todayCard.classList.add('focus-animation');
       setTimeout(() => {
-        todayElement.classList.remove('focus-animation');
-      }, 1000);
+        todayCard.classList.remove('focus-animation');
+      }, 1500);
     } else {
-      setTimeout(() => this.scrollToTodayCard(), 500);
+      setTimeout(() => {
+        this.scrollToTodayCard();
+      }, 100);
     }
   }
 
@@ -1160,7 +1205,7 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       todayCard.classList.add('focus-animation');
       setTimeout(() => {
         todayCard.classList.remove('focus-animation');
-      }, 1000);
+      }, 1500);
     }
   }
 }

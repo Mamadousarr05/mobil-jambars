@@ -1,75 +1,61 @@
-<ion-header >
+<ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-menu-button class="white-back-button"></ion-menu-button>
     </ion-buttons>
-    <ion-title>Plaintes</ion-title>
-    
+    <ion-title>QOS UNIVERSE</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content>
-  <div *ngIf="plaintes?.length > 0">
-    <ion-list>
-      <ion-item *ngFor="let plainte of plaintes" (click)="goToPlainteDetails(plainte.id)">
-        <ion-label>
-          <h2>{{ plainte.titre }}</h2>
-          <p>{{ plainte.description }}</p>
-        </ion-label>
-      </ion-item>
-    </ion-list>
-  </div>
 
-  <!-- 🔥 Bouton flottant du chatbot -->
-  <button (click)="toggleChat()" 
-    class="fixed bottom-6 right-6 bg-orange-500 hover:bg-orange-600 text-white p-4 rounded-full shadow-xl transition-all duration-300 transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-orange-300 flex items-center justify-center">
-  <ion-icon name="add-circle-outline" class="text-4xl"></ion-icon>
-</button>
+<ion-content class="ion-padding">
+  <!-- 🔍 Barre de recherche -->
+  <ion-searchbar
+    (ionInput)="search($event.target.value || '')"
+    debounce="500"
+    placeholder="Rechercher une plainte">
+  </ion-searchbar>
 
-
-  
-
-  <!-- 🔥 Boîte de discussion du chatbot -->
- <!-- 🔥 Boîte de discussion du chatbot -->
-<!-- 🔥 Overlay flou lorsque le chatbot est ouvert -->
-<div class="chat-overlay" *ngIf="showChatbot" (click)="toggleChat()"></div>
-
-<!-- 🔥 Boîte de discussion du chatbot avec animation -->
-<div class="chatbot-container" [ngClass]="{'open': showChatbot, 'closed': !showChatbot}">
-  
-  <!-- 🔹 En-tête du chatbot -->
-  <div class="chat-header">
-    <h3>Assistant Plaintes</h3>
-    <ion-icon name="close" (click)="toggleChat()"></ion-icon>
-  </div>
-
-  <div class="chat-body">
-    <div class="message received bg-gray-100 text-gray-800 rounded-xl p-3 shadow">
-      Bonjour 👋! Décrivez votre problème et je vais vous aider à déposer une plainte.
-    </div>
-
-    <div *ngFor="let chat of chatHistory">
-      <div class="message user-message rounded-xl p-3 shadow-md ml-auto">
-        {{ chat.question }}
+  <!-- ⏳ Liste des plaintes -->
+  <div *ngIf="!isLoading">
+    <div *ngFor="let plainte of plaintes; let i = index" [ngClass]="getRowStyle(i)" (click)="goToPlainteDetails(plainte.id)"
+    class="rounded-2xl shadow-md p-4 mb-4 border border-gray-100 relative overflow-hidden transition hover:shadow-lg cursor-pointer">
+      <!-- Numéro plainte + date -->
+      <div class="flex items-center justify-between mb-2">
+        <div class="text-sm font-semibold text-orange-600">#{{ plainte.plainteNumber }}</div>
+        <div class="text-xs text-gray-400">{{ plainte.dateReception | date: 'short' }}</div>
       </div>
-      <div class="message bot-message" *ngIf="chat.response">
-        <p [innerHTML]="chat.response"></p>
+
+      <!-- Objet de la plainte -->
+      <div class="text-base font-bold text-gray-800 leading-snug mb-1">
+        {{ plainte.objet }}
       </div>
-    </div>
 
-    <div *ngIf="isTyping" class="message bot-message typing-animation">
-      <span class="dot"></span>
-      <span class="dot"></span>
-      <span class="dot"></span>
+      <!-- Statut stylé -->
+      <div class="flex items-center justify-between text-xs text-gray-500">
+        <span [ngClass]="getStatusStyle(plainte.statut)"
+              class="px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide capitalize">
+          {{ plainte.statut || 'inconnu' }}
+        </span>
+      </div>
+
     </div>
   </div>
 
-  <div class="chat-input-container">
-    <ion-input [(ngModel)]="userInput"
-    (keydown.enter)="sendMessage()" placeholder="Décrivez votre plainte..."></ion-input>
-    <ion-icon name="send" class="send-icon" (click)="sendMessage()"></ion-icon>
+  <!-- 🤍 Aucune plainte trouvée -->
+  <div *ngIf="!isLoading && plaintes?.length === 0" 
+       class="flex flex-col items-center justify-center text-center h-[60vh] text-gray-500 p-6 space-y-4 bg-red-100">
+    <img src="assets/img/empty-box.svg" alt="" class="w-32 opacity-70" />
+    <h2 class="text-xl font-semibold text-gray-600">Aucune plainte trouvée</h2>
+    <p class="text-sm text-gray-400 max-w-xs">
+      <!-- Aucune plainte pour le moment. Revenez plus tard pour consulter les réclamations. -->
+    </p>
   </div>
 
-</div>
-
-
+  <!-- ↓ Chargement infini -->
+  <ion-infinite-scroll (ionInfinite)="onIonInfinite($event)">
+    <ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Chargement...">
+    </ion-infinite-scroll-content>
+  </ion-infinite-scroll>
 </ion-content>
+
+<app-chat [application]="'plaintes'" (chatClosed)="loadPlaintes()"></app-chat>

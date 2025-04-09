@@ -7,23 +7,26 @@ import { qosRoutes } from './qos-universe-routing.module';
 import { RouterModule } from '@angular/router';
 import { qosUniverseService } from './qos-service/qos-universe.service';
 import { PlainteService } from './qos-service/plainte.service';
+import { ChatModule } from '../shared/chat/chat.module';
 
 
 
 @NgModule({
   declarations: [
-    PlainteComponent
+    PlainteComponent,
+    
   ],
   imports: [
      CommonModule,
         FormsModule,
-        IonicModule,
+        IonicModule.forRoot(),
+        ChatModule,
 
         RouterModule.forChild(qosRoutes) ,
        
         ReactiveFormsModule
    
   ],
-  providers:[qosUniverseService,PlainteService]
+  providers:[PlainteService]
 })
 export class QosUniverseModule { }

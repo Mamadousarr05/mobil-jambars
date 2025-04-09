@@ -48,6 +48,7 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     ModalInspectionComponent,
     InspectionDetailComponent,
     TachesSiteComponent,
+   
     DetailTacheComponent,
     CandidatsComponent,
     DetailsCandidatsComponent,
@@ -55,6 +56,7 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     
 
   ],
+ 
   imports: [
 
     BrowserModule,

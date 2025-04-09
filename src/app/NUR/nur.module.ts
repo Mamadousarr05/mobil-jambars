@@ -12,6 +12,7 @@ import { HeatmapComponent } from './heatmap/heatmap.component';
 import { NurSitesComponent } from './nur-sites/nur-sites.component';
 import { ChartDoubleComponent } from './chart-double/chart-double.component';
 import { SkeletonComponent } from './skeleton/skeleton.component';
+import { ChatModule } from '../shared/chat/chat.module';
 
 
 
@@ -33,6 +34,7 @@ import { SkeletonComponent } from './skeleton/skeleton.component';
   imports: [
     CommonModule,
     NgApexchartsModule,
+    ChatModule,
     RouterModule.forChild(nurRoutes),
     FormsModule,
     CurrencyPipe, DatePipe, TitleCasePipe

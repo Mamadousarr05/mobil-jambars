@@ -8,33 +8,16 @@
 </ion-header>
 <ion-content class="loading-screen">
   <div class="background-color">
-    <div class="container" *ngIf="!searching && ready">
+    <div class="container" *ngIf="!searching && ready && (dayRanges && dayRanges.length > 0)">
 
-      <div class="weather-container" *ngIf="(dayRanges && dayRanges.length > 0) && weatherData">
+      <div class="weather-container" *ngIf="(dayRanges && dayRanges.length > 0)">
         <div class="weather-scroll-container">
           <div class="card" *ngFor="let item of dayRanges">
-            <div class="day">{{ formatsDate(item.date) }}
-            </div>
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-              stroke="currentColor" class="size-6 text-orange-600">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M8.288 15.038a5.25 5.25 0 0 1 7.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 0 1 1.06 0Z" />
-            </svg>
-
-            <div class="temperature">{{ formatNumber(item.nur) }}
-
-            </div>
+            <div class="day">{{ formatsDate(item.date) }}</div>
+            <div class="temperature">{{ formatNumber(item.nur) }}</div>
           </div>
           <div class="card highlighted-card" id="todayCard"  #todayCard>
             <div class="day">Aujourd'hui</div>
-            <div class="weather-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                stroke="currentColor" class="size-6 text-orange-600">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M8.288 15.038a5.25 5.25 0 0 1 7.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 0 1 1.06 0Z" />
-              </svg>
-            </div>
-
             <div *ngIf="weatherData?.today as todayData">
               <div class="temperature">
                 {{ formatNumber(todayData.nur) }}/
@@ -52,13 +35,6 @@
           </div>
           <div class="card" *ngFor="let prediction of prediction | slice:1:4">
             <div class="day">{{ formatsDate(prediction.ds) }}</div>
-            <div class="weather-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                stroke="currentColor" class="size-6 text-orange-600">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                  d="M8.288 15.038a5.25 5.25 0 0 1 7.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12.53 18.22l-.53.53-.53-.53a.75.75 0 0 1 1.06 0Z" />
-              </svg>
-            </div>
             <div class="temperature" style="color: red;">
               {{ formatNumber((prediction.yhat_upper+prediction.yhat)/2) }}
             </div>
@@ -206,10 +182,7 @@
         <app-map></app-map>
       </div>
 
-
-
-
-      <div
+      <!-- <div
         class="fixed bottom-20 right-4 bg-orange-500 text-white rounded-full w-16 h-16 flex items-center justify-center shadow-lg cursor-pointer hover:scale-110 transition-transform duration-300"
         (click)="toggleChatbot()">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8">
@@ -217,17 +190,13 @@
             d="M4.804 21.644A6.707 6.707 0 006 21.75a6.721 6.721 0 003.583-1.029c.774.182 1.584.279 2.417.279 5.322 0 9.75-3.97 9.75-9 0-5.03-4.428-9-9.75-9s-9.75 3.97-9.75 9c0 2.409 1.025 4.587 2.674 6.192.232.226.277.428.254.543a3.73 3.73 0 01-.814 1.686.75.75 0 00.44 1.223zM8.25 10.875a1.125 1.125 0 100 2.25 1.125 1.125 0 000-2.25zM10.875 12a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0zm4.875-1.125a1.125 1.125 0 100 2.25 1.125 1.125 0 000-2.25z"
             clip-rule="evenodd" />
         </svg>
-      </div>
-
-
-
-      <app-chatbot *ngIf="chatbotVisible" />
-
-
+      </div> -->
     </div>
 
 
   </div>
+  <app-skeleton *ngIf="searching && !ready" [impact]="true"></app-skeleton>
+  <app-skeleton *ngIf="searching && !ready" [impact]="true"></app-skeleton>
   <app-skeleton *ngIf="searching && !ready" [impact]="true"></app-skeleton>
 
 
@@ -286,6 +255,9 @@
     </button>
   </div>
 </div>
+ 
 
+    
 
 </ion-content>
+<app-chat [application]="'nur'"></app-chat>

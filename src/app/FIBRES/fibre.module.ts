@@ -22,6 +22,7 @@ import { MatTableModule } from '@angular/material/table';
 import { DataComponent } from './data/data.component';
 import { CarteComponent } from './carte/carte.component';
 import { MapboxOccupationComponent } from './mapbox-occupation/mapbox-occupation.component';
+import { ChatModule } from "../shared/chat/chat.module";
 
 @NgModule({
 
@@ -55,10 +56,9 @@ import { MapboxOccupationComponent } from './mapbox-occupation/mapbox-occupation
     MatTableModule,
     MatPaginatorModule,
     MatSortModule,
-    
-    
-    RouterModule.forChild(fibreRoutes) ,
-  ],
+    RouterModule.forChild(fibreRoutes),
+    ChatModule
+],
 
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
