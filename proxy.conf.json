@@ -13,7 +13,7 @@
   },
 
   "/nurb": {
-      "target": "https://gateway.jambars-rec.orange-sonatel.com",
+      "target": "https://gateway.jambars.orange-sonatel.com",
       "secure": false,
       "changeOrigin": true,
       "logLevel": "debug"
