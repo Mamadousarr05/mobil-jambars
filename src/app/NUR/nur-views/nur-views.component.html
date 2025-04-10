@@ -182,15 +182,7 @@
         <app-map></app-map>
       </div>
 
-      <!-- <div
-        class="fixed bottom-20 right-4 bg-orange-500 text-white rounded-full w-16 h-16 flex items-center justify-center shadow-lg cursor-pointer hover:scale-110 transition-transform duration-300"
-        (click)="toggleChatbot()">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8">
-          <path fill-rule="evenodd"
-            d="M4.804 21.644A6.707 6.707 0 006 21.75a6.721 6.721 0 003.583-1.029c.774.182 1.584.279 2.417.279 5.322 0 9.75-3.97 9.75-9 0-5.03-4.428-9-9.75-9s-9.75 3.97-9.75 9c0 2.409 1.025 4.587 2.674 6.192.232.226.277.428.254.543a3.73 3.73 0 01-.814 1.686.75.75 0 00.44 1.223zM8.25 10.875a1.125 1.125 0 100 2.25 1.125 1.125 0 000-2.25zM10.875 12a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0zm4.875-1.125a1.125 1.125 0 100 2.25 1.125 1.125 0 000-2.25z"
-            clip-rule="evenodd" />
-        </svg>
-      </div> -->
+     
     </div>
 
 
@@ -200,63 +192,9 @@
   <app-skeleton *ngIf="searching && !ready" [impact]="true"></app-skeleton>
 
 
-  <div
-  class="fixed bottom-0 left-0 z-50 w-full h-16 bg-white border-t border-gray-200">
-  <div class="grid h-full grid-cols-3 text-center">
-    <button
-    [routerLink]="['/nur/dashboard']"
-    type="button"
-    class="inline-flex flex-col items-center justify-center px-5 hover:bg-gray-50 group">
-    <svg
-      class="w-5 h-5 mb-2 text-[#ff5733]"
-      aria-hidden="true"
-      xmlns="http://www.w3.org/2000/svg"
-      fill="currentColor"
-      viewBox="0 0 20 20">
-      <path
-        d="m19.707 9.293-2-2-7-7a1 1 0 0 0-1.414 0l-7 7-2 2a1 1 0 0 0 1.414 1.414L2 10.414V18a2 2 0 0 0 2 2h3a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3a2 2 0 0 0 2-2v-7.586l.293.293a1 1 0 0 0 1.414-1.414Z" />
-    </svg>
-    <span class="text-sm text-[#ff5733]">Home</span>
-  </button>
-
-
-    <button
-  [routerLink]="['/']"
-  type="button"
-  class="inline-flex flex-col items-center justify-center px-5 hover:bg-gray-50 group">
-  <svg
-    class="w-5 h-5 mb-2 text-gray-500 group-hover:text-orange-600"
-    aria-hidden="true"
-    xmlns="http://www.w3.org/2000/svg"
-    fill="currentColor"
-    viewBox="0 0 24 24"
-  >
-    <path
-      d="M3 3h4v4H3V3zm0 6h4v4H3V9zm0 6h4v4H3v-4zm6 0h4v4h-4v-4zm0-6h4v4h-4V9zm0-6h4v4h-4V3zm6 0h4v4h-4V3zm0 6h4v4h-4V9zm0 6h4v4h-4v-4z"
-    />
-  </svg>
-  <span
-    class="text-sm text-gray-500 group-hover:text-orange-600">Dashboard</span>
-  </button>
-
-
-    <button
-      [routerLink]="['/nur/sites']"
-      type="button"
-      class="inline-flex flex-col items-center justify-center px-5 hover:bg-gray-50 group">
-      <svg
-        class="w-5 h-5 mb-2 text-gray-500 group-hover:text-orange-600"
-        xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
-        <path
-          d="M12 2a7 7 0 0 0-7 7c0 5.25 7 12.75 7 12.75s7-7.5 7-12.75a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" />
-      </svg>
-      <span
-        class="text-sm text-gray-500 group-hover:text-orange-600">Sites</span>
-    </button>
-  </div>
-</div>
  
-
+ 
+  <app-nav-footer [navMenu]="navMenu"></app-nav-footer>
     
 
 </ion-content>

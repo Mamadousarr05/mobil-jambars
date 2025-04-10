@@ -1,0 +1,156 @@
+/* Styles pour la disposition 2x2 des icônes */
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 2rem;
+  padding: 2rem;
+  text-align: center;
+  
+  .icon-item {
+    padding: 3rem 1rem;
+    border-radius: 0.8rem;
+    background: rgba(255, 247, 237, 0.7);
+    transition: all 0.3s ease;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    
+    &:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      background: white;
+    }
+    
+    ion-icon {
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+      font-size: 3.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    div {
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+  }
+}
+
+/* Styles globaux */
+.data-intro-container {
+  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%) !important;
+  border-color: #fed7aa !important;
+  
+  h2 {
+    color: #ea580c !important;
+  }
+  
+  p {
+    color: #9a3412 !important;
+  }
+  
+  ion-chip {
+    border-color: #ea580c;
+    color: #ea580c;
+    
+    &:hover {
+      background: #ffedd5 !important;
+    }
+  }
+}
+
+/* Section info bas */
+ion-content {
+  ion-button {
+    color: #ea580c !important;
+    
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+  
+  ion-icon[name="information-circle"] {
+    color: #ea580c !important;
+  }
+}
+
+
+.icon-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  .number-box {
+    background: linear-gradient(135deg, #f97316, #fb923c); // joli dégradé orange
+    color: white;
+    font-size: 1.5rem;
+    font-weight: bold;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  }
+
+  .text-sm {
+    margin-top: 0.5rem;
+    color: #4b5563;
+  }
+}
+
+.mini-sidebar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
+  padding: 10px 0;
+  box-shadow: 0 -2px 20px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  scrollbar-width: none;
+    
+  // Cacher la barre de défilement pour IE et Edge
+  -ms-overflow-style: none;
+}
+
+.sidebar-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 15px;
+  border-radius: 20px;
+  color: #f39c12;
+  background: rgba(63, 81, 181, 0.1);
+  transition: all 0.3s ease;
+  text-decoration: none;
+  
+  ion-icon {
+    font-size: 20px;
+    margin-bottom: 3px;
+  }
+
+  span {
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  &:hover {
+    background: rgba(63, 81, 181, 0.2);
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+

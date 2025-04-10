@@ -13,6 +13,8 @@ import { NurSitesComponent } from './nur-sites/nur-sites.component';
 import { ChartDoubleComponent } from './chart-double/chart-double.component';
 import { SkeletonComponent } from './skeleton/skeleton.component';
 import { ChatModule } from '../shared/chat/chat.module';
+import { NavFooterComponent } from '../shared/Footer/nav-footer/nav-footer.component';
+import { FooterModule } from '../shared/Footer/footer.module';
 
 
 
@@ -28,7 +30,7 @@ import { ChatModule } from '../shared/chat/chat.module';
    HeatmapComponent,
    NurSitesComponent,
    ChartDoubleComponent,
-   SkeletonComponent,
+   SkeletonComponent
  
   ],
   imports: [
@@ -37,6 +39,7 @@ import { ChatModule } from '../shared/chat/chat.module';
     ChatModule,
     RouterModule.forChild(nurRoutes),
     FormsModule,
+    FooterModule,
     CurrencyPipe, DatePipe, TitleCasePipe
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

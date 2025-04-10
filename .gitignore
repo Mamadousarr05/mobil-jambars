@@ -70,3 +70,4 @@ testem.log
 Thumbs.db
 
 proxy-local.conf.json
+package-lock.json

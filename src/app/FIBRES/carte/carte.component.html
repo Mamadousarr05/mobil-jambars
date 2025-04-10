@@ -1,0 +1,68 @@
+<ion-header class="bg-gradient-to-r from-purple-500 to--600 shadow-lg text-white">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button class="text-white"></ion-menu-button>
+    </ion-buttons>
+    <ion-title class="text-lg font-bold tracking-wide text-center">
+      Carte pour les taux d'occupation
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="relative">
+  <!-- Bannière d'introduction spectaculaire -->
+  <div class="map-intro-container bg-gradient-to-r from-orange-900 to-orange-800 text-white p-8 shadow-2xl">
+    <div class="max-w-4xl mx-auto text-center">
+      <h1 class="text-4xl font-bold mb-4 flex items-center justify-center">
+        <ion-icon name="map" class="mr-3 text-5xl text-orange-300 animate-bounce"></ion-icon>
+        CARTE D'OCCUPATION DES PBO
+      </h1>
+      <p class="text-xl mb-6 text-orange-100">
+        Visualisation des taux d'occupation sur la carte
+      </p>
+      
+      <ion-button fill="outline" color="light" class="animate-pulse">
+        <ion-icon slot="start" name="layers"></ion-icon>
+        Explorer la carte
+      </ion-button>
+    </div>
+  </div>
+
+
+  <div class="card">
+    <div class="header">
+        <h2 style="margin-left: 10px;"><strong>✅ Carte géographique Couvertures Plaques</strong></h2>
+        <br>
+    </div>
+    <div class="body" *ngIf="isMapReady">
+      <app-mapbox></app-mapbox>
+    </div>
+    <div *ngIf="!isMapReady" class="loading-spinner">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Chargement de la carte...</p>
+    </div>
+</div>
+
+</ion-content>
+
+
+
+<div class="mini-sidebar">
+  <a routerLink="/home"  routerDirection="root" class="sidebar-icon">
+    <ion-icon name="home-outline"></ion-icon>
+    <span>Accueil</span>
+  </a>
+  <a routerLink="/fibre/home" routerDirection="root" class="sidebar-icon">
+    <ion-icon name="stats-chart-outline"></ion-icon>
+    <span>Dashboard</span>
+  </a>
+  <a routerLink="/fibre/data" routerDirection="root" class="sidebar-icon">
+    <ion-icon name="grid-outline"></ion-icon>
+    <span>Plaques</span>
+  </a>
+  <a routerLink="/fibre/carte" routerDirection="root" class="sidebar-icon">
+    <ion-icon name="map-outline"></ion-icon>
+    <span>Carte</span>
+  </a>
+</div>
+

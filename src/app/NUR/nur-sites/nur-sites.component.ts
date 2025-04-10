@@ -3,6 +3,8 @@ import { WeatherDataService } from '../nurServices/nur-data-services';
 import { NurData } from '../models/nur_data.model';
 import { HttpErrorResponse } from '@angular/common/http';
 import { QuestionService } from '../nurServices/chatbot-service';
+import { NAV_MENU_NUR } from 'src/app/constantes/cons';
+
 
 interface QuickDate {
   label: string;
@@ -16,6 +18,7 @@ interface QuickDate {
   styleUrls: ['./nur-sites.component.scss'],
 })
 export class NurSitesComponent implements OnInit {
+  navMenu = NAV_MENU_NUR;
   weatherData = new NurData();
   searching = false;
   buttons:string[]=["Prédictions", "Top 25", "5G"]

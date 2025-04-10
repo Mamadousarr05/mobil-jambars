@@ -1,0 +1,32 @@
+  <div class="w-full">
+    <div class="nav-tabs-container">
+      <div class="button-group">
+        <button class="nav-link active" [class.active]="activeTab === 'touteslesplaques'" (click)="setActiveTab('touteslesplaques')">TOUTES LES PLAQUES</button>
+        <button class="nav-link" [class.active]="activeTab === 'densification'" (click)="setActiveTab('densification')" >FTTH_DENSIFICATION_PLAQUES</button>
+        <button class="nav-link" [class.active]="activeTab === 'deploiement'" (click)="setActiveTab('deploiement')">FTTH_DEPLOIEMENT_PLAQUES</button>
+        <button class="nav-link" [class.active]="activeTab === 'extension'" (click)="setActiveTab('extension')">FTTH_EXTENSIONS_PLAQUES</button>
+      </div>
+    </div>  
+    <br>
+    <div id="map" style="width: 100%; height: 600px; border-radius: 10px;"></div>
+
+    <!-- Légende -->
+    <div class="legend">
+      <h4>Légende des Plaques</h4>
+      <div class="legend-item">
+        <div class="legend-color" style="background-color: #c0392b ;"></div>
+        <span>FTTH Densification Plaques</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background-color: #138d75 ;"></div>
+        <span>FTTH Déploiement Plaques</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background-color: #f39c12;"></div>
+        <span>FTTH Extensions Plaques</span>
+      </div>
+    </div>
+  </div>
+
+  <br>
+  <br>
