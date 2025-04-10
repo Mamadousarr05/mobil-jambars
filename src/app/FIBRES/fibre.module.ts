@@ -23,7 +23,8 @@ import { DataComponent } from './data/data.component';
 import { CarteComponent } from './carte/carte.component';
 import { MapboxOccupationComponent } from './mapbox-occupation/mapbox-occupation.component';
 import { ChatModule } from "../shared/chat/chat.module";
-import { NavFooterComponent } from '../nav-footer/nav-footer.component';
+import { NavFooterComponent } from '../shared/Footer/nav-footer/nav-footer.component';
+import { FooterModule } from '../shared/Footer/footer.module';
 
 @NgModule({
 
@@ -44,9 +45,7 @@ import { NavFooterComponent } from '../nav-footer/nav-footer.component';
     FibredatatableComponent,
     DataComponent,
     CarteComponent,
-    MapboxOccupationComponent,
-    NavFooterComponent
-  ],
+    MapboxOccupationComponent ],
     
 
   imports: [
@@ -59,7 +58,8 @@ import { NavFooterComponent } from '../nav-footer/nav-footer.component';
     MatPaginatorModule,
     MatSortModule,
     RouterModule.forChild(fibreRoutes),
-    ChatModule
+    ChatModule,
+    FooterModule
 ],
 
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

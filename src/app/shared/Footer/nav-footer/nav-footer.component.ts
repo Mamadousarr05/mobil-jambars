@@ -1,8 +1,6 @@
 import { Component, Injectable, Input, OnInit } from '@angular/core';
 
-@Injectable({
-  providedIn: 'root'
-})
+
 @Component({
   selector: 'app-nav-footer',
   templateUrl: './nav-footer.component.html',

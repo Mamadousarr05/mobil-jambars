@@ -16,7 +16,12 @@ export interface Kpi {
 export class HomeComponent implements OnInit {
   statistiqueKpi: any = {};
   statistiquenro: any = {};
-  navMenu: any [] = [{
+  navMenu: any [] = [
+    {
+      title: 'Accueil',
+      icon: 'home-outline',
+      route: '/home'
+    },{
     title: 'Dashboard',
     icon: 'stats-chart-outline',
     route: '/fibre/home'
