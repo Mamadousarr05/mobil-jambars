@@ -4,7 +4,11 @@ module.exports = {
     './src/**/*.{html,ts}',
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        'jambars-blue': '#0D9CA4',
+      },
+    },
   },
   plugins: [],
 };

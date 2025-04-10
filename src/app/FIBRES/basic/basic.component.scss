@@ -1,0 +1,9 @@
+.apexcharts-canvas {
+    border: none !important;
+    outline: none !important;
+  }
+  
+  .apexcharts-bar-series path {
+    stroke: none !important; /* Supprime le contour des barres */
+  }
+  

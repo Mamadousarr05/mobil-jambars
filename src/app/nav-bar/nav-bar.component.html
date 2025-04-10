@@ -69,6 +69,26 @@
             <ion-label class="menu-item-label">Sites</ion-label>
           </ion-item>
           </li>
+
+          <li *ngIf="currentApp === 'fibre'">
+            <ion-item routerLink="/home" routerDirection="root" class="menu-item flex items-center space-x-2">
+              <ion-icon slot="start" name="home-outline" class="text-orange-500"></ion-icon>
+              <ion-label class="menu-item-label">Accueil</ion-label>
+            </ion-item>
+            <ion-item routerLink="/fibre/home" routerDirection="root" class="menu-item flex items-center space-x-2">
+              <ion-icon slot="start" name="wifi-outline" class="text-orange-500"></ion-icon>
+              <ion-label class="menu-item-label">Dashboard</ion-label>
+            </ion-item>
+            <ion-item routerLink="/fibre/data" routerDirection="root" class="menu-item flex items-center space-x-2">
+              <ion-icon slot="start" name="construct-outline" class="text-orange-500"></ion-icon>
+              <ion-label class="menu-item-label">Données Plaques</ion-label>
+            </ion-item>
+            <ion-item routerLink="/fibre/carte" routerDirection="root" class="menu-item flex items-center space-x-2">
+              <ion-icon slot="start" name="map-outline" class="text-orange-500"></ion-icon>
+              <ion-label class="menu-item-label">Carte</ion-label>
+            </ion-item>
+            </li>
+          
           <ion-item (click)="logout()" class="logout-item menu-item flex items-center space-x-2">
             <ion-icon slot="start" name="log-out-outline" class="text-orange-500"></ion-icon>
             <ion-label class="menu-item-label">Déconnexion</ion-label>
