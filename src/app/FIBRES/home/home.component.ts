@@ -16,7 +16,24 @@ export interface Kpi {
 export class HomeComponent implements OnInit {
   statistiqueKpi: any = {};
   statistiquenro: any = {};
-
+  navMenu: any [] = [{
+    title: 'Dashboard',
+    icon: 'stats-chart-outline',
+    route: '/fibre/home'
+  },
+  {
+    title: 'Plaques',
+    icon: 'grid-outline',
+    route: '/fibre/data'
+  },
+  {
+    title: 'Carte',
+    icon: 'map-outline',
+    route: '/fibre/carte'
+  }
+  
+  
+  ];
   kpis: Kpi[] = [];
 
   loading: boolean | undefined;
@@ -47,13 +64,13 @@ export class HomeComponent implements OnInit {
         
         this.kpis = [
           {
-            color: "bg-amber-400",
+            color: "bg-gray-400",
             title: "Plaques déployées",
             value: this.statistiqueKpi?.nb_plaques_deployes || 0,
             scope: "Total Plaques Déployées",
           },
           {
-            color: "bg-blue-400",
+            color: "bg-jambars-blue",
             title: "EQL déployés",
             value: this.statistiqueKpi?.eql_total || 0,
             scope: "EQL Total",
@@ -83,7 +100,7 @@ export class HomeComponent implements OnInit {
             scope: "Total Plaques En Travaux",
           },
           {
-            color: "bg-yellow-400",
+            color: "bg-amber-400",
             title: "Plaques en cours de recette",
             value: this.statistiqueKpi?.nb_plaques_recette || 0,
             scope: "Total Plaques En Recette",

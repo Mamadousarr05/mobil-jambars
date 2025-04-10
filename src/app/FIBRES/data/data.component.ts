@@ -16,6 +16,25 @@ export class DataComponent  implements OnInit {
    plaqueretards: PlaqueRetard[] = [];
    plaquenondeployes: PlaqueNonDeployee[] = [];
    plaqueouvertes: PlaqueOuvertes[] = [];
+   navMenu: any [] = [{
+    title: 'Plaques',
+    icon: 'grid-outline',
+    route: '/fibre/data'
+  },  
+  {
+    title: 'Dashboard',
+    icon: 'stats-chart-outline',
+    route: '/fibre/home'
+  }, 
+  {
+    title: 'Carte',
+    icon: 'map-outline',
+    route: '/fibre/carte'
+  }]
+  
+  
+  
+  
 
   constructor(private fibreService:FibreDataService) { }
 

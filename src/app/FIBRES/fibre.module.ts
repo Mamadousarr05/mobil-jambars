@@ -23,6 +23,7 @@ import { DataComponent } from './data/data.component';
 import { CarteComponent } from './carte/carte.component';
 import { MapboxOccupationComponent } from './mapbox-occupation/mapbox-occupation.component';
 import { ChatModule } from "../shared/chat/chat.module";
+import { NavFooterComponent } from '../nav-footer/nav-footer.component';
 
 @NgModule({
 
@@ -43,7 +44,8 @@ import { ChatModule } from "../shared/chat/chat.module";
     FibredatatableComponent,
     DataComponent,
     CarteComponent,
-    MapboxOccupationComponent
+    MapboxOccupationComponent,
+    NavFooterComponent
   ],
     
 

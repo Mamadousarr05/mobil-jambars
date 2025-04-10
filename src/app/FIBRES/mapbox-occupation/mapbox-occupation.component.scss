@@ -33,7 +33,7 @@
   }
 
   button.active {
-    background-color: #1abc9c;
+    background-color: #0D9CA4;
     color: white;
   }
 
@@ -119,18 +119,18 @@
   }
   
   .legend-label.good {
-    color: #17a589 ;
+    color: #2F855A;
     background-color: #F0FFF4;
   }
   
   .legend-label.warning {
-    color: #148f77;
-    background-color: #FFFAF0;
+    color: #0b5345 ;
+    background-color: rgba(20, 143, 119, 0.4) ;
   }
   
   .legend-label.critical {
-    color: #0e6251 ;
-    background-color: #FFF5F5;
+    color: white  ;
+    background-color: #0b5345 ;
   }
   
   .legend-label:hover {

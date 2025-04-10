@@ -28,19 +28,20 @@
     </div>
   </div>
 
-  <div class="header">
-    <h2 style="margin-left: 10px;"><strong>✅ Carte géographique d'occupation PBO</strong></h2>
-  </div>
 
   <div class="card">
-    <div *ngIf="isMapReady" class="map-container transform transition-all duration-500 hover:scale-[1.01]">
-      <app-mapbox-occupation class="shadow-2xl border-2 border-white border-opacity-20 rounded-lg overflow-hidden"></app-mapbox-occupation>
+    <div class="header">
+        <h2 style="margin-left: 10px;"><strong>✅ Carte géographique Couvertures Plaques</strong></h2>
+        <br>
+    </div>
+    <div class="body" *ngIf="isMapReady">
+      <app-mapbox></app-mapbox>
     </div>
     <div *ngIf="!isMapReady" class="loading-spinner">
       <ion-spinner name="crescent"></ion-spinner>
       <p>Chargement de la carte...</p>
     </div>
-  </div>
+</div>
 
 </ion-content>
 

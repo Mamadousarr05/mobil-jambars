@@ -66,10 +66,7 @@
     </div>
   </div>
 
-  <!-- Intégration du composant fibredatatable -->
   <app-fibredatatable class="w-full shadow-xl rounded-lg overflow-hidden"></app-fibredatatable>
-
-  <!-- Section d'informations supplémentaires -->
   <div class="mt-6 bg-white bg-opacity-90 rounded-lg p-4 shadow-md">
     <div class="flex flex-wrap justify-between items-center">
       <div class="flex items-center mb-2">
@@ -84,23 +81,5 @@
   </div>
 </ion-content>
 
-
-<div class="mini-sidebar">
-  <a routerLink="/home"  routerDirection="root" class="sidebar-icon">
-    <ion-icon name="home-outline"></ion-icon>
-    <span>Accueil</span>
-  </a>
-  <a routerLink="/fibre/home" routerDirection="root" class="sidebar-icon">
-    <ion-icon name="stats-chart-outline"></ion-icon>
-    <span>Dashboard</span>
-  </a>
-  <a routerLink="/fibre/data" routerDirection="root" class="sidebar-icon">
-    <ion-icon name="grid-outline"></ion-icon>
-    <span>Plaques</span>
-  </a>
-  <a routerLink="/fibre/carte" routerDirection="root" class="sidebar-icon">
-    <ion-icon name="map-outline"></ion-icon>
-    <span>Carte</span>
-  </a>
-</div>
+<app-nav-footer [navMenu]="navMenu"></app-nav-footer>
 
