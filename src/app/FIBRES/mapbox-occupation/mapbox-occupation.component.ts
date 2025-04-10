@@ -85,12 +85,12 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     this.statistiqueEql.getAllEqlByRegion().subscribe(
       (res: any) => {
         this.kpis = res;
-        console.log(this.kpis);
+        
         if (this.map?.loaded()) {
           this.fetchRegionsData();
         }
       },
-      (error) => {
+      (error:any) => {
         console.error('Erreur lors de la récupération des statistiques ', error);
         this.loading = false;
       }
@@ -210,18 +210,14 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
           const feature = e.features[0];
           const regionName = feature.properties.name;
           const taux = feature.properties.taux?.toFixed(2) ?? '0';
-          console.log(feature.properties);
           new mapboxgl.Popup()
             .setLngLat(e.lngLat)
             .setHTML(`
-              <strong>${regionName}</strong>
-              <br/>
+              <strong style="color:red;">${regionName}</strong>
               <br/>
               <strong>Taux de pénétration </strong>: ${taux}%
               <br/>
-              <br/>
               <strong>Nombre d'EQL total</strong>  : ${feature.properties.total_eql}
-              <br/>
               <br/>
               <strong>Nombre d'EQL occupées</strong>  : ${feature.properties.brin_occupe}
             `)

@@ -1,5 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { FibreService } from 'src/app/services/services/fibre.service';
 import { environment } from 'src/environments/environment';
 
 
@@ -8,27 +9,24 @@ import { environment } from 'src/environments/environment';
 })
 export class StatistiquedashboardService {
 
-   constructor(private httpClient:HttpClient) { }
+   constructor(private fibreService: FibreService) { }
     
     public getAllPlaquesByRegion() {
-      return this.httpClient.get(`${environment.apiFibre}/plaques_regions`, {
-      });
+      return this.fibreService.get(`/plaques_regions`);
     }
     
   
     public getAllEqlByRegion() {
-      return this.httpClient.get(`${environment.apiFibre}/plaques_eqls`, {
-      });
+      return this.fibreService.get(`/plaques_eqls`);
     }
 
     public getAllCartes() {
-      return this.httpClient.get(`${environment.apiFibre}/cartes`, {
-      });
+      return this.fibreService.get(`/cartes`);
     }
 
     public getCartesByOrderType(ordertype: string) {
       const params = new HttpParams().set('ordertype', ordertype);
-      return this.httpClient.get(`${environment.apiFibre}/cartes`, { params });
+      return this.fibreService.get(`/cartes`);
     }
     
 }

@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { FibreService } from 'src/app/services/services/fibre.service';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
@@ -7,21 +8,18 @@ import { environment } from 'src/environments/environment';
 })
 export class KpiService {
 
-  constructor(private httpClient:HttpClient) { }
+  constructor(private fibreService: FibreService) { }
   
   public getAllStatistiqueKpi() {
-    return this.httpClient.get(`${environment.apiFibre}/hitdocuments/statistiques`, {
-    });
+    return this.fibreService.get("/hitdocuments/statistiques")
   }
 
   public getAllHitDocuments() {
-    return this.httpClient.get(`${environment.apiFibre}/hitdocuments`, {
-    });
+    return this.fibreService.get(`/hitdocuments`);
   }
 
   public getNro() {
-    return this.httpClient.get(`${environment.apiFibre}/hitdocuments/nro`, {
-    });
+    return this.fibreService.get(`/hitdocuments/nro`);
   }
 
 }

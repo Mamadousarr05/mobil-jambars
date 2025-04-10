@@ -68,9 +68,9 @@ const routes: Routes = [
     // data: { roles: ['ROLE_ADMIN','ROLE_NUR','ROLE_NUR_ADMIN'] }
   },
   {
-    path: 'fibre',
+    path: 'fibres',
     loadChildren: () => import('./FIBRES/fibre.module').then(m => m.FibreModule),
-    // data: { roles: ['ROLE_ADMIN','ROLE_NUR','ROLE_NUR_ADMIN'] }
+     data: { roles: ['ROLE_ADMIN','ROLE_NUR','ROLE_NUR_ADMIN'] }
   },
   {
     path: 'edf',

@@ -26,7 +26,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {DatePipe} from "@angular/common";
 import {map, filter, take} from "rxjs/operators";
 import { CacheService } from 'src/app/services/cache.service';
-import { NAV_MENU } from '../constants/nav-menu.constants';
+import { NAV_MENU_NUR } from 'src/app/constantes/cons';
+
 
 declare const $: any;
 
@@ -54,7 +55,7 @@ export type ChartOptions = {
 export class NurViewsComponent implements OnInit,AfterViewInit {
 
   @ViewChild('todayCard') todayCard!: ElementRef;
-  navMenu = NAV_MENU;
+  navMenu = NAV_MENU_NUR;
   dtOptions: any = {};
   dtTrigger: Subject<any> = new Subject();
   weatherData: NurData;

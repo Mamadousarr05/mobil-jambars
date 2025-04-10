@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { KpiService } from '../services/kpi.service';
+import { NAV_MENU_FIBRE } from 'src/app/constantes/cons';
 
 export interface Kpi {
   title: string;
@@ -16,29 +17,7 @@ export interface Kpi {
 export class HomeComponent implements OnInit {
   statistiqueKpi: any = {};
   statistiquenro: any = {};
-  navMenu: any [] = [
-    {
-      title: 'Accueil',
-      icon: 'home-outline',
-      route: '/home'
-    },{
-    title: 'Dashboard',
-    icon: 'stats-chart-outline',
-    route: '/fibre/home'
-  },
-  {
-    title: 'Plaques',
-    icon: 'grid-outline',
-    route: '/fibre/data'
-  },
-  {
-    title: 'Carte',
-    icon: 'map-outline',
-    route: '/fibre/carte'
-  }
-  
-  
-  ];
+  navMenu: any [] = NAV_MENU_FIBRE
   kpis: Kpi[] = [];
 
   loading: boolean | undefined;
@@ -113,7 +92,7 @@ export class HomeComponent implements OnInit {
           
         ];
       },
-      (error) => {
+      (error:any) => {
         console.error('Erreur lors de la récupération des statistiques ', error);
         this.loading = false;
       }
@@ -125,7 +104,7 @@ export class HomeComponent implements OnInit {
       (res: any) => {
         this.statistiquenro = res;
         //console.log(this.statistiquenro);
-        }, (error) => {
+        }, (error:any) => {
         console.error('Erreur lors de la récupération des statistiques ', error);
         this.loading = false;
         }

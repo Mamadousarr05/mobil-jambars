@@ -10,7 +10,6 @@ import { NurbService } from 'src/app/services/services/nurb.service';
   providedIn: 'root'
 })
 export class WeatherDataService {
-  private apiUrl = `/nurb/`;
 
 
   constructor(private http: HttpClient, private nurbService: NurbService) {}

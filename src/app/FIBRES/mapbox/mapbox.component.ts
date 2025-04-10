@@ -214,7 +214,7 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
       this.carteService.getCartesByOrderType('FTTH_DÉPLOIEMENT_PLAQUES'),
       this.carteService.getCartesByOrderType('FTTH_EXTENSIONS_PLAQUES')
     ]).subscribe(
-      ([densification, deploiement, extension]) => {
+      ([densification, deploiement, extension]:any) => {
         this.cartes = [
           ...(Array.isArray(densification) ? densification : []),
           ...(Array.isArray(deploiement) ? deploiement : []),
@@ -240,7 +240,7 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
         this.addMarkersToMap(this.cartes);
         this.loading = false;
       },
-      (error) => {
+      (error:any) => {
         console.error(`Error fetching ${ordertype}:`, error);
         this.loading = false;
       }

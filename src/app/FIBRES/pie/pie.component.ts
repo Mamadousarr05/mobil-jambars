@@ -102,7 +102,7 @@ export class PieComponent implements OnInit {
           }
         };
       },
-      (error) => {
+      (error:any) => {
         console.error('Erreur lors de la récupération des statistiques', error);
         this.loading = false;
       }

@@ -4,6 +4,7 @@ import { GlobalFioo } from '../models/globalFioo';
 import { PlaqueRetard } from '../models/plaqueRetard';
 import { PlaqueNonDeployee } from '../models/plaqueNonDeployee';
 import { PlaqueOuvertes } from '../models/plaqueOuvertes';
+import { NAV_MENU_FIBRE } from 'src/app/constantes/cons';
 
 @Component({
   selector: 'app-data',
@@ -16,29 +17,7 @@ export class DataComponent  implements OnInit {
    plaqueretards: PlaqueRetard[] = [];
    plaquenondeployes: PlaqueNonDeployee[] = [];
    plaqueouvertes: PlaqueOuvertes[] = [];
-   navMenu: any [] = [
-    {
-      title: 'Accueil',
-      icon: 'home-outline',
-      route: '/home'
-    },{
-    title: 'Dashboard',
-    icon: 'stats-chart-outline',
-    route: '/fibre/home'
-  },
-  {
-    title: 'Plaques',
-    icon: 'grid-outline',
-    route: '/fibre/data'
-  },
-  {
-    title: 'Carte',
-    icon: 'map-outline',
-    route: '/fibre/carte'
-  }
-  
-  
-  ];
+   navMenu: any [] = NAV_MENU_FIBRE
   
   
   
@@ -58,7 +37,7 @@ export class DataComponent  implements OnInit {
       (res: any) => {
         this.globals = res;
         //console.log(this.statistiquenro);
-        }, (error) => {
+        }, (error:any) => {
         console.error('Erreur lors de la récupération des statistiques ', error);
         }
       );
@@ -69,7 +48,7 @@ export class DataComponent  implements OnInit {
       (res: any) => {
         this.plaqueretards = res;
         //console.log(this.statistiquenro);
-        }, (error) => {
+        }, (error:any) => {
         console.error('Erreur lors de la récupération des statistiques ', error);
         }
       );
@@ -80,7 +59,7 @@ export class DataComponent  implements OnInit {
       (res: any) => {
         this.plaquenondeployes = res;
         //console.log(this.statistiquenro);
-        }, (error) => {
+        }, (error:any) => {
         console.error('Erreur lors de la récupération des statistiques ', error);
         }
       );
@@ -91,7 +70,7 @@ export class DataComponent  implements OnInit {
       (res: any) => {
         this.plaqueouvertes = res;
         //console.log(this.statistiquenro);
-        }, (error) => {
+        }, (error:any) => {
         console.error('Erreur lors de la récupération des statistiques ', error);
         }
       );

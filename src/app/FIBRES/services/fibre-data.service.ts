@@ -5,36 +5,33 @@ import { PlaqueRetard } from '../models/plaqueRetard';
 import { map } from 'rxjs';
 import { PlaqueNonDeployee } from '../models/plaqueNonDeployee';
 import { PlaqueOuvertes } from '../models/plaqueOuvertes';
+import { FibreService } from 'src/app/services/services/fibre.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FibreDataService {
 
-  constructor(private httpClient:HttpClient) { }
+  constructor(private fibreService: FibreService) { }
     
     public getGlobalFIOO() {
-      return this.httpClient.get(`${environment.apiFibre}/plaques_fioo`, {
-      });
+      return this.fibreService.get("/plaques_fioo")
     }
 
     public getPlaqueRetard() {
-      return this.httpClient.get<any[]>(`${environment.apiFibre}/plaques_retard`, {
-      }).pipe(
+      return this.fibreService.get("/plaques_retard").pipe(
         map((data: any[]) => data.map((item: any) => this.mapPlaque(item)))
       );
     }
 
     public getPlaqueNonDeployees() {
-      return this.httpClient.get<any[]>(`${environment.apiFibre}/plaques_non-deployees`, {
-      }).pipe(
+      return this.fibreService.get("/plaques_non-deployees").pipe(
         map((data: any[]) => data.map((item: any) => this.mapPlaque(item)))
       );
     }
 
     public getPlaqueOuvertes() {
-      return this.httpClient.get<any[]>(`${environment.apiFibre}/plaques_ouvertes`, {
-      }).pipe(
+      return this.fibreService.get("/plaques_ouvertes").pipe(
         map((data: any[]) => data.map((item: any) => this.mapPlaqueOuverte(item)))
       );
     }

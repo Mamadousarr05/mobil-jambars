@@ -10,6 +10,6 @@ export const environment = {
   API_NUR: '/nurb/',
   API_PROPHET:'/prophet/',
   API_CHAT: '/chat/',
-  apiFibre:'http://localhost:8080/api',
+  API_FIBRE:'/fibre/',
 
 };

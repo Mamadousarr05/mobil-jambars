@@ -89,7 +89,7 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
         this.dataSourceFIOO.paginator = this.paginatorFIOO
         this.dataSourceFIOO.sort = this.sortFIOO
       },
-      (error) => {
+      (error:any) => {
         console.error('Erreur lors de la récupération des plaques globales', error);
       }
     );
@@ -103,7 +103,7 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
         this.dataSourceRetard.paginator = this.paginator
         this.dataSourceRetard.sort = this.sort
       },
-      (error) => {
+      (error:any) => {
         console.error('Erreur lors de la récupération des plaques en retards', error);
       }
     );
@@ -117,7 +117,7 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
         this.dataSourceNonDeployee.paginator = this.paginatorNonDeployee
         this.dataSourceNonDeployee.sort = this.sortNonDeployee
       },
-      (error) => {
+      (error:any) => {
         console.error('Erreur lors de la récupération des plaques non deployees', error);
       }
     );
@@ -131,7 +131,7 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
         this.dataSourceOuverts.paginator = this.paginatorOuvertes
         this.dataSourceOuverts.sort = this.sortOuvertes
       },
-      (error) => {
+      (error:any) => {
         console.error('Erreur lors de la récupération des plaques non deployees', error);
       }
     );
