@@ -8,6 +8,31 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <!-- 🔢 Statistiques des plaintes -->
+<!-- 📊 Dashboard des statistiques -->
+<!-- 🎯 KPI Dashboard avec scroll horizontal stylé -->
+<div class="flex overflow-x-auto scrollbar-hide no-scrollbar flex-nowrap justify-start items-center pl-6 h-auto space-x-2 snap-x">
+  <div class="flex gap-4 pb-2">
+    <div *ngFor="let kpi of dashboardStats" class="snap-start scroll-ml-2 flex-shrink-0 w-64">
+      <div class="flex shadow-md rounded-md {{kpi.color}} h-full min-h-[80px] p-3 text-white snap-start">
+        <div class="flex flex-col space-y-1 w-full">
+          <div class="text-base font-bold whitespace-nowrap">
+            {{ kpi.scope }}
+          </div>
+          <div class="text-3xl font-extrabold leading-none">
+            {{ kpi.count }}
+          </div>
+          <div class="text-sm font-medium opacity-90 whitespace-nowrap">
+            {{ kpi.title }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
   <!-- 🔍 Barre de recherche -->
   <ion-searchbar
     (ionInput)="search($event.target.value || '')"
@@ -32,9 +57,9 @@
 
       <!-- Statut stylé -->
       <div class="flex items-center justify-between text-xs text-gray-500">
-        <span [ngClass]="getStatusStyle(plainte.statut)"
+        <span [ngClass]="getStatusStyle(plainte.statut.statut)"
               class="px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wide capitalize">
-          {{ plainte.statut || 'inconnu' }}
+          {{ plainte.statut.statut || 'inconnu' }}
         </span>
       </div>
 

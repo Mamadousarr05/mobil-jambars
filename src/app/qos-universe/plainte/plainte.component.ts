@@ -11,7 +11,17 @@ import { QuestionService } from 'src/app/NUR/nurServices/chatbot-service';
 })
 export class PlainteComponent implements OnInit {
  
+  dashboardStats: { statut: string; count: number; color: string; scope: string; title: string }[] = [];
 
+statutLabels = [
+  { statut: 'FERME', color: 'bg-green-500', title: 'Plaintes fermées' },
+  { statut: 'EN COURS', color: 'bg-yellow-500', title: 'Plaintes en cours' },
+  { statut: 'NON QUALIFIE', color: 'bg-blue-500', title: 'Plaintes Non qualifiées' },
+  { statut: 'TRAITE', color: 'bg-purple-500', title: 'Plaintes traitées' },
+  { statut: 'EN ATTENTE', color: 'bg-gray-500', title: 'Plaintes en attente' },
+  // { statut: 'NON PRISE EN CHARGE', color: 'bg-red-500', title: 'Non prises en charge' }
+];
+  
   plaintes: any[] = [];
   plaintesTotale: number = 0;
   currentUser: any;
@@ -21,7 +31,6 @@ export class PlainteComponent implements OnInit {
   totalPages: number = 1;
   pageSize: number = 20;
   isFetching: boolean = false;
-
   constructor(
     private plainteService: PlainteService,
     private authService: AuthenticationService,
@@ -32,6 +41,8 @@ export class PlainteComponent implements OnInit {
 
   ngOnInit() {
     this.getCurrentUser();
+    this.getStatistiques()
+    // this.getCounPlaintetUser()
   }
 
   getCurrentUser() {
@@ -39,6 +50,7 @@ export class PlainteComponent implements OnInit {
     this.page = 0;
     this.plaintes = [];
   this.loadPlaintes();
+ 
   }
 
   getStatusStyle(statut: string): string {
@@ -63,9 +75,12 @@ export class PlainteComponent implements OnInit {
     this.plainteService.getAllPlainteByUser(this.currentUser.email, this.page, this.pageSize).subscribe(
       (res: any) => {
         if (res?.data?.content) {
+
           this.plaintes.push(...res.data.content);
           this.totalPages = res.data.totalPages;
           this.plaintesTotale = res.data.totalElements;
+          console.log('plainte',this.plaintes);
+          
         }
         this.isFetching = false;
         if (event) {
@@ -101,6 +116,22 @@ export class PlainteComponent implements OnInit {
   }
   getRowStyle(index: number): string {
     return index % 2 === 0 ? 'bg-blue-100' : 'bg-green-100'; // Par exemple, alterner entre bleu clair et vert clair
+}
+getStatistiques() {
+  this.plainteService.getPlainteStatByUser(this.currentUser.email).subscribe((res: any) => {
+    const statsMap: { [key: string]: number } = {};
+    res.data.forEach((item: any) => {
+      statsMap[item.statut] = item.count;
+    });
+
+    this.dashboardStats = this.statutLabels.map(label => ({
+      statut: label.statut,
+      count: statsMap[label.statut] || 0,
+      color: label.color,
+      title: label.title,
+      scope: label.statut
+    }));
+  });
 }
 }
 

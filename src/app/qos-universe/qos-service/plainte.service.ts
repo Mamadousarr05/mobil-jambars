@@ -30,4 +30,13 @@ export class PlainteService extends qosUniverseService<any> {
           catchError(this.handleError)
         );
     }
+    getPlainteStatByUser(email: string){
+      return this.http.get<ApiResponse<any[]>>(`${this.url}/count/user/${email}`).pipe(
+            map((data) => {
+              this.fetching = false;
+              return data;
+            }),
+            catchError(this.handleError)
+          );
+      }
 }
