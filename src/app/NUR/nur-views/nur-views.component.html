@@ -33,7 +33,7 @@
               <span style="color: blue;">...</span>
             </ng-template>
           </div>
-          <div class="card" *ngFor="let prediction of prediction | slice:1:4">
+          <div class="card" style="background-color: #f4f6f7;" *ngFor="let prediction of prediction | slice:1:4">
             <div class="day">{{ formatsDate(prediction.ds) }}</div>
             <div class="temperature" style="color: red;">
               {{ formatNumber((prediction.yhat_upper+prediction.yhat)/2) }}
