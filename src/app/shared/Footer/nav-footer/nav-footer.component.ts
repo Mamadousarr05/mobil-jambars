@@ -18,4 +18,9 @@ export class NavFooterComponent  implements OnInit {
   }
   
 
+ /*  navigateAndReload(route: string) {
+    window.location.href = route;  
+    
+  } */
+
 }
