@@ -17,15 +17,18 @@ export const fibreRoutes: Routes = [
       },
       {
         path: 'home',
-        component: HomeComponent
+        component: HomeComponent,
+        runGuardsAndResolvers: 'always'
       },
       {
         path: 'data',
-        component: DataComponent
+        component: DataComponent,
+        runGuardsAndResolvers: 'always'
       },
       {
         path: 'carte',
-        component: CarteComponent
+        component: CarteComponent,
+        runGuardsAndResolvers: 'always'
       }
     ]
   }
