@@ -12,7 +12,8 @@ export const fibreRoutes: Routes = [
     children: [
       {
         path: 'fibre',
-        component: FibreComponent
+        component: FibreComponent,
+        runGuardsAndResolvers: 'always'
       },
       {
         path: 'home',
