@@ -9,12 +9,8 @@ import { CarteComponent } from './carte/carte.component';
 export const fibreRoutes: Routes = [
   {
     path: '',
+    component: FibreComponent, // acts as layout/shell
     children: [
-      {
-        path: 'fibre',
-        component: FibreComponent,
-        runGuardsAndResolvers: 'always'
-      },
       {
         path: 'home',
         component: HomeComponent,
@@ -29,9 +25,15 @@ export const fibreRoutes: Routes = [
         path: 'carte',
         component: CarteComponent,
         runGuardsAndResolvers: 'always'
+      },
+      {
+        path: '',
+        redirectTo: 'home',
+        pathMatch: 'full'
       }
     ]
   }
 ];
+
 
 
