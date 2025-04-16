@@ -33,7 +33,7 @@
               <span style="color: blue;">...</span>
             </ng-template>
           </div>
-          <div class="card" *ngFor="let prediction of prediction | slice:1:4">
+          <div class="card" style="background-color: #f4f6f7;" *ngFor="let prediction of prediction | slice:1:4">
             <div class="day">{{ formatsDate(prediction.ds) }}</div>
             <div class="temperature" style="color: red;">
               {{ formatNumber((prediction.yhat_upper+prediction.yhat)/2) }}
@@ -108,10 +108,15 @@
       </div>
       <app-heatmap *ngIf="showChart"></app-heatmap>
       <app-skeleton *ngIf="!showChart" [impact]="true"></app-skeleton>
-      <div class="chart-buttons" style="text-align: center; margin-top: 10px;">
+      <div class="flex justify-center gap-2 mt-4 mb-4">
         <button *ngFor="let button of chartDays.buttons"
                 (click)="setChartView(button.view, $event)"
-                [ngClass]="{'active-button': currentView === button.view}">
+                class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200"
+                [ngClass]="{
+                  'text-white': currentView === button.view,
+                  'bg-gray-200 text-gray-700 hover:bg-gray-300': currentView !== button.view
+                }"
+                [ngStyle]="{'background-color': currentView === button.view ? '#ff5733' : ''}">
           {{ button.label }}
         </button>
       </div>
@@ -141,7 +146,6 @@
           [title]="chartMonth.title">
         </app-chart-double>
 
-        <!-- Vue hebdomadaire -->
         <app-chart-double *ngIf="currentView === 'week'"
           [colors]="chartWeek.colors"
           [xlabel]="chartWeek.xlabel"
