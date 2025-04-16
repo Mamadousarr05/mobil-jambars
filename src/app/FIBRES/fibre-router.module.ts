@@ -5,17 +5,11 @@ import { HomeComponent } from './home/home.component';
 import { DataComponent } from './data/data.component';
 import { CarteComponent } from './carte/carte.component';
 
-
 export const fibreRoutes: Routes = [
   {
     path: '',
-    component: FibreComponent, // acts as layout/shell
+    component: HomeComponent, // acts as layout/shell
     children: [
-      {
-        path: 'home',
-        component: HomeComponent,
-        runGuardsAndResolvers: 'always'
-      },
       {
         path: 'data',
         component: DataComponent,
@@ -34,6 +28,5 @@ export const fibreRoutes: Routes = [
     ]
   }
 ];
-
 
 
