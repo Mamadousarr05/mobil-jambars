@@ -7,27 +7,23 @@ import { CarteComponent } from './carte/carte.component';
 
 
 export const fibreRoutes: Routes = [
-  
   {
     path: '',
-    component: HomeComponent,
-    children: [
-      {
-        path: '',
-        redirectTo: 'home', // or whatever default subview you want
-        pathMatch: 'full'
-      },
-      {
-        path: 'data',
-        component: DataComponent
-      },
-      {
-        path: 'carte',
-        component: CarteComponent
-      }
-    ]
+    redirectTo: 'home',
+    pathMatch: 'full'
+  },
+  {
+    path: 'home',
+    component: HomeComponent
+  },
+  {
+    path: 'data',
+    component: DataComponent
+  },
+  {
+    path: 'carte',
+    component: CarteComponent
   }
-    
 ];
 
 
