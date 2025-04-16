@@ -5,28 +5,29 @@ import { HomeComponent } from './home/home.component';
 import { DataComponent } from './data/data.component';
 import { CarteComponent } from './carte/carte.component';
 
+
 export const fibreRoutes: Routes = [
+  
   {
     path: '',
-    component: HomeComponent, // acts as layout/shell
+    component: HomeComponent,
     children: [
       {
+        path: '',
+        redirectTo: 'home', // or whatever default subview you want
+        pathMatch: 'full'
+      },
+      {
         path: 'data',
-        component: DataComponent,
-        runGuardsAndResolvers: 'always'
+        component: DataComponent
       },
       {
         path: 'carte',
-        component: CarteComponent,
-        runGuardsAndResolvers: 'always'
-      },
-      {
-        path: '',
-        redirectTo: 'home',
-        pathMatch: 'full'
+        component: CarteComponent
       }
     ]
   }
+    
 ];
 
 
