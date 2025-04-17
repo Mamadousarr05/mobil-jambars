@@ -9,16 +9,28 @@ import { AppComponent } from '../app.component';
 
 export const fibreRoutes: Routes = [
   {
-    path: 'fibres',
-    component: FibreComponent, // a shared layout component
+    path: '',
+    component: FibreComponent, // This is the layout container
     children: [
-      { path: '', redirectTo: 'home', pathMatch: 'full' },
-      { path: 'home', component: HomeComponent },
-      { path: 'data', component: DataComponent },
-      { path: 'carte', component: CarteComponent }
+      {
+        path: '',
+        redirectTo: 'home',
+        pathMatch: 'full'
+      },
+      {
+        path: 'home',
+        component: HomeComponent
+      },
+      {
+        path: 'data',
+        component: DataComponent
+      },
+      {
+        path: 'carte',
+        component: CarteComponent
+      }
     ]
-  },
-  { path: '', redirectTo: 'fibres/home', pathMatch: 'full' }
+  }
 ];
 
 
