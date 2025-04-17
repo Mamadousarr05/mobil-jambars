@@ -10,7 +10,7 @@ import { AppComponent } from '../app.component';
 export const fibreRoutes: Routes = [
   {
     path: 'fibres',
-    component: AppComponent, // a shared layout component
+    component: FibreComponent, // a shared layout component
     children: [
       { path: '', redirectTo: 'home', pathMatch: 'full' },
       { path: 'home', component: HomeComponent },
