@@ -17,29 +17,31 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
   activeTab = 'touteslesplaques';
   cartes: Carte[] = [];
   markers: mapboxgl.Marker[] = [];
+  latitude: number | null = null;
+  longitude: number | null = null;
 
   constructor(
-    private http: HttpClient, 
+    private http: HttpClient,
     private carteService: StatistiquedashboardService
   ) {}
 
   ngOnInit(): void {
     (mapboxgl as any).accessToken = 'pk.eyJ1IjoibWNpc3MiLCJhIjoiY2w5ZnR4ZjVvMGp6dTNucnFwaW51dW1veSJ9.QKLe5EHtREISWKRHYd6zIw';
-    this.setActiveTab('touteslesplaques');
+    this.setActiveTab('deploiement');
     this.initializeMap();
   }
 
   setActiveTab(activeTab: string) {
     this.activeTab = activeTab;
-  
-    if (this.activeTab === 'touteslesplaques') {
+
+    if (this.activeTab === 'deploiement') {
       this.getAllPlaquesCombined();
     } else {
       let orderType = '';
       if (this.activeTab === 'densification') orderType = 'FTTH_DENSIFICATION_PLAQUES';
       if (this.activeTab === 'deploiement') orderType = 'FTTH_DÉPLOIEMENT_PLAQUES';
       if (this.activeTab === 'extension') orderType = 'FTTH_EXTENSIONS_PLAQUES';
-  
+
       if (orderType) this.getCartesByOrderType(orderType);
     }
   }
@@ -74,11 +76,29 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
       }),
       'top-right'
     );
-    this.map.addControl(new mapboxgl.FullscreenControl(), 'top-right');
+    this.map.addControl(new mapboxgl.FullscreenControl(), 'top-left');
     this.map.addControl(
       new mapboxgl.ScaleControl({ maxWidth: 80, unit: 'metric' }),
       'bottom-right'
     );
+
+    const searchButton = document.createElement('button');
+    searchButton.className = 'mapboxgl-ctrl-icon';
+    searchButton.type = 'button';
+    searchButton.innerHTML = '🔍';
+    searchButton.title = 'Recherche par coordonnées';
+    searchButton.onclick = () => this.openSearchPopup();
+
+    const customControl = document.createElement('div');
+    customControl.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+    customControl.appendChild(searchButton);
+
+    this.map.addControl({
+      onAdd: () => customControl,
+      onRemove: () => {
+        customControl.parentNode?.removeChild(customControl);
+      },
+    }, 'top-left');
   }
 
   setupMapEvents(): void {
@@ -136,12 +156,12 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
           type: 'FeatureCollection',
           features: this.regionsData.map((region: any) => ({
             type: 'Feature',
-            geometry: { 
-              type: 'Polygon', 
-              coordinates: region.ring 
+            geometry: {
+              type: 'Polygon',
+              coordinates: region.ring,
             },
-            properties: { 
-              name: region.region 
+            properties: {
+              name: region.region,
             },
           })),
         },
@@ -155,7 +175,7 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
         paint: {
           'line-color': '#000000',
           'line-width': 2,
-          'line-opacity': 0.8
+          'line-opacity': 0.8,
         },
       });
     } catch (e) {
@@ -179,12 +199,12 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
           type: 'geojson',
           data: {
             type: 'Feature',
-            geometry: { 
-              type: 'Polygon', 
-              coordinates: senegalBorder.ring 
+            geometry: {
+              type: 'Polygon',
+              coordinates: senegalBorder.ring,
             },
-            properties: { 
-              name: 'Sénégal' 
+            properties: {
+              name: 'Sénégal',
             },
           },
         });
@@ -197,7 +217,7 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
           paint: {
             'line-color': '#000000',
             'line-width': 3,
-            'line-opacity': 1
+            'line-opacity': 1,
           },
         });
       } catch (e) {
@@ -208,18 +228,12 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
 
   getAllPlaquesCombined(): void {
     this.loading = true;
-    
+
     forkJoin([
-      this.carteService.getCartesByOrderType('FTTH_DENSIFICATION_PLAQUES'),
       this.carteService.getCartesByOrderType('FTTH_DÉPLOIEMENT_PLAQUES'),
-      this.carteService.getCartesByOrderType('FTTH_EXTENSIONS_PLAQUES')
     ]).subscribe(
-      ([densification, deploiement, extension]:any) => {
-        this.cartes = [
-          ...(Array.isArray(densification) ? densification : []),
-          ...(Array.isArray(deploiement) ? deploiement : []),
-          ...(Array.isArray(extension) ? extension : [])
-        ];
+      ([deploiement]: any) => {
+        this.cartes = Array.isArray(deploiement) ? deploiement : [];
         this.clearMarkers();
         this.addMarkersToMap(this.cartes);
         this.loading = false;
@@ -240,7 +254,7 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
         this.addMarkersToMap(this.cartes);
         this.loading = false;
       },
-      (error:any) => {
+      (error: any) => {
         console.error(`Error fetching ${ordertype}:`, error);
         this.loading = false;
       }
@@ -266,21 +280,21 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getColorForOrderType(orderType: string): string {
-    switch(orderType.toUpperCase()) {
-      case 'FTTH_DENSIFICATION_PLAQUES': return '#FFD700';
-      case 'FTTH_DÉPLOIEMENT_PLAQUES': return '#138d75';   
-      case 'FTTH_EXTENSIONS_PLAQUES': return '#E67E22';    
-      default: return '#3498DB';                           
+    switch (orderType.toUpperCase()) {
+      case 'FTTH_DENSIFICATION_PLAQUES': return '#c0392b';
+      case 'FTTH_DÉPLOIEMENT_PLAQUES': return '#138d75';
+      case 'FTTH_EXTENSIONS_PLAQUES': return '#E67E22';
+      default: return '#3498DB';
     }
   }
 
   createPopupContent(carte: Carte): string {
     return `
       <div style="min-width: 250px">
-        <p style="margin: 3px 0;"><strong>Plaque :</strong> ${carte.plaque || 'Plaque'}</p>
-        <p style="margin: 3px 0;"><strong>Type :</strong> ${carte.ordertype || 'Non spécifié'}</p>
-        <p style="margin: 3px 0;"><strong>Code :</strong> ${carte.codeequipement || 'N/A'}</p>
-        <p style="margin: 3px 0;"><strong>Équipement :</strong> ${carte.typedéquipement || 'N/A'}</p>
+        <p><strong>Plaque :</strong> ${carte.plaque || 'Plaque'}</p>
+        <p><strong>Type :</strong> ${carte.ordertype || 'Non spécifié'}</p>
+        <p><strong>Code :</strong> ${carte.codeequipement || 'N/A'}</p>
+        <p><strong>Équipement :</strong> ${carte.typedéquipement || 'N/A'}</p>
       </div>
     `;
   }
@@ -288,6 +302,44 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
   clearMarkers(): void {
     this.markers.forEach(marker => marker.remove());
     this.markers = [];
+  }
+
+  openSearchPopup(): void {
+    const popupContent = `
+      <div style="font-size: 13px;">
+        <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335 ;">Recherchez une plaque</p>
+       
+        <label style="margin-top:8px; font-weight: bold;">Latitude:</label>
+        <input id="lat-input" type="number" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: 14.69"><br/><br/>
+        <label style="margin-top: 4px; font-weight: bold;">Longitude:</label>
+        <input id="lng-input" type="number" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: -17.44"><br/><br/>
+        <button id="search-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
+      </div>
+    `;
+
+    const popup = new mapboxgl.Popup({ closeOnClick: true })
+      .setLngLat(this.map.getCenter())
+      .setHTML(popupContent)
+      .addTo(this.map);
+
+    setTimeout(() => {
+      const latInput = document.getElementById('lat-input') as HTMLInputElement;
+      const lngInput = document.getElementById('lng-input') as HTMLInputElement;
+      const searchBtn = document.getElementById('search-btn');
+
+      if (searchBtn) {
+        searchBtn.addEventListener('click', () => {
+          const lat = parseFloat(latInput.value);
+          const lng = parseFloat(lngInput.value);
+          if (!isNaN(lat) && !isNaN(lng)) {
+            this.map.flyTo({ center: [lng, lat], zoom: 20, essential: true });
+            popup.remove();
+          } else {
+            alert('Veuillez saisir des coordonnées valides.');
+          }
+        });
+      }
+    }, 0);
   }
 
   ngOnDestroy(): void {

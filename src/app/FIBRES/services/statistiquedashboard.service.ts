@@ -9,7 +9,7 @@ import { environment } from 'src/environments/environment';
 })
 export class StatistiquedashboardService {
 
-   constructor(private fibreService: FibreService) { }
+   constructor(private fibreService: FibreService, private httpClient:HttpClient) { }
     
     public getAllPlaquesByRegion() {
       return this.fibreService.get(`/plaques_regions`);
@@ -20,13 +20,25 @@ export class StatistiquedashboardService {
       return this.fibreService.get(`/plaques_eqls`);
     }
 
+    public getAllEqlByDepartement() {
+      return this.httpClient.get(`${environment.apiUrl}/taux_occupation_departements`, {
+      });
+    }
+    
+    /* public getAllEqlByDepartement() {
+      return this.fibreService.get(`/taux_occupation_departements`);
+    } */
+
+    public getAllEqlByCommune() {
+      return this.fibreService.get(`/taux_occupation_communes`);
+    }
+
     public getAllCartes() {
       return this.fibreService.get(`/cartes`);
     }
 
     public getCartesByOrderType(ordertype: string) {
       const params = new HttpParams().set('ordertype', ordertype);
-      return this.fibreService.get(`/cartes`);
+      return this.fibreService.get(`/cartes`, { params });
     }
-    
 }
