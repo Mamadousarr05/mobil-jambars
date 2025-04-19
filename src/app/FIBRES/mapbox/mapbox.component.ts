@@ -82,21 +82,34 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
       'bottom-right'
     );
 
-    const searchButton = document.createElement('button');
-    searchButton.className = 'mapboxgl-ctrl-icon';
-    searchButton.type = 'button';
-    searchButton.innerHTML = '🔍';
-    searchButton.title = 'Recherche par coordonnées';
-    searchButton.onclick = () => this.openSearchPopup();
+    // Bouton de recherche par coordonnées
+    const searchCoordButton = document.createElement('button');
+    searchCoordButton.className = 'mapboxgl-ctrl-icon';
+    searchCoordButton.type = 'button';
+    searchCoordButton.innerHTML = '📍';
+    searchCoordButton.title = 'Recherche par coordonnées';
+    searchCoordButton.style.marginBottom = '10px';
+    searchCoordButton.onclick = () => this.openSearchCoordPopup();
 
-    const customControl = document.createElement('div');
-    customControl.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
-    customControl.appendChild(searchButton);
+    // Bouton de recherche de plaque
+    const searchPlaqueButton = document.createElement('button');
+    searchPlaqueButton.className = 'mapboxgl-ctrl-icon';
+    searchPlaqueButton.type = 'button';
+    searchPlaqueButton.innerHTML = '🔍';
+    searchPlaqueButton.title = 'Recherche de plaque';
+    searchPlaqueButton.onclick = () => this.openSearchPlaquePopup();
+
+
+    // Conteneur pour les boutons de recherche
+    const searchControlsContainer = document.createElement('div');
+    searchControlsContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+    searchControlsContainer.appendChild(searchCoordButton);
+    searchControlsContainer.appendChild(searchPlaqueButton);
 
     this.map.addControl({
-      onAdd: () => customControl,
+      onAdd: () => searchControlsContainer,
       onRemove: () => {
-        customControl.parentNode?.removeChild(customControl);
+        searchControlsContainer.parentNode?.removeChild(searchControlsContainer);
       },
     }, 'top-left');
   }
@@ -304,16 +317,15 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
     this.markers = [];
   }
 
-  openSearchPopup(): void {
+  openSearchCoordPopup(): void {
     const popupContent = `
       <div style="font-size: 13px;">
-        <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335 ;">Recherchez une plaque</p>
-       
+        <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par coordonnées</p>
         <label style="margin-top:8px; font-weight: bold;">Latitude:</label>
         <input id="lat-input" type="number" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: 14.69"><br/><br/>
         <label style="margin-top: 4px; font-weight: bold;">Longitude:</label>
         <input id="lng-input" type="number" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: -17.44"><br/><br/>
-        <button id="search-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
+        <button id="search-coord-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
       </div>
     `;
 
@@ -325,7 +337,7 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
     setTimeout(() => {
       const latInput = document.getElementById('lat-input') as HTMLInputElement;
       const lngInput = document.getElementById('lng-input') as HTMLInputElement;
-      const searchBtn = document.getElementById('search-btn');
+      const searchBtn = document.getElementById('search-coord-btn');
 
       if (searchBtn) {
         searchBtn.addEventListener('click', () => {
@@ -341,6 +353,119 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }, 0);
   }
+
+  openSearchPlaquePopup(): void {
+    const popupContent = `
+      <div style="font-size: 13px;">
+        <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche de plaque</p>
+        <label style="margin-top:8px; font-weight: bold;">Nom de la plaque:</label>
+        <input id="plaque-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: NFO_X28"><br/><br/>
+        <button id="search-plaque-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
+      </div>
+    `;
+
+    const popup = new mapboxgl.Popup({ closeOnClick: true })
+      .setLngLat(this.map.getCenter())
+      .setHTML(popupContent)
+      .addTo(this.map);
+
+    setTimeout(() => {
+      const plaqueInput = document.getElementById('plaque-input') as HTMLInputElement;
+      const searchBtn = document.getElementById('search-plaque-btn');
+
+      if (searchBtn) {
+        searchBtn.addEventListener('click', () => {
+          const plaqueName = plaqueInput.value.trim();
+          if (plaqueName) {
+            this.searchAndZoomToPlaque(plaqueName);
+            popup.remove();
+          } else {
+            alert('Veuillez saisir un nom de plaque.');
+          }
+        });
+      }
+    }, 0);
+  }
+
+  searchAndZoomToPlaque(plaqueName: string): void {
+    // Filtrer les cartes pour trouver celles qui correspondent à la plaque recherchée
+    const matchingCartes = this.cartes.filter(carte => 
+      carte.plaque && carte.plaque.toLowerCase().includes(plaqueName.toLowerCase())
+    );
+
+    if (matchingCartes.length === 0) {
+      alert(`Aucune plaque trouvée avec le nom "${plaqueName}"`);
+      return;
+    }
+
+    // Si une seule plaque trouvée, zoomer dessus
+    if (matchingCartes.length === 1) {
+      const carte = matchingCartes[0];
+      const lon = carte.location?.lon;
+      const lat = carte.location?.lat;
+    
+      if (lon !== undefined && lat !== undefined) {
+        this.map.flyTo({
+          center: [lon, lat],
+          zoom: 20,
+          essential: true
+        });
+    
+        // Ouvrir le popup du marqueur
+        const marker = this.markers.find(m =>
+          m.getLngLat().lng.toFixed(6) === lon.toFixed(6) &&
+          m.getLngLat().lat.toFixed(6) === lat.toFixed(6)
+        );
+    
+        if (marker) {
+          marker.getPopup().addTo(this.map);
+        }
+      } else {
+        // Coordonnées manquantes : recentrage sur la position actuelle
+        this.map.flyTo({
+          center: this.map.getCenter(),
+          zoom: 20,
+          essential: true
+        });
+      }
+    
+      return;
+    }
+    
+
+    if (matchingCartes.length > 1) {
+        const bounds = new mapboxgl.LngLatBounds();
+
+        matchingCartes.forEach(carte => {
+          const lon = carte.location?.lon;
+          const lat = carte.location?.lat;
+
+          if (lon !== undefined && lat !== undefined) {
+            bounds.extend([lon, lat]);
+          }
+        });
+
+        this.map.fitBounds(bounds, {
+          padding: 50,
+          maxZoom: 15
+        });
+
+        const firstCarte = matchingCartes[0];
+        const firstLon = firstCarte.location?.lon;
+        const firstLat = firstCarte.location?.lat;
+
+        if (firstLon !== undefined && firstLat !== undefined) {
+          const firstMarker = this.markers.find(m =>
+            m.getLngLat().lng.toFixed(6) === firstLon.toFixed(6) &&
+            m.getLngLat().lat.toFixed(6) === firstLat.toFixed(6)
+          );
+
+          if (firstMarker) {
+            firstMarker.getPopup().addTo(this.map);
+          }
+        }
+      }
+    }
 
   ngOnDestroy(): void {
     if (this.map && typeof this.map.remove === 'function') {
