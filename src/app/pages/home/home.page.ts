@@ -1,10 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import {NavbarService} from "../../services/navbar.service";
 import {Router} from "@angular/router";
+import { ChatModule } from "../../shared/chat/chat.module";
+import { ChatComponent } from "../../shared/chat/chat/chat.component";
 
 @Component({
   selector: 'app-home',
   templateUrl: './home.page.html',
+ 
   styleUrls: ['./home.page.scss'],
 })
 

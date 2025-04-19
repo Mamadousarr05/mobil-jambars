@@ -7,7 +7,7 @@ import { inject } from '@angular/core';
 import { throwError, TimeoutError } from 'rxjs';
 
 export const HttpTokenInterceptor: HttpInterceptorFn = (req, next) => {
-  console.log('request',req);
+  // console.log('request',req);
   
   const tokenService = inject(TokenService);
   const router = inject(Router);

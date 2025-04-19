@@ -4,11 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
 import { HomePage } from './home.page';
+import { ChatModule } from 'src/app/shared/chat/chat.module';
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
+    ChatModule,
     IonicModule,
     RouterModule.forChild([
       {

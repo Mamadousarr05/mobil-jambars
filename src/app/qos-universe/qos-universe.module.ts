@@ -22,7 +22,7 @@ import { ChatModule } from '../shared/chat/chat.module';
         IonicModule.forRoot(),
         ChatModule,
 
-        RouterModule.forChild(qosRoutes) ,
+        RouterModule.forChild(qosRoutes),
        
         ReactiveFormsModule
    

@@ -65,10 +65,44 @@
     </ion-header>
     <ion-content class="ion-padding">
       <form [formGroup]="processForm">
+        <!-- 🏗️ Projet -->
+  <!--<ion-item>
+  <ion-label position="stacked">Projet</ion-label>
+  <ion-autocomplete
+    [data]="filteredProjets"
+    [debounce]="200"
+    (ionInput)="filterProjet($event.detail.value)"
+    (itemSelected)="selectProjet($event)"
+    [value]="selectedProjet?.nom"
+    placeholder="Rechercher un projet"
+  ></ion-autocomplete> 
+</ion-item>-->
+
+<!-- 🧭 Domaine -->
+<!-- <ion-item>
+  <ion-label position="stacked">Domaine</ion-label>
+  <ion-autocomplete
+    [data]="filteredDomaines"
+    [debounce]="200"
+    (ionInput)="filterDomaine($event.detail.value)"
+    (itemSelected)="selectDomaine($event)"
+    [value]="selectedDomaine?.nom"
+    placeholder="Rechercher un domaine"
+  ></ion-autocomplete>
+</ion-item> -->
+
+          <ion-textarea label="Description" labelPlacement="stacked" class="textera" formControlName="description" placeholder="description"></ion-textarea>
+        
+       
+      </form>
+     
+    </ion-content>
+    <!-- <ion-content class="ion-padding">
+      <form [formGroup]="processForm">
         
           <ion-textarea label="Description" labelPlacement="stacked" class="textera" formControlName="description" placeholder="description"></ion-textarea>
         
-        <div class="file-upload-container">
+        <div class="file-upload-container"> -->
           <!-- <ion-icon name="attach-outline" (click)="triggerFileInput()" class="file-upload-icon"></ion-icon>
           <ion-icon name="camera-outline" (click)="addPhotoToGallery()" class="file-upload-icon"></ion-icon>
           -->
@@ -81,7 +115,7 @@
             hidden
             #fileInput
           /> -->
-        </div>
+        <!-- </div> -->
         <!-- <ion-grid>
           <ion-row>
             <ion-col size="3" *ngFor="let photo of photoService.photos; index as position">
@@ -89,7 +123,7 @@
             </ion-col>
           </ion-row>
         </ion-grid> -->
-        <div class="uploaded-files mt-4">
+        <!-- <div class="uploaded-files mt-4">
           <div *ngFor="let file of ListFileInfo; let i = index" class="flex justify-between items-center mb-2">
             <img *ngIf="file.type.startsWith('image/')" [src]="'data:image/jpeg;base64,' + file.data" class="uploaded-image"/>
             <p>{{ file.name }}</p>
@@ -101,7 +135,7 @@
         <ion-note *ngIf="fileError" color="danger">
           Au moins un fichier est requis.
         </ion-note>
-      </form>
+      </form> -->
       <!-- <ion-toolbar>
         <ion-buttons slot="start">
           <ion-button (click)="cancel()">Annuler</ion-button>
@@ -112,8 +146,8 @@
             <span *ngIf="!isLoading">Confirmer</span>
           </ion-button>
         </ion-buttons>
-      </ion-toolbar> -->
-    </ion-content>
+      </ion-toolbar> 
+    </ion-content> -->
     <!-- <ion-footer>
       <ion-toolbar>
         <ion-buttons slot="start">
