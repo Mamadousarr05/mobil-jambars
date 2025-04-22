@@ -1,21 +1,19 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ChatComponent } from './chat/chat.component';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
-
+import { ChatComponent } from './chat/chat.component';
+import { chatService } from './chat.service';
 
 
 @NgModule({
   declarations: [ChatComponent],
   imports: [
-     CommonModule,
-    
+    CommonModule,
     FormsModule,
-    ReactiveFormsModule,
-        IonicModule,
-       
+    IonicModule
   ],
-  exports: [ChatComponent] 
+  exports: [ChatComponent], // Exporte pour pouvoir utiliser ailleurs
+  providers: [chatService]  // Si tu veux déclarer le service ici
 })
-export class ChatModule { }
+export class ChatModule {}

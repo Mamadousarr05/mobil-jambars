@@ -67,7 +67,7 @@
     <div class="header">
       <h2 style="margin-left: 10px;"><strong>✅ Carte géographique d'occupation PBO</strong></h2>
     </div>
-  
+   <br>
     <div class="card">
       <div *ngIf="isMapReady" class="map-container transform transition-all duration-500 hover:scale-[1.01]">
         <app-mapbox-occupation class="shadow-2xl border-2 border-white border-opacity-20 rounded-lg overflow-hidden"></app-mapbox-occupation>
@@ -79,8 +79,26 @@
     </div>
 
   </div>
-  <app-nav-footer [navMenu]="navMenu"></app-nav-footer>
+  <!-- <div class="mini-sidebar">
+    <a routerLink="/home"  routerDirection="root" class="sidebar-icon">
+      <ion-icon name="home-outline"></ion-icon>
+      <span>Accueil</span>
+    </a>
+    <a routerLink="/fibres/home" routerDirection="root" class="sidebar-icon">
+      <ion-icon name="stats-chart-outline"></ion-icon>
+      <span>Dashboard</span>
+    </a>
+    <a routerLink="/fibres/data" routerDirection="root" class="sidebar-icon">
+      <ion-icon name="grid-outline"></ion-icon>
+      <span>Plaques</span>
+    </a>
+    <a routerLink="/fibres/carte" routerDirection="root" class="sidebar-icon">
+      <ion-icon name="map-outline"></ion-icon>
+      <span>Carte</span>
+    </a>
+  </div> -->
 </ion-content>
+
 
 <app-footer></app-footer>
 

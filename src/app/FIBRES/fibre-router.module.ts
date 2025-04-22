@@ -4,16 +4,16 @@ import { FibreComponent } from './fibre/fibre.component';
 import { HomeComponent } from './home/home.component';
 import { DataComponent } from './data/data.component';
 import { CarteComponent } from './carte/carte.component';
-
-
+ 
+ 
 export const fibreRoutes: Routes = [
   {
     path: '',
     children: [
-      {
+     /*  {
         path: 'fibre',
         component: FibreComponent
-      },
+      }, */
       {
         path: 'home',
         component: HomeComponent
@@ -29,5 +29,11 @@ export const fibreRoutes: Routes = [
     ]
   }
 ];
+
+@NgModule({
+  imports: [RouterModule.forChild(fibreRoutes)],
+  exports: [RouterModule]
+})
+export class FibreRouterModule {}
 
 

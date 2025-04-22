@@ -11,5 +11,6 @@ export const environment = {
   API_PROPHET:'/prophet/',
   API_CHAT: '/chat/',
   API_FIBRE:'/fibre/',
+  apiUrl:'http://localhost:8080/api'
 
 };

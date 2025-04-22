@@ -112,12 +112,12 @@ export const NAV_MENU_FIBRE = [
   title: 'Plaques',
   icon: 'grid-outline',
   route: '/fibres/data'
-}/*,
+},
 {
   title: 'Carte',
   icon: 'map-outline',
-  route: '/fibre/carte'
-}*/
+  route: '/fibres/carte'
+}
 
 
 ];

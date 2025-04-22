@@ -13,6 +13,7 @@ import { OverlayEventDetail } from '@ionic/core/components';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { PhotoService } from 'src/app/services/services/photo.service';
 import { Message } from 'src/app/_models/tache';
+import { ProjetService } from 'src/app/services/projet.service';
 
 @Component({
   selector: 'app-inspection',
@@ -48,6 +49,7 @@ export class InspectionComponent implements OnInit {
     private typeProcessService: TypeProcessService,
     private alertController: AlertController,
     private loadingController: LoadingController,
+    private projetService:ProjetService,
     private fb: FormBuilder,
     public photoService: PhotoService,
   ) {
@@ -405,4 +407,34 @@ console.log('les donnes send',inspectionData);
     this.router.navigate(['/site-detail', this.siteId])
   }
   
+
+  projets: any[] = []; // chargés depuis un service
+filteredProjets: any[] = [];
+selectedProjet: any = null;
+
+domaines: any[] = [];
+filteredDomaines: any[] = [];
+selectedDomaine: any = null;
+
+// filtre dynamique projet
+filterProjet(term: string) {
+  this.filteredProjets = this.projets.filter(p =>
+    p.nom.toLowerCase().includes(term.toLowerCase())
+  );
+}
+selectProjet(projet: any) {
+  this.selectedProjet = projet;
+  this.processForm.patchValue({ projetId: projet.id });
+}
+
+// filtre dynamique domaine
+filterDomaine(term: string) {
+  this.filteredDomaines = this.domaines.filter(d =>
+    d.nom.toLowerCase().includes(term.toLowerCase())
+  );
+}
+selectDomaine(domaine: any) {
+  this.selectedDomaine = domaine;
+  this.processForm.patchValue({ domaineId: domaine.id });
+}
 }
