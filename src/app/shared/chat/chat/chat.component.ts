@@ -31,6 +31,7 @@ recordedBlob: Blob | null = null;
    showChatbot = false;
    userId='66d0727263a1f97fb17a1035'
    userMessage = '';
+   
    messages = [
      { sender: 'bot', text: 'Bonjour 👋 Bonjour ! Comment puis-je vous aider.' }
    ];
@@ -73,41 +74,37 @@ recordedBlob: Blob | null = null;
 }
 
  
-   animateResponseDisplay(response: string): void {
-    let index = 0;
-    let displayText = '';
-    this.isTyping = true;
-    const interval = 50;
-  
-    if (this.displayInterval) {
-      clearInterval(this.displayInterval);
-    }
-  
-    this.displayInterval = setInterval(() => {
-      displayText += response.charAt(index);
-  
-      // ⚠️ Trouver le dernier élément non encore rempli de réponse
-      for (let i = this.chatHistory.length - 1; i >= 0; i--) {
-        if (!this.chatHistory[i].response) {
-          this.chatHistory[i].response = displayText;
-          break;
-        }
-      }
-  
-      this.cdr.detectChanges();
-      index++;
-  
-      if (index === 1) {
-        this.isTyping = false;
-        this.scrollToBottom();
-      }
-  
-      if (index === response.length) {
-        clearInterval(this.displayInterval);
-        this.scrollToBottom();
-      }
-    }, interval);
+animateResponseDisplay(response: string): void {
+  let index = 0;
+  let displayText = '';
+  this.isTyping = true;
+  const interval = 20;
+
+  if (this.displayInterval) {
+    clearInterval(this.displayInterval);
   }
+
+  this.displayInterval = setInterval(() => {
+    displayText += response.charAt(index);
+
+    for (let i = this.chatHistory.length - 1; i >= 0; i--) {
+      if (this.chatHistory[i].response !== undefined && this.chatHistory[i].response !== null) {
+        this.chatHistory[i].response = displayText;
+        break;
+      }
+    }
+
+    this.cdr.detectChanges();
+    index++;
+
+    if (index === response.length) {
+      clearInterval(this.displayInterval);
+      this.isTyping = false;
+      this.scrollToBottom();
+    }
+  }, interval);
+}
+
   
  
    // 🔥 Fonction pour scroller automatiquement vers le bas
@@ -146,63 +143,52 @@ recordedBlob: Blob | null = null;
   
     this.isTyping = true;
   
-    // Si ce n’est pas un message vocal, on l’ajoute à l’historique
     if (!isFromAudio) {
       this.chatHistory.push({ question, response: '' });
     }
   
-    const chatRequest = {
-      question: question,
-      application: this.application,
+    const chatRequest: any = {
+      question,
       historique: this.historique,
       user: this.currentUser.email,
     };
   
-    this.questionService.sendQuestion(chatRequest).subscribe(
+    if (this.application?.trim()) {
+      chatRequest.application = this.application;
+    }
+    console.log('DATA',chatRequest);
+   
+ 
+  
+      this.chatService.sendQuestion(chatRequest) .subscribe(
       (response) => {
-        if (typeof response?.answer === 'object' && response?.answer !== null) {
-          let botResponse = response?.answer?.message || 'Pas de réponse';
-          botResponse = botResponse.replace(/\*/g, '').replace(/\/n/g, '<br>');
-    
-          this.historique.push({ role: 'user', content: question });
-          this.historique.push({ role: "assistant", content: botResponse });
-    
-          // ✅ on ajoute la réponse au bon message dans le `chatHistory`
-          for (let i = this.chatHistory.length - 1; i >= 0; i--) {
-            if (!this.chatHistory[i].response) {
-              this.chatHistory[i].response = botResponse;
-              break;
-            }
+        console.log('response',response?.answer);
+        
+        let botResponse = typeof response?.answer === 'string'
+          ? response.answer
+          : response?.answer?.message || 'Pas de réponse';
+  
+        botResponse = botResponse.replace(/\*/g, '').replace(/\/n/g, '<br>');
+  
+        this.historique.push({ role: 'user', content: question });
+        this.historique.push({ role: 'assistant', content: botResponse });
+  
+        for (let i = this.chatHistory.length - 1; i >= 0; i--) {
+          if (!this.chatHistory[i].response) {
+            this.chatHistory[i].response = botResponse;
+            break;
           }
-    
-          this.animateResponseDisplay(botResponse);
-          // Si c'est un objet, vous pouvez gérer cela ici (ex. : accéder à une propriété spécifique)
-        } else if (typeof response?.answer === 'string') {
-          let botResponse = response?.answer || 'Pas de réponse';
-          botResponse = botResponse.replace(/\*/g, '').replace(/\/n/g, '<br>');
-    
-          this.historique.push({ role: 'user', content: question });
-          this.historique.push({ role: "assistant", content: botResponse });
-    
-          // ✅ on ajoute la réponse au bon message dans le `chatHistory`
-          for (let i = this.chatHistory.length - 1; i >= 0; i--) {
-            if (!this.chatHistory[i].response) {
-              this.chatHistory[i].response = botResponse;
-              break;
-            }
-          }
-    
-          this.animateResponseDisplay(botResponse);
-          // Si c'est une chaîne, on l'utilise directement
-        } 
-       
+        }
+  
+        this.animateResponseDisplay(botResponse);
       },
       (error) => {
-        console.error("❌ Erreur chatbot :", error);
+        console.error('❌ Erreur chatbot :', error);
         this.animateResponseDisplay('Une erreur est survenue.');
       }
     );
   }
+  
   
  
    // cleanResponse(response: string): string {
