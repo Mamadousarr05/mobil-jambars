@@ -10,10 +10,10 @@ export const fibreRoutes: Routes = [
   {
     path: '',
     children: [
-      {
+     /*  {
         path: 'fibre',
         component: FibreComponent
-      },
+      }, */
       {
         path: 'home',
         component: HomeComponent
@@ -29,5 +29,11 @@ export const fibreRoutes: Routes = [
     ]
   }
 ];
+
+@NgModule({
+  imports: [RouterModule.forChild(fibreRoutes)],
+  exports: [RouterModule]
+})
+export class FibreRouterModule {}
 
 

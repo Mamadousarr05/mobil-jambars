@@ -79,7 +79,24 @@
     </div>
 
   </div>
-  <app-nav-footer [navMenu]="navMenu"></app-nav-footer>
+  <div class="mini-sidebar">
+    <a routerLink="/home"  routerDirection="root" class="sidebar-icon">
+      <ion-icon name="home-outline"></ion-icon>
+      <span>Accueil</span>
+    </a>
+    <a routerLink="/fibres/home" routerDirection="root" class="sidebar-icon">
+      <ion-icon name="stats-chart-outline"></ion-icon>
+      <span>Dashboard</span>
+    </a>
+    <a routerLink="/fibres/data" routerDirection="root" class="sidebar-icon">
+      <ion-icon name="grid-outline"></ion-icon>
+      <span>Plaques</span>
+    </a>
+    <a routerLink="/fibres/carte" routerDirection="root" class="sidebar-icon">
+      <ion-icon name="map-outline"></ion-icon>
+      <span>Carte</span>
+    </a>
+  </div>
 </ion-content>
 
 <app-footer></app-footer>
