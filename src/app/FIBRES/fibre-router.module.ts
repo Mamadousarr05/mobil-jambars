@@ -29,9 +29,11 @@ export const fibreRoutes: Routes = [
     ]
   }
 ];
- 
+
 @NgModule({
   imports: [RouterModule.forChild(fibreRoutes)],
   exports: [RouterModule]
 })
 export class FibreRouterModule {}
+
+
