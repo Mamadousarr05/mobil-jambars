@@ -37,7 +37,7 @@
             
                 <br>
                 <div class="card-body" style="overflow-x: auto; scrollbar-width: none;">
-                    <table matSort mat-table [dataSource]="dataSourceRetard" class="table table-fixed w-full text-xs sm:text-sm md:text-base">
+                    <table matSort #sortRetard="matSort" mat-table [dataSource]="dataSourceRetard" class="table table-fixed w-full text-xs sm:text-sm md:text-base">
                        
                         <ng-container matColumnDef="programme">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Programme</th>
@@ -74,7 +74,7 @@
                     </table>
                       
                         <br>
-                        <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons style="transform: scale(0.88); max-width: 100%;"></mat-paginator>
+                        <mat-paginator #paginatorRetard [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons style="transform: scale(0.88); max-width: 100%;"></mat-paginator>
                       
                       
                 </div>
