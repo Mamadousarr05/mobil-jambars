@@ -1,7 +1,4 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
-import { MatTableDataSource } from '@angular/material/table';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
+import { Component, OnInit } from '@angular/core';
 import { FibreDataService } from '../services/fibre-data.service';
 import { GlobalFioo } from '../models/globalFioo';
 import { PlaqueRetard } from '../models/plaqueRetard';
@@ -13,58 +10,28 @@ import { PlaqueOuvertes } from '../models/plaqueOuvertes';
   templateUrl: './fibredatatable.component.html',
   styleUrls: ['./fibredatatable.component.scss'],
 })
-export class FibredatatableComponent implements OnInit, AfterViewInit {
-  displayedColumnsFIOO: string[] = ['plaque', 'nbre_client'];
-  displayedColumnsRetard: string[] = ['programme', 'fournisseur', 'nro_rattachement', 'nro_plaque', 'date_livraison', 'status_dep'];
-  displayedColumnsNonDeployee: string[] = ['programme', 'fournisseur', 'nro_rattachement', 'nro_plaque', 'date_livraison', 'status_dep'];
-  displayedColumnsOuvertes: string[] = ['programme', 'nro_rattachement', 'nro_plaque', 'eqls_r', 'eqls_racc', 'taux'];
-
-  dataSourceFIOO = new MatTableDataSource<GlobalFioo>();
-  dataSourceRetard = new MatTableDataSource<PlaqueRetard>();
-  dataSourceNonDeployee = new MatTableDataSource<PlaqueNonDeployee>();
-  dataSourceOuverts = new MatTableDataSource<PlaqueOuvertes>();
-
+export class FibredatatableComponent implements OnInit {
+  // Données brutes
   globalFioos: GlobalFioo[] = [];
   plaqueRetards: PlaqueRetard[] = [];
   plaqueNonDeployees: PlaqueNonDeployee[] = [];
   plaqueOuvertes: PlaqueOuvertes[] = [];
 
-  @ViewChild('paginatorFIOO', { static: false }) paginatorFIOO!: MatPaginator;
-  @ViewChild('sortFIOO', { static: false }) sortFIOO!: MatSort;
-  
-  @ViewChild('paginatorRetard', { static: false }) paginatorRetard!: MatPaginator;
-  @ViewChild('sortRetard', { static: false }) sortRetard!: MatSort;
-  
-  @ViewChild('paginatorNonDeployee', { static: false }) paginatorNonDeployee!: MatPaginator;
-  @ViewChild('sortNonDeployee', { static: false }) sortNonDeployee!: MatSort;
-  
-  @ViewChild('paginatorOuvertes', { static: false }) paginatorOuvertes!: MatPaginator;
-  @ViewChild('sortOuvertes', { static: false }) sortOuvertes!: MatSort;
+  // Données filtrées
+  filteredFIOO: GlobalFioo[] = [];
+  filteredRetard: PlaqueRetard[] = [];
+  filteredNonDeployee: PlaqueNonDeployee[] = [];
+  filteredOuvertes: PlaqueOuvertes[] = [];
 
+  // Pagination
+  currentPage = 1;
+  itemsPerPage = 10;
   activeTab = 'plaqueadeployee';
 
   constructor(private fibreData: FibreDataService) {}
 
   ngOnInit() {
     this.loadAllData();
-  }
-
-  ngAfterViewInit() {
-    this.initializePaginatorAndSort();
-  }
-
-  private initializePaginatorAndSort(): void {
-    this.dataSourceFIOO.paginator = this.paginatorFIOO;
-    this.dataSourceFIOO.sort = this.sortFIOO;
-    
-    this.dataSourceRetard.paginator = this.paginatorRetard;
-    this.dataSourceRetard.sort = this.sortRetard;
-    
-    this.dataSourceNonDeployee.paginator = this.paginatorNonDeployee;
-    this.dataSourceNonDeployee.sort = this.sortNonDeployee;
-    
-    this.dataSourceOuverts.paginator = this.paginatorOuvertes;
-    this.dataSourceOuverts.sort = this.sortOuvertes;
   }
 
   private loadAllData(): void {
@@ -76,14 +43,15 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
 
   setActiveTab(tabId: string) {
     this.activeTab = tabId;
+    this.currentPage = 1;
   }
 
+  // Récupération des données FIOO
   getPlaqueFioo(): void {
     this.fibreData.getGlobalFIOO().subscribe(
       (res: any) => {
         this.globalFioos = res;
-        this.dataSourceFIOO.data = this.globalFioos;
-        this.initializePaginatorAndSort();
+        this.filteredFIOO = [...this.globalFioos];
       },
       (error: any) => {
         console.error('Erreur lors de la récupération des plaques globales', error);
@@ -91,38 +59,38 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
     );
   }
 
+  // Récupération des plaques en retard
   getPlaqueRetard(): void {
     this.fibreData.getPlaqueRetard().subscribe(
       (res: any) => {
         this.plaqueRetards = res;
-        this.dataSourceRetard.data = this.plaqueRetards;
-        this.initializePaginatorAndSort();
+        this.filteredRetard = [...this.plaqueRetards];
       },
       (error: any) => {
-        console.error('Erreur lors de la récupération des plaques en retards', error);
+        console.error('Erreur lors de la récupération des plaques en retard', error);
       }
     );
   }
 
+  // Récupération des plaques non déployées
   getPlaqueNonDeployee(): void {
     this.fibreData.getPlaqueNonDeployees().subscribe(
       (res: any) => {
         this.plaqueNonDeployees = res;
-        this.dataSourceNonDeployee.data = this.plaqueNonDeployees;
-        this.initializePaginatorAndSort();
+        this.filteredNonDeployee = [...this.plaqueNonDeployees];
       },
       (error: any) => {
-        console.error('Erreur lors de la récupération des plaques non deployees', error);
+        console.error('Erreur lors de la récupération des plaques non déployées', error);
       }
     );
   }
 
+  // Récupération des plaques ouvertes
   getPlaqueOuvertes(): void {
     this.fibreData.getPlaqueOuvertes().subscribe(
       (res: any) => {
         this.plaqueOuvertes = res;
-        this.dataSourceOuverts.data = this.plaqueOuvertes;
-        this.initializePaginatorAndSort();
+        this.filteredOuvertes = [...this.plaqueOuvertes];
       },
       (error: any) => {
         console.error('Erreur lors de la récupération des plaques ouvertes', error);
@@ -130,35 +98,81 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
     );
   }
 
+ 
+  get paginatedFIOO(): GlobalFioo[] {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredFIOO.slice(start, start + this.itemsPerPage);
+  }
+
+  get paginatedRetard(): PlaqueRetard[] {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredRetard.slice(start, start + this.itemsPerPage);
+  }
+
+  get paginatedNonDeployee(): PlaqueNonDeployee[] {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredNonDeployee.slice(start, start + this.itemsPerPage);
+  }
+
+  get paginatedOuvertes(): PlaqueOuvertes[] {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredOuvertes.slice(start, start + this.itemsPerPage);
+  }
+
+  get totalPages(): number {
+    switch(this.activeTab) {
+      case 'plaqueadeployee': return Math.ceil(this.filteredRetard.length / this.itemsPerPage);
+      case 'plaqueNondeployee': return Math.ceil(this.filteredNonDeployee.length / this.itemsPerPage);
+      case 'globalPlaquesOuvertes': return Math.ceil(this.filteredOuvertes.length / this.itemsPerPage);
+      case 'globalPlaquesFIOO': return Math.ceil(this.filteredFIOO.length / this.itemsPerPage);
+      default: return 1;
+    }
+  }
+
+  changePage(page: number): void {
+    if (page >= 1 && page <= this.totalPages) {
+      this.currentPage = page;
+    }
+  }
+
+  // Filtrage
   applyFilterRetard(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
-    this.dataSourceRetard.filter = filterValue;
-    if (this.dataSourceRetard.paginator) {
-      this.dataSourceRetard.paginator.firstPage();
-    }
+    this.filteredRetard = this.plaqueRetards.filter(item => 
+      Object.values(item).some(val => 
+        val?.toString().toLowerCase().includes(filterValue)
+      )
+    );
+    this.currentPage = 1;
+  }
+
+  applyFilterNonDeployee(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
+    this.filteredNonDeployee = this.plaqueNonDeployees.filter(item => 
+      Object.values(item).some(val => 
+        val?.toString().toLowerCase().includes(filterValue)
+      )
+    );
+    this.currentPage = 1;
   }
 
   applyFilterOuvertes(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
-    this.dataSourceOuverts.filter = filterValue;
-    if (this.dataSourceOuverts.paginator) {
-      this.dataSourceOuverts.paginator.firstPage();
-    }
-  }
-  
-  applyFilterNonDeployee(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
-    this.dataSourceNonDeployee.filter = filterValue;
-    if (this.dataSourceNonDeployee.paginator) {
-      this.dataSourceNonDeployee.paginator.firstPage();
-    }
+    this.filteredOuvertes = this.plaqueOuvertes.filter(item => 
+      Object.values(item).some(val => 
+        val?.toString().toLowerCase().includes(filterValue)
+      )
+    );
+    this.currentPage = 1;
   }
 
   applyFilterFIOO(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
-    this.dataSourceFIOO.filter = filterValue;
-    if (this.dataSourceFIOO.paginator) {
-      this.dataSourceFIOO.paginator.firstPage();
-    }
+    this.filteredFIOO = this.globalFioos.filter(item => 
+      Object.values(item).some(val => 
+        val?.toString().toLowerCase().includes(filterValue)
+      )
+    );
+    this.currentPage = 1;
   }
 }
