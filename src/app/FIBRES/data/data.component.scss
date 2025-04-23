@@ -39,8 +39,8 @@
 
 /* Styles globaux */
 .data-intro-container {
-  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%) !important;
-  border-color: #fed7aa !important;
+  background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%) !important;
+  border-color: #ffffff !important;
   
   h2 {
     color: #ea580c !important;
@@ -55,7 +55,7 @@
     color: #ea580c;
     
     &:hover {
-      background: #ffedd5 !important;
+      background: #ffffff !important;
     }
   }
 }
@@ -81,6 +81,8 @@ ion-content {
   flex-direction: column;
   align-items: center;
   text-align: center;
+  width: 150px;
+  height: 100px;
 
   .number-box {
     background: linear-gradient(135deg, #f97316, #fb923c); // joli dégradé orange
@@ -88,16 +90,16 @@ ion-content {
     font-size: 1.5rem;
     font-weight: bold;
     width: 60px;
-    height: 60px;
+    height: 100px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 12px;
+    border-radius: 10px;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
   }
 
   .text-sm {
-    margin-top: 0.5rem;
+    margin-top: 0.2rem;
     color: #4b5563;
   }
 }
