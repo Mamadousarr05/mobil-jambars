@@ -22,7 +22,7 @@
 
         <div class="tab-content">
             <!-- Tableau Planning Plaques à Déployer -->
-            <div [ngClass]="{'d-block': activeTab === 'plaqueadeployee', 'd-none': activeTab !== 'plaqueadeployee'}">
+            <div [class.d-none]="activeTab !== 'plaqueadeployee'">
                 <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
                     📌 Planning Plaques à déployer ce mois ou en retard ({{plaqueRetards.length}})
                 </div>
@@ -33,8 +33,6 @@
                            style="max-width: 200px; margin-right: 24px; border: 1px solid #ccc; padding: 6px; border-radius: 4px;" />
                 </div>
 
-            
-            
                 <br>
                 <div class="card-body" style="overflow-x: auto; scrollbar-width: none;">
                     <table matSort #sortRetard="matSort" mat-table [dataSource]="dataSourceRetard" class="table table-fixed w-full text-xs sm:text-sm md:text-base">
@@ -45,7 +43,7 @@
                         </ng-container>
 
                         <ng-container matColumnDef="fournisseur">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700" >Fournisseur</th>
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Fournisseur</th>
                             <td mat-cell *matCellDef="let plaqueretard" class="px-4 py-2 text-gray-800">{{ plaqueretard.fournisseur }}</td>
                         </ng-container>
 
@@ -73,15 +71,13 @@
                         <tr mat-row *matRowDef="let row; columns: displayedColumnsRetard;" class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50" style="font-weight: 100;"></tr>
                     </table>
                       
-                        <br>
-                        <mat-paginator #paginatorRetard [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons style="transform: scale(0.88); max-width: 100%;"></mat-paginator>
-                      
-                      
+                    <br>
+                    <mat-paginator #paginatorRetard [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons style="transform: scale(0.88); max-width: 100%;"></mat-paginator>
                 </div>
             </div>
 
             <!-- Tableau Planning Plaques Non Déployées -->
-            <div [ngClass]="{'d-block': activeTab === 'plaqueNondeployee', 'd-none': activeTab !== 'plaqueNondeployee'}">
+            <div [class.d-none]="activeTab !== 'plaqueNondeployee'">
                 <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
                     📌 Planning Plaques Non Déployées ({{plaqueNonDeployees.length}})
                 </div>
@@ -102,7 +98,7 @@
                         </ng-container>
 
                         <ng-container matColumnDef="fournisseur">
-                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700" >Fournisseur</th>
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700">Fournisseur</th>
                             <td mat-cell *matCellDef="let plaquenondeployee" class="px-4 py-2 text-gray-800">{{ plaquenondeployee.fournisseur }}</td>
                         </ng-container>
 
@@ -130,15 +126,13 @@
                         <tr mat-row *matRowDef="let row; columns: displayedColumnsNonDeployee;" class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50" style="font-weight: 100;"></tr>
                     </table>
                       
-                        <br>
-                        <mat-paginator #paginatorNonDeployee [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons style="transform: scale(0.88); max-width: 100%;"></mat-paginator>
-                      
-                      
+                    <br>
+                    <mat-paginator #paginatorNonDeployee [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons style="transform: scale(0.88); max-width: 100%;"></mat-paginator>
                 </div>
             </div>
 
             <!-- Tableau Global Plaques Ouvertes -->
-            <div [ngClass]="{'d-block': activeTab === 'globalPlaquesOuvertes', 'd-none': activeTab !== 'globalPlaquesOuvertes'}">
+            <div [class.d-none]="activeTab !== 'globalPlaquesOuvertes'">
                 <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
                     📌 Global Plaques Ouvertes avec les taux d'occupation ({{plaqueOuvertes.length}})
                 </div>
@@ -187,15 +181,13 @@
                         <tr mat-row *matRowDef="let row; columns: displayedColumnsOuvertes;" class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50" style="font-weight: 100;"></tr>
                     </table>
                       
-                        <br>
-                        <mat-paginator #paginatorOuvertes [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons style="transform: scale(0.88); max-width: 100%;"></mat-paginator>
-                      
-                      
+                    <br>
+                    <mat-paginator #paginatorOuvertes [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons style="transform: scale(0.88); max-width: 100%;"></mat-paginator>
                 </div>
             </div>
 
             <!-- Tableau Global Plaques FIOO -->
-            <div [ngClass]="{'d-block': activeTab === 'globalPlaquesFIOO', 'd-none': activeTab !== 'globalPlaquesFIOO'}" class="card mg-b-120">
+            <div [class.d-none]="activeTab !== 'globalPlaquesFIOO'" class="card mg-b-120">
                 <div class="card-header">
                     <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
                         📌 Global Plaques FIOO et le Nombre de Clients Rattachés ({{globalFioos.length}})
@@ -217,7 +209,6 @@
                             <td mat-cell *matCellDef="let global" class="px-4 py-2 text-gray-800">{{ global.plaque }}</td>
                         </ng-container>
 
-                
                         <ng-container matColumnDef="nbre_client">
                             <th mat-header-cell *matHeaderCellDef mat-sort-header class="px-4 py-2 text-left font-medium text-gray-700" style="margin-left: 60px;">Nombre de client</th>
                             <td mat-cell *matCellDef="let global" class="px-4 py-2 text-gray-800" style="padding-left: 60px ;">{{ global.nbre_client }}</td>

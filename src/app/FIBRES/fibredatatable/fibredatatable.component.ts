@@ -19,10 +19,10 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
   displayedColumnsNonDeployee: string[] = ['programme', 'fournisseur', 'nro_rattachement', 'nro_plaque', 'date_livraison', 'status_dep'];
   displayedColumnsOuvertes: string[] = ['programme', 'nro_rattachement', 'nro_plaque', 'eqls_r', 'eqls_racc', 'taux'];
 
-  dataSourceFIOO: MatTableDataSource<GlobalFioo> = new MatTableDataSource<GlobalFioo>([]);
-  dataSourceRetard: MatTableDataSource<PlaqueRetard> = new MatTableDataSource<PlaqueRetard>([]);
-  dataSourceNonDeployee: MatTableDataSource<PlaqueNonDeployee> = new MatTableDataSource<PlaqueNonDeployee>([]);
-  dataSourceOuverts: MatTableDataSource<PlaqueOuvertes> = new MatTableDataSource<PlaqueOuvertes>([]);
+  dataSourceFIOO = new MatTableDataSource<GlobalFioo>();
+  dataSourceRetard = new MatTableDataSource<PlaqueRetard>();
+  dataSourceNonDeployee = new MatTableDataSource<PlaqueNonDeployee>();
+  dataSourceOuverts = new MatTableDataSource<PlaqueOuvertes>();
 
   globalFioos: GlobalFioo[] = [];
   plaqueRetards: PlaqueRetard[] = [];
@@ -50,7 +50,21 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.initializeDataSources();
+    this.initializePaginatorAndSort();
+  }
+
+  private initializePaginatorAndSort(): void {
+    this.dataSourceFIOO.paginator = this.paginatorFIOO;
+    this.dataSourceFIOO.sort = this.sortFIOO;
+    
+    this.dataSourceRetard.paginator = this.paginatorRetard;
+    this.dataSourceRetard.sort = this.sortRetard;
+    
+    this.dataSourceNonDeployee.paginator = this.paginatorNonDeployee;
+    this.dataSourceNonDeployee.sort = this.sortNonDeployee;
+    
+    this.dataSourceOuverts.paginator = this.paginatorOuvertes;
+    this.dataSourceOuverts.sort = this.sortOuvertes;
   }
 
   private loadAllData(): void {
@@ -58,38 +72,6 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
     this.getPlaqueRetard();
     this.getPlaqueNonDeployee();
     this.getPlaqueOuvertes();
-  }
-
-  private initializeDataSources(): void {
-    setTimeout(() => {
-      if (this.dataSourceFIOO && this.paginatorFIOO) {
-        this.dataSourceFIOO.paginator = this.paginatorFIOO;
-      }
-      if (this.dataSourceFIOO && this.sortFIOO) {
-        this.dataSourceFIOO.sort = this.sortFIOO;
-      }
-
-      if (this.dataSourceRetard && this.paginatorRetard) {
-        this.dataSourceRetard.paginator = this.paginatorRetard;
-      }
-      if (this.dataSourceRetard && this.sortRetard) {
-        this.dataSourceRetard.sort = this.sortRetard;
-      }
-
-      if (this.dataSourceNonDeployee && this.paginatorNonDeployee) {
-        this.dataSourceNonDeployee.paginator = this.paginatorNonDeployee;
-      }
-      if (this.dataSourceNonDeployee && this.sortNonDeployee) {
-        this.dataSourceNonDeployee.sort = this.sortNonDeployee;
-      }
-
-      if (this.dataSourceOuverts && this.paginatorOuvertes) {
-        this.dataSourceOuverts.paginator = this.paginatorOuvertes;
-      }
-      if (this.dataSourceOuverts && this.sortOuvertes) {
-        this.dataSourceOuverts.sort = this.sortOuvertes;
-      }
-    });
   }
 
   setActiveTab(tabId: string) {
@@ -100,8 +82,8 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
     this.fibreData.getGlobalFIOO().subscribe(
       (res: any) => {
         this.globalFioos = res;
-        this.dataSourceFIOO = new MatTableDataSource<GlobalFioo>(this.globalFioos);
-        this.initializeDataSources();
+        this.dataSourceFIOO.data = this.globalFioos;
+        this.initializePaginatorAndSort();
       },
       (error: any) => {
         console.error('Erreur lors de la récupération des plaques globales', error);
@@ -113,8 +95,8 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
     this.fibreData.getPlaqueRetard().subscribe(
       (res: any) => {
         this.plaqueRetards = res;
-        this.dataSourceRetard = new MatTableDataSource<PlaqueRetard>(this.plaqueRetards);
-        this.initializeDataSources();
+        this.dataSourceRetard.data = this.plaqueRetards;
+        this.initializePaginatorAndSort();
       },
       (error: any) => {
         console.error('Erreur lors de la récupération des plaques en retards', error);
@@ -126,8 +108,8 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
     this.fibreData.getPlaqueNonDeployees().subscribe(
       (res: any) => {
         this.plaqueNonDeployees = res;
-        this.dataSourceNonDeployee = new MatTableDataSource<PlaqueNonDeployee>(this.plaqueNonDeployees);
-        this.initializeDataSources();
+        this.dataSourceNonDeployee.data = this.plaqueNonDeployees;
+        this.initializePaginatorAndSort();
       },
       (error: any) => {
         console.error('Erreur lors de la récupération des plaques non deployees', error);
@@ -139,8 +121,8 @@ export class FibredatatableComponent implements OnInit, AfterViewInit {
     this.fibreData.getPlaqueOuvertes().subscribe(
       (res: any) => {
         this.plaqueOuvertes = res;
-        this.dataSourceOuverts = new MatTableDataSource<PlaqueOuvertes>(this.plaqueOuvertes);
-        this.initializeDataSources();
+        this.dataSourceOuverts.data = this.plaqueOuvertes;
+        this.initializePaginatorAndSort();
       },
       (error: any) => {
         console.error('Erreur lors de la récupération des plaques ouvertes', error);
