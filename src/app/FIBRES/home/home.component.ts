@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { KpiService } from '../services/kpi.service';
-import { NAV_MENU_FIBRE } from 'src/app/constantes/cons';
 
 export interface Kpi {
   title: string;
@@ -17,7 +16,7 @@ export interface Kpi {
 export class HomeComponent implements OnInit {
   statistiqueKpi: any = {};
   statistiquenro: any = {};
-  navMenu: any [] = NAV_MENU_FIBRE
+ 
   kpis: Kpi[] = [];
 
   loading: boolean | undefined;
