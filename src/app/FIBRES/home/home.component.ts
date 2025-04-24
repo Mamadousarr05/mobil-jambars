@@ -51,13 +51,13 @@ export class HomeComponent implements OnInit {
             color: "bg-gray-400",
             title: "Plaques déployées",
             value: this.statistiqueKpi?.nb_plaques_deployes || 0,
-            scope: "EN DEPLOIEMENT",
+            scope: "DEPLOYEES",
           },
           {
             color: "bg-jambars-blue",
             title: "EQL déployés",
             value: this.statistiqueKpi?.eql_total || 0,
-            scope: "EQL TOTAL",
+            scope: "EQL Global",
           },
           {
             color: "bg-indigo-400",
