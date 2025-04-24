@@ -1,7 +1,4 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
-import { MatTableDataSource } from '@angular/material/table';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
+import { Component, OnInit } from '@angular/core';
 import { FibreDataService } from '../services/fibre-data.service';
 import { GlobalFioo } from '../models/globalFioo';
 import { PlaqueRetard } from '../models/plaqueRetard';
@@ -13,148 +10,169 @@ import { PlaqueOuvertes } from '../models/plaqueOuvertes';
   templateUrl: './fibredatatable.component.html',
   styleUrls: ['./fibredatatable.component.scss'],
 })
-export class FibredatatableComponent implements OnInit, AfterViewInit {
-  displayedColumnsFIOO: string[] = ['plaque', 'nbre_client'];
-  dataSourceFIOO!: MatTableDataSource<GlobalFioo>;
+export class FibredatatableComponent implements OnInit {
+  // Données brutes
   globalFioos: GlobalFioo[] = [];
-  displayedColumnsRetard: string[] = ['programme', 'fournisseur', 'nro_rattachement', 'nro_plaque', 'date_livraison', 'status_dep'];
-  displayedColumnsNonDeployee: string[] = ['programme', 'fournisseur', 'nro_rattachement', 'nro_plaque', 'date_livraison', 'status_dep'];
-  displayedColumnsOuvertes: string[] = ['programme', 'nro_rattachement', 'nro_plaque', 'eqls_r', 'eqls_racc', 'taux'];
-  dataSourceRetard!: MatTableDataSource<PlaqueRetard>;
   plaqueRetards: PlaqueRetard[] = [];
-  dataSourceNonDeployee!: MatTableDataSource<PlaqueNonDeployee>;
   plaqueNonDeployees: PlaqueNonDeployee[] = [];
-  dataSourceOuverts!: MatTableDataSource<PlaqueOuvertes>;
   plaqueOuvertes: PlaqueOuvertes[] = [];
 
+  // Données filtrées
+  filteredFIOO: GlobalFioo[] = [];
+  filteredRetard: PlaqueRetard[] = [];
+  filteredNonDeployee: PlaqueNonDeployee[] = [];
+  filteredOuvertes: PlaqueOuvertes[] = [];
 
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
-  @ViewChild('paginatorRetard') paginatorRetard!: MatPaginator;
-  @ViewChild('sortRetard') sortRetard!: MatSort;
-
-  @ViewChild('paginatorFIOO') paginatorFIOO!: MatPaginator;
-  @ViewChild('sortFIOO') sortFIOO!: MatSort;
-  @ViewChild(MatSort) sort!: MatSort;
-
-  @ViewChild('paginatorNonDeployee') paginatorNonDeployee!: MatPaginator;
-  @ViewChild('sortNonDeployee') sortNonDeployee!: MatSort;
-
-  @ViewChild('paginatorOuvertes') paginatorOuvertes!: MatPaginator;
-  @ViewChild('sortOuvertes') sortOuvertes!: MatSort;
-  
-
+  // Pagination
+  currentPage = 1;
+  itemsPerPage = 10;
   activeTab = 'plaqueadeployee';
 
   constructor(private fibreData: FibreDataService) {}
 
   ngOnInit() {
+    this.loadAllData();
+  }
+
+  private loadAllData(): void {
     this.getPlaqueFioo();
     this.getPlaqueRetard();
     this.getPlaqueNonDeployee();
     this.getPlaqueOuvertes();
   }
 
-  ngAfterViewInit() {
-    if (this.dataSourceFIOO) {
-      this.dataSourceFIOO.paginator = this.paginator;
-      this.dataSourceFIOO.sort = this.sort;
-    }
-
-    if (this.dataSourceRetard) {
-      this.dataSourceRetard.paginator = this.paginatorRetard;
-      this.dataSourceRetard.sort = this.sortRetard;
-    }
-
-    if (this.dataSourceNonDeployee) {
-      this.dataSourceNonDeployee.paginator = this.paginatorNonDeployee;
-      this.dataSourceNonDeployee.sort = this.sort;
-    }
-
-    if (this.dataSourceOuverts) {
-      this.dataSourceOuverts.paginator = this.paginatorOuvertes;
-      this.dataSourceOuverts.sort = this.sort;
-    }
-  }
-
   setActiveTab(tabId: string) {
     this.activeTab = tabId;
+    this.currentPage = 1;
   }
 
+  // Récupération des données FIOO
   getPlaqueFioo(): void {
     this.fibreData.getGlobalFIOO().subscribe(
       (res: any) => {
         this.globalFioos = res;
-        this.dataSourceFIOO = new MatTableDataSource<GlobalFioo>(this.globalFioos);
-        console.log(this.dataSourceFIOO)
-        this.dataSourceFIOO.paginator = this.paginatorFIOO
-        this.dataSourceFIOO.sort = this.sortFIOO
+        this.filteredFIOO = [...this.globalFioos];
       },
-      (error:any) => {
+      (error: any) => {
         console.error('Erreur lors de la récupération des plaques globales', error);
       }
     );
   }
 
+  // Récupération des plaques en retard
   getPlaqueRetard(): void {
     this.fibreData.getPlaqueRetard().subscribe(
       (res: any) => {
         this.plaqueRetards = res;
-        this.dataSourceRetard = new MatTableDataSource<PlaqueRetard>(this.plaqueRetards);
-        this.dataSourceRetard.paginator = this.paginator
-        this.dataSourceRetard.sort = this.sort
+        this.filteredRetard = [...this.plaqueRetards];
       },
-      (error:any) => {
-        console.error('Erreur lors de la récupération des plaques en retards', error);
+      (error: any) => {
+        console.error('Erreur lors de la récupération des plaques en retard', error);
       }
     );
   }
 
+  // Récupération des plaques non déployées
   getPlaqueNonDeployee(): void {
     this.fibreData.getPlaqueNonDeployees().subscribe(
       (res: any) => {
         this.plaqueNonDeployees = res;
-        this.dataSourceNonDeployee = new MatTableDataSource<PlaqueNonDeployee>(this.plaqueNonDeployees);
-        this.dataSourceNonDeployee.paginator = this.paginatorNonDeployee
-        this.dataSourceNonDeployee.sort = this.sortNonDeployee
+        this.filteredNonDeployee = [...this.plaqueNonDeployees];
       },
-      (error:any) => {
-        console.error('Erreur lors de la récupération des plaques non deployees', error);
+      (error: any) => {
+        console.error('Erreur lors de la récupération des plaques non déployées', error);
       }
     );
   }
 
+  // Récupération des plaques ouvertes
   getPlaqueOuvertes(): void {
     this.fibreData.getPlaqueOuvertes().subscribe(
       (res: any) => {
         this.plaqueOuvertes = res;
-        this.dataSourceOuverts = new MatTableDataSource<PlaqueNonDeployee>(this.plaqueOuvertes);
-        this.dataSourceOuverts.paginator = this.paginatorOuvertes
-        this.dataSourceOuverts.sort = this.sortOuvertes
+        this.filteredOuvertes = [...this.plaqueOuvertes];
       },
-      (error:any) => {
-        console.error('Erreur lors de la récupération des plaques non deployees', error);
+      (error: any) => {
+        console.error('Erreur lors de la récupération des plaques ouvertes', error);
       }
     );
   }
 
+ 
+  get paginatedFIOO(): GlobalFioo[] {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredFIOO.slice(start, start + this.itemsPerPage);
+  }
+
+  get paginatedRetard(): PlaqueRetard[] {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredRetard.slice(start, start + this.itemsPerPage);
+  }
+
+  get paginatedNonDeployee(): PlaqueNonDeployee[] {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredNonDeployee.slice(start, start + this.itemsPerPage);
+  }
+
+  get paginatedOuvertes(): PlaqueOuvertes[] {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredOuvertes.slice(start, start + this.itemsPerPage);
+  }
+
+  get totalPages(): number {
+    switch(this.activeTab) {
+      case 'plaqueadeployee': return Math.ceil(this.filteredRetard.length / this.itemsPerPage);
+      case 'plaqueNondeployee': return Math.ceil(this.filteredNonDeployee.length / this.itemsPerPage);
+      case 'globalPlaquesOuvertes': return Math.ceil(this.filteredOuvertes.length / this.itemsPerPage);
+      case 'globalPlaquesFIOO': return Math.ceil(this.filteredFIOO.length / this.itemsPerPage);
+      default: return 1;
+    }
+  }
+
+  changePage(page: number): void {
+    if (page >= 1 && page <= this.totalPages) {
+      this.currentPage = page;
+    }
+  }
+
+  // Filtrage
   applyFilterRetard(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
-    this.dataSourceRetard.filter = filterValue;
+    this.filteredRetard = this.plaqueRetards.filter(item => 
+      Object.values(item).some(val => 
+        val?.toString().toLowerCase().includes(filterValue)
+      )
+    );
+    this.currentPage = 1;
+  }
+
+  applyFilterNonDeployee(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
+    this.filteredNonDeployee = this.plaqueNonDeployees.filter(item => 
+      Object.values(item).some(val => 
+        val?.toString().toLowerCase().includes(filterValue)
+      )
+    );
+    this.currentPage = 1;
   }
 
   applyFilterOuvertes(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
-    this.dataSourceOuverts.filter = filterValue;
-
-  }
-  
-  applyFilterNonDeployee(event: Event) {
-    const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
-    this.dataSourceNonDeployee.filter = filterValue;
+    this.filteredOuvertes = this.plaqueOuvertes.filter(item => 
+      Object.values(item).some(val => 
+        val?.toString().toLowerCase().includes(filterValue)
+      )
+    );
+    this.currentPage = 1;
   }
 
   applyFilterFIOO(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
-    this.dataSourceFIOO.filter = filterValue;
+    this.filteredFIOO = this.globalFioos.filter(item => 
+      Object.values(item).some(val => 
+        val?.toString().toLowerCase().includes(filterValue)
+      )
+    );
+    this.currentPage = 1;
   }
 }
