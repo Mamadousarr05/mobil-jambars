@@ -1,168 +1,206 @@
 .button-group {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 20px;
-    justify-content: flex-start; 
-  }
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  justify-content: flex-start; 
+}
 
-  button {
-    background-color: #D3D3D3;
-    border: none;
-    color: black;
-    padding: 5px 10px;
-    font-size: 12px;
-    cursor: pointer;
-    border-radius: 5px;
-    transition: background-color 0.3s, transform 0.2s;
-    box-shadow: none; /* Remove shadow */
-  }
+button {
+  background-color: #D3D3D3;
+  border: none;
+  color: black;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 5px;
+  transition: background-color 0.3s, transform 0.2s;
+  box-shadow: none; /* Remove shadow */
+}
 
-  button:hover {
-    background-color: #B0B0B0;
-    transform: scale(1.05);
-  }
+button:hover {
+  background-color: #B0B0B0;
+  transform: scale(1.05);
+}
 
-  button:active {
-    background-color: #A9A9A9;
-  }
+button:active {
+  background-color: #A9A9A9;
+}
 
-  button:focus {
-    outline: none;
-    box-shadow: none; 
-  }
+button:focus {
+  outline: none;
+  box-shadow: none; 
+}
 
-  button.active {
-    background-color: #0D9CA4;
-    color: white;
-  }
+button.active {
+  background-color: #0D9CA4;
+  color: white;
+}
 
-  .nav-tabs .nav-link {
-    color: black; 
-    transition: color 0.3s, background-color 0.3s, border-color 0.3s;
+.nav-tabs .nav-link {
+  color: black; 
+  transition: color 0.3s, background-color 0.3s, border-color 0.3s;
 }
 
 .nav-tabs .nav-link.active {
-    color: white !important; 
-    background-color: #1abc9c !important; 
-    border-color: #1abc9c !important; 
+  color: white !important; 
+  background-color: #1abc9c !important; 
+  border-color: #1abc9c !important; 
 }
 
 
 .nav-tabs-container {
-    overflow-x: auto;
-    white-space: nowrap;
-    justify-content: center;
-    -webkit-overflow-scrolling: touch;
+  overflow-x: auto;
+  white-space: nowrap;
+  justify-content: center;
+  -webkit-overflow-scrolling: touch;
 }
 
 .nav-tabs {
-    display: flex;
-    flex-wrap: nowrap;
-    border-bottom: none !important;
+  display: flex;
+  flex-wrap: nowrap;
+  border-bottom: none !important;
 }
 
 .nav-tabs .nav-item {
-    flex-shrink: 0;
+  flex-shrink: 0;
 }
 
 .nav-tabs-container::-webkit-scrollbar {
-    display: none;
+  display: none;
 }
 
 .nav-tabs-container {
-    scrollbar-width: none;
+  scrollbar-width: none;
 }
 
 .legend {
-    margin: 24px auto;
-    padding: 20px;
-    background-color: white;
-    border-radius: 12px;
-    width: fit-content;
-    min-width: 350px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    border: 1px solid rgba(226, 232, 240, 0.8);
-  }
-  
-  .gradient-bar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px 0;
-    margin: 0 auto;
-  }
-  
-  .gradient {
-    width: 280px;
-    height: 16px;
-    background: linear-gradient(to right, rgb(26, 188, 156 ), rgb(14, 102, 85 ));
-    border-radius: 8px;
-    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
-  }
-  
-  .legend-labels {
-    display: flex;
-    justify-content: space-between;
-    width: 280px;
-    margin: 12px auto 0;
-    padding: 0 4px;
-  }
-  
-  .legend-label {
-    font-size: 15px;
-    font-weight: 600;
-    position: relative;
-    padding: 6px 12px;
-    border-radius: 6px;
-    transition: all 0.2s ease;
-  }
-  
-  .legend-label.good {
-    color: #2F855A;
-    background-color: #F0FFF4;
-  }
-  
-  .legend-label.warning {
-    color: #0b5345 ;
-    background-color: rgba(20, 143, 119, 0.4) ;
-  }
-  
-  .legend-label.critical {
-    color: white  ;
-    background-color: #0b5345 ;
-  }
-  
-  .legend-label:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin: 24px auto;
+  padding: 20px;
+  background-color: white;
+  border-radius: 12px;
+  width: fit-content;
+  min-width: 350px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.gradient-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0;
+  margin: 0 auto;
+}
+
+.gradient {
+  width: 280px;
+  height: 16px;
+  background: linear-gradient(to right, rgb(26, 188, 156 ), rgb(14, 102, 85 ));
+  border-radius: 8px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.legend-labels {
+  display: flex;
+  justify-content: space-between;
+  width: 280px;
+  margin: 12px auto 0;
+  padding: 0 4px;
+}
+
+.legend-label {
+  font-size: 15px;
+  font-weight: 600;
+  position: relative;
+  padding: 6px 12px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.legend-label.good {
+  color: #2F855A;
+  background-color: #F0FFF4;
+}
+
+.legend-label.warning {
+  color: #0b5345 ;
+  background-color: rgba(20, 143, 119, 0.4) ;
+}
+
+.legend-label.critical {
+  color: white  ;
+  background-color: #0b5345 ;
+}
+
+.legend-label:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .legend-title {
-    font-weight: bold;
-    margin-bottom: 0.5rem;
-    font-size: 1rem;
-    color: #333;
-    margin-top: 5px;
-  }
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  color: #333;
+  margin-top: 5px;
+}
 
-  :host {
-    display: block;
-    height: 100%;
-  }
+:host {
+  display: block;
+  height: 100%;
+}
 
-  .w-full {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-  }
+.w-full {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
 
-  #map {
-    height: 600px;
-    width: 100%;
-    position: relative;
-    flex-grow: 1;
-    min-height: 500px;
+#map {
+  height: 600px;
+  width: 100%;
+  position: relative;
+  flex-grow: 1;
+  min-height: 500px;
+}
+
+/* Animation pour les popups */
+.example-popup, .custom-popup {
+opacity: 0;
+transform: translateY(10px);
+transition: opacity 0.3s ease, transform 0.3s ease;
+
+&.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+}
+
+/* Style spécifique pour le popup d'exemple */
+.example-popup {
+.mapboxgl-popup-content {
+  background-color: #f8f9fa;
+  border-left: 4px solid #1abc9c;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  padding: 12px 16px;
+  
+  h4 {
+    margin: 0 0 8px 0;
+    color: #b50e0e;
+    font-size: 16px;
   }
+  
+  p {
+    margin: 0;
+    font-size: 12px;
+    color: #555;
+  }
+}
+
+.mapboxgl-popup-tip {
+  border-top-color: #f8f9fa;
+}
+}
 
 
