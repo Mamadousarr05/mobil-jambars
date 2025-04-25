@@ -21,6 +21,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
   latitude: number | null = null;
   longitude: number | null = null;
   mapLoaded = false;
+  examplePopup: mapboxgl.Popup | null = null;
 
   constructor(private http: HttpClient, private statistiqueEql: StatistiquedashboardService) {}
 
@@ -52,18 +53,86 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       center: [-14.4524, 14.4974],
       zoom: 6,
     });
-
+  
     this.addMapControls();
-
+  
     this.map.on('load', () => {
       this.map.resize();
       this.mapLoaded = true;
+      
+ 
+      this.showExamplePopup();
+ 
       this.displayRegions();
     });
-
+  
     this.map.on('error', (error: any) => {
       console.error('Error on the map:', error);
     });
+  }
+
+  showExamplePopup(): void {
+    console.log('Tentative d\'affichage du popup exemple');
+    
+    const defaultCenter = this.map.getCenter();
+    
+    const popupContent = document.createElement('div');
+    popupContent.className = 'popup-content';
+    popupContent.innerHTML = `
+      <h4 style="color: #cf1804;">Statistique Détaillé des taux d'occupation sur les régions</h4>
+      <p>Veuillez Cliquez sur une région pour voir ses statistiques</p>
+    `;
+  
+    this.examplePopup = new mapboxgl.Popup({
+      closeButton: false,
+      className: 'example-popup',
+      maxWidth: '300px'
+    })
+      .setLngLat(defaultCenter)
+      .setDOMContent(popupContent)
+      .addTo(this.map);
+  
+    console.log('Popup créé aux coordonnées:', defaultCenter);
+  
+    setTimeout(() => {
+      const popupElement = document.querySelector('.example-popup');
+      if (popupElement) {
+        popupElement.classList.add('visible');
+       // console.log('Animation appliquée');
+      }
+    }, 50);
+  
+    // Disparaît après 5 secondes
+    setTimeout(() => {
+      if (this.examplePopup) {
+        const popupElement = document.querySelector('.example-popup');
+        if (popupElement) {
+          popupElement.classList.remove('visible');
+          setTimeout(() => {
+            this.examplePopup?.remove();
+            this.examplePopup = null;
+            console.log('Popup supprimé');
+          }, 300);
+        }
+      }
+    }, 10000);
+  }
+
+  getRegionCenter(rings: any): mapboxgl.LngLatLike | null {
+    if (!rings || !rings.length) return null;
+    
+    const outerRing = Array.isArray(rings[0][0][0]) ? rings[0][0] : rings[0];
+    
+    let lngSum = 0;
+    let latSum = 0;
+    const count = outerRing.length;
+    
+    for (const coord of outerRing) {
+      lngSum += coord[0];
+      latSum += coord[1];
+    }
+    
+    return [lngSum / count, latSum / count];
   }
 
   addMapControls(): void {
@@ -84,6 +153,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
 
   ngOnDestroy(): void {
     if (this.map) {
+      this.map.remove();
     }
   }
 
@@ -265,19 +335,42 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         this.map.on('click', sourceId, (e: any) => {
           const feature = e.features[0];
           const regionName = feature.properties.name;
+          const Eqltotal = feature.properties.total_eql ?? 'En Cours de deploiement';
+          const EqlOccupe = feature.properties.brin_occupe ?? 'En Cours de deploiement';
           const taux = feature.properties.taux?.toFixed(2) ?? '0';
-          new mapboxgl.Popup()
+          
+          const popup = new mapboxgl.Popup({
+            className: 'custom-popup',
+            closeButton: true,
+            closeOnClick: false
+          })
             .setLngLat(e.lngLat)
-            .setHTML(`
-              <strong style="color :rgb(207, 24, 4) ">${regionName}</strong>
-              <br/>
-              <strong>Taux de pénétration </strong>: ${taux}%
-              <br/>
-              <strong>Nombre d'EQL total</strong>  : ${feature.properties.total_eql}
-              <br/>
-              <strong>Nombre d'EQL occupées</strong>  : ${feature.properties.brin_occupe}
-            `)
+            .setHTML(
+              `<div class="popup-content">
+                <h3 style="color: #cf1804;">${regionName}</h3>
+                <div class="popup-row">
+                  <span class="popup-label">Taux de pénétration:</span>
+                  <span class="popup-value">${taux}%</span>
+                </div>
+                <div class="popup-row">
+                  <span class="popup-label">Nombre d'EQL total:</span>
+                  <span class="popup-value">${Eqltotal}</span>
+                </div>
+                <div class="popup-row">
+                  <span class="popup-label">Nombre d'EQL occupées:</span>
+                  <span class="popup-value">${EqlOccupe}</span>
+                </div>
+              </div>`
+            )
             .addTo(this.map);
+
+          // Animation d'entrée
+          setTimeout(() => {
+            const popupElement = document.querySelector('.custom-popup');
+            if (popupElement) {
+              popupElement.classList.add('visible');
+            }
+          }, 50);
         });
 
         this.map.on('mouseenter', sourceId, () => {
@@ -289,7 +382,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         });
 
       } catch (error) {
-        console.error(`Erreur lors de l'ajout de la couche ${region.region}: `, error);
+        console.error(`Erreur lors de l'ajout de la couche ${region.region}:`, error);
       }
     });
   }
@@ -388,19 +481,42 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         this.map.on('click', sourceId, (e: any) => {
           const feature = e.features[0];
           const name = feature.properties.name;
+          const Eqltotal = feature.properties.total_eql ?? 'En Cours';
+          const EqlOccupe = feature.properties.brin_occupe ?? 'En Cours';
           const taux = feature.properties.taux?.toFixed(2) ?? '0';
-          new mapboxgl.Popup()
+          
+          const popup = new mapboxgl.Popup({
+            className: 'custom-popup',
+            closeButton: true,
+            closeOnClick: false
+          })
             .setLngLat(e.lngLat)
-            .setHTML(`
-              <strong style="color :rgb(207, 24, 4)";>${name}</strong>
-              <br/>
-              <strong>Taux de pénétration</strong>: ${taux}%
-              <br/>
-              <strong>Nombre d'EQL total</strong>: ${feature.properties.total_eql}
-              <br/>
-              <strong>Nombre d'EQL occupées</strong>: ${feature.properties.brin_occupe}
-            `)
+            .setHTML(
+              `<div class="popup-content">
+                <h3 style="color: #cf1804;">${name}</h3>
+                <div class="popup-row">
+                  <span class="popup-label">Taux de pénétration:</span>
+                  <span class="popup-value">${taux}%</span>
+                </div>
+                <div class="popup-row">
+                  <span class="popup-label">Nombre d'EQL total:</span>
+                  <span class="popup-value">${Eqltotal}</span>
+                </div>
+                <div class="popup-row">
+                  <span class="popup-label">Nombre d'EQL occupées:</span>
+                  <span class="popup-value">${EqlOccupe}</span>
+                </div>
+              </div>`
+            )
             .addTo(this.map);
+
+          // Animation d'entrée
+          setTimeout(() => {
+            const popupElement = document.querySelector('.custom-popup');
+            if (popupElement) {
+              popupElement.classList.add('visible');
+            }
+          }, 50);
         });
 
         this.map.on('mouseenter', sourceId, () => {

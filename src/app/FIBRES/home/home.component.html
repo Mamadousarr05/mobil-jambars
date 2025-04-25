@@ -1,41 +1,38 @@
-<ion-header class="bg-gradient-to-r from-purple-500 to--600 shadow-lg text-white">
+<ion-header class="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-700 shadow-xl text-white">
   <ion-toolbar>
     <ion-buttons slot="start">
       <ion-menu-button class="text-white"></ion-menu-button>
     </ion-buttons>
-    <ion-title class="text-lg font-bold tracking-wide text-center">
-      Fibres
+    <ion-title class="text-lg font-extrabold tracking-wide text-center">
+     Home Fibre
     </ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="relative flex flex-col items-center justify-center p-2">
+<ion-content class="relative flex flex-col items-center justify-center p-4 bg-gradient-to-b from-gray-50 to-white min-h-screen">
   <div class="flex justify-center items-center p-6 w-full h-auto">
-    <div class="min-w-full flex shadow-md rounded-md bg-orange-400 h-auto p-4 text-white">
+    <div class="min-w-full flex shadow-lg rounded-xl bg-gradient-to-r from-orange-400 to-yellow-400 h-auto p-4 text-white transition-transform transform hover:scale-105">
       <div class="flex flex-col pl-4 pb-2 basis-1/2 space-y-4">
         
-        <div class="text-2xl font-sans font-bold">FIBRE FTTH</div>
+        <div class="text-2xl font-sans font-extrabold">FIBRE FTTH</div>
         <div class="text-base font-sans font-semibold">Scope global</div>
       </div>
       <div class="flex basis-1/2 flex-col justify-center items-center">
-        <span class="text-4xl font-sans font-bold">{{ statistiqueKpi.nb_plaques_total }}</span>
+        <span class="text-4xl font-sans font-extrabold">{{ statistiqueKpi.nb_plaques_total }}</span>
       </div>
     </div>
   </div>
- 
-  <div class="forecast-header" style="margin-left: 25px;">📈 Détail Information sur la fibre FTTH</div>
- 
-  <br>
-  <div class="flex overflow-x-auto scrollbar-hide no-scrollbar flex-nowrap justify-start items-center pl-6 h-auto space-x-2 snap-x">
+   <br> 
+   <div class="flex overflow-x-auto scrollbar-hide no-scrollbar flex-nowrap justify-start items-center pl-6 h-auto space-x-2 snap-x">
     <div class="flex overflow-x-auto gap-4 pb-2">
       <!-- Boucle pour les KPIs dynamiques -->
       <div *ngFor="let kpi of kpis" class="snap-start scroll-ml-2 flex-shrink-0 w-64">
         <div class="flex shadow-md rounded-md {{kpi.color}} h-full min-h-[80px] p-2 text-white snap-start scroll-ml-6">
           <div class="flex flex-col space-y-2 pl-4 w-full">
-            <div class="text-base font-sans font-bold whitespace-nowrap">
+            <div class="text-base font-sans font-extrabold whitespace-nowrap">
               {{ kpi.scope }}
             </div>
-            <div class="text-base font-sans font-bold" style="font-size: 25px;">
+            <div class="text-base font-sans font-extrabold" style="font-size: 25px;">
               {{ kpi.value }}
             </div>
             <div class="text-xs font-sans font-semibold whitespace-nowrap" style="font-size: 16px;">
@@ -45,14 +42,14 @@
         </div>
       </div>
   
-      <!-- Carte statique supplémentaire -->
+      <!-- Carte statique supplÃ©mentaire -->
       <div class="snap-start scroll-ml-2 flex-shrink-0 w-64">
         <div class="flex shadow-md rounded-md bg-cyan-400 h-full min-h-[80px] p-2 text-white snap-start scroll-ml-6">
           <div class="flex flex-col space-y-2 pl-4 w-full">
-            <div class="text-base font-sans font-bold whitespace-nowrap">
-              Constitutions Fictives
+            <div class="text-base font-sans font-extrabold whitespace-nowrap">
+              CONSTITUTIONS FICTIVES
             </div>
-            <div class="text-base font-sans font-bold" style="font-size: 25px;">
+            <div class="text-base font-sans font-extrabold" style="font-size: 25px;">
               {{ statistiquenro.nro_sans_constitution }}
             </div>
             <div class="text-xs font-sans font-semibold whitespace-nowrap" style="font-size: 16px;">
@@ -63,42 +60,17 @@
       </div>
     </div>
   </div>
-  <div class="container bg-white p-6 rounded-lg shadow-lg w-full ">
-    <div class="header">
-      <h2 style="margin-left: 10px;"><strong>✅ Carte géographique d'occupation PBO</strong></h2>
-    </div>
-   <br>
+  <div class="container bg-white p-6 rounded-2xl shadow-2xl w-full max-w-5xl mt-6">
     <div class="card">
-      <div *ngIf="isMapReady" class="map-container transform transition-all duration-500 hover:scale-[1.01]">
-        <app-mapbox-occupation class="shadow-2xl border-2 border-white border-opacity-20 rounded-lg overflow-hidden"></app-mapbox-occupation>
+      <div *ngIf="isMapReady" class="map-container rounded-xl border border-gray-300 shadow-lg overflow-hidden transition-transform duration-500 hover:scale-105">
+        <app-mapbox-occupation></app-mapbox-occupation>
       </div>
-      <div *ngIf="!isMapReady" class="loading-spinner">
-        <ion-spinner name="crescent"></ion-spinner>
-        <p>Chargement de la carte...</p>
+      <div *ngIf="!isMapReady" class="loading-spinner flex flex-col items-center justify-center p-10">
+        <ion-spinner name="crescent" class="text-indigo-600"></ion-spinner>
+        <p class="mt-4 text-gray-600 font-semibold">Chargement de la carte...</p>
       </div>
     </div>
-
   </div>
-  <div class="mini-sidebar">
-    <a routerLink="/home"  routerDirection="root" class="sidebar-icon">
-      <ion-icon name="home-outline"></ion-icon>
-      <span>Accueil</span>
-    </a>
-    <a routerLink="/fibres/home" routerDirection="root" class="sidebar-icon">
-      <ion-icon name="stats-chart-outline"></ion-icon>
-      <span>Dashboard</span>
-    </a>
-    <a routerLink="/fibres/data" routerDirection="root" class="sidebar-icon">
-      <ion-icon name="grid-outline"></ion-icon>
-      <span>Plaques</span>
-    </a>
-    <a routerLink="/fibres/carte" routerDirection="root" class="sidebar-icon">
-      <ion-icon name="map-outline"></ion-icon>
-      <span>Carte</span>
-    </a>
-  </div>
-</ion-content>
-
 
 <app-footer></app-footer>
 
