@@ -150,8 +150,8 @@ pipeline {
             steps {
                 script {
                     sh "echo 'THIS IS THE BUILD SECTION' "
-                    sh "npm install --legacy-peer-deps"
-                    sh "npm run build "
+                    // sh "npm install --legacy-peer-deps"
+                    // sh "npm run build "
                     stash includes: '**/*', name: 'app'
                 }
             }
