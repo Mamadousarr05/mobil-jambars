@@ -16,7 +16,6 @@ export interface Kpi {
 export class HomeComponent implements OnInit {
   statistiqueKpi: any = {};
   statistiquenro: any = {};
- 
   kpis: Kpi[] = [];
 
   loading: boolean | undefined;

@@ -4,7 +4,6 @@ import { GlobalFioo } from '../models/globalFioo';
 import { PlaqueRetard } from '../models/plaqueRetard';
 import { PlaqueNonDeployee } from '../models/plaqueNonDeployee';
 import { PlaqueOuvertes } from '../models/plaqueOuvertes';
-import { NAV_MENU_FIBRE } from 'src/app/constantes/cons';
 
 @Component({
   selector: 'app-data',
@@ -17,7 +16,6 @@ export class DataComponent  implements OnInit {
    plaqueretards: PlaqueRetard[] = [];
    plaquenondeployes: PlaqueNonDeployee[] = [];
    plaqueouvertes: PlaqueOuvertes[] = [];
-   navMenu: any [] = NAV_MENU_FIBRE
   
   
   
