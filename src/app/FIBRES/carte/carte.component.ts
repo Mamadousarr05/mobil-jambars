@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { NAV_MENU_FIBRE } from 'src/app/constantes/cons';
 
 @Component({
   selector: 'app-carte',
@@ -8,7 +7,6 @@ import { NAV_MENU_FIBRE } from 'src/app/constantes/cons';
 })
 export class CarteComponent implements OnInit {
   isMapReady = false;
-  navMenu: any [] = NAV_MENU_FIBRE
 
   constructor() { }
 
