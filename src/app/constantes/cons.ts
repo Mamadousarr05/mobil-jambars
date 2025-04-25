@@ -98,29 +98,6 @@ export const ZONE: Zone[] = [
   },
 ];
 
-export const NAV_MENU_FIBRE = [
-  {
-    title: 'Accueil',
-    icon: 'home-outline',
-    route: '/home'
-  },{
-  title: 'Dashboard',
-  icon: 'stats-chart-outline',
-  route: '/fibres/home'
-},
-{
-  title: 'Plaques',
-  icon: 'grid-outline',
-  route: '/fibres/data'
-}/*,
-{
-  title: 'Carte',
-  icon: 'map-outline',
-  route: '/fibre/carte'
-}*/
-
-
-];
 export const NAV_MENU_NUR = [
   {
     title: 'Accueil',

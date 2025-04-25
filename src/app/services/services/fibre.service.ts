@@ -20,9 +20,9 @@ export class FibreService {
     return this.httpClient.post<any>(encodeURI(url), data);
   }
 
-  get(url:any): any {
+  get(url: any, options: any = {}): any {
     url = this.serverURL + url;
-    return this.httpClient.get<any>(encodeURI(url));
+    return this.httpClient.get<any>(encodeURI(url), options);
   }
 
   put(url:any, id:any, data:any): any {

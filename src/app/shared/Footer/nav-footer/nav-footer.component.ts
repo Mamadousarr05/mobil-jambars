@@ -11,6 +11,16 @@ export class NavFooterComponent  implements OnInit {
   @Input() navMenu: any [] = [];
   constructor() { }
 
-  ngOnInit() {}
+  ngOnInit() {
+    setTimeout(() => {
+      console.log('Nav Menu ready:', this.navMenu);
+    }, 100);
+  }
+  
+
+ /*  navigateAndReload(route: string) {
+    window.location.href = route;  
+    
+  } */
 
 }

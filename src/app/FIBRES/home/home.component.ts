@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { KpiService } from '../services/kpi.service';
-import { NAV_MENU_FIBRE } from 'src/app/constantes/cons';
 
 export interface Kpi {
   title: string;
@@ -17,7 +16,6 @@ export interface Kpi {
 export class HomeComponent implements OnInit {
   statistiqueKpi: any = {};
   statistiquenro: any = {};
-  navMenu: any [] = NAV_MENU_FIBRE
   kpis: Kpi[] = [];
 
   loading: boolean | undefined;
@@ -51,43 +49,43 @@ export class HomeComponent implements OnInit {
             color: "bg-gray-400",
             title: "Plaques déployées",
             value: this.statistiqueKpi?.nb_plaques_deployes || 0,
-            scope: "Total Plaques Déployées",
+            scope: "DEPLOYEES",
           },
           {
             color: "bg-jambars-blue",
             title: "EQL déployés",
             value: this.statistiqueKpi?.eql_total || 0,
-            scope: "EQL Total",
+            scope: "EQL Global",
           },
           {
             color: "bg-indigo-400",
             title: "Plaques en retard",
             value: this.statistiqueKpi?.nb_plaques_retard || 0,
-            scope: "Total Plaques En Retard",
+            scope: "EN RETARD",
           },
           {
-            color: "bg-slate-400",
+            color: "bg-red-600",
             title: "Plaques non déployés",
             value: this.statistiqueKpi?.nb_plaques_non_deployes || 0,
-            scope: "Total Plaques Non Déployés",
+            scope: "NON DEPLOYEES",
           },
           {
             color: "bg-pink-400",
             title: "Plaques en cours de design",
             value: this.statistiqueKpi?.nb_plaques_design || 0,
-            scope: "Total Plaques En Design",
+            scope: "EN DESIGN",
           },
           {
             color: "bg-red-400",
             title: "Plaques en cours de travaux",
             value: this.statistiqueKpi?.nb_plaques_travaux || 0,
-            scope: "Total Plaques En Travaux",
+            scope: "EN TRAVAUX",
           },
           {
             color: "bg-amber-400",
             title: "Plaques en cours de recette",
             value: this.statistiqueKpi?.nb_plaques_recette || 0,
-            scope: "Total Plaques En Recette",
+            scope: "EN RECETTE",
           },
           
         ];

@@ -79,7 +79,7 @@ statutLabels = [
           this.plaintes.push(...res.data.content);
           this.totalPages = res.data.totalPages;
           this.plaintesTotale = res.data.totalElements;
-          console.log('plainte',this.plaintes);
+          // console.log('plainte',this.plaintes);
           
         }
         this.isFetching = false;
@@ -115,7 +115,7 @@ statutLabels = [
     );
   }
   getRowStyle(index: number): string {
-    return index % 2 === 0 ? 'bg-blue-100' : 'bg-green-100'; // Par exemple, alterner entre bleu clair et vert clair
+    return index % 2 === 0 ? 'bg-blue-100' : 'bg-green-100'; 
 }
 getStatistiques() {
   this.plainteService.getPlainteStatByUser(this.currentUser.email).subscribe((res: any) => {

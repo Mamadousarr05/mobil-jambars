@@ -37,7 +37,7 @@
   <ion-searchbar
     (ionInput)="search($event.target.value || '')"
     debounce="500"
-    placeholder="Rechercher une plainte">
+    placeholder="Rechercher ">
   </ion-searchbar>
 
   <!-- ⏳ Liste des plaintes -->
@@ -78,7 +78,7 @@
 
   <!-- ↓ Chargement infini -->
   <ion-infinite-scroll (ionInfinite)="onIonInfinite($event)">
-    <ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="Chargement...">
+    <ion-infinite-scroll-content loadingSpinner="bubbles" loadingText="">
     </ion-infinite-scroll-content>
   </ion-infinite-scroll>
 </ion-content>
