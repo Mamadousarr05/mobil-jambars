@@ -59,8 +59,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     this.map.on('load', () => {
       this.map.resize();
       this.mapLoaded = true;
-      
- 
+      this.setupPopupCloseBehavior();
       this.showExamplePopup();
  
       this.displayRegions();
@@ -568,5 +567,24 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[\s\-]/g, '');
+  }
+
+  setupPopupCloseBehavior(): void {
+    this.map.on('click', (e) => {
+      // Vérifie si le clic est sur un élément de la carte qui ne devrait pas fermer le popup
+      const target = e.originalEvent.target as HTMLElement;
+      const isPopupContent = target.closest('.mapboxgl-popup-content');
+      const isCloseButton = target.closest('.mapboxgl-popup-close-button');
+      
+      if (!isPopupContent && !isCloseButton) {
+        // Ferme tous les popups
+        document.querySelectorAll('.mapboxgl-popup').forEach(popup => {
+          (popup as HTMLElement).classList.remove('visible');
+          setTimeout(() => {
+            popup.remove();
+          }, 300);
+        });
+      }
+    });
   }
 }

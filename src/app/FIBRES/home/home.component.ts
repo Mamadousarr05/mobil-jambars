@@ -73,19 +73,19 @@ export class HomeComponent implements OnInit {
           },
           {
             color: "bg-pink-400",
-            title: "Plaques en cours de design",
+            title: "Plaques en design",
             value: this.statistiqueKpi?.nb_plaques_design || 0,
             scope: "EN DESIGN",
           },
           {
             color: "bg-red-400",
-            title: "Plaques en cours de travaux",
+            title: "Plaques en travaux",
             value: this.statistiqueKpi?.nb_plaques_travaux || 0,
             scope: "EN TRAVAUX",
           },
           {
             color: "bg-amber-400",
-            title: "Plaques en cours de recette",
+            title: "Plaques en recette",
             value: this.statistiqueKpi?.nb_plaques_recette || 0,
             scope: "EN RECETTE",
           },

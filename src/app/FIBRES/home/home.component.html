@@ -4,7 +4,7 @@
       <ion-menu-button class="text-white"></ion-menu-button>
     </ion-buttons>
     <ion-title class="text-lg font-extrabold tracking-wide text-center">
-      Fibres
+     Home Fibre
     </ion-title>
   </ion-toolbar>
 </ion-header>
@@ -26,33 +26,33 @@
    <div class="flex overflow-x-auto scrollbar-hide no-scrollbar flex-nowrap justify-start items-center pl-6 h-auto space-x-2 snap-x">
     <div class="flex overflow-x-auto gap-4 pb-2">
       <!-- Boucle pour les KPIs dynamiques -->
-      <div *ngFor="let kpi of kpis" class="snap-start scroll-ml-2 flex-shrink-0 w-64">
-        <div class="flex shadow-md rounded-md {{kpi.color}} h-full min-h-[80px] p-2 text-white snap-start scroll-ml-6">
-          <div class="flex flex-col space-y-2 pl-4 w-full">
-            <div class="text-base font-sans font-extrabold whitespace-nowrap">
+      <div *ngFor="let kpi of kpis" class="snap-start scroll-ml-2 flex-shrink-0 w-48">
+        <div class="flex shadow-md rounded-md {{kpi.color}} h-full min-h-[70px] p-2 text-white snap-start scroll-ml-6">
+          <div class="flex flex-col space-y-1 pl-3 w-full">
+            <div class="text-sm font-sans font-extrabold whitespace-nowrap">
               {{ kpi.scope }}
             </div>
-            <div class="text-base font-sans font-extrabold" style="font-size: 25px;">
+            <div class="text-xl font-sans font-extrabold">
               {{ kpi.value }}
             </div>
-            <div class="text-xs font-sans font-semibold whitespace-nowrap" style="font-size: 16px;">
+            <div class="text-xs font-sans font-semibold whitespace-nowrap">
               {{ kpi.title }}
             </div>
           </div>
         </div>
       </div>
   
-      <!-- Carte statique supplÃ©mentaire -->
-      <div class="snap-start scroll-ml-2 flex-shrink-0 w-64">
-        <div class="flex shadow-md rounded-md bg-cyan-400 h-full min-h-[80px] p-2 text-white snap-start scroll-ml-6">
-          <div class="flex flex-col space-y-2 pl-4 w-full">
-            <div class="text-base font-sans font-extrabold whitespace-nowrap">
-              CONSTITUTIONS FICTIVES
+      <!-- Carte statique supplémentaire -->
+      <div class="snap-start scroll-ml-2 flex-shrink-0 w-48">
+        <div class="flex shadow-md rounded-md bg-cyan-400 h-full min-h-[70px] p-2 text-white snap-start scroll-ml-6">
+          <div class="flex flex-col space-y-1 pl-3 w-full">
+            <div class="text-sm font-sans font-extrabold whitespace-nowrap">
+              FICTIVES
             </div>
-            <div class="text-base font-sans font-extrabold" style="font-size: 25px;">
+            <div class="text-xl font-sans font-extrabold">
               {{ statistiquenro.nro_sans_constitution }}
             </div>
-            <div class="text-xs font-sans font-semibold whitespace-nowrap" style="font-size: 16px;">
+            <div class="text-xs font-sans font-semibold whitespace-nowrap">
               NRO sans constitution
             </div>
           </div>
@@ -62,7 +62,7 @@
   </div>
   <div class="container bg-white p-6 rounded-2xl shadow-2xl w-full max-w-5xl mt-6">
     <div class="card">
-      <div *ngIf="isMapReady" class="map-container rounded-xl border border-gray-300 shadow-lg overflow-hidden transition-transform duration-500 hover:scale-105">
+      <div *ngIf="isMapReady">
         <app-mapbox-occupation></app-mapbox-occupation>
       </div>
       <div *ngIf="!isMapReady" class="loading-spinner flex flex-col items-center justify-center p-10">
@@ -70,24 +70,6 @@
         <p class="mt-4 text-gray-600 font-semibold">Chargement de la carte...</p>
       </div>
     </div>
-  </div>
-  <div class="mini-sidebar">
-    <a routerLink="/home"  routerDirection="root" class="sidebar-icon" aria-label="Accueil">
-      <ion-icon name="home-outline"></ion-icon>
-      <span>Accueil</span>
-    </a>
-    <a routerLink="/fibres/home" routerDirection="root" class="sidebar-icon" aria-label="Dashboard">
-      <ion-icon name="stats-chart-outline"></ion-icon>
-      <span>Dashboard</span>
-    </a>
-    <a routerLink="/fibres/data" routerDirection="root" class="sidebar-icon" aria-label="Plaques">
-      <ion-icon name="grid-outline"></ion-icon>
-      <span>Plaques</span>
-    </a>
-    <a routerLink="/fibres/carte" routerDirection="root" class="sidebar-icon" aria-label="Carte">
-      <ion-icon name="map-outline"></ion-icon>
-      <span>Carte</span>
-    </a>
   </div>
 </ion-content>
 
