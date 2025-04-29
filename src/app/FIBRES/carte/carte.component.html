@@ -4,7 +4,7 @@
       <ion-menu-button class="text-white"></ion-menu-button>
     </ion-buttons>
     <ion-title class="text-lg font-bold tracking-wide text-center">
-      Carte pour les taux d'occupation
+      Carte Fibre
     </ion-title>
   </ion-toolbar>
 </ion-header>
@@ -14,7 +14,7 @@
     <div class="max-w-4xl mx-auto text-center">
       <h1 class="text-4xl font-bold mb-4 flex items-center justify-center">
         <ion-icon name="map" class="mr-3 text-5xl text-orange-300 animate-bounce"></ion-icon>
-        Carte Géographique Couvertures Plaques FTTH
+        Carte Géographique Couvertures Plaques
       </h1>
       <p class="text-xl mb-6 text-orange-100">
         Visualisation des Couvertures Plaques FTTH sur la carte
@@ -29,10 +29,6 @@
 
 
   <div class="card">
-    <div class="header">
-        <h2 style="margin-left: 10px;"><strong>✅ Carte géographique Couvertures Plaques</strong></h2>
-        <br>
-    </div>
     <div class="body" *ngIf="isMapReady">
       <app-mapbox></app-mapbox>
     </div>
@@ -47,22 +43,3 @@
 
 </ion-content>
 
-<!-- <div class="mini-sidebar">
-  <a routerLink="/home"  routerDirection="root" class="sidebar-icon">
-    <ion-icon name="home-outline"></ion-icon>
-    <span>Accueil</span>
-  </a>
-  <a routerLink="/fibres/home" routerDirection="root" class="sidebar-icon">
-    <ion-icon name="stats-chart-outline"></ion-icon>
-    <span>Dashboard</span>
-  </a>
-  <a routerLink="/fibres/data" routerDirection="root" class="sidebar-icon">
-    <ion-icon name="grid-outline"></ion-icon>
-    <span>Plaques</span>
-  </a>
-  <a routerLink="/fibres/carte" routerDirection="root" class="sidebar-icon">
-    <ion-icon name="map-outline"></ion-icon>
-    <span>Carte</span>
-  </a>
-</div>
- -->
