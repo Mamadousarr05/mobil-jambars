@@ -28,13 +28,13 @@
   </div>
 
 
-  <div class="card">
-    <div class="body" *ngIf="isMapReady">
+  <div class="card p-6 rounded-2xl">
+    <div *ngIf="isMapReady">
       <app-mapbox></app-mapbox>
     </div>
-    <div *ngIf="!isMapReady" class="loading-spinner">
-      <ion-spinner name="crescent"></ion-spinner>
-      <p>Chargement de la carte...</p>
+    <div *ngIf="!isMapReady" class="loading-spinner flex flex-col items-center justify-center p-10">
+      <ion-spinner name="crescent" class="text-indigo-600"></ion-spinner>
+        <p class="mt-4 text-gray-600 font-semibold">Chargement de la carte...</p>
     </div>
 </div>
 <br>
