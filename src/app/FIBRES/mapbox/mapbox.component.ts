@@ -297,7 +297,7 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
       case 'FTTH_DENSIFICATION_PLAQUES': return '#c0392b';
       case 'FTTH_DÉPLOIEMENT_PLAQUES': return '#138d75';
       case 'FTTH_EXTENSIONS_PLAQUES': return '#E67E22';
-      default: return '#3498DB';
+      default: return '#000000';
     }
   }
 

@@ -203,4 +203,42 @@ transition: opacity 0.3s ease, transform 0.3s ease;
 }
 }
 
+  /* Animation pour les popups */
+.example-popup, .custom-popup {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  
+  &.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Style spécifique pour le popup d'exemple */
+.example-popup {
+  .mapboxgl-popup-content {
+    background-color: #f8f9fa;
+    border-left: 4px solid #1abc9c;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 12px 16px;
+    
+    h4 {
+      margin: 0 0 8px 0;
+      color: #b50e0e;
+      font-size: 16px;
+    }
+    
+    p {
+      margin: 0;
+      font-size: 12px;
+      color: #555;
+    }
+  }
+  
+  .mapboxgl-popup-tip {
+    border-top-color: #f8f9fa;
+  }
+}
+
 
