@@ -4,6 +4,11 @@ import * as mapboxgl from 'mapbox-gl';
 import { StatistiquedashboardService } from '../services/statistiquedashboard.service';
 import { EQLByRegion } from '../models/EqlRegion';
 import { EQLByDepartement } from '../models/EqlDepartement';
+import { EQLByCommune } from '../models/EqlCommune';
+import { forkJoin } from 'rxjs';
+import { Carte } from '../models/carte';
+
+
 
 @Component({
   selector: 'app-mapbox-occupation',
@@ -14,14 +19,18 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
   map!: mapboxgl.Map;
   regionsData: any;
   departementsData: any;
+  communesData: any;
   kpis: EQLByRegion[] = [];
   kpiDepartements: EQLByDepartement[] = [];
+  kpiCommunes: EQLByCommune[] = [];
   loading = true;
   activeTab = 'region';
   latitude: number | null = null;
   longitude: number | null = null;
   mapLoaded = false;
   examplePopup: mapboxgl.Popup | null = null;
+  cartes: Carte[] = [];
+  markers: mapboxgl.Marker[] = [];
 
   constructor(private http: HttpClient, private statistiqueEql: StatistiquedashboardService) {}
 
@@ -29,16 +38,19 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     (mapboxgl as any).accessToken = 'pk.eyJ1IjoibWNpc3MiLCJhIjoiY2w5ZnR4ZjVvMGp6dTNucnFwaW51dW1veSJ9.QKLe5EHtREISWKRHYd6zIw';
     this.getEQLS();
     this.getOccupationDepartements();
+    this.getOccupationCommunes();
   }
 
   setActiveTab(activeTab: string) {
     this.activeTab = activeTab;
     this.clearMapLayers();
-
+  
     if (activeTab === 'region') {
       this.displayRegions();
     } else if (activeTab === 'departement') {
       this.displayDepartements();
+    } else if (activeTab === 'commune') {
+      this.displayCommunes();
     }
   }
 
@@ -168,11 +180,89 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     }
   }
 
+  loadAllPlaques(): void {
+    this.loading = true;
+    
+    forkJoin([
+      this.statistiqueEql.getCartesByOrderType('FTTH_DÉPLOIEMENT_PLAQUES'),
+      this.statistiqueEql.getCartesByOrderType('FTTH_DENSIFICATION_PLAQUES'),
+      this.statistiqueEql.getCartesByOrderType('FTTH_EXTENSIONS_PLAQUES'),
+    ]).subscribe(
+      ([deploiement, densification, extensions]: any) => {
+        // Combiner toutes les plaques
+        this.cartes = [
+          ...(Array.isArray(deploiement) ? deploiement : []),
+          ...(Array.isArray(densification) ? densification : []),
+          ...(Array.isArray(extensions) ? extensions : [])
+        ];
+        
+        this.clearMarkers();
+        this.addMarkersToMap(this.cartes);
+        this.loading = false;
+      },
+      (error) => {
+        console.error('Erreur de chargement des plaques:', error);
+        this.loading = false;
+      }
+    );
+  }
+
+    clearMarkers(): void {
+      this.markers.forEach(marker => marker.remove());
+      this.markers = [];
+    }
+
+  addMarkersToMap(cartes: Carte[]): void {
+      if (!this.map) return;
+    
+      cartes.forEach((carte) => {
+        if (carte.location?.lon !== undefined && carte.location?.lat !== undefined) {
+          const color = this.getColorForOrderType(String(carte.ordertype || ''));
+          const popupContent = this.createPopupContent(carte);
+    
+          // Créer un petit point personnalisé
+          const el = document.createElement('div');
+          el.style.width = '10px';
+          el.style.height = '10px';
+          el.style.backgroundColor = color;
+          el.style.borderRadius = '50%';
+          el.style.cursor = 'pointer';
+    
+          const marker = new mapboxgl.Marker({ element: el })
+            .setLngLat([carte.location.lon, carte.location.lat])
+            .setPopup(new mapboxgl.Popup({ offset: 25 }).setHTML(popupContent))
+            .addTo(this.map);
+    
+          this.markers.push(marker);
+        }
+      });
+    }
+    
+    getColorForOrderType(orderType: string): string {
+      switch (orderType.toUpperCase()) {
+        case 'FTTH_DENSIFICATION_PLAQUES': return '#c0392b';
+        case 'FTTH_DÉPLOIEMENT_PLAQUES': return '#138d75';
+        case 'FTTH_EXTENSIONS_PLAQUES': return '#E67E22';
+        default: return '#000000';
+      }
+    }
+
+    createPopupContent(carte: Carte): string {
+    return `
+      <div style="min-width: 250px">
+        <p><strong>Plaque :</strong> ${carte.plaque || 'Plaque'}</p>
+        <p><strong>Type :</strong> ${carte.ordertype || 'Non spécifié'}</p>
+        <p><strong>Code :</strong> ${carte.codeequipement || 'N/A'}</p>
+        <p><strong>Équipement :</strong> ${carte.typedéquipement || 'N/A'}</p>
+      </div>
+    `;
+  }
+
   getEQLS(): void {
     this.statistiqueEql.getAllEqlByRegion().subscribe(
       (res: any) => {
         this.kpis = res;
-        console.log('Régions data:', this.kpis);
+       // console.log('Régions data:', this.kpis);
         if (this.mapLoaded && this.activeTab === 'region') {
           this.displayRegions();
         }
@@ -199,6 +289,21 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     );
   }
 
+  getOccupationCommunes(): void {
+    this.statistiqueEql.getAllEqlByCommune().subscribe(
+      (res: any) => {
+        this.kpiCommunes = res;
+        if (this.mapLoaded && this.activeTab === 'commune') {
+          
+        }
+      },
+      (error: any) => {
+        console.error('Erreur lors de la récupération des statistiques des Communes', error);
+        this.loading = false;
+      }
+    );
+  }
+
   displayRegions(): void {
     if (!this.regionsData) {
       this.fetchRegionsData();
@@ -212,6 +317,14 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       this.fetchDepartementsData();
     } else {
       this.displayDepartementsData();
+    }
+  }
+
+  displayCommunes(): void {
+    if (!this.communesData) {
+      this.fetchCommunesData();
+    } else {
+      this.displayCommunesData();
     }
   }
 
@@ -242,6 +355,22 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       },
       (error) => {
         console.error('Erreur lors du chargement des départements:', error);
+        this.loading = false;
+      }
+    );
+  }
+
+  fetchCommunesData(): void {
+    this.http.get('assets/Communes_GeoJSON.json').subscribe(
+      (data: any) => {
+        this.communesData = data;
+        if (this.mapLoaded && this.activeTab === 'commune') {
+         this.displayCommunesData();
+        }
+        this.loading = false;
+      },
+      (error) => {
+        console.error('Erreur lors du chargement des communes:', error);
         this.loading = false;
       }
     );
@@ -334,8 +463,8 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         this.map.on('click', sourceId, (e: any) => {
           const feature = e.features[0];
           const regionName = feature.properties.name;
-          const Eqltotal = feature.properties.total_eql ?? 'En Cours de deploiement';
-          const EqlOccupe = feature.properties.brin_occupe ?? 'En Cours de deploiement';
+          const Eqltotal = feature.properties.total_eql ?? 'En Cours';
+          const EqlOccupe = feature.properties.brin_occupe ?? 'En Cours';
           const taux = feature.properties.taux?.toFixed(2) ?? '0';
           
           const popup = new mapboxgl.Popup({
@@ -532,14 +661,127 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     });
   }
 
+  displayCommunesData(): void {
+    if (!this.map || !this.map.loaded() || !this.communesData || !this.kpiCommunes.length) return;
+  
+    // Vérification du format GeoJSON
+    if (this.communesData.type !== "FeatureCollection" || !Array.isArray(this.communesData.features)) {
+      console.error("Format de données communes invalide");
+      return;
+    }
+  
+    // Afficher les communes avec leurs taux d'occupation
+    this.communesData.features.forEach((feature: any) => {
+      const properties = feature.properties || {};
+      const geometry = feature.geometry;
+      const name = properties.nom_commune;
+  
+      if (!geometry || !geometry.coordinates || !name) return;
+  
+      const stat = this.kpiCommunes.find(k => 
+        k.commune && this.normalizeRegionName(String(k.commune)) === this.normalizeRegionName(String(name))
+      );
+  
+      const tauxPenetration = stat ? stat.taux_penetration : 0;
+      const fillColor = this.getColorWithOpacity(tauxPenetration ?? 0);
+      const sourceId = `commune-${name.replace(/\s+/g, '-')}`;
+  
+      try {
+        if (this.map.getSource(sourceId)) return;
+  
+        this.map.addSource(sourceId, {
+          type: 'geojson',
+          data: {
+            type: 'Feature',
+            geometry: geometry,
+            properties: {
+              name: name,
+              taux: tauxPenetration,
+              total_eql: stat?.total_eql,
+              brin_occupe: stat?.brin_occupe
+            }
+          }
+        });
+  
+        // Remplissage avec le taux d'occupation
+        this.map.addLayer({
+          id: sourceId,
+          type: 'fill',
+          source: sourceId,
+          paint: {
+            'fill-color': fillColor,
+            'fill-opacity': 0.7
+          }
+        });
+  
+        // Contour des communes
+        this.map.addLayer({
+          id: `${sourceId}-border`,
+          type: 'line',
+          source: sourceId,
+          paint: {
+            'line-color': '#000',
+            'line-width': 1
+          }
+        });
+  
+        // Labels des communes
+        this.map.addLayer({
+          id: `${sourceId}-label`,
+          type: 'symbol',
+          source: sourceId,
+          layout: {
+            'text-field': ['get', 'name'],
+            'text-size': 10,
+            'text-offset': [0, 1]
+          }
+        });
+  
+        // Popup avec les statistiques
+        this.map.on('click', sourceId, (e: any) => {
+          const feature = e.features[0];
+          const communeName = feature.properties.name;
+          const Eqltotal = feature.properties.total_eql ?? 'En Cours';
+          const EqlOccupe = feature.properties.brin_occupe ?? 'En Cours';
+          const taux = feature.properties.taux?.toFixed(2) ?? '0';
+          
+          new mapboxgl.Popup()
+            .setLngLat(e.lngLat)
+            .setHTML(`<div class="popup-content">
+                <h3 style="color: #cf1804;">${communeName}</h3>
+                <div class="popup-row">
+                  <span class="popup-label">Taux de pénétration:</span>
+                  <span class="popup-value">${taux}%</span>
+                </div>
+                <div class="popup-row">
+                  <span class="popup-label">Nombre d'EQL total:</span>
+                  <span class="popup-value">${Eqltotal}</span>
+                </div>
+                <div class="popup-row">
+                  <span class="popup-label">Nombre d'EQL occupées:</span>
+                  <span class="popup-value">${EqlOccupe}</span>
+                </div>
+              </div>`)
+            .addTo(this.map);
+        });
+  
+      } catch (error) {
+        console.error(`Erreur avec la commune ${name}:`, error);
+      }
+    });
+  
+    // Charger et afficher toutes les plaques PBO
+    this.loadAllPlaques();
+  }
+
   clearMapLayers(): void {
     if (!this.map || !this.map.getStyle()) return;
-
+  
     const layers = this.map.getStyle().layers;
     if (!layers) return;
-
+  
     for (let layer of layers) {
-      if (layer.id.includes('region') || layer.id.includes('departement')) {
+      if (layer.id.includes('region') || layer.id.includes('departement') || layer.id.includes('commune')) {
         try {
           if (this.map.getLayer(layer.id)) {
             this.map.removeLayer(layer.id);
@@ -554,7 +796,6 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       }
     }
   }
-
   getColorWithOpacity(taux: number): string {
     const opacity = Math.max(0, Math.min(taux / 100, 1));
     return `rgba(20, 143, 119, ${opacity.toFixed(2)})`;
