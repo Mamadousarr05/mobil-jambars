@@ -26,25 +26,56 @@
    <div class="flex overflow-x-auto scrollbar-hide no-scrollbar flex-nowrap justify-start items-center pl-6 h-auto space-x-2 snap-x">
     <div class="flex overflow-x-auto gap-4 pb-2">
       <!-- Boucle pour les KPIs dynamiques -->
-      <div *ngFor="let kpi of kpis" class="snap-start scroll-ml-2 flex-shrink-0 w-48">
-        <div class="flex shadow-md rounded-md {{kpi.color}} h-full min-h-[70px] p-2 text-white snap-start scroll-ml-6">
-          <div class="flex flex-col space-y-1 pl-3 w-full">
-            <div class="text-sm font-sans font-extrabold whitespace-nowrap">
-              {{ kpi.scope }}
-            </div>
-            <div class="text-xl font-sans font-extrabold">
-              {{ kpi.value }}
-            </div>
-            <div class="text-xs font-sans font-semibold whitespace-nowrap">
-              {{ kpi.title }}
+        <div *ngFor="let kpi of kpis" class="snap-start scroll-ml-2 flex-shrink-0 w-48">
+          <div [class.cursor-pointer]="isClickable(kpi.scope)"
+              [class.pointer-events-none]="!isClickable(kpi.scope)"
+              (click)="isClickable(kpi.scope) ? navigateWithTab(kpi.scope) : null"
+              class="flex shadow-md rounded-md {{kpi.color}} h-full min-h-[70px] p-2 text-white snap-start scroll-ml-6 relative">
+              
+            <!-- Icône flèche seulement pour les éléments cliquables -->
+            <svg *ngIf="isClickable(kpi.scope)" 
+                xmlns="http://www.w3.org/2000/svg" 
+                class="h-4 w-4 absolute top-2 right-2" 
+                fill="none" 
+                viewBox="0 0 24 24" 
+                stroke="currentColor">
+              <path stroke-linecap="round" 
+                    stroke-linejoin="round" 
+                    stroke-width="2" 
+                    d="M9 5l7 7-7 7" />
+            </svg>
+            
+            <div class="flex flex-col space-y-1 pl-3 w-full">
+              <div class="text-sm font-sans font-extrabold whitespace-nowrap">
+                {{ kpi.scope }}
+              </div>
+              <div class="text-xl font-sans font-extrabold">
+                {{ kpi.value }}
+              </div>
+              <div class="text-xs font-sans font-semibold whitespace-nowrap">
+                {{ kpi.title }}
+              </div>
             </div>
           </div>
         </div>
-      </div>
   
       <!-- Carte statique supplémentaire -->
       <div class="snap-start scroll-ml-2 flex-shrink-0 w-48">
-        <div class="flex shadow-md rounded-md bg-cyan-400 h-full min-h-[70px] p-2 text-white snap-start scroll-ml-6">
+        <div class="flex shadow-md rounded-md bg-cyan-400 h-full min-h-[70px] p-2 text-white snap-start scroll-ml-6 relative cursor-pointer hover:bg-cyan-500 transition-colors"
+             (click)="navigateWithTab('FICTIVES')">
+             
+          <!-- Icône flèche -->
+          <svg xmlns="http://www.w3.org/2000/svg" 
+               class="h-4 w-4 absolute top-2 right-2" 
+               fill="none" 
+               viewBox="0 0 24 24" 
+               stroke="currentColor">
+            <path stroke-linecap="round" 
+                  stroke-linejoin="round" 
+                  stroke-width="2" 
+                  d="M9 5l7 7-7 7" />
+          </svg>
+          
           <div class="flex flex-col space-y-1 pl-3 w-full">
             <div class="text-sm font-sans font-extrabold whitespace-nowrap">
               FICTIVES

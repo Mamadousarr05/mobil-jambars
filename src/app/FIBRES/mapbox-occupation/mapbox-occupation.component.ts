@@ -45,12 +45,39 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     this.activeTab = activeTab;
     this.clearMapLayers();
   
-    if (activeTab === 'region') {
-      this.displayRegions();
-    } else if (activeTab === 'departement') {
-      this.displayDepartements();
-    } else if (activeTab === 'commune') {
-      this.displayCommunes();
+    // Attendre que la carte soit complètement chargée
+    if (!this.mapLoaded) {
+      this.map.once('load', () => {
+        this.displayCurrentTab();
+      });
+    } else {
+      this.displayCurrentTab();
+    }
+  }
+  
+  private displayCurrentTab() {
+    switch (this.activeTab) {
+      case 'region':
+        if (this.regionsData) {
+          this.displayRegionsData();
+        } else {
+          this.fetchRegionsData();
+        }
+        break;
+      case 'departement':
+        if (this.departementsData) {
+          this.displayDepartementsData();
+        } else {
+          this.fetchDepartementsData();
+        }
+        break;
+      case 'commune':
+        if (this.communesData) {
+          this.displayCommunesData();
+        } else {
+          this.fetchCommunesData();
+        }
+        break;
     }
   }
 
@@ -58,29 +85,86 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     this.initializeMap();
   }
 
-  initializeMap(): void {
-    this.map = new mapboxgl.Map({
-      container: 'map',
-      style: 'mapbox://styles/mapbox/streets-v11',
-      center: [-14.4524, 14.4974],
-      zoom: 6,
-    });
-  
-    this.addMapControls();
-  
-    this.map.on('load', () => {
-      this.map.resize();
-      this.mapLoaded = true;
-      this.setupPopupCloseBehavior();
-      this.showExamplePopup();
- 
-      this.displayRegions();
-    });
-  
-    this.map.on('error', (error: any) => {
-      console.error('Error on the map:', error);
-    });
+
+  checkZoomAndLoadPlaques(): void {
+    const currentZoom = this.map.getZoom();
+    
+    if (currentZoom > 12) { 
+    
+      this.removeOccupationOverlays();
+    
+      this.loadAllPlaques();
+    } else {
+     
+      this.clearMarkers();
+   
+      if (this.activeTab) {
+        this.displayCurrentTab();
+      }
+    }
   }
+
+      private removeOccupationOverlays(): void {
+        if (!this.map || !this.map.getStyle()) return;
+      
+        const layers = this.map.getStyle().layers;
+        if (!layers) return;
+      
+        const keepLayers = ['background', 'road', 'water', 'building', 'marker'];
+      
+        for (const layer of layers) {
+         
+          if (layer.id.includes('commune') 
+              ) {
+            try {
+              if (this.map.getLayer(layer.id)) {
+                this.map.removeLayer(layer.id);
+              }
+              const sourceId = layer.id.split('-border')[0].split('-label')[0];
+              if (this.map.getSource(sourceId)) {
+                this.map.removeSource(sourceId);
+              }
+            } catch (error) {
+              console.warn(`Erreur lors de la suppression de la couche ${layer.id}:`, error);
+            }
+          }
+        }
+      }
+
+
+      initializeMap(): void {
+        this.map = new mapboxgl.Map({
+          container: 'map',
+          style: 'mapbox://styles/mapbox/streets-v11',
+          center: [-14.4524, 14.4974],
+          zoom: 6,
+        });
+      
+        this.addMapControls();
+      
+        this.map.on('load', () => {
+          this.map.resize();
+          this.mapLoaded = true;
+          this.setupPopupCloseBehavior();
+          this.showExamplePopup();
+          
+          // Afficher directement le contenu de l'onglet actif
+          this.displayCurrentTab();
+      
+          // Ajouter les écouteurs d'événements
+          this.map.on('zoomend', () => {
+            this.checkZoomAndLoadPlaques();
+          });
+      
+          this.map.on('moveend', () => {
+            this.checkZoomAndLoadPlaques();
+          });
+        });
+      
+        this.map.on('error', (error: any) => {
+          console.error('Error on the map:', error);
+        });
+      }
 
   showExamplePopup(): void {
     console.log('Tentative d\'affichage du popup exemple');
@@ -90,14 +174,13 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     const popupContent = document.createElement('div');
     popupContent.className = 'popup-content';
     popupContent.innerHTML = `
-      <h4 style="color: #cf1804;">Statistique Détaillé des taux d'occupation sur les régions</h4>
       <p>Veuillez Cliquez sur une région pour voir ses statistiques</p>
     `;
   
     this.examplePopup = new mapboxgl.Popup({
       closeButton: false,
       className: 'example-popup',
-      maxWidth: '300px'
+      maxWidth: '400px'
     })
       .setLngLat(defaultCenter)
       .setDOMContent(popupContent)
@@ -149,17 +232,74 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
   addMapControls(): void {
     this.map.addControl(new mapboxgl.NavigationControl(), 'top-left');
     this.map.addControl(new mapboxgl.FullscreenControl(), 'top-left');
-    this.map.addControl(new mapboxgl.ScaleControl({ maxWidth: 80, unit: 'metric' }), 'bottom-left');
+  
     this.map.addControl(
-      new mapboxgl.GeolocateControl({
-        positionOptions: {
-          enableHighAccuracy: true,
-        },
-        trackUserLocation: true,
-        showUserHeading: true,
-      }),
-      'top-right'
+      new mapboxgl.ScaleControl({ 
+        maxWidth: 80, 
+        unit: 'metric' 
+      }), 
+      'bottom-left'
     );
+  
+    const geolocate = new mapboxgl.GeolocateControl({
+      positionOptions: {
+        enableHighAccuracy: true,
+      },
+      trackUserLocation: true,
+      showUserHeading: true,
+      fitBoundsOptions: {
+        maxZoom: 16,
+        duration: 2500
+      }
+    });
+  
+    this.map.addControl(geolocate, 'top-right');
+  
+    // Modifier l'événement geolocate
+    geolocate.on('geolocate', (e: any) => {
+      // Supprimer toutes les couches d'occupation
+      this.clearMapLayers();
+      
+      // Centrer la carte sur la position de l'utilisateur
+      this.map.flyTo({
+        center: [e.coords.longitude, e.coords.latitude],
+        zoom: 13,
+        essential: true,
+        speed: 1.2,
+        curve: 1.42 
+      });
+  
+      // Ajouter un marqueur pour la position actuelle
+      const marker = new mapboxgl.Marker({
+        color: '#4285F4',
+        scale: 1.2
+      })
+        .setLngLat([e.coords.longitude, e.coords.latitude])
+        .addTo(this.map);
+  
+      // Ajouter un popup informatif
+      const popup = new mapboxgl.Popup({ closeButton: true })
+        .setLngLat([e.coords.longitude, e.coords.latitude])
+        .setHTML('<div style="padding: 10px;"><strong>Votre position actuelle</strong></div>')
+        .addTo(this.map);
+  
+      // Stocker le marqueur pour pouvoir le supprimer plus tard
+      this.markers.push(marker);
+  
+      // Charger les plaques autour de la position
+      this.loadAllPlaques();
+    });
+  
+    setTimeout(() => {
+      const geolocateBtn = document.querySelector('.mapboxgl-ctrl-geolocate');
+      if (geolocateBtn) {
+        geolocateBtn.innerHTML = '';
+        const icon = document.createElement('i');
+        icon.className = 'fas fa-crosshairs';
+        geolocateBtn.appendChild(icon);
+        geolocateBtn.setAttribute('title', 'Localiser ma position');
+      }
+    }, 500);
   }
 
   ngOnDestroy(): void {
@@ -181,6 +321,10 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   loadAllPlaques(): void {
+    if (this.map && this.map.getZoom() <= 12) {
+      return;
+    }
+
     this.loading = true;
     
     forkJoin([
@@ -222,8 +366,8 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     
           // Créer un petit point personnalisé
           const el = document.createElement('div');
-          el.style.width = '10px';
-          el.style.height = '10px';
+          el.style.width = '8px';
+          el.style.height = '8px';
           el.style.backgroundColor = color;
           el.style.borderRadius = '50%';
           el.style.cursor = 'pointer';
@@ -769,9 +913,22 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         console.error(`Erreur avec la commune ${name}:`, error);
       }
     });
-  
-    // Charger et afficher toutes les plaques PBO
-    this.loadAllPlaques();
+
+      // Ne charger les plaques que si le zoom est suffisant
+      this.map.on('zoom', () => {
+        if (this.map.getZoom() > 12) { // Ajustez ce seuil selon vos besoins
+          if (this.cartes.length === 0) {
+            this.loadAllPlaques();
+          }
+        } else {
+          this.clearMarkers();
+        }
+      });
+
+      // Charger immédiatement si déjà zoomé
+      if (this.map.getZoom() > 12) {
+        this.loadAllPlaques();
+      }
   }
 
   clearMapLayers(): void {
