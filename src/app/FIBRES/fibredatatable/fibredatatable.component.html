@@ -1,193 +1,193 @@
-<div class="row clearfix">
-    <div class="container mt-4 p-4">
-    <div class="forecast-header" style="margin-left: 5px;">✅ Tableau de donnée Fibre</div>
-    <br>
-
-    <div class="nav-tabs-container">
-        <div class="button-group">
-        <button class="nav-link" [class.active]="activeTab === 'plaqueadeployee'" (click)="setActiveTab('plaqueadeployee')">
-            Plaques à déployer ({{plaqueRetards.length}})
-        </button>
-        <button class="nav-link" [class.active]="activeTab === 'plaqueNondeployee'" (click)="setActiveTab('plaqueNondeployee')">
-            Plaques Non déployées ({{plaqueNonDeployees.length}})
-        </button>
-        <button class="nav-link" [class.active]="activeTab === 'globalPlaquesOuvertes'" (click)="setActiveTab('globalPlaquesOuvertes')">
-            Plaques Ouvertes ({{plaqueOuvertes.length}})
-        </button>
-        <button class="nav-link" [class.active]="activeTab === 'globalPlaquesFIOO'" (click)="setActiveTab('globalPlaquesFIOO')">
-            Plaques FIOO ({{globalFioos.length}})
-        </button>
+    <div class="row clearfix">
+        <div class="container mt-4 p-4">
+        <div class="forecast-header" style="margin-left: 5px;">✅ Tableau de donnée Fibre</div>
+        <br>
+    
+        <div class="nav-tabs-container">
+            <div class="button-group">
+            <button class="nav-link" [class.active]="activeTab === 'plaqueadeployee'" (click)="setActiveTab('plaqueadeployee')">
+                Plaques à déployer ({{plaqueRetards.length}})
+            </button>
+            <button class="nav-link" [class.active]="activeTab === 'plaqueNondeployee'" (click)="setActiveTab('plaqueNondeployee')">
+                Plaques Non déployées ({{plaqueNonDeployees.length}})
+            </button>
+            <button class="nav-link" [class.active]="activeTab === 'globalPlaquesOuvertes'" (click)="setActiveTab('globalPlaquesOuvertes')">
+                Plaques Ouvertes ({{plaqueOuvertes.length}})
+            </button>
+            <button class="nav-link" [class.active]="activeTab === 'globalPlaquesFIOO'" (click)="setActiveTab('globalPlaquesFIOO')">
+                Plaques FIOO ({{globalFioos.length}})
+            </button>
+            </div>
+        </div>
+    
+        <div class="tab-content">
+            <!-- Tableau 1 - Plaques à déployer -->
+            <div *ngIf="activeTab === 'plaqueadeployee'">
+            <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                📌 Planning Plaques à déployer ce mois ou en retard ({{filteredRetard.length}})
+            </div>
+            
+            <div class="search-container">
+                <label>Rechercher :</label>
+                <input class="form-control" placeholder="Rechercher" 
+                    (keyup)="applyFilterRetard($event)">
+            </div>
+    
+            <div class="table-responsive">
+                <table class="data-table">
+                <thead>
+                    <tr>
+                    <th>Programme</th>
+                    <th>Fournisseur</th>
+                    <th>Zone</th>
+                    <th>Plaque</th>
+                    <th>Date Livraison</th>
+                    <th>Etat d'avancement</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of paginatedRetard">
+                    <td>{{item.programme}}</td>
+                    <td>{{item.fournisseur}}</td>
+                    <td>{{item.nro_rattachement}}</td>
+                    <td>{{item.nro_plaque}}</td>
+                    <td>{{item.date_livraison}}</td>
+                    <td>{{item.status_dep}}</td>
+                    </tr>
+                </tbody>
+                </table>
+            </div>
+    
+            <div class="pagination-controls">
+                <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">Précédent</button>
+                <span>Page {{currentPage}}/{{totalPages}}</span>
+                <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
+            </div>
+            </div>
+    
+            <!-- Tableau 2 - Plaques Non déployées -->
+            <div *ngIf="activeTab === 'plaqueNondeployee'">
+            <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                📌 Planning Plaques Non Déployées ({{filteredNonDeployee.length}})
+            </div>
+            
+            <div class="search-container">
+                <label>Rechercher :</label>
+                <input class="form-control" placeholder="Rechercher" 
+                    (keyup)="applyFilterNonDeployee($event)">
+            </div>
+    
+            <div class="table-responsive">
+                <table class="data-table">
+                <thead>
+                    <tr>
+                    <th>Programme</th>
+                    <th>Fournisseur</th>
+                    <th>Zone</th>
+                    <th>Plaque</th>
+                    <th>Date Livraison</th>
+                    <th>Etat d'avancement</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of paginatedNonDeployee">
+                    <td>{{item.programme}}</td>
+                    <td>{{item.fournisseur}}</td>
+                    <td>{{item.nro_rattachement}}</td>
+                    <td>{{item.nro_plaque}}</td>
+                    <td>{{item.date_livraison}}</td>
+                    <td>{{item.status_dep}}</td>
+                    </tr>
+                </tbody>
+                </table>
+            </div>
+    
+            <div class="pagination-controls">
+                <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">Précédent</button>
+                <span>Page {{currentPage}}/{{totalPages}}</span>
+                <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
+            </div>
+            </div>
+    
+            <!-- Tableau 3 - Plaques Ouvertes -->
+            <div *ngIf="activeTab === 'globalPlaquesOuvertes'">
+            <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                📌 Global Plaques Ouvertes avec les taux d'occupation ({{filteredOuvertes.length}})
+            </div>
+           
+            <div class="search-container">
+                <label>Rechercher :</label>
+                <input class="form-control" placeholder="Rechercher" 
+                    (keyup)="applyFilterOuvertes($event)">
+            </div>
+    
+            <div class="table-responsive">
+                <table class="data-table">
+                <thead>
+                    <tr>
+                    <th>Programme</th>
+                    <th>Zone</th>
+                    <th>Plaque</th>
+                    <th>Eqls Raccordé</th>
+                    <th>Eqls Raccordant</th>
+                    <th>Taux</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of paginatedOuvertes">
+                    <td>{{item.programme}}</td>
+                    <td>{{item.nro_rattachement}}</td>
+                    <td>{{item.nro_plaque}}</td>
+                    <td>{{item.brin_occupe}}</td>
+                    <td>{{item.brin_total}}</td>
+                    <td>{{item.taux}}%</td>
+                    </tr>
+                </tbody>
+                </table>
+            </div>
+    
+            <div class="pagination-controls">
+                <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">Précédent</button>
+                <span>Page {{currentPage}}/{{totalPages}}</span>
+                <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
+            </div>
+            </div>
+    
+            <!-- Tableau 4 - Plaques FIOO -->
+            <div *ngIf="activeTab === 'globalPlaquesFIOO'">
+            <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                📌 Global Plaques FIOO et le Nombre de Clients Rattachés ({{filteredFIOO.length}})
+            </div>
+            
+            <div class="search-container">
+                <label>Rechercher :</label>
+                <input class="form-control" placeholder="Rechercher" 
+                    (keyup)="applyFilterFIOO($event)">
+            </div>
+    
+            <div class="table-responsive">
+                <table class="data-table">
+                <thead>
+                    <tr>
+                    <th>Plaques</th>
+                    <th>Nombre de client</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of paginatedFIOO">
+                    <td>{{item.plaque}}</td>
+                    <td>{{item.nbre_client}}</td>
+                    </tr>
+                </tbody>
+                </table>
+            </div>
+    
+            <div class="pagination-controls">
+                <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">Précédent</button>
+                <span>Page {{currentPage}}/{{totalPages}}</span>
+                <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
+            </div>
+            </div>
+        </div>
         </div>
     </div>
-
-    <div class="tab-content">
-        <!-- Tableau 1 - Plaques à déployer -->
-        <div *ngIf="activeTab === 'plaqueadeployee'">
-        <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
-            📌 Planning Plaques à déployer ce mois ou en retard ({{filteredRetard.length}})
-        </div>
-        
-        <div class="search-container">
-            <label>Rechercher :</label>
-            <input class="form-control" placeholder="Rechercher" 
-                (keyup)="applyFilterRetard($event)">
-        </div>
-
-        <div class="table-responsive">
-            <table class="data-table">
-            <thead>
-                <tr>
-                <th>Programme</th>
-                <th>Fournisseur</th>
-                <th>Zone</th>
-                <th>Plaque</th>
-                <th>Date Livraison</th>
-                <th>Etat d'avancement</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let item of paginatedRetard">
-                <td>{{item.programme}}</td>
-                <td>{{item.fournisseur}}</td>
-                <td>{{item.nro_rattachement}}</td>
-                <td>{{item.nro_plaque}}</td>
-                <td>{{item.date_livraison}}</td>
-                <td>{{item.status_dep}}</td>
-                </tr>
-            </tbody>
-            </table>
-        </div>
-
-        <div class="pagination-controls">
-            <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">Précédent</button>
-            <span>Page {{currentPage}}/{{totalPages}}</span>
-            <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
-        </div>
-        </div>
-
-        <!-- Tableau 2 - Plaques Non déployées -->
-        <div *ngIf="activeTab === 'plaqueNondeployee'">
-        <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
-            📌 Planning Plaques Non Déployées ({{filteredNonDeployee.length}})
-        </div>
-        
-        <div class="search-container">
-            <label>Rechercher :</label>
-            <input class="form-control" placeholder="Rechercher" 
-                (keyup)="applyFilterNonDeployee($event)">
-        </div>
-
-        <div class="table-responsive">
-            <table class="data-table">
-            <thead>
-                <tr>
-                <th>Programme</th>
-                <th>Fournisseur</th>
-                <th>Zone</th>
-                <th>Plaque</th>
-                <th>Date Livraison</th>
-                <th>Etat d'avancement</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let item of paginatedNonDeployee">
-                <td>{{item.programme}}</td>
-                <td>{{item.fournisseur}}</td>
-                <td>{{item.nro_rattachement}}</td>
-                <td>{{item.nro_plaque}}</td>
-                <td>{{item.date_livraison}}</td>
-                <td>{{item.status_dep}}</td>
-                </tr>
-            </tbody>
-            </table>
-        </div>
-
-        <div class="pagination-controls">
-            <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">Précédent</button>
-            <span>Page {{currentPage}}/{{totalPages}}</span>
-            <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
-        </div>
-        </div>
-
-        <!-- Tableau 3 - Plaques Ouvertes -->
-        <div *ngIf="activeTab === 'globalPlaquesOuvertes'">
-        <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
-            📌 Global Plaques Ouvertes avec les taux d'occupation ({{filteredOuvertes.length}})
-        </div>
-       
-        <div class="search-container">
-            <label>Rechercher :</label>
-            <input class="form-control" placeholder="Rechercher" 
-                (keyup)="applyFilterOuvertes($event)">
-        </div>
-
-        <div class="table-responsive">
-            <table class="data-table">
-            <thead>
-                <tr>
-                <th>Programme</th>
-                <th>Zone</th>
-                <th>Plaque</th>
-                <th>Eqls Raccordé</th>
-                <th>Eqls Raccordant</th>
-                <th>Taux</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let item of paginatedOuvertes">
-                <td>{{item.programme}}</td>
-                <td>{{item.nro_rattachement}}</td>
-                <td>{{item.nro_plaque}}</td>
-                <td>{{item.brin_occupe}}</td>
-                <td>{{item.brin_total}}</td>
-                <td>{{item.taux}}%</td>
-                </tr>
-            </tbody>
-            </table>
-        </div>
-
-        <div class="pagination-controls">
-            <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">Précédent</button>
-            <span>Page {{currentPage}}/{{totalPages}}</span>
-            <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
-        </div>
-        </div>
-
-        <!-- Tableau 4 - Plaques FIOO -->
-        <div *ngIf="activeTab === 'globalPlaquesFIOO'">
-        <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
-            📌 Global Plaques FIOO et le Nombre de Clients Rattachés ({{filteredFIOO.length}})
-        </div>
-        
-        <div class="search-container">
-            <label>Rechercher :</label>
-            <input class="form-control" placeholder="Rechercher" 
-                (keyup)="applyFilterFIOO($event)">
-        </div>
-
-        <div class="table-responsive">
-            <table class="data-table">
-            <thead>
-                <tr>
-                <th>Plaques</th>
-                <th>Nombre de client</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr *ngFor="let item of paginatedFIOO">
-                <td>{{item.plaque}}</td>
-                <td>{{item.nbre_client}}</td>
-                </tr>
-            </tbody>
-            </table>
-        </div>
-
-        <div class="pagination-controls">
-            <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">Précédent</button>
-            <span>Page {{currentPage}}/{{totalPages}}</span>
-            <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
-        </div>
-        </div>
-    </div>
-    </div>
-</div>
