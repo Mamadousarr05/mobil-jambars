@@ -1,4 +1,5 @@
 import { LocationCarte } from "./location";
+import { OccupationPBO } from "./OccupationPBO";
 
 export class Carte {
    
@@ -9,7 +10,12 @@ export class Carte {
         public typedéquipement ?: String,
         public ordertype ?: String,
         public plaque ?: String,
+        public programme ?: String,
+        public statutpbo ?: String,
+        public libelleequipement ?: String,
         public location?: LocationCarte,
+        public occupation_pbo? : OccupationPBO
+
     ) { }
     
 }

@@ -115,7 +115,9 @@ export class HomeComponent implements OnInit {
     const tabMapping: {[key: string]: string} = {
       'DEPLOYEES': 'globalPlaquesOuvertes',  
       'NON DEPLOYEES': 'plaqueNondeployee',  
-      'EN RETARD': 'plaqueadeployee'  
+      'EN RETARD': 'plaqueadeployee',
+      'FICTIVES': 'globalPlaquesFIOO',
+
     };
   
     if (!this.isClickable(scope)) {
@@ -132,7 +134,7 @@ export class HomeComponent implements OnInit {
   }
 
   isClickable(scope: string): boolean {
-    const clickableScopes = ['NON DEPLOYEES', 'DEPLOYEES', 'EN RETARD'];
+    const clickableScopes = ['NON DEPLOYEES', 'DEPLOYEES', 'EN RETARD', 'FICTIVES'];
     return clickableScopes.includes(scope);
   }
 

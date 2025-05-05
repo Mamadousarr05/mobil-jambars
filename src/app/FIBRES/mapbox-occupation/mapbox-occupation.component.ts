@@ -148,7 +148,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
           this.setupPopupCloseBehavior();
           this.showExamplePopup();
           
-          // Afficher directement le contenu de l'onglet actif
+
           this.displayCurrentTab();
       
           // Ajouter les écouteurs d'événements
@@ -167,7 +167,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       }
 
   showExamplePopup(): void {
-    console.log('Tentative d\'affichage du popup exemple');
+   
     
     const defaultCenter = this.map.getCenter();
     
@@ -186,7 +186,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       .setDOMContent(popupContent)
       .addTo(this.map);
   
-    console.log('Popup créé aux coordonnées:', defaultCenter);
+   // console.log('Popup créé aux coordonnées:', defaultCenter);
   
     setTimeout(() => {
       const popupElement = document.querySelector('.example-popup');
@@ -278,10 +278,10 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         .addTo(this.map);
   
       // Ajouter un popup informatif
-      const popup = new mapboxgl.Popup({ closeButton: true })
+      /* const popup = new mapboxgl.Popup({ closeButton: true })
         .setLngLat([e.coords.longitude, e.coords.latitude])
         .setHTML('<div style="padding: 10px;"><strong>Votre position actuelle</strong></div>')
-        .addTo(this.map);
+        .addTo(this.map); */
   
       // Stocker le marqueur pour pouvoir le supprimer plus tard
       this.markers.push(marker);
@@ -392,15 +392,22 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     }
 
     createPopupContent(carte: Carte): string {
-    return `
-      <div style="min-width: 250px">
-        <p><strong>Plaque :</strong> ${carte.plaque || 'Plaque'}</p>
-        <p><strong>Type :</strong> ${carte.ordertype || 'Non spécifié'}</p>
-        <p><strong>Code :</strong> ${carte.codeequipement || 'N/A'}</p>
-        <p><strong>Équipement :</strong> ${carte.typedéquipement || 'N/A'}</p>
-      </div>
-    `;
-  }
+      return `
+        <div style="width: "350px">
+          <p><strong style="color: #cf1804;">Equipement PBO :</strong> ${carte.occupation_pbo?.type_EQPT || 'N/A'}</p>
+          <p><strong>Libellé Equipement :</strong> ${carte.libelleequipement || 'N/A'}</p>
+          <p><strong>Type :</strong> ${carte.ordertype || 'Non spécifié'}</p>
+          <p><strong>Programme :</strong> ${carte.programme || 'N/A'}</p>
+          <p><strong>Statut PBO :</strong> ${carte.statutpbo || 'N/A'}</p>
+          <p><strong>nb_BRIN_OCC :</strong> ${carte.occupation_pbo?.nb_BRIN_OCC || 'N/A'}</p>
+          <p><strong>total_BRIN :</strong> ${carte.occupation_pbo?.total_BRIN || 'N/A'}</p>
+          <p><strong>taux_OCCUP :</strong> ${carte.occupation_pbo?.taux_OCCUP__ || 'N/A'}</p>
+          <p><strong>Commune :</strong> ${carte.occupation_pbo?.commune || 'N/A'}</p>
+          <p><strong>Quartier :</strong> ${carte.occupation_pbo?.quartier || 'N/A'}</p>
+          <p><strong>Plaque du PBO :</strong> ${carte.occupation_pbo?.plaque || 'N/A'}</p>
+        </div>
+      `;
+    }
 
   getEQLS(): void {
     this.statistiqueEql.getAllEqlByRegion().subscribe(
@@ -607,8 +614,8 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         this.map.on('click', sourceId, (e: any) => {
           const feature = e.features[0];
           const regionName = feature.properties.name;
-          const Eqltotal = feature.properties.total_eql ?? 'En Cours';
-          const EqlOccupe = feature.properties.brin_occupe ?? 'En Cours';
+          const Eqltotal = feature.properties.total_eql ?? 'A Venir';
+          const EqlOccupe = feature.properties.brin_occupe ?? 'A Venir';
           const taux = feature.properties.taux?.toFixed(2) ?? '0';
           
           const popup = new mapboxgl.Popup({
@@ -753,8 +760,8 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         this.map.on('click', sourceId, (e: any) => {
           const feature = e.features[0];
           const name = feature.properties.name;
-          const Eqltotal = feature.properties.total_eql ?? 'En Cours';
-          const EqlOccupe = feature.properties.brin_occupe ?? 'En Cours';
+          const Eqltotal = feature.properties.total_eql ?? 'A Venir';
+          const EqlOccupe = feature.properties.brin_occupe ?? 'A Venir';
           const taux = feature.properties.taux?.toFixed(2) ?? '0';
           
           const popup = new mapboxgl.Popup({
@@ -885,8 +892,8 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         this.map.on('click', sourceId, (e: any) => {
           const feature = e.features[0];
           const communeName = feature.properties.name;
-          const Eqltotal = feature.properties.total_eql ?? 'En Cours';
-          const EqlOccupe = feature.properties.brin_occupe ?? 'En Cours';
+          const Eqltotal = feature.properties.total_eql ?? 'A Venir';
+          const EqlOccupe = feature.properties.brin_occupe ?? 'A Venir';
           const taux = feature.properties.taux?.toFixed(2) ?? '0';
           
           new mapboxgl.Popup()
@@ -916,7 +923,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
 
       // Ne charger les plaques que si le zoom est suffisant
       this.map.on('zoom', () => {
-        if (this.map.getZoom() > 12) { // Ajustez ce seuil selon vos besoins
+        if (this.map.getZoom() > 12) { 
           if (this.cartes.length === 0) {
             this.loadAllPlaques();
           }
@@ -961,26 +968,31 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
   normalizeRegionName(name: string): string {
     return name
       .trim()
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[\s\-]/g, '');
+      .toLowerCase()              
+      .normalize('NFD')                
+      .replace(/[\u0300-\u036f]/g, '')  
+      .replace(/['’]/g, '')             
+      .replace(/œ/g, 'oe')             
+      .replace(/[-]/g, ' ')            
+      .replace(/\s+/g, ' ')            
+      .trim()                          
+      .replace(/^m(?!b)/, 'm$1');       
   }
+
 
   setupPopupCloseBehavior(): void {
     this.map.on('click', (e) => {
-      // Vérifie si le clic est sur un élément de la carte qui ne devrait pas fermer le popup
+  
       const target = e.originalEvent.target as HTMLElement;
       const isPopupContent = target.closest('.mapboxgl-popup-content');
       const isCloseButton = target.closest('.mapboxgl-popup-close-button');
       
       if (!isPopupContent && !isCloseButton) {
-        // Ferme tous les popups
         document.querySelectorAll('.mapboxgl-popup').forEach(popup => {
           (popup as HTMLElement).classList.remove('visible');
           setTimeout(() => {
             popup.remove();
-          }, 300);
+          }, 100);
         });
       }
     });
