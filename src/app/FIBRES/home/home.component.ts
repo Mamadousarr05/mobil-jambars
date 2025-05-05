@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { KpiService } from '../services/kpi.service';
-import { NAV_MENU_FIBRE } from 'src/app/constantes/cons';
 import { Router } from '@angular/router';
 
 export interface Kpi {
