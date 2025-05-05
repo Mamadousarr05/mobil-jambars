@@ -27,21 +27,22 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     (mapboxgl as any).accessToken = 'pk.eyJ1IjoibWNpc3MiLCJhIjoiY2w5ZnR4ZjVvMGp6dTNucnFwaW51dW1veSJ9.QKLe5EHtREISWKRHYd6zIw';
-    this.setActiveTab('deploiement');
+    this.setActiveTab('touteslesplaques');
     this.initializeMap();
+    this.getAllPlaquesCombined();
   }
 
   setActiveTab(activeTab: string) {
     this.activeTab = activeTab;
-
-    if (this.activeTab === 'deploiement') {
+  
+    if (this.activeTab === 'touteslesplaques') {
       this.getAllPlaquesCombined();
     } else {
       let orderType = '';
       if (this.activeTab === 'densification') orderType = 'FTTH_DENSIFICATION_PLAQUES';
       if (this.activeTab === 'deploiement') orderType = 'FTTH_DÉPLOIEMENT_PLAQUES';
       if (this.activeTab === 'extension') orderType = 'FTTH_EXTENSIONS_PLAQUES';
-
+  
       if (orderType) this.getCartesByOrderType(orderType);
     }
   }
@@ -64,7 +65,61 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.addMapControls();
     this.setupMapEvents();
+    this.getAllPlaquesCombined();
   }
+
+  handleGeolocation(e: any): void {
+    // 1. Masquer temporairement les couches de taux de pénétration
+    this.togglePenetrationLayers(false);
+    
+    // 2. Trouver toutes les plaques (ou seulement celles dans la vue si nécessaire)
+    const visiblePlaques = this.cartes; // ou this.findPlaquesInView();
+    
+    // 3. Afficher tous les popups avec un délai pour éviter les conflits
+    setTimeout(() => {
+      this.showAllPlaquePopups(visiblePlaques);
+    }, 100);
+    
+    // 4. Réactiver les couches après un délai (optionnel)
+    setTimeout(() => this.togglePenetrationLayers(true), 10000);
+  }
+
+  // Activer/désactiver les couches de taux de pénétration
+togglePenetrationLayers(show: boolean): void {
+  const layers = ['regions-border-line', 'senegal-border-line'];
+  layers.forEach(layerId => {
+    if (this.map.getLayer(layerId)) {
+      this.map.setLayoutProperty(layerId, 'visibility', show ? 'visible' : 'none');
+    }
+  });
+}
+
+// Trouver les plaques dans la zone visible actuelle
+findPlaquesInView(): Carte[] {
+  const bounds = this.map.getBounds();
+  return this.cartes.filter(carte => {
+    if (carte.location?.lon && carte.location?.lat) {
+      return bounds.contains([carte.location.lon, carte.location.lat]);
+    }
+    return false;
+  });
+}
+
+showPlaquePopups(plaques: Carte[]): void {
+  this.markers.forEach(marker => marker.getPopup().remove());
+  
+  plaques.forEach(plaque => {
+    const marker = this.markers.find(m => 
+      m.getLngLat().lng === plaque.location?.lon && 
+      m.getLngLat().lat === plaque.location?.lat
+    );
+    if (marker) {
+      marker.getPopup().addTo(this.map);
+    }
+  });
+}
+
+
 
   addMapControls(): void {
     this.map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
@@ -81,6 +136,17 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
       new mapboxgl.ScaleControl({ maxWidth: 80, unit: 'metric' }),
       'bottom-right'
     );
+
+    const geolocate = new mapboxgl.GeolocateControl({
+      positionOptions: { enableHighAccuracy: true },
+      trackUserLocation: true,
+      showUserHeading: true
+    });
+  
+    // Gestionnaire pour l'événement 'geolocate'
+    geolocate.on('geolocate', (e: any) => {
+      this.handleGeolocation(e);
+    });
 
     // Bouton de recherche par coordonnées
     const searchCoordButton = document.createElement('button');
@@ -241,12 +307,21 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
 
   getAllPlaquesCombined(): void {
     this.loading = true;
-
+    this.activeTab = 'touteslesplaques'; // Mettre à jour l'onglet actif
+  
     forkJoin([
       this.carteService.getCartesByOrderType('FTTH_DÉPLOIEMENT_PLAQUES'),
+      this.carteService.getCartesByOrderType('FTTH_DENSIFICATION_PLAQUES'),
+      this.carteService.getCartesByOrderType('FTTH_EXTENSIONS_PLAQUES'),
     ]).subscribe(
-      ([deploiement]: any) => {
-        this.cartes = Array.isArray(deploiement) ? deploiement : [];
+      ([deploiement, densification, extensions]: any) => {
+        // Combiner tous les tableaux de plaques
+        this.cartes = [
+          ...(Array.isArray(deploiement) ? deploiement : []),
+          ...(Array.isArray(densification) ? densification : []),
+          ...(Array.isArray(extensions) ? extensions : [])
+        ];
+        
         this.clearMarkers();
         this.addMarkersToMap(this.cartes);
         this.loading = false;
@@ -276,22 +351,68 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
 
   addMarkersToMap(cartes: Carte[]): void {
     if (!this.map) return;
-
+  
+    this.clearMarkers(); // S'assurer qu'on part avec une liste vide
+  
     cartes.forEach((carte) => {
       if (carte.location?.lon !== undefined && carte.location?.lat !== undefined) {
         const color = this.getColorForOrderType(String(carte.ordertype || ''));
         const popupContent = this.createPopupContent(carte);
-
-        const marker = new mapboxgl.Marker({ color })
+  
+        const el = document.createElement('div');
+        el.style.width = '12px';
+        el.style.height = '12px';
+        el.style.backgroundColor = color;
+        el.style.borderRadius = '50%';
+        el.style.cursor = 'pointer';
+        el.style.border = '2px solid white';
+  
+        const popup = new mapboxgl.Popup({ 
+          offset: 25,
+          closeButton: true,
+          closeOnClick: false
+        })
+        .setHTML(popupContent)
+        .addTo(this.map); // Ajoutez directement le popup à la carte
+        
+        // Et masquez-le immédiatement
+        popup.remove();
+        
+       
+  
+        const marker = new mapboxgl.Marker({ element: el })
           .setLngLat([carte.location.lon, carte.location.lat])
-          .setPopup(new mapboxgl.Popup({ offset: 25 }).setHTML(popupContent))
+          .setPopup(popup)
           .addTo(this.map);
-
+  
         this.markers.push(marker);
       }
     });
   }
 
+  showAllPlaquePopups(plaques: Carte[]): void {
+    // Fermer tous les popups existants
+    this.markers.forEach(marker => {
+      const popup = marker.getPopup();
+      if (popup.isOpen()) {
+        popup.remove();
+      }
+    });
+  
+    // Ouvrir tous les popups avec un léger délai entre chacun
+    plaques.forEach((plaque, index) => {
+      setTimeout(() => {
+        const marker = this.markers.find(m => 
+          m.getLngLat().lng === plaque.location?.lon && 
+          m.getLngLat().lat === plaque.location?.lat
+        );
+        if (marker) {
+          marker.getPopup().addTo(this.map);
+        }
+      }, index * 50); // Délai progressif pour éviter les conflits
+    });
+  }
+  
   getColorForOrderType(orderType: string): string {
     switch (orderType.toUpperCase()) {
       case 'FTTH_DENSIFICATION_PLAQUES': return '#c0392b';

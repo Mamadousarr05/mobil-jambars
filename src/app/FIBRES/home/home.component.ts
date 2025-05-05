@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { KpiService } from '../services/kpi.service';
+import { NAV_MENU_FIBRE } from 'src/app/constantes/cons';
+import { Router } from '@angular/router';
 
 export interface Kpi {
   title: string;
@@ -21,7 +23,7 @@ export class HomeComponent implements OnInit {
   loading: boolean | undefined;
   isMapReady = false;
 
-  constructor(private kpiService: KpiService) {}
+  constructor(private kpiService: KpiService, private router:Router) {}
 
   ngOnInit() {
     this.getStatistiqueKpi();
@@ -108,6 +110,31 @@ export class HomeComponent implements OnInit {
         }
       );
   
+  }
+
+  navigateWithTab(scope: string) {
+    const tabMapping: {[key: string]: string} = {
+      'DEPLOYEES': 'globalPlaquesOuvertes',  
+      'NON DEPLOYEES': 'plaqueNondeployee',  
+      'EN RETARD': 'plaqueadeployee'  
+    };
+  
+    if (!this.isClickable(scope)) {
+      return;
+    }
+  
+    const tabName = tabMapping[scope];
+    if (tabName) {
+      this.router.navigate(['/fibres/data'], {
+        queryParams: { tab: tabName },
+        queryParamsHandling: 'merge' 
+      });
+    }
+  }
+
+  isClickable(scope: string): boolean {
+    const clickableScopes = ['NON DEPLOYEES', 'DEPLOYEES', 'EN RETARD'];
+    return clickableScopes.includes(scope);
   }
 
 }

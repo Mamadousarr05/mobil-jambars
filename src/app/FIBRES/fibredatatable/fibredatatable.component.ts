@@ -4,6 +4,7 @@ import { GlobalFioo } from '../models/globalFioo';
 import { PlaqueRetard } from '../models/plaqueRetard';
 import { PlaqueNonDeployee } from '../models/plaqueNonDeployee';
 import { PlaqueOuvertes } from '../models/plaqueOuvertes';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-fibredatatable',
@@ -28,10 +29,14 @@ export class FibredatatableComponent implements OnInit {
   itemsPerPage = 10;
   activeTab = 'plaqueadeployee';
 
-  constructor(private fibreData: FibreDataService) {}
+  constructor(private fibreData: FibreDataService,private route : ActivatedRoute) {}
 
   ngOnInit() {
     this.loadAllData();
+    const tabParam = this.route.snapshot.queryParamMap.get('tab');
+  
+  // Active l'onglet correspondant ou celui par défaut
+  this.setActiveTab(tabParam || 'plaqueadeployee');
   }
 
   private loadAllData(): void {
