@@ -790,11 +790,11 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         this.cartes = plaques;
         this.addMarkersToMap(this.cartes);
         this.loading = false;
-  
+  /* 
         new mapboxgl.Popup()
           .setLngLat([lon, lat])
           .setHTML(`<div>${plaques.length} PBOs trouvés dans la zone</div>`)
-          .addTo(this.map);
+          .addTo(this.map); */
       },
       (error) => {
         console.error('Erreur lors de la récupération des plaques:', error);
@@ -830,11 +830,11 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     this.loadPlaquesNearby(lon, lat);
   
     
-    this.addRadiusCircle(lon, lat);
+    // this.addRadiusCircle(lon, lat);
   }
   
   
-    addRadiusCircle(lon: number, lat: number): void {
+    /* addRadiusCircle(lon: number, lat: number): void {
       const radiusInMeters = 600;
       
       if (this.map.getSource('user-radius')) {
@@ -874,9 +874,9 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
           'line-width': 2
         }
       });
-    }
+    } */
       
-  createCircle(lon: number, lat: number, radius: number): number[][] {
+ /*  createCircle(lon: number, lat: number, radius: number): number[][] {
     const points = 64;
     const coords = [];
     
@@ -893,7 +893,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     
     coords.push(coords[0]);
     return coords;
-  }
+  } */
 
   displayCommunesData(): void {
     if (!this.map || !this.map.loaded() || !this.communesData || !this.kpiCommunes.length) return;
