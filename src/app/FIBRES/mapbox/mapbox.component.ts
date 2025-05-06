@@ -66,25 +66,21 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
     this.addMapControls();
     this.setupMapEvents();
     this.getAllPlaquesCombined();
+    this.setupPopupCloseBehavior();
   }
 
   handleGeolocation(e: any): void {
-    // 1. Masquer temporairement les couches de taux de pénétration
     this.togglePenetrationLayers(false);
     
-    // 2. Trouver toutes les plaques (ou seulement celles dans la vue si nécessaire)
-    const visiblePlaques = this.cartes; // ou this.findPlaquesInView();
-    
-    // 3. Afficher tous les popups avec un délai pour éviter les conflits
+    const visiblePlaques = this.cartes;
+
     setTimeout(() => {
       this.showAllPlaquePopups(visiblePlaques);
     }, 100);
-    
-    // 4. Réactiver les couches après un délai (optionnel)
+
     setTimeout(() => this.togglePenetrationLayers(true), 10000);
   }
 
-  // Activer/désactiver les couches de taux de pénétration
 togglePenetrationLayers(show: boolean): void {
   const layers = ['regions-border-line', 'senegal-border-line'];
   layers.forEach(layerId => {
@@ -94,7 +90,7 @@ togglePenetrationLayers(show: boolean): void {
   });
 }
 
-// Trouver les plaques dans la zone visible actuelle
+
 findPlaquesInView(): Carte[] {
   const bounds = this.map.getBounds();
   return this.cartes.filter(carte => {
@@ -307,7 +303,7 @@ showPlaquePopups(plaques: Carte[]): void {
 
   getAllPlaquesCombined(): void {
     this.loading = true;
-    this.activeTab = 'touteslesplaques'; // Mettre à jour l'onglet actif
+    this.activeTab = 'touteslesplaques'; 
   
     forkJoin([
       this.carteService.getCartesByOrderType('FTTH_DÉPLOIEMENT_PLAQUES'),
@@ -315,7 +311,7 @@ showPlaquePopups(plaques: Carte[]): void {
       this.carteService.getCartesByOrderType('FTTH_EXTENSIONS_PLAQUES'),
     ]).subscribe(
       ([deploiement, densification, extensions]: any) => {
-        // Combiner tous les tableaux de plaques
+        
         this.cartes = [
           ...(Array.isArray(deploiement) ? deploiement : []),
           ...(Array.isArray(densification) ? densification : []),
@@ -352,7 +348,7 @@ showPlaquePopups(plaques: Carte[]): void {
   addMarkersToMap(cartes: Carte[]): void {
     if (!this.map) return;
   
-    this.clearMarkers(); // S'assurer qu'on part avec une liste vide
+    this.clearMarkers(); 
   
     cartes.forEach((carte) => {
       if (carte.location?.lon !== undefined && carte.location?.lat !== undefined) {
@@ -373,9 +369,8 @@ showPlaquePopups(plaques: Carte[]): void {
           closeOnClick: false
         })
         .setHTML(popupContent)
-        .addTo(this.map); // Ajoutez directement le popup à la carte
-        
-        // Et masquez-le immédiatement
+        .addTo(this.map);
+    
         popup.remove();
         
        
@@ -391,7 +386,6 @@ showPlaquePopups(plaques: Carte[]): void {
   }
 
   showAllPlaquePopups(plaques: Carte[]): void {
-    // Fermer tous les popups existants
     this.markers.forEach(marker => {
       const popup = marker.getPopup();
       if (popup.isOpen()) {
@@ -399,7 +393,6 @@ showPlaquePopups(plaques: Carte[]): void {
       }
     });
   
-    // Ouvrir tous les popups avec un léger délai entre chacun
     plaques.forEach((plaque, index) => {
       setTimeout(() => {
         const marker = this.markers.find(m => 
@@ -409,7 +402,7 @@ showPlaquePopups(plaques: Carte[]): void {
         if (marker) {
           marker.getPopup().addTo(this.map);
         }
-      }, index * 50); // Délai progressif pour éviter les conflits
+      }, index * 50); 
     });
   }
   
@@ -424,11 +417,18 @@ showPlaquePopups(plaques: Carte[]): void {
 
   createPopupContent(carte: Carte): string {
     return `
-      <div style="min-width: 250px">
-        <p><strong>Plaque :</strong> ${carte.plaque || 'Plaque'}</p>
+      <div style="width: "350px">
+        <p><strong style="color: #cf1804;">Equipement PBO :</strong> ${carte.occupation_pbo?.type_EQPT || 'N/A'}</p>
+        <p><strong>Libellé Equipement :</strong> ${carte.libelleequipement || 'N/A'}</p>
         <p><strong>Type :</strong> ${carte.ordertype || 'Non spécifié'}</p>
-        <p><strong>Code :</strong> ${carte.codeequipement || 'N/A'}</p>
-        <p><strong>Équipement :</strong> ${carte.typedéquipement || 'N/A'}</p>
+        <p><strong>Programme :</strong> ${carte.programme || 'N/A'}</p>
+        <p><strong>Statut PBO :</strong> ${carte.statutpbo || 'N/A'}</p>
+        <p><strong>nb_BRIN_OCC :</strong> ${carte.occupation_pbo?.nb_BRIN_OCC || 'N/A'}</p>
+        <p><strong>total_BRIN :</strong> ${carte.occupation_pbo?.total_BRIN || 'N/A'}</p>
+        <p><strong>taux_OCCUP :</strong> ${carte.occupation_pbo?.taux_OCCUP__ || 'N/A'}</p>
+        <p><strong>Commune :</strong> ${carte.occupation_pbo?.commune || 'N/A'}</p>
+        <p><strong>Quartier :</strong> ${carte.occupation_pbo?.quartier || 'N/A'}</p>
+        <p><strong>Plaque du PBO :</strong> ${carte.occupation_pbo?.plaque || 'N/A'}</p>
       </div>
     `;
   }
@@ -509,7 +509,6 @@ showPlaquePopups(plaques: Carte[]): void {
   }
 
   searchAndZoomToPlaque(plaqueName: string): void {
-    // Filtrer les cartes pour trouver celles qui correspondent à la plaque recherchée
     const matchingCartes = this.cartes.filter(carte => 
       carte.plaque && carte.plaque.toLowerCase().includes(plaqueName.toLowerCase())
     );
@@ -519,7 +518,6 @@ showPlaquePopups(plaques: Carte[]): void {
       return;
     }
 
-    // Si une seule plaque trouvée, zoomer dessus
     if (matchingCartes.length === 1) {
       const carte = matchingCartes[0];
       const lon = carte.location?.lon;
@@ -532,7 +530,6 @@ showPlaquePopups(plaques: Carte[]): void {
           essential: true
         });
     
-        // Ouvrir le popup du marqueur
         const marker = this.markers.find(m =>
           m.getLngLat().lng.toFixed(6) === lon.toFixed(6) &&
           m.getLngLat().lat.toFixed(6) === lat.toFixed(6)
@@ -542,7 +539,6 @@ showPlaquePopups(plaques: Carte[]): void {
           marker.getPopup().addTo(this.map);
         }
       } else {
-        // Coordonnées manquantes : recentrage sur la position actuelle
         this.map.flyTo({
           center: this.map.getCenter(),
           zoom: 20,
@@ -594,5 +590,22 @@ showPlaquePopups(plaques: Carte[]): void {
       this.map.remove();
       this.map = null as any;
     }
+  }
+
+  setupPopupCloseBehavior(): void {
+    this.map.on('click', (e) => {
+      const target = e.originalEvent.target as HTMLElement;
+      const isPopupContent = target.closest('.mapboxgl-popup-content');
+      const isCloseButton = target.closest('.mapboxgl-popup-close-button');
+      
+      if (!isPopupContent && !isCloseButton) {
+        document.querySelectorAll('.mapboxgl-popup').forEach(popup => {
+          (popup as HTMLElement).classList.remove('visible');
+          setTimeout(() => {
+            popup.remove();
+          }, 100);
+        });
+      }
+    });
   }
 }
