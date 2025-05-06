@@ -1,7 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 import { FibreService } from 'src/app/services/services/fibre.service';
 import { environment } from 'src/environments/environment';
+import { Carte } from '../models/carte';
 
 
 @Injectable({
@@ -35,6 +37,10 @@ export class StatistiquedashboardService {
 
     public getAllCartes() {
       return this.fibreService.get(`/cartes`);
+    }
+
+    getPlaquesNearby(lon: number, lat: number): Observable<Carte[]> {
+      return this.fibreService.get(`/plaques_proches?lon=${lon}&lat=${lat}`);
     }
 
     public getCartesByOrderType(ordertype: string) {
