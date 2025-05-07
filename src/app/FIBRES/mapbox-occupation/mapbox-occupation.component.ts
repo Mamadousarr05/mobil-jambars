@@ -598,10 +598,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
             .setHTML(
               `<div class="popup-content">
                 <h3 style="color: #cf1804;">${regionName}</h3>
-                <div class="popup-row">
-                  <span class="popup-label">Taux de pénétration:</span>
-                  <span class="popup-value">${taux}%</span>
-                </div>
+                
                 <div class="popup-row">
                   <span class="popup-label">Nombre d'EQL total:</span>
                   <span class="popup-value">${Eqltotal}</span>
@@ -743,10 +740,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
             .setHTML(
               `<div class="popup-content">
                 <h3 style="color: #cf1804;">${name}</h3>
-                <div class="popup-row">
-                  <span class="popup-label">Taux de pénétration:</span>
-                  <span class="popup-value">${taux}%</span>
-                </div>
+                
                 <div class="popup-row">
                   <span class="popup-label">Nombre d'EQL total:</span>
                   <span class="popup-value">${Eqltotal}</span>
@@ -983,10 +977,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
             .setLngLat(e.lngLat)
             .setHTML(`<div class="popup-content">
                 <h3 style="color: #cf1804;">${communeName}</h3>
-                <div class="popup-row">
-                  <span class="popup-label">Taux de pénétration:</span>
-                  <span class="popup-value">${taux}%</span>
-                </div>
+                
                 <div class="popup-row">
                   <span class="popup-label">Nombre d'EQL total:</span>
                   <span class="popup-value">${Eqltotal}</span>
