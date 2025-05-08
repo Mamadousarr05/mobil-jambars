@@ -43,10 +43,11 @@
 }
 
 .nav-tabs .nav-link.active {
-    color: white !important; 
-    background-color: orangered !important; 
-    border-color: orangered !important; 
+  color: white !important;
+  background-image: linear-gradient(to right, orange, green) !important;
+  border-color: orange !important;
 }
+
 
 
 .nav-tabs-container {
