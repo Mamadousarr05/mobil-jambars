@@ -361,7 +361,7 @@ showPlaquePopups(plaques: Carte[]): void {
         el.style.backgroundColor = color;
         el.style.borderRadius = '50%';
         el.style.cursor = 'pointer';
-        el.style.border = '2px solid white';
+       // el.style.border = '2px solid white';
   
         const popup = new mapboxgl.Popup({ 
           offset: 25,
@@ -408,9 +408,9 @@ showPlaquePopups(plaques: Carte[]): void {
   
   getColorForOrderType(orderType: string): string {
     switch (orderType.toUpperCase()) {
-      case 'FTTH_DENSIFICATION_PLAQUES': return '#c0392b';
-      case 'FTTH_DÉPLOIEMENT_PLAQUES': return '#138d75';
-      case 'FTTH_EXTENSIONS_PLAQUES': return '#E67E22';
+      case 'FTTH_DENSIFICATION_PLAQUES': return '#ffff00';
+      case 'FTTH_DÉPLOIEMENT_PLAQUES': return '#49fa02';
+      case 'FTTH_EXTENSIONS_PLAQUES': return '#5100cf';
       default: return '#000000';
     }
   }
