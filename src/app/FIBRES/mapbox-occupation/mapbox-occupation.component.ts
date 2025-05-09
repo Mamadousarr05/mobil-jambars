@@ -141,6 +141,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       });
     
       this.addMapControls();
+     // this.addLegendControl();
     
       this.map.on('load', () => {
         this.map.resize();
@@ -1110,6 +1111,81 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         });
       }
     });
+  }
+
+  private addLegendControl(): void {
+    if (!this.map) return;
+  
+    const legendButton = document.createElement('button');
+    legendButton.className = 'mapboxgl-ctrl-icon mapboxgl-ctrl-legend';
+    legendButton.title = 'Afficher la légende PBO';
+    legendButton.innerHTML = '<i class="fas fa-layer-group"></i>';
+  
+    const legendContent = document.createElement('div');
+    legendContent.className = 'legend-container';
+    legendContent.innerHTML = `
+      <div class="legend-header">
+        <h4>Taux d'occupation PBO</h4>
+        <button class="legend-close-btn">&times;</button>
+      </div>
+      <div class="legend-content">
+        <div class="legend-item">
+          <div class="legend-color" style="background-color: #138d75;"></div>
+          <div class="legend-label">&lt; 50%</div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background-color: #f1c40f;"></div>
+          <div class="legend-label">50% à 75%</div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background-color: #E67E22;"></div>
+          <div class="legend-label">75% à 100%</div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color" style="background-color: #c0392b;"></div>
+          <div class="legend-label">&gt;= 100%</div>
+        </div>
+      </div>
+    `;
+  
+    
+    legendContent.style.display = 'none';
+    legendContent.style.position = 'absolute';
+    legendContent.style.top = '40px';
+    legendContent.style.right = '0';
+    legendContent.style.zIndex = '10';
+  
+    
+    const container = document.createElement('div');
+    container.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+    container.style.position = 'relative';
+    container.appendChild(legendButton);
+    container.appendChild(legendContent);
+  
+  
+    legendButton.addEventListener('click', (e) => {
+      e.stopPropagation();
+      legendContent.style.display = legendContent.style.display === 'block' ? 'none' : 'block';
+    });
+  
+    const closeBtn = legendContent.querySelector('.legend-close-btn');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        legendContent.style.display = 'none';
+      });
+    }
+  
+    document.addEventListener('click', (e) => {
+      if (!container.contains(e.target as Node)) {
+        legendContent.style.display = 'none';
+      }
+    });
+  
+    this.map.addControl({
+      onAdd: () => container,
+      onRemove: () => container.remove()
+    }, 'top-right');
   }
 
  
