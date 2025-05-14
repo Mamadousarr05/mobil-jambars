@@ -6,13 +6,9 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { fibreRoutes } from './fibre-router.module';
 import { FibreComponent } from './fibre/fibre.component'; 
 import { HomeComponent } from './home/home.component';
-import { CardInfosComponent } from './card-infos/card-infos.component';
 import { RangeComponent } from './range/range.component';
 import { NgApexchartsModule } from 'ng-apexcharts';
-import { PieComponent } from './pie/pie.component';
-import { BasicComponent } from './basic/basic.component';
 import { MapboxComponent } from './mapbox/mapbox.component';
-import { SparklineComponent } from './sparkline/sparkline.component';
 import { ChatbotComponent } from './chatbot/chatbot.component';
 import { FooterComponent } from './footer/footer.component';
 import { FibredatatableComponent } from './fibredatatable/fibredatatable.component';
@@ -23,7 +19,6 @@ import { DataComponent } from './data/data.component';
 import { CarteComponent } from './carte/carte.component';
 import { MapboxOccupationComponent } from './mapbox-occupation/mapbox-occupation.component';
 import { ChatModule } from "../shared/chat/chat.module";
-import { NavFooterComponent } from '../shared/Footer/nav-footer/nav-footer.component';
 import { FooterModule } from '../shared/Footer/footer.module';
 
 @NgModule({
@@ -34,12 +29,8 @@ import { FooterModule } from '../shared/Footer/footer.module';
   [ 
     FibreComponent,
     HomeComponent,
-    CardInfosComponent, 
     RangeComponent,
-    PieComponent,
-    BasicComponent,
     MapboxComponent,
-    SparklineComponent,
     ChatbotComponent,
     FooterComponent,
     FibredatatableComponent,

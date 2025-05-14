@@ -174,7 +174,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       const popupContent = document.createElement('div');
       popupContent.className = 'popup-content';
       popupContent.innerHTML = `
-        <p>Veuillez Cliquez sur une région pour voir ses statistiques</p>
+        <p>Veuillez Cliquer sur une région pour voir ses statistiques</p>
       `;
     
       this.examplePopup = new mapboxgl.Popup({
@@ -252,8 +252,29 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         duration: 2000 
       }
     });
+
+    
+     // Bouton de recherche de localité
+      const searchPlaqueButton = document.createElement('button');
+      searchPlaqueButton.className = 'mapboxgl-ctrl-icon';
+      searchPlaqueButton.type = 'button';
+      searchPlaqueButton.innerHTML = '🔍';
+      searchPlaqueButton.title = 'Recherche de Localité';
+      searchPlaqueButton.onclick = () => this.openSearchLocalitePopup();
+
+     
+      const searchControlsContainer = document.createElement('div');
+      searchControlsContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+      searchControlsContainer.appendChild(searchPlaqueButton);
   
-    this.map.addControl(geolocate, 'top-right');
+      this.map.addControl(geolocate, 'top-right');
+
+      this.map.addControl({
+      onAdd: () => searchControlsContainer,
+      onRemove: () => {
+        searchControlsContainer.parentNode?.removeChild(searchControlsContainer);
+      },
+    }, 'top-right');
   
     geolocate.on('geolocate', (e: any) => {
       const position = e as GeolocationPosition;
@@ -377,9 +398,9 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       }
 
       switch (orderType.toUpperCase()) {
-        case 'FTTH_DENSIFICATION_PLAQUES': return '#c0392b';
-        case 'FTTH_DÉPLOIEMENT_PLAQUES': return '#138d75';
-        case 'FTTH_EXTENSIONS_PLAQUES': return '#E67E22';
+        case 'FTTH_DENSIFICATION_PLAQUES': return '#4600b4';
+        case 'FTTH_DÉPLOIEMENT_PLAQUES': return '#4600b4';
+        case 'FTTH_EXTENSIONS_PLAQUES': return '#4600b4';
         default: return '#000000';
       }
     }
@@ -565,7 +586,8 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
               name: region.region,
               taux: tauxPenetration,
               total_eql: stat?.total_eql,
-              brin_occupe: stat?.brin_occupe
+              brin_occupe: stat?.brin_occupe,
+              menage: stat?.menage,
             },
           },
         });
@@ -613,6 +635,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
           const Eqltotal = feature.properties.total_eql ?? 'A Venir';
           const EqlOccupe = feature.properties.brin_occupe ?? 'A Venir';
           const taux = feature.properties.taux?.toFixed(2) ?? '0';
+          const menage = feature.properties.menage ?? 'N/A';
           
           const popup = new mapboxgl.Popup({
             className: 'custom-popup',
@@ -635,6 +658,10 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
                 <div class="popup-row">
                   <span class="popup-label">Nombre d'EQL occupées:</span>
                   <span class="popup-value">${EqlOccupe}</span>
+                </div>
+               <div class="popup-row">
+                  <span class="popup-label">Nombre de ménage:</span>
+                  <span class="popup-value">${menage}</span>
                 </div>
               </div>`
             )
@@ -711,7 +738,8 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
               name: name,
               taux: tauxPenetration,
               total_eql: stat?.total_eql,
-              brin_occupe: stat?.brin_occupe
+              brin_occupe: stat?.brin_occupe,
+              menage: stat?.menage,
             }
           }
         });
@@ -759,6 +787,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
           const Eqltotal = feature.properties.total_eql ?? 'A Venir';
           const EqlOccupe = feature.properties.brin_occupe ?? 'A Venir';
           const taux = feature.properties.taux?.toFixed(2) ?? '0';
+          const menage = feature.properties.menage ?? 'N/A';
           
           const popup = new mapboxgl.Popup({
             className: 'custom-popup',
@@ -781,6 +810,10 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
                 <div class="popup-row">
                   <span class="popup-label">Nombre d'EQL occupées:</span>
                   <span class="popup-value">${EqlOccupe}</span>
+                </div>
+                <div class="popup-row">
+                  <span class="popup-label">Nombre de ménage:</span>
+                  <span class="popup-value">${menage}</span>
                 </div>
               </div>`
             )
@@ -968,7 +1001,8 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
               name: name,
               taux: tauxPenetration,
               total_eql: stat?.total_eql,
-              brin_occupe: stat?.brin_occupe
+              brin_occupe: stat?.brin_occupe,
+              menage: stat?.menage,
             }
           }
         });
@@ -1012,6 +1046,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
           const Eqltotal = feature.properties.total_eql ?? 'A Venir';
           const EqlOccupe = feature.properties.brin_occupe ?? 'A Venir';
           const taux = feature.properties.taux?.toFixed(2) ?? '0';
+          const menage = feature.properties.menage ?? 'N/A';
           
           new mapboxgl.Popup()
             .setLngLat(e.lngLat)
@@ -1029,6 +1064,10 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
                 <div class="popup-row">
                   <span class="popup-label">Nombre d'EQL occupées:</span>
                   <span class="popup-value">${EqlOccupe}</span>
+                </div>
+                <div class="popup-row">
+                  <span class="popup-label">Nombre de ménage:</span>
+                  <span class="popup-value">${menage}</span>
                 </div>
               </div>`)
             .addTo(this.map);
@@ -1078,119 +1117,114 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       }
     }
   }
-  getColorWithOpacity(taux: number): string {
-    const opacity = Math.max(0, Math.min(taux / 100, 1));
-    return `rgba(20, 143, 119, ${opacity.toFixed(2)})`;
-  }
+      getColorWithOpacity(taux: number): string {
+        const opacity = Math.max(0, Math.min(taux / 100, 1));
+        return `rgba(20, 143, 119, ${opacity.toFixed(2)})`;
+      }
 
-  normalizeRegionName(name: string): string {
-    return name
-      .trim()
-      .toLowerCase()              
-      .normalize('NFD')                
-      .replace(/[\u0300-\u036f]/g, '')  
-      .replace(/['’]/g, '')             
-      .replace(/œ/g, 'oe')             
-      .replace(/[-]/g, ' ')            
-      .replace(/\s+/g, ' ')            
-      .trim()                          
-      .replace(/^m(?!b)/, 'm$1');       
-  }
+      normalizeRegionName(name: string): string {
+        return name
+          .trim()
+          .toLowerCase()              
+          .normalize('NFD')                
+          .replace(/[\u0300-\u036f]/g, '')  
+          .replace(/['’]/g, '')             
+          .replace(/œ/g, 'oe')             
+          .replace(/[-]/g, ' ')            
+          .replace(/\s+/g, ' ')            
+          .trim()                          
+          .replace(/^m(?!b)/, 'm$1');       
+      }
 
 
-  setupPopupCloseBehavior(): void {
-    this.map.on('click', (e) => {
-  
-      const target = e.originalEvent.target as HTMLElement;
-      const isPopupContent = target.closest('.mapboxgl-popup-content');
-      const isCloseButton = target.closest('.mapboxgl-popup-close-button');
+      setupPopupCloseBehavior(): void {
+        this.map.on('click', (e) => {
       
-      if (!isPopupContent && !isCloseButton) {
-        document.querySelectorAll('.mapboxgl-popup').forEach(popup => {
-          (popup as HTMLElement).classList.remove('visible');
-          setTimeout(() => {
-            popup.remove();
-          }, 100);
+          const target = e.originalEvent.target as HTMLElement;
+          const isPopupContent = target.closest('.mapboxgl-popup-content');
+          const isCloseButton = target.closest('.mapboxgl-popup-close-button');
+          
+          if (!isPopupContent && !isCloseButton) {
+            document.querySelectorAll('.mapboxgl-popup').forEach(popup => {
+              (popup as HTMLElement).classList.remove('visible');
+              setTimeout(() => {
+                popup.remove();
+              }, 100);
+            });
+          }
         });
       }
-    });
-  }
+  
 
-  private addLegendControl(): void {
-    if (!this.map) return;
-  
-    const legendButton = document.createElement('button');
-    legendButton.className = 'mapboxgl-ctrl-icon mapboxgl-ctrl-legend';
-    legendButton.title = 'Afficher la légende PBO';
-    legendButton.innerHTML = '<i class="fas fa-layer-group"></i>';
-  
-    const legendContent = document.createElement('div');
-    legendContent.className = 'legend-container';
-    legendContent.innerHTML = `
-      <div class="legend-header">
-        <h4>Taux d'occupation PBO</h4>
-        <button class="legend-close-btn">&times;</button>
-      </div>
-      <div class="legend-content">
-        <div class="legend-item">
-          <div class="legend-color" style="background-color: #138d75;"></div>
-          <div class="legend-label">&lt; 50%</div>
-        </div>
-        <div class="legend-item">
-          <div class="legend-color" style="background-color: #f1c40f;"></div>
-          <div class="legend-label">50% à 75%</div>
-        </div>
-        <div class="legend-item">
-          <div class="legend-color" style="background-color: #E67E22;"></div>
-          <div class="legend-label">75% à 100%</div>
-        </div>
-        <div class="legend-item">
-          <div class="legend-color" style="background-color: #c0392b;"></div>
-          <div class="legend-label">&gt;= 100%</div>
-        </div>
+    openSearchLocalitePopup(): void {
+    const popupContent = `
+      <div style="font-size: 13px;">
+        <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche de localité</p>
+        <label style="margin-top:8px; font-weight: bold;">Nom de la localité:</label>
+        <input id="localite-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: Ouakam"><br/><br/>
+        <button id="search-localite-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
       </div>
     `;
-  
-    
-    legendContent.style.display = 'none';
-    legendContent.style.position = 'absolute';
-    legendContent.style.top = '40px';
-    legendContent.style.right = '0';
-    legendContent.style.zIndex = '10';
-  
-    
-    const container = document.createElement('div');
-    container.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
-    container.style.position = 'relative';
-    container.appendChild(legendButton);
-    container.appendChild(legendContent);
-  
-  
-    legendButton.addEventListener('click', (e) => {
-      e.stopPropagation();
-      legendContent.style.display = legendContent.style.display === 'block' ? 'none' : 'block';
-    });
-  
-    const closeBtn = legendContent.querySelector('.legend-close-btn');
-    if (closeBtn) {
-      closeBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        legendContent.style.display = 'none';
-      });
-    }
-  
-    document.addEventListener('click', (e) => {
-      if (!container.contains(e.target as Node)) {
-        legendContent.style.display = 'none';
-      }
-    });
-  
-    this.map.addControl({
-      onAdd: () => container,
-      onRemove: () => container.remove()
-    }, 'top-right');
-  }
 
+    const popup = new mapboxgl.Popup({ closeOnClick: true })
+      .setLngLat(this.map.getCenter())
+      .setHTML(popupContent)
+      .addTo(this.map);
+
+    setTimeout(() => {
+      const localiteInput = document.getElementById('localite-input') as HTMLInputElement;
+      const searchBtn = document.getElementById('search-localite-btn');
+
+      if (searchBtn) {
+        searchBtn.addEventListener('click', () => {
+          const localiteName = localiteInput.value.trim();
+          if (localiteName) {
+            this.searchAndZoomToLocalite(localiteName);
+            popup.remove();
+          } else {
+            alert('Veuillez saisir un nom de localité.');
+          }
+        });
+      }
+    }, 0);
+    }
+
+    async searchAndZoomToLocalite(localiteName: string): Promise<void> {
+      try {
+      
+        const response = await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(localiteName)}.json?access_token=${(mapboxgl as any).accessToken}&limit=5`);
+        
+        if (!response.ok) {
+          throw new Error('Erreur lors de la recherche de la localité');
+        }
+
+        const data = await response.json();
+        
+        if (data.features.length === 0) {
+          alert(`Aucune localité trouvée avec le nom "${localiteName}"`);
+          return;
+        }
+
+        const feature = data.features[0];
+        const [lon, lat] = feature.center;
+
+        this.map.flyTo({
+          center: [lon, lat],
+          zoom: 16,
+          essential: true
+        });
+
+        new mapboxgl.Marker()
+          .setLngLat([lon, lat])
+          .setPopup(new mapboxgl.Popup().setHTML(`<b>${feature.place_name}</b>`))
+          .addTo(this.map)
+          .togglePopup();
+
+      } catch (error) {
+        console.error('Erreur:', error);
+        alert('Une erreur est survenue lors de la recherche');
+      }
+    }
  
 
   

@@ -139,7 +139,7 @@ showPlaquePopups(plaques: Carte[]): void {
       showUserHeading: true
     });
   
-    // Gestionnaire pour l'événement 'geolocate'
+
     geolocate.on('geolocate', (e: any) => {
       this.handleGeolocation(e);
     });
@@ -582,7 +582,7 @@ showPlaquePopups(plaques: Carte[]): void {
           }
         }
       }
-    }
+  }
 
   ngOnDestroy(): void {
     if (this.map && typeof this.map.remove === 'function') {
