@@ -19,6 +19,7 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
   markers: mapboxgl.Marker[] = [];
   latitude: number | null = null;
   longitude: number | null = null;
+  private zoomEndTimeout: any;
 
   constructor(
     private http: HttpClient,
@@ -30,22 +31,32 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
     this.setActiveTab('touteslesplaques');
     this.initializeMap();
     this.getAllPlaquesCombined();
+    
+
   }
 
   setActiveTab(activeTab: string) {
-    this.activeTab = activeTab;
-  
-    if (this.activeTab === 'touteslesplaques') {
-      this.getAllPlaquesCombined();
-    } else {
-      let orderType = '';
-      if (this.activeTab === 'densification') orderType = 'FTTH_DENSIFICATION_PLAQUES';
-      if (this.activeTab === 'deploiement') orderType = 'FTTH_DÉPLOIEMENT_PLAQUES';
-      if (this.activeTab === 'extension') orderType = 'FTTH_EXTENSIONS_PLAQUES';
-  
-      if (orderType) this.getCartesByOrderType(orderType);
+  this.activeTab = activeTab;
+
+  if (this.activeTab === 'touteslesplaques') {
+    this.getAllPlaquesCombined();
+  } else {
+    let orderType = '';
+    if (this.activeTab === 'densification') orderType = 'FTTH_DENSIFICATION_PLAQUES';
+    if (this.activeTab === 'deploiement') orderType = 'FTTH_DÉPLOIEMENT_PLAQUES';
+    if (this.activeTab === 'extension') orderType = 'FTTH_EXTENSIONS_PLAQUES';
+
+    if (orderType) {
+      this.getCartesByOrderType(orderType);
+      
+      // Si on est zoomé, charger les plaques autour
+      if (this.map.getZoom() > 12) {
+        const center = this.map.getCenter();
+        this.loadPlaquesNearby(center.lng, center.lat);
+      }
     }
   }
+}
 
   ngAfterViewInit(): void {
     if (!this.map?.loaded()) {
@@ -177,28 +188,38 @@ showPlaquePopups(plaques: Carte[]): void {
   }
 
   setupMapEvents(): void {
-    this.map.on('load', () => {
-      this.fetchRegionsData();
-      setTimeout(() => {
-        this.map.resize();
-        if (this.cartes.length) {
-          this.addMarkersToMap(this.cartes);
-        } else {
-          setTimeout(() => {
-            if (this.cartes.length) {
-              this.addMarkersToMap(this.cartes);
-            }
-          }, 500);
-        }
-      }, 200);
+  this.map.on('load', () => {
+    this.fetchRegionsData();
+    setTimeout(() => {
+      this.map.resize();
+      if (this.cartes.length) {
+        this.addMarkersToMap(this.cartes);
+      }
+    }, 200);
+  });
 
-      setTimeout(() => this.map.resize(), 1000);
-    });
+  // Ajoutez cet écouteur d'événement :
+  this.map.on('zoomend', () => {
+    clearTimeout(this.zoomEndTimeout);
+    this.zoomEndTimeout = setTimeout(() => {
+      if (this.map.getZoom() > 12) {
+        const center = this.map.getCenter();
+        this.loadPlaquesNearby(center.lng, center.lat);
+      }
+    }, 500);
+  });
 
-    this.map.on('error', (error: any) => {
-      console.error('Map error:', error);
-      setTimeout(() => this.initializeMap(), 1000);
-    });
+   this.map.on('moveend', () => {
+    if (this.map.getZoom() > 12) {
+      const center = this.map.getCenter();
+      this.loadPlaquesNearby(center.lng, center.lat);
+    }
+  });
+
+  this.map.on('error', (error: any) => {
+    console.error('Map error:', error);
+    setTimeout(() => this.initializeMap(), 1000);
+  });
   }
 
   fetchRegionsData(): void {
@@ -256,6 +277,14 @@ showPlaquePopups(plaques: Carte[]): void {
     } catch (e) {
       console.error('Error adding regions borders:', e);
     }
+
+    this.map.on('zoom', () => {
+      if (this.map.getZoom() > 12) { 
+        const center = this.map.getCenter();
+        this.loadPlaquesNearby(center.lng, center.lat);
+      }
+    });
+
   }
 
   addSenegalBorder(): void {
@@ -301,6 +330,58 @@ showPlaquePopups(plaques: Carte[]): void {
     }
   }
 
+  
+
+    loadPlaquesNearby(lon: number, lat: number): void {
+    if (this.map && this.map.getZoom() <= 12) {
+      return;
+    }
+
+    this.loading = true;
+    
+    this.carteService.getPlaquesNearby(lon, lat).subscribe(
+      (plaques: Carte[]) => {
+        console.log('Plaques reçues:', plaques);
+        
+        // Filtrer selon l'onglet actif
+        let filteredPlaques = plaques;
+        if (this.activeTab !== 'touteslesplaques') {
+          const orderType = this.getCurrentOrderType();
+          filteredPlaques = plaques.filter(p => p.ordertype === orderType);
+        }
+
+        const newPlaques = filteredPlaques.filter(newPlaque => {
+          return !this.cartes.some(existingPlaque => 
+            existingPlaque.location?.lon === newPlaque.location?.lon &&
+            existingPlaque.location?.lat === newPlaque.location?.lat
+          );
+        });
+
+        // Ajouter les nouvelles plaques à cartes
+        this.cartes = [...this.cartes, ...newPlaques];
+        
+        // Ajouter les marqueurs pour les nouvelles plaques
+        this.addMarkersToMap(newPlaques);
+        this.loading = false;
+      },
+      (error) => {
+        console.error('Erreur lors de la récupération des plaques:', error);
+        this.loading = false;
+      }
+    );
+    }
+
+   
+    private getCurrentOrderType(): string {
+      switch (this.activeTab) {
+        case 'densification': return 'FTTH_DENSIFICATION_PLAQUES';
+        case 'deploiement': return 'FTTH_DÉPLOIEMENT_PLAQUES';
+        case 'extension': return 'FTTH_EXTENSIONS_PLAQUES';
+        default: return '';
+      }
+    }
+
+    
   getAllPlaquesCombined(): void {
     this.loading = true;
     this.activeTab = 'touteslesplaques'; 
@@ -346,43 +427,50 @@ showPlaquePopups(plaques: Carte[]): void {
   }
 
   addMarkersToMap(cartes: Carte[]): void {
-    if (!this.map) return;
-  
-    this.clearMarkers(); 
-  
-    cartes.forEach((carte) => {
-      if (carte.location?.lon !== undefined && carte.location?.lat !== undefined) {
+  if (!this.map) return;
+
+  // Filtrer selon l'onglet actif si nécessaire
+  let plaquesToShow = cartes;
+  if (this.activeTab !== 'touteslesplaques') {
+    const orderType = this.getCurrentOrderType();
+    plaquesToShow = cartes.filter(c => c.ordertype === orderType);
+  }
+
+  plaquesToShow.forEach((carte) => {
+    if (carte.location?.lon !== undefined && carte.location?.lat !== undefined && 
+        !isNaN(carte.location.lon) && !isNaN(carte.location.lat)) {
+      
+      const markerExists = this.markers.some(marker => {
+        const lngLat = marker.getLngLat();
+        return lngLat.lng === carte.location?.lon && lngLat.lat === carte.location?.lat;
+      });
+
+      if (!markerExists) {
         const color = this.getColorForOrderType(String(carte.ordertype || ''));
         const popupContent = this.createPopupContent(carte);
-  
+
         const el = document.createElement('div');
         el.style.width = '12px';
         el.style.height = '12px';
         el.style.backgroundColor = color;
         el.style.borderRadius = '50%';
         el.style.cursor = 'pointer';
-       // el.style.border = '2px solid white';
-  
+
         const popup = new mapboxgl.Popup({ 
           offset: 25,
           closeButton: true,
           closeOnClick: false
-        })
-        .setHTML(popupContent)
-        .addTo(this.map);
-    
-        popup.remove();
-        
-       
-  
+        }).setHTML(popupContent);
+
         const marker = new mapboxgl.Marker({ element: el })
           .setLngLat([carte.location.lon, carte.location.lat])
           .setPopup(popup)
           .addTo(this.map);
-  
+
         this.markers.push(marker);
       }
-    });
+    }
+  });
   }
 
   showAllPlaquePopups(plaques: Carte[]): void {
