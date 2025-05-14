@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { AuthenticationService } from './services/_auth/authentication.services';
 import { Router, NavigationEnd } from '@angular/router';
 import { SwUpdate } from '@angular/service-worker';
+import { PushNotificationService } from './NUR/nurServices/push-notification.service';
 
 @Component({
   selector: 'app-root',
@@ -13,11 +14,13 @@ export class AppComponent implements OnInit {
   showInstallPrompt: boolean = false;
   showMenu = false;
   showUpdatePrompt: boolean = false;
+  notificationsSupported = false;
 
   constructor(
     private authService: AuthenticationService,
     private router: Router,
-    private swUpdate: SwUpdate
+    private swUpdate: SwUpdate,
+    private pushNotificationService: PushNotificationService
   ) {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
@@ -99,7 +102,29 @@ export class AppComponent implements OnInit {
         this.showInstallPrompt = false;
       });
     }
-  }
+
+
+      // Vérifier si les notifications sont supportées
+      this.notificationsSupported = this.pushNotificationService.isPushNotificationsSupported();
+    
+      // Écouter les clics sur les notifications
+      if (this.notificationsSupported) {
+        this.pushNotificationService.getNotifications().subscribe(event => {
+          console.log('Notification cliquée :', event);
+          // Vous pouvez traiter le clic, par exemple naviguer vers une page
+        });
+      }
+    }
+    
+    // S'abonner aux notifications
+    subscribeToNotifications() {
+      if (this.notificationsSupported) {
+        this.pushNotificationService.requestSubscription()
+          .then(sub => console.log('Abonnement réussi', sub))
+          .catch(err => console.error('Erreur d\'abonnement', err));
+      }
+    }
+
 
   closePrompt() {
     this.showInstallPrompt = false;
