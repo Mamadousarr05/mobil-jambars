@@ -10,6 +10,7 @@ import { Carte } from '../models/carte';
 
 
 
+
 @Component({
   selector: 'app-mapbox-occupation',
   templateUrl: './mapbox-occupation.component.html',
@@ -31,6 +32,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
   examplePopup: mapboxgl.Popup | null = null;
   cartes: Carte[] = [];
   markers: mapboxgl.Marker[] = [];
+  currentMarker: mapboxgl.Marker | null = null;
 
   constructor(private http: HttpClient, private statistiqueEql: StatistiquedashboardService) {}
 
@@ -262,10 +264,22 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       searchPlaqueButton.title = 'Recherche de Localité';
       searchPlaqueButton.onclick = () => this.openSearchLocalitePopup();
 
+      // Bouton de recherche par coordonnées
+      const searchCoordButton = document.createElement('button');
+      searchCoordButton.className = 'mapboxgl-ctrl-icon';
+      searchCoordButton.type = 'button';
+      searchCoordButton.innerHTML = '📍';
+      searchCoordButton.title = 'Recherche par coordonnées';
+      searchCoordButton.onclick = () => this.openSearchCoordPopup();
+
      
       const searchControlsContainer = document.createElement('div');
       searchControlsContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
       searchControlsContainer.appendChild(searchPlaqueButton);
+
+      const searchPositionContainer = document.createElement('div');
+      searchPositionContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+      searchPositionContainer.appendChild(searchCoordButton);
   
       this.map.addControl(geolocate, 'top-right');
 
@@ -275,6 +289,15 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         searchControlsContainer.parentNode?.removeChild(searchControlsContainer);
       },
     }, 'top-right');
+
+    this.map.addControl({
+      onAdd: () => searchPositionContainer,
+      onRemove: () => {
+        searchPositionContainer.parentNode?.removeChild(searchPositionContainer);
+      },
+    }, 'top-right');
+
+    
   
     geolocate.on('geolocate', (e: any) => {
       const position = e as GeolocationPosition;
@@ -310,6 +333,43 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       alert('Please enter valid latitude and longitude values.');
     }
   }
+
+  openSearchCoordPopup(): void {
+      const popupContent = `
+        <div style="font-size: 13px;">
+          <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par coordonnées</p>
+          <label style="margin-top:8px; font-weight: bold;">Latitude:</label>
+          <input id="lat-input" type="number" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: 14.69"><br/><br/>
+          <label style="margin-top: 4px; font-weight: bold;">Longitude:</label>
+          <input id="lng-input" type="number" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: -17.44"><br/><br/>
+          <button id="search-coord-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
+        </div>
+      `;
+  
+      const popup = new mapboxgl.Popup({ closeOnClick: true })
+        .setLngLat(this.map.getCenter())
+        .setHTML(popupContent)
+        .addTo(this.map);
+  
+      setTimeout(() => {
+        const latInput = document.getElementById('lat-input') as HTMLInputElement;
+        const lngInput = document.getElementById('lng-input') as HTMLInputElement;
+        const searchBtn = document.getElementById('search-coord-btn');
+  
+        if (searchBtn) {
+          searchBtn.addEventListener('click', () => {
+            const lat = parseFloat(latInput.value);
+            const lng = parseFloat(lngInput.value);
+            if (!isNaN(lat) && !isNaN(lng)) {
+              this.map.flyTo({ center: [lng, lat], zoom: 20, essential: true });
+              popup.remove();
+            } else {
+              alert('Veuillez saisir des coordonnées valides.');
+            }
+          });
+        }
+      }, 0);
+    }
 
   
 
@@ -1156,75 +1216,135 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       }
   
 
-    openSearchLocalitePopup(): void {
-    const popupContent = `
-      <div style="font-size: 13px;">
-        <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche de localité</p>
-        <label style="margin-top:8px; font-weight: bold;">Nom de la localité:</label>
-        <input id="localite-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: Ouakam"><br/><br/>
-        <button id="search-localite-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
-      </div>
-    `;
+      openSearchLocalitePopup(): void {
+      const popupContent = `
+        <div style="font-size: 13px;">
+          <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche de localité</p>
+          <label style="margin-top:8px; font-weight: bold;">Nom de la localité:</label>
+          <input id="localite-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: Ouakam"><br/><br/>
+          <button id="search-localite-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
+        </div>
+      `;
 
-    const popup = new mapboxgl.Popup({ closeOnClick: true })
-      .setLngLat(this.map.getCenter())
-      .setHTML(popupContent)
-      .addTo(this.map);
+      const popup = new mapboxgl.Popup({ closeOnClick: true })
+        .setLngLat(this.map.getCenter())
+        .setHTML(popupContent)
+        .addTo(this.map);
 
-    setTimeout(() => {
-      const localiteInput = document.getElementById('localite-input') as HTMLInputElement;
-      const searchBtn = document.getElementById('search-localite-btn');
+      setTimeout(() => {
+        const localiteInput = document.getElementById('localite-input') as HTMLInputElement;
+        const searchBtn = document.getElementById('search-localite-btn');
 
-      if (searchBtn) {
-        searchBtn.addEventListener('click', () => {
-          const localiteName = localiteInput.value.trim();
-          if (localiteName) {
-            this.searchAndZoomToLocalite(localiteName);
-            popup.remove();
-          } else {
-            alert('Veuillez saisir un nom de localité.');
+        if (searchBtn) {
+          searchBtn.addEventListener('click', () => {
+            const localiteName = localiteInput.value.trim();
+            if (localiteName) {
+              this.searchAndZoomToLocalite(localiteName);
+              popup.remove();
+            } else {
+              alert('Veuillez saisir un nom de localité, quartier ou route.');
+            }
+          });
+
+          localiteInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+              const localiteName = localiteInput.value.trim();
+              if (localiteName) {
+                this.searchAndZoomToLocalite(localiteName);
+                popup.remove();
+              } else {
+                alert('Veuillez saisir un nom de localité, quartier ou route.');
+              }
+            }
+          });
+        }
+      }, 0);
+      }
+
+      async searchAndZoomToLocalite(localiteName: string): Promise<void> {
+          try {
+              const response = await fetch(
+                  `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(localiteName)}.json?` +
+                  `access_token=${(mapboxgl as any).accessToken}` +
+                  `&country=SN` +
+                  `&types=region,postcode,district,place,locality,neighborhood,address,poi` +
+                  `&limit=5`
+              );
+              
+              if (!response.ok) {
+                  throw new Error('Erreur lors de la recherche de la localité');
+              }
+
+              const data = await response.json();
+              
+              if (data.features.length === 0) {
+                  alert(`Aucun résultat trouvé pour "${localiteName}" au Sénégal`);
+                  return;
+              }
+
+              const feature = data.features[0];
+              const [lon, lat] = feature.center;
+
+              if (!this.isWithinSenegalBounds([lon, lat])) {
+                  alert(`Le résultat trouvé n'est pas dans les limites du Sénégal`);
+                  return;
+              }
+
+              let zoomLevel = 16;
+              if (feature.place_type.includes('region')) {
+                  zoomLevel = 16;
+              } else if (feature.place_type.includes('district') || feature.place_type.includes('locality')) {
+                  zoomLevel = 16;
+              } else if (feature.place_type.includes('neighborhood')) {
+                  zoomLevel = 16;
+              }
+
+              this.map.flyTo({
+                  center: [lon, lat],
+                  zoom: zoomLevel,
+                  essential: true
+              });
+
+              // Supprimer le marqueur précédent s'il existe
+              if (this.currentMarker) {
+                  this.currentMarker.remove();
+              }
+
+              // Créer et stocker le nouveau marqueur
+              this.currentMarker = new mapboxgl.Marker()
+                  .setLngLat([lon, lat])
+                  .setPopup(new mapboxgl.Popup().setHTML(`
+                      <div style="font-size: 13px;">
+                          <b>${feature.text}</b><br/>
+                          <span style="color: #666;">${feature.place_name}</span><br/>
+                        
+                      </div>
+                  `))
+                  .addTo(this.map);
+
+              // Ouvrir automatiquement la popup
+              this.currentMarker.togglePopup();
+
+          } catch (error) {
+              console.error('Erreur:', error);
+              alert('Une erreur est survenue lors de la recherche');
           }
-        });
       }
-    }, 0);
-    }
 
-    async searchAndZoomToLocalite(localiteName: string): Promise<void> {
-      try {
-      
-        const response = await fetch(`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(localiteName)}.json?access_token=${(mapboxgl as any).accessToken}&limit=5`);
-        
-        if (!response.ok) {
-          throw new Error('Erreur lors de la recherche de la localité');
-        }
-
-        const data = await response.json();
-        
-        if (data.features.length === 0) {
-          alert(`Aucune localité trouvée avec le nom "${localiteName}"`);
-          return;
-        }
-
-        const feature = data.features[0];
-        const [lon, lat] = feature.center;
-
-        this.map.flyTo({
-          center: [lon, lat],
-          zoom: 16,
-          essential: true
-        });
-
-        new mapboxgl.Marker()
-          .setLngLat([lon, lat])
-          .setPopup(new mapboxgl.Popup().setHTML(`<b>${feature.place_name}</b>`))
-          .addTo(this.map)
-          .togglePopup();
-
-      } catch (error) {
-        console.error('Erreur:', error);
-        alert('Une erreur est survenue lors de la recherche');
+      isWithinSenegalBounds(coords: [number, number]): boolean {
+          const senegalBounds = {
+              minLon: -17.8,
+              maxLon: -11.0,
+              minLat: 12.0,
+              maxLat: 16.8
+          };
+          
+          const [lon, lat] = coords;
+          return lon >= senegalBounds.minLon && 
+                lon <= senegalBounds.maxLon && 
+                lat >= senegalBounds.minLat && 
+                lat <= senegalBounds.maxLat;
       }
-    }
  
 
   
