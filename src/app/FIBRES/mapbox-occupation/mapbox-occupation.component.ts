@@ -705,22 +705,22 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
             .setLngLat(e.lngLat)
             .setHTML(
               `<div class="popup-content">
-                <h3 style="color: #cf1804;">${regionName}</h3>
+                <h3 style="color: #cf1804;"><strong> ${regionName}</strong></h3>
                <div class="popup-row">
-                  <span class="popup-label">Taux de pénétration:</span>
+                  <span class="popup-label"><strong>Taux de pénétration:</strong></span>
                   <span class="popup-value">${taux}%</span>
                 </div>
                 
                 <div class="popup-row">
-                  <span class="popup-label">Nombre d'EQL total:</span>
+                  <span class="popup-label"><strong>Nombre d'EQL total:</strong></span>
                   <span class="popup-value">${Eqltotal}</span>
                 </div>
                 <div class="popup-row">
-                  <span class="popup-label">Nombre d'EQL occupées:</span>
+                  <span class="popup-label"><strong>Nombre d'EQL occupées:</strong></span>
                   <span class="popup-value">${EqlOccupe}</span>
                 </div>
                <div class="popup-row">
-                  <span class="popup-label">Nombre de ménage:</span>
+                  <span class="popup-label"><strong>Nombre de ménage:</strong></span>
                   <span class="popup-value">${menage}</span>
                 </div>
               </div>`
@@ -857,22 +857,22 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
             .setLngLat(e.lngLat)
             .setHTML(
               `<div class="popup-content">
-                <h3 style="color: #cf1804;">${name}</h3>
+                <h3 style="color: #cf1804;"><strong>${name}</strong></h3>
                 <div class="popup-row">
-                  <span class="popup-label">Taux de pénétration:</span>
+                  <span class="popup-label"><strong>Taux de pénétration:</strong></span>
                   <span class="popup-value">${taux}%</span>
                 </div>
                 
                 <div class="popup-row">
-                  <span class="popup-label">Nombre d'EQL total:</span>
+                  <span class="popup-label"><strong>Nombre d'EQL total:</strong></span>
                   <span class="popup-value">${Eqltotal}</span>
                 </div>
                 <div class="popup-row">
-                  <span class="popup-label">Nombre d'EQL occupées:</span>
+                  <span class="popup-label"><strong>Nombre d'EQL occupées:</strong></span>
                   <span class="popup-value">${EqlOccupe}</span>
                 </div>
                 <div class="popup-row">
-                  <span class="popup-label">Nombre de ménage:</span>
+                  <span class="popup-label"><strong>Nombre de ménage:</strong></span>
                   <span class="popup-value">${menage}</span>
                 </div>
               </div>`
@@ -1111,22 +1111,22 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
           new mapboxgl.Popup()
             .setLngLat(e.lngLat)
             .setHTML(`<div class="popup-content">
-                <h3 style="color: #cf1804;">${communeName}</h3>
+                <h3 style="color: #cf1804;"><strong>${communeName}</strong></h3>
                 <div class="popup-row">
-                  <span class="popup-label">Taux de pénétration:</span>
+                  <span class="popup-label"><strong>Taux de pénétration:</strong></span>
                   <span class="popup-value">${taux}%</span>
                 </div>
                 
                 <div class="popup-row">
-                  <span class="popup-label">Nombre d'EQL total:</span>
+                  <span class="popup-label"><strong>Nombre d'EQL total:</strong></span>
                   <span class="popup-value">${Eqltotal}</span>
                 </div>
                 <div class="popup-row">
-                  <span class="popup-label">Nombre d'EQL occupées:</span>
+                  <span class="popup-label"><strong>Nombre d'EQL occupées:</strong></span>
                   <span class="popup-value">${EqlOccupe}</span>
                 </div>
                 <div class="popup-row">
-                  <span class="popup-label">Nombre de ménage:</span>
+                  <span class="popup-label"><strong>Nombre de ménage:</strong></span>
                   <span class="popup-value">${menage}</span>
                 </div>
               </div>`)
