@@ -16,7 +16,8 @@ export class LoadingScreenComponent implements OnInit {
     // Simuler un délai avant de masquer l'écran de chargement (3 secondes)
     setTimeout(() => {
       this.showLoadingScreen = false;
-      this.router.navigate(['/site']);
-    }, 5000); // Afficher l'écran de chargement pendant 3 secondes
+      this.router.navigate(['/acceuil']);
+    }, 5000); 
+    // Afficher l'écran de chargement pendant 3 secondes
   }
 }
