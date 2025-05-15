@@ -18,6 +18,10 @@ export class WeatherDataService {
     const url = `mobile/nurT/daily/${date}`;
     return this.nurbService.get(url);
   }
+  getTopData(date: string): Observable<NurData> {
+    const url = `nurT/30mn/mail/${date}`;
+    return this.nurbService.get(url);
+  }
   get5gHs(date:string):Observable<NurData>{
     const url = `nurT/5ghs/${date}`;
     return this.nurbService.get(url);
