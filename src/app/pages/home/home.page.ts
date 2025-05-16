@@ -74,7 +74,7 @@ export class HomePage implements OnInit {
     
       switch (normalized) {
         case 'FIBRE':
-          this.router.navigate(['/fibre/fibre']);
+          this.router.navigate(['/fibres/home']);
           break;
         case 'QOS UNIVERSE':
           this.router.navigate(['/qos-universe/plaintes']);
