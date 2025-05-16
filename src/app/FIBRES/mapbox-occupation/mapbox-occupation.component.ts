@@ -10,6 +10,7 @@ import { Carte } from '../models/carte';
 
 
 
+
 @Component({
   selector: 'app-mapbox-occupation',
   templateUrl: './mapbox-occupation.component.html',
@@ -31,6 +32,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
   examplePopup: mapboxgl.Popup | null = null;
   cartes: Carte[] = [];
   markers: mapboxgl.Marker[] = [];
+  currentMarker: mapboxgl.Marker | null = null;
   currentMarker: mapboxgl.Marker | null = null;
 
   constructor(private http: HttpClient, private statistiqueEql: StatistiquedashboardService) {}
@@ -329,6 +331,43 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       alert('Please enter valid latitude and longitude values.');
     }
   }
+
+  openSearchCoordPopup(): void {
+      const popupContent = `
+        <div style="font-size: 13px;">
+          <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par coordonnées</p>
+          <label style="margin-top:8px; font-weight: bold;">Latitude:</label>
+          <input id="lat-input" type="number" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: 14.69"><br/><br/>
+          <label style="margin-top: 4px; font-weight: bold;">Longitude:</label>
+          <input id="lng-input" type="number" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: -17.44"><br/><br/>
+          <button id="search-coord-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
+        </div>
+      `;
+  
+      const popup = new mapboxgl.Popup({ closeOnClick: true })
+        .setLngLat(this.map.getCenter())
+        .setHTML(popupContent)
+        .addTo(this.map);
+  
+      setTimeout(() => {
+        const latInput = document.getElementById('lat-input') as HTMLInputElement;
+        const lngInput = document.getElementById('lng-input') as HTMLInputElement;
+        const searchBtn = document.getElementById('search-coord-btn');
+  
+        if (searchBtn) {
+          searchBtn.addEventListener('click', () => {
+            const lat = parseFloat(latInput.value);
+            const lng = parseFloat(lngInput.value);
+            if (!isNaN(lat) && !isNaN(lng)) {
+              this.map.flyTo({ center: [lng, lat], zoom: 20, essential: true });
+              popup.remove();
+            } else {
+              alert('Veuillez saisir des coordonnées valides.');
+            }
+          });
+        }
+      }, 0);
+    }
 
   
 
@@ -667,14 +706,17 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
                 <h3 style="color: #cf1804;"><strong>${regionName}</strong></h3>
                <div class="popup-row">
                   <span class="popup-label"><strong>Taux de pénétration:</strong></span>
+                  <span class="popup-label"><strong>Taux de pénétration:</strong></span>
                   <span class="popup-value">${taux}%</span>
                 </div>
                 
                 <div class="popup-row">
                   <span class="popup-label"><strong>Nombre d'EQL total:</strong></span>
+                  <span class="popup-label"><strong>Nombre d'EQL total:</strong></span>
                   <span class="popup-value">${Eqltotal}</span>
                 </div>
                 <div class="popup-row">
+                  <span class="popup-label"><strong>Nombre d'EQL occupées:</strong></span>
                   <span class="popup-label"><strong>Nombre d'EQL occupées:</strong></span>
                   <span class="popup-value">${EqlOccupe}</span>
                 </div>
@@ -817,16 +859,20 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
             .setHTML(
               `<div class="popup-content">
                 <h3 style="color: #cf1804;"><strong>${name}</strong></h3>
+                <h3 style="color: #cf1804;"><strong>${name}</strong></h3>
                 <div class="popup-row">
+                  <span class="popup-label"><strong>Taux de pénétration:</strong></span>
                   <span class="popup-label"><strong>Taux de pénétration:</strong></span>
                   <span class="popup-value">${taux}%</span>
                 </div>
                 
                 <div class="popup-row">
                   <span class="popup-label"><strong>Nombre d'EQL total:</strong></span>
+                  <span class="popup-label"><strong>Nombre d'EQL total:</strong></span>
                   <span class="popup-value">${Eqltotal}</span>
                 </div>
                 <div class="popup-row">
+                  <span class="popup-label"><strong>Nombre d'EQL occupées:</strong></span>
                   <span class="popup-label"><strong>Nombre d'EQL occupées:</strong></span>
                   <span class="popup-value">${EqlOccupe}</span>
                 </div>
@@ -1068,16 +1114,20 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
             .setLngLat(e.lngLat)
             .setHTML(`<div class="popup-content">
                 <h3 style="color: #cf1804;"><strong>${communeName}</strong></h3>
+                <h3 style="color: #cf1804;"><strong>${communeName}</strong></h3>
                 <div class="popup-row">
+                  <span class="popup-label"><strong>Taux de pénétration:</strong></span>
                   <span class="popup-label"><strong>Taux de pénétration:</strong></span>
                   <span class="popup-value">${taux}%</span>
                 </div>
                 
                 <div class="popup-row">
                   <span class="popup-label"><strong>Nombre d'EQL total:</strong></span>
+                  <span class="popup-label"><strong>Nombre d'EQL total:</strong></span>
                   <span class="popup-value">${Eqltotal}</span>
                 </div>
                 <div class="popup-row">
+                  <span class="popup-label"><strong>Nombre d'EQL occupées:</strong></span>
                   <span class="popup-label"><strong>Nombre d'EQL occupées:</strong></span>
                   <span class="popup-value">${EqlOccupe}</span>
                 </div>
@@ -1209,24 +1259,24 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       }
   
 
-    openSearchLocalitePopup(): void {
-    const popupContent = `
-      <div style="font-size: 13px;">
-        <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche de localité</p>
-        <label style="margin-top:8px; font-weight: bold;">Nom de la localité:</label>
-        <input id="localite-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: Ouakam"><br/><br/>
-        <button id="search-localite-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
-      </div>
-    `;
+      openSearchLocalitePopup(): void {
+      const popupContent = `
+        <div style="font-size: 13px;">
+          <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche de localité</p>
+          <label style="margin-top:8px; font-weight: bold;">Nom de la localité:</label>
+          <input id="localite-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: Ouakam"><br/><br/>
+          <button id="search-localite-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
+        </div>
+      `;
 
-    const popup = new mapboxgl.Popup({ closeOnClick: true })
-      .setLngLat(this.map.getCenter())
-      .setHTML(popupContent)
-      .addTo(this.map);
+      const popup = new mapboxgl.Popup({ closeOnClick: true })
+        .setLngLat(this.map.getCenter())
+        .setHTML(popupContent)
+        .addTo(this.map);
 
-    setTimeout(() => {
-      const localiteInput = document.getElementById('localite-input') as HTMLInputElement;
-      const searchBtn = document.getElementById('search-localite-btn');
+      setTimeout(() => {
+        const localiteInput = document.getElementById('localite-input') as HTMLInputElement;
+        const searchBtn = document.getElementById('search-localite-btn');
 
       if (searchBtn) {
         searchBtn.addEventListener('click', () => {

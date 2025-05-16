@@ -19,7 +19,7 @@ interface QuickDate {
 })
 export class NurSitesComponent implements OnInit {
   navMenu = NAV_MENU_NUR;
-  weatherData = new NurData();
+  weatherData:any
   searching = false;
   buttons:string[]=["Prédictions", "Top 25", "5G"]
   texts:string[]=["Prédiction NUR/Sites", "Top 25 Sites HS", "Cellules 5G indisponibles"]
@@ -87,7 +87,7 @@ export class NurSitesComponent implements OnInit {
 
   loadTopData(date: string): void {
     this.searching = true;
-    this.weatherService.getDailyData(date).subscribe({
+    this.weatherService.getTopData(date).subscribe({
       next: (data: NurData) => {
         this.weatherData = data;
         this.searching = false; 

@@ -15,8 +15,9 @@ import {
   ApexMarkers,
   ApexFill,
   ApexGrid,
-
-
+  ApexPlotOptions,
+  ApexLegend,
+  ChartComponent
 } from 'ng-apexcharts';
 import { Subject, BehaviorSubject, timer } from 'rxjs';
 import { Prediction } from '../models/prediction_model';
@@ -27,6 +28,7 @@ import {DatePipe} from "@angular/common";
 import {map, filter, take} from "rxjs/operators";
 import { CacheService } from 'src/app/services/cache.service';
 import { NAV_MENU_NUR } from 'src/app/constantes/cons';
+import { NurRegionsService } from '../nurServices/nur-regions-service';
 
 
 declare const $: any;
@@ -43,6 +45,8 @@ export type ChartOptions = {
   markers?: ApexMarkers;
  fill?: ApexFill;
  grid?: ApexGrid;
+ plotOptions?: ApexPlotOptions;
+ legend?: ApexLegend;
 };
 
 @Component({
@@ -55,6 +59,8 @@ export type ChartOptions = {
 export class NurViewsComponent implements OnInit,AfterViewInit {
 
   @ViewChild('todayCard') todayCard!: ElementRef;
+  @ViewChild('regionsChart') regionsChart!: ChartComponent;
+  @ViewChild('chartScrollContainer') chartScrollContainer!: ElementRef;
   navMenu = NAV_MENU_NUR;
   dtOptions: any = {};
   dtTrigger: Subject<any> = new Subject();
@@ -110,8 +116,14 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
 
   private isDataLoaded = false;
   modalchat=false;
+  loadingRegions = false;
+  public regionsChartOptions: Partial<ChartOptions>;
+  chartPageIndex = 0;
+  hasUserSwiped = false;
+
   constructor(private weatherService: WeatherDataService,private predictionService: PredictService,
-    private datePipe: DatePipe, private cdr: ChangeDetectorRef, private cacheService: CacheService) {
+    private datePipe: DatePipe, private cdr: ChangeDetectorRef, private cacheService: CacheService,
+    private nurRegionsService: NurRegionsService) {
     const todayDate = new Date();
     this.weatherData = new NurData()
     this.previousMonthData = new NurData()
@@ -130,7 +142,67 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       },
     };
 
-
+    this.regionsChartOptions = {
+      series: [{
+        name: "NUR 2G",
+        data: []
+      }, {
+        name: "NUR 3G",
+        data: []
+      }, {
+        name: "NUR 4G",
+        data: []
+      }, {
+        name: "NUR 5G",
+        data: []
+      }],
+      chart: {
+        type: "bar",
+        height: 350,
+        stacked: true,
+        animations: {
+          enabled: true
+        },
+        background: '#FFFFFF'
+      },
+      plotOptions: {
+        bar: {
+          horizontal: false,
+          columnWidth: "50%"
+        }
+      },
+      xaxis: {
+        categories: [],
+        labels: {
+          rotate: -45,
+          style: {
+            fontSize: '12px'
+          }
+        }
+      },
+      yaxis: {
+        labels: {
+          formatter: this.formatYAxisLabel
+        }
+      },
+      dataLabels: {
+        enabled: true,
+        formatter: (val: number) => val.toFixed(1)
+      },
+      tooltip: {
+        y: {
+          formatter: (val: number) => val.toFixed(1)
+        }
+      },
+      legend: {
+        position: "top",
+        horizontalAlign: "center"
+      },
+      title: {
+        text: "NUR PAR RÉGION",
+        align: "center"
+      }
+    };
   }
   isLoadingChart: boolean = false;
 
@@ -175,6 +247,7 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     this.scrollToToday();
     this.loadData30mn(this.today)
     this.loadDataAndPrepareCharts();
+    this.loadRegionsData();
 
     // Observer pour le scroll
     this.dataLoaded
@@ -222,6 +295,44 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
         }, 300);
       }
     });
+
+    // Initialiser le défilement des graphiques
+    this.initChartScrolling();
+
+    // Ajouter un écouteur pour les changements d'orientation
+    window.addEventListener('resize', () => {
+      this.adjustChartSize();
+    });
+    
+    // Ajuster initialement la taille du graphique
+    setTimeout(() => {
+      this.adjustChartSize();
+    }, 500);
+  }
+
+  // Initialiser le défilement des graphiques
+  private initChartScrolling() {
+    // Attendre que les références soient disponibles
+    setTimeout(() => {
+      if (this.chartScrollContainer && this.chartScrollContainer.nativeElement) {
+        const container = this.chartScrollContainer.nativeElement;
+        
+        // Ajouter l'écouteur d'événement de défilement
+        const boundOnScroll = this.onChartScroll.bind(this);
+        container.addEventListener('scroll', boundOnScroll);
+        
+        // Forcer un défilement initial pour activer les mécanismes de défilement
+        container.scrollLeft = 1;
+        setTimeout(() => {
+          container.scrollLeft = 0;
+        }, 50);
+        
+        console.log('Chart scrolling initialized');
+      } else {
+        console.log('Chart scroll container not available yet, retrying...');
+        this.initChartScrolling(); // Réessayer
+      }
+    }, 500);
   }
 
   private scrollToToday() {
@@ -886,11 +997,11 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     this.isLoadingChart = true;
 
     
-    const buttons = document.querySelectorAll('.chart-buttons button');
-    buttons.forEach(button => button.classList.remove('active-button'));
+    const buttons = document.querySelectorAll('.button-group button');
+    buttons.forEach(button => button.classList.remove('active'));
     
     const clickedButton = event.target as HTMLElement;
-    clickedButton.classList.add('active-button');
+    clickedButton.classList.add('active');
 
     switch (view) {
       case 'month':
@@ -1208,6 +1319,118 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       setTimeout(() => {
         todayCard.classList.remove('focus-animation');
       }, 1500);
+    }
+  }
+
+  loadRegionsData() {
+    this.loadingRegions = true;
+    const todayDate = new Date().toISOString().split('T')[0];
+    
+    this.nurRegionsService.getMap(todayDate).subscribe({
+      next: (data: any) => {
+        if (data && data.hourly && data.hourly.regions) {
+          const regions = data.hourly.regions;
+          const categories = regions.map((region: any) => region.region.name);
+          const nur2gData = regions.map((region: any) => region.nur2g);
+          const nur3gData = regions.map((region: any) => region.nur3g);
+          const nur4gData = regions.map((region: any) => region.nur4g);
+          const nur5gData = regions.map((region: any) => region.nur5g);
+
+          this.regionsChartOptions = {
+            ...this.regionsChartOptions,
+            series: [
+              { name: "NUR 2G", data: nur2gData },
+              { name: "NUR 3G", data: nur3gData },
+              { name: "NUR 4G", data: nur4gData },
+              { name: "NUR 5G", data: nur5gData }
+            ],
+            xaxis: {
+              ...this.regionsChartOptions.xaxis,
+              categories: categories
+            }
+          };
+
+          // Forcer la détection des changements
+          this.cdr.detectChanges();
+        }
+        this.loadingRegions = false;
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error('Erreur lors du chargement des données des régions:', error);
+        this.loadingRegions = false;
+      }
+    });
+  }
+
+  formatYAxisLabel(val: number): string {
+    return val.toFixed(0);
+  }
+
+  // Méthode pour scroller vers une carte spécifique
+  scrollToChart(index: number) {
+    this.chartPageIndex = index;
+    this.hasUserSwiped = true;
+    
+    // Utiliser setTimeout pour s'assurer que le DOM est prêt
+    setTimeout(() => {
+      const container = document.querySelector('.chart-scroll-container') as HTMLElement;
+      if (container) {
+        const chartItems = container.querySelectorAll('.chart-item');
+        if (chartItems.length > index) {
+          // Calculer la position exacte
+          const targetElement = chartItems[index] as HTMLElement;
+          const scrollPosition = targetElement.offsetLeft - (container.offsetWidth - targetElement.offsetWidth) / 2;
+          
+          // Effectuer le défilement
+          container.scrollTo({
+            left: scrollPosition,
+            behavior: 'smooth'
+          });
+          
+          console.log(`Scrolling to chart ${index}, position: ${scrollPosition}px`);
+        }
+      }
+    }, 50);
+  }
+
+  // Détection du défilement pour mettre à jour l'indicateur
+  onChartScroll() {
+    const container = document.querySelector('.chart-scroll-container') as HTMLElement;
+    if (!container) return;
+    
+    // Marquer que l'utilisateur a effectué un défilement
+    this.hasUserSwiped = true;
+    
+    const scrollLeft = container.scrollLeft;
+    const itemWidth = container.offsetWidth * 0.9; // 90% de la largeur du conteneur
+    const index = Math.round(scrollLeft / itemWidth);
+    
+    if (this.chartPageIndex !== index && index >= 0 && index <= 1) {
+      console.log(`Scroll detected: ${scrollLeft}px, new index: ${index}`);
+      this.chartPageIndex = index;
+      
+      // Retour haptique sur mobile si disponible
+      if (navigator.vibrate) {
+        navigator.vibrate(10);
+      }
+      
+      this.cdr.detectChanges();
+    }
+  }
+
+  // Personnaliser la taille du graphique selon l'orientation
+  adjustChartSize() {
+    const isLandscape = window.innerWidth > window.innerHeight;
+    if (this.regionsChartOptions && this.regionsChartOptions.chart) {
+      const height = isLandscape ? 280 : 320;
+      this.regionsChartOptions.chart.height = height;
+      
+      // Rafraîchir le graphique après un court délai
+      if (this.regionsChart) {
+        setTimeout(() => {
+          this.cdr.detectChanges();
+        }, 50);
+      }
     }
   }
 }
