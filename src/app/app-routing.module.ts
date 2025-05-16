@@ -11,6 +11,8 @@ import { CandidatsComponent } from './pages/sites/candidats/candidats.component'
 import { DetailsCandidatsComponent } from './pages/sites/candidats/details-candidats/details-candidats.component';
 import { LoadingScreenComponent } from './pages/loading-screen/loading-screen.component';
 import { TachesComponent } from './pages/taches/taches.component';
+import { AcceuilComponent } from './pages/acceuil/acceuil.component';
+import { CellulesComponent } from './pages/cellules/cellules.component';
 
 const routes: Routes = [
   {
@@ -28,6 +30,16 @@ const routes: Routes = [
   {
     path: 'welcome',
     component:LoadingScreenComponent,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'acceuil',
+    component: AcceuilComponent,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'cellules',
+    component: CellulesComponent,
     canActivate: [authGuard],
   },
   {

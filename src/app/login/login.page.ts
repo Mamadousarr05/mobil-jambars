@@ -22,30 +22,36 @@ export class LoginPage {
     this.loginForm = this.formBuilder.group({
       username: ['', [Validators.required]],
       password: ['', [Validators.required]],
-      client_id: [''],
-      client_secret: [''],
+    
+       application:['mobile']
     });
   }
 
   onLogin() {
-    this.authService.create(this.loginForm.value).subscribe({
+    // Force le nom d'utilisateur en majuscules
+    const rawData = this.loginForm.value;
+    const loginData = {
+      ...rawData,
+      username: rawData.username.toUpperCase().trim()
+    };
+  
+    this.authService.create(loginData).subscribe({
       next: (res: any) => {
         if (res.error) {
           this.loginError = 'login ou password incorrect.';
         } else {
           this.tokenService.token = res.data.access_token as string;
-          
-          
-          this.authService.setUser(res.data.user);
+          this.authService.setUser(res.data);
           localStorage.setItem('isJustLoggedIn', 'true');
           this.router.navigate(['/home']);
         }
       },
       error: (err: any) => {
         this.loginError =
-          'There was an error connecting to the server. Please check your connection and try again.';
-        console.log(err);
+          'Erreur de connexion au serveur. Vérifiez votre connexion et réessayez.';
+        console.error(err);
       },
     });
   }
+  
 }
