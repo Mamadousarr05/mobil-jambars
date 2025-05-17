@@ -35,6 +35,8 @@ export class ProcessService extends ResApiService<Process> {
   }
   
   loadProcessDashboard( email: string,params?:any) {
+    // Email temporairement statique en attendant la solution côté backend
+    email = 'cheikhaldiey.sow@orange-sonatel.com';
     return this.http.get<ApiResponse<any[]>>(`${this.url}/dashboard/user/${email}`, {params}).pipe(
       map((data) => {
         this.fetching = false;
