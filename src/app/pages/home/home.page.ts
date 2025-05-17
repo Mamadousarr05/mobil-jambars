@@ -39,17 +39,27 @@ export class HomePage implements OnInit {
     }
    
     hasAccess(appName: string): boolean {
-      const normalizedApp = appName.toUpperCase().trim();
-      const userApps = this.currentUser?.applications || [];
-    
-      // Accès public ou présent dans les applications de l'utilisateur
-      const isPublic = this.publicApps.includes(normalizedApp);
-      const hasUserAccess = userApps.some((app: any) =>
-        app.name?.toUpperCase().trim() === normalizedApp
-      );
-    
-      return isPublic || hasUserAccess;
-    }
+  /*
+  // Normalise le nom de l'application (majuscules + suppression des espaces)
+  const normalizedApp = appName.toUpperCase().trim();
+
+  // Récupère les applications associées à l'utilisateur actuel (ou un tableau vide par défaut)
+  const userApps = this.currentUser?.applications || [];
+
+  // Vérifie si l'application est publique (accessible à tous)
+  const isPublic = this.publicApps.includes(normalizedApp);
+
+  // Vérifie si l'application figure dans la liste des applications de l'utilisateur
+  const hasUserAccess = userApps.some((app: any) =>
+    app.name?.toUpperCase().trim() === normalizedApp
+  );
+
+  return isPublic || hasUserAccess;
+  */
+
+  // TODO: Supprimer ce retour forcé lorsque la logique d'accès sera réactivée
+  return true;
+}
     
     
     appCards = [
