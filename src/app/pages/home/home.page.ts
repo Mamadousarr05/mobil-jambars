@@ -39,7 +39,7 @@ export class HomePage implements OnInit {
     }
    
     hasAccess(appName: string): boolean {
-  /*
+  
   // Normalise le nom de l'application (majuscules + suppression des espaces)
   const normalizedApp = appName.toUpperCase().trim();
 
@@ -55,7 +55,7 @@ export class HomePage implements OnInit {
   );
 
   return isPublic || hasUserAccess;
-  */
+  
 
   // TODO: Supprimer ce retour forcé lorsque la logique d'accès sera réactivée
   return true;
