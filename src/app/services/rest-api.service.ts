@@ -20,11 +20,16 @@ export interface ApiResponse<T> {
 export class ResApiService<T> {
   public fetching = false;
   public updating = false;
-  public baseUrl: string = ' /ping';
+  public baseUrl: string = '/ping';
   public url = '';
+  public baseAuth='/auth'
+  public auth=''
+
 
   constructor(protected http: HttpClient, private endpoint: string) {
-    this.url = `${this.baseUrl}/${this.endpoint}`;
+    this.url = `${this.baseUrl}/${this.endpoint}`
+    this.auth= `${this.baseAuth}/${this.endpoint}`;
+
   }
 
   getAll(params?: Record<string, string | number>) {
@@ -72,7 +77,7 @@ export class ResApiService<T> {
 
     this.updating = true;
 
-    return this.http.post<ApiResponse<R>>(`${this.url}`, data, { params }).pipe(
+    return this.http.post<ApiResponse<R>>(`${this.auth}`, data, { params }).pipe(
       map((data) => {
         this.updating = false;
         return data;

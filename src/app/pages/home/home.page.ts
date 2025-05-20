@@ -1,21 +1,21 @@
+import { AuthenticationService } from 'src/app/services/_auth/authentication.services';
 import { Component, OnInit } from '@angular/core';
 import {NavbarService} from "../../services/navbar.service";
 import {Router} from "@angular/router";
-import { ChatModule } from "../../shared/chat/chat.module";
-import { ChatComponent } from "../../shared/chat/chat/chat.component";
 
 @Component({
   selector: 'app-home',
   templateUrl: './home.page.html',
- 
   styleUrls: ['./home.page.scss'],
 })
 
 export class HomePage implements OnInit {
   showLoadingScreen: boolean = true;
-  constructor(private navBarService:NavbarService,private router: Router) { }
-
+  currentUser:any
+  constructor(private navBarService:NavbarService,private router: Router ,private authService:AuthenticationService) { }
+  publicApps = ['FIBRE','QOS UNIVERSE'];
    ngOnInit() {
+    this.getCurrentUser()
     }
     descriptions = [
       { app: 'BYOS', description: 'Build Your Own Site' },
@@ -37,33 +37,77 @@ export class HomePage implements OnInit {
         this.currentDescription = this.descriptions[index].description;
       }
     }
+   
+    hasAccess(appName: string): boolean {
   
+  // Normalise le nom de l'application (majuscules + suppression des espaces)
+  const normalizedApp = appName.toUpperCase().trim();
+
+  // Récupère les applications associées à l'utilisateur actuel (ou un tableau vide par défaut)
+  const userApps = this.currentUser?.applications || [];
+
+  // Vérifie si l'application est publique (accessible à tous)
+  const isPublic = this.publicApps.includes(normalizedApp);
+
+  // Vérifie si l'application figure dans la liste des applications de l'utilisateur
+  const hasUserAccess = userApps.some((app: any) =>
+    app.name?.toUpperCase().trim() === normalizedApp
+  );
+
+  return isPublic || hasUserAccess;
+  
+
+  // TODO: Supprimer ce retour forcé lorsque la logique d'accès sera réactivée
+  return true;
+}
+    
+    
+    appCards = [
+      { key: 'BYOS', title: 'BYOS', description: 'Déploiement Radio', icon: 'build-outline', gradient: 'linear-gradient(to bottom right, #38b2ac, #319795)' },
+      { key: 'QOS UNIVERSE', title: 'QOS Universe', description: 'Suivi Qos et plaintes réseau', icon: 'sunny-outline', gradient: 'linear-gradient(to bottom right, #f6ad55, #ed8936)' },
+      { key: 'FIBRE', title: 'Fibre', description: 'Dashboard Fibre', icon: 'color-wand-outline', gradient: 'linear-gradient(to bottom right, #9f7aea, #805ad5)' },
+      { key: 'NUR', title: 'NUR', description: 'Indisponibilités réseaux', icon: 'cash-outline', gradient: 'linear-gradient(to bottom right, #f97316, #ea580c)' },
+      { key: 'QoS Ambassadors', title: 'QoS Ambassadors', description: 'Tests de débit', icon: 'wifi-outline', gradient: 'linear-gradient(to bottom right, #fb7185, #f43f5e)' },
+      { key: 'EDF', title: 'EDF', description: 'Ecole de la fibre', icon: 'ribbon-outline', gradient: 'linear-gradient(to bottom right, #facc15, #eab308)' },
+    ];
+    
+    getCurrentUser() {
+      this.currentUser = this.authService.getUser();
+    }
     // Méthode pour sélectionner une application
    
   
-  selectApplication(appName: string) {
-    this.navBarService.setApp(appName);
+    selectApplication(appName: string) {
+      this.navBarService.setApp(appName);
     
-      switch (appName) {
-        case "fibre":
-          this.router.navigate([`/fibres/home`]);  
+      const normalized = appName.trim().toUpperCase();
+    
+      switch (normalized) {
+        case 'FIBRE':
+          this.router.navigate(['/fibres/home']);
           break;
-        case "qos-universe":
-          this.router.navigate([`/qos-universe/plaintes`]);  
+        case 'QOS UNIVERSE':
+          this.router.navigate(['/qos-universe/plaintes']);
           break;
-        case "nur":
-          this.router.navigate([`/nur/dashboard`]);  
+        case 'NUR':
+          this.router.navigate(['/nur/dashboard']);
           break;
-        case "byos":
-          this.router.navigate([`/welcome`]);  
+        case 'BYOS':
+          this.router.navigate(['/welcome']);
           break;
-         
-      
+        case 'QOS AMBASSADORS':
+          this.router.navigate(['/ambassadors']);
+          break;
+        case 'EDF':
+          this.router.navigate(['/edf']);
+          break;
         default:
-          this.router.navigate([`/welcome`]);
+          this.router.navigate(['/welcome']);
           break;
       }
     }
+    
+    
     
 
    // this.router.navigate([`/${appName.toLowerCase()}`]); // Redirection selon l'application choisie

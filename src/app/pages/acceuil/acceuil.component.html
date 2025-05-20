@@ -1,0 +1,53 @@
+<ion-header >
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button class="white-back-button"></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Dashboard</ion-title>
+   
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+
+  <!-- 🔄 Affichage des 4 cartes principales -->
+  <div *ngIf="processeDashboard?.length" class="grid grid-cols-1 md:grid-cols-2 gap-5 p-4">
+    <div
+      *ngFor="let process of processeDashboard.slice(0, 4)"
+      class="rounded-2xl p-4 shadow-lg text-white transition-transform duration-300 transform hover:scale-105"
+      [ngStyle]="{ 'background': getProcessGradient(process.type) }"
+    >
+      <!-- Titre avec icône -->
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <ion-icon [name]="getIconByType(process.type)" class="text-3xl"></ion-icon>
+          <h3 class="text-lg font-bold uppercase tracking-wide">{{ process.type }}</h3>
+        </div>
+        <span
+          class="bg-white text-black text-xs px-3 py-1 rounded-full font-semibold shadow-md"
+        >
+          {{ getTotalProcess(process.data) }}
+        </span>
+      </div>
+  
+      <!-- Détail des statuts -->
+      <div class="flex flex-col gap-2">
+        <div
+          *ngFor="let stat of getFormattedStatus(process)"
+          class="flex justify-between items-center text-sm px-3 py-2 rounded-lg"
+          [ngClass]="getStatusColorClass(stat.statut)"
+        >
+          <span class="font-medium">{{ stat.statut }}</span>
+          <span class="font-bold">{{ stat.count }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  
+
+  <div *ngIf="isLoading" class="text-center mt-6">
+    <ion-spinner name="dots"></ion-spinner>
+  </div>
+
+</ion-content>
+

@@ -156,13 +156,13 @@ animateResponseDisplay(response: string): void {
     if (this.application?.trim()) {
       chatRequest.application = this.application;
     }
-    console.log('DATA',chatRequest);
+    // console.log('DATA',chatRequest);
    
  
   
       this.chatService.sendQuestion(chatRequest) .subscribe(
       (response) => {
-        console.log('response',response?.answer);
+        // console.log('response',response?.answer);
         
         let botResponse = typeof response?.answer === 'string'
           ? response.answer

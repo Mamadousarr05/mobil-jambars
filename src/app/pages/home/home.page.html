@@ -10,86 +10,26 @@
 </ion-header>
 
 <ion-content>
-  <!-- Section Titre -->
-  <div class="bg-black text-white">
-    <!-- <h2 class="text-2xl font-bold text-gray-800">Choisissez votre application</h2> -->
-  </div>
-
-  <!-- Grille des Cartes -->
+  <!-- Grille d'applications -->
   <div class="grid grid-cols-2 gap-6 p-4 text-center">
-    <!-- Carte BYOS -->
     <div
-      class="group bg-gradient-to-br from-green-400 to-green-500 rounded-2xl shadow-lg p-4 h-48 flex flex-col justify-center items-center text-white transform hover:scale-105 transition-all duration-300 cursor-pointer"
-      (click)="selectApplication('byos')"
+      *ngFor="let app of appCards"
+      [ngClass]="{
+        'opacity-100 cursor-pointer': hasAccess(app.key),
+        'opacity-40 grayscale cursor-not-allowed': !hasAccess(app.key)
+      }"
+      (click)="hasAccess(app.key) && selectApplication(app.key)"
+      class="group rounded-2xl shadow-lg p-4 h-48 flex flex-col justify-center items-center text-white transform hover:scale-105 transition-all duration-300"
+      [ngStyle]="{ background: app.gradient }"
     >
-      <ion-icon name="build-outline" class="text-5xl mb-2"></ion-icon>
-      <h3 class="text-lg font-bold">BYOS</h3>
-      <p class="text-xs mt-1 opacity-90">Déploiement Radio</p>
-    </div>
-
-    <!-- Carte QOS Universe -->
-    <div
-      class="group bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-2xl shadow-lg p-4 h-48 flex flex-col justify-center items-center text-white transform hover:scale-105 transition-all duration-300 cursor-pointer"
-      (click)="selectApplication('qos-universe')"
-    >
-    <ion-icon name="sunny-outline" class="text-5xl mb-2"></ion-icon>
-      <h3 class="text-lg font-bold">QOS Universe</h3>
-      <p class="text-xs mt-1 opacity-90">Suivi Qos et plaintes réseau</p>
-    </div>
-<div    class="group bg-gradient-to-br from-purple-400 to-purple-600 rounded-2xl shadow-lg p-4 h-48 flex flex-col justify-center items-center text-white transform hover:scale-105 transition-all duration-300 cursor-pointer"
-  (click)="selectApplication('fibre')">
- 
-<ion-icon name="color-wand-outline" class="text-5xl mb-2"></ion-icon>
-  <h3 class="text-lg font-bold">Fibre</h3>
-  <p class="text-xs mt-1 opacity-90">Dashboard Fibre</p>
-
-</div >
-   
-    <!-- <a
-      class="group bg-gradient-to-br from-purple-400 to-purple-600 rounded-2xl shadow-lg p-4 h-48 flex flex-col justify-center items-center text-white transform hover:scale-105 transition-all duration-300 cursor-pointer"
-    href="https://jambars.seetlu.orange-sonatel.com/app/dashboards#/view/15ed9720-058b-11ef-bd37-59696b50aa7e?_g=(time:(from:now-4d/d,to:now))"
-    >
-    <ion-icon name="color-wand-outline" class="text-5xl mb-2"></ion-icon>
-      <h3 class="text-lg font-bold">Fibre</h3>
-      <p class="text-xs mt-1 opacity-90">Dashboard Fibre</p>
-  </a> -->
-
-    <!-- Carte NUR -->
-    <div
-      class="group bg-gradient-to-br from-orange-400 to-orange-500 rounded-2xl shadow-lg p-4 h-48 flex flex-col justify-center items-center text-white transform hover:scale-105 transition-all duration-300 cursor-pointer"
-      (click)="selectApplication('nur')"
-    >
-      <ion-icon name="cash-outline" class="text-5xl mb-2"></ion-icon>
-      <h3 class="text-lg font-bold">NUR</h3>
-      <p class="text-xs mt-1 opacity-90">Indisponibilités réseaux</p>
+      <ion-icon [name]="app.icon" class="text-5xl mb-2"></ion-icon>
+      <h3 class="text-lg font-bold text-center">{{ app.title }}</h3>
+      <p class="text-xs mt-1 opacity-90 text-center">{{ app.description }}</p>
     </div>
   </div>
-  <div class="grid grid-cols-2 gap-6 p-4">
-    <!-- Carte BYOS -->
-    <div
-      class="group bg-gradient-to-br from-rose-400 to-rose-500 rounded-2xl shadow-lg p-4 h-48 flex flex-col justify-center items-center text-white transform hover:scale-105 transition-all duration-300 cursor-pointer"
-      
-    >
-      <ion-icon name="wifi-outline" class="text-5xl mb-2"></ion-icon>
-      <h3 class="text-lg font-bold text-center">QOS Ambassadors</h3>
-      <p class="text-xs mt-1 opacity-90 text-center">Tests de débit</p>
-    </div>
-
-    <!-- Carte QOS Universe -->
-    <div
-      class="group bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-2xl shadow-lg p-4 h-48 flex flex-col justify-center items-center text-white transform hover:scale-105 transition-all duration-300 cursor-pointer"
-      
-    >
-      <ion-icon name="ribbon-outline" class="text-5xl mb-2"></ion-icon>
-      <h3 class="text-lg font-bold text-center">EDF</h3>
-      <p class="text-xs mt-1 opacity-90 text-center">Ecole de la fibre</p>
-    </div>
-
-   
-    
-
-  </div>
+  
 </ion-content>
+
 
 <app-chat></app-chat>
 

@@ -33,6 +33,18 @@ export class ProcessService extends ResApiService<Process> {
         catchError(this.handleError)
       );
   }
+  
+  loadProcessDashboard( email: string,params?:any) {
+    // Email temporairement statique en attendant la solution côté backend
+    email = 'cheikhaldiey.sow@orange-sonatel.com';
+    return this.http.get<ApiResponse<any[]>>(`${this.url}/dashboard/user/${email}`, {params}).pipe(
+      map((data) => {
+        this.fetching = false;
+        return data;
+      }),
+      catchError(this.handleError)
+    );
+  }
   abandonner(id: number, data: any): Observable<Process> {
     const httpOptions = {
       headers: new HttpHeaders({

@@ -1,0 +1,44 @@
+<ion-header >
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button class="white-back-button"></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Cellules</ion-title>
+    <ion-buttons slot="end">
+    
+      
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding bg-gradient-to-b from-slate-50 via-orange-50 to-slate-100 min-h-screen" *ngIf="stats && stats.length">
+  <div class="text-center mb-6">
+    <!-- <h1 class="text-2xl font-bold text-orange-600 uppercase tracking-wider">Dashboard Cellules</h1> -->
+    <!-- <p class="text-sm text-gray-600">Répartition par technologie et constructeur</p> -->
+  </div>
+
+  <!-- Cartes alignées 2 à 2 -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div
+      *ngFor="let tech of ['2G', '3G', '4G', '5G']"
+      class="rounded-2xl p-4 shadow-md text-white"
+      [ngStyle]="{ background: getTechGradient(tech) }"
+    >
+      <div class="flex justify-between items-center mb-2">
+        <h2 class="text-lg font-semibold uppercase">{{ tech }}</h2>
+        <span class="bg-white/20 px-3 py-1 rounded-full text-sm font-semibold">
+          {{ getTotalByTech(tech) }} cellules
+        </span>
+      </div>
+
+      <div *ngFor="let item of getConstructeursByTech(tech)" class="flex justify-between text-sm border-b border-white/30 py-1">
+        <span class="capitalize">{{ item.constructeur }}</span>
+        <span class="font-bold">{{ item.count }}</span>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+
+
+
