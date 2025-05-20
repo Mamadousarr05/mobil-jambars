@@ -198,7 +198,7 @@
           [title]="chartWeek.title">
         </app-chart-double>
 
-        <app-chart-double *ngIf="currentView === 'year'"
+        <app-chart-double *ngIf="currentView === 'year' &&  filtreChartYearSelected == 'Mois'"
           [colors]="chartYear.colors"
           [xlabel]="chartYear.xlabel"
           [name1]="chartYear.name1"
@@ -209,6 +209,25 @@
           [nur2]="chartYear.nur2"
           [title]="chartYear.title">
         </app-chart-double>
+        <app-chart-double *ngIf="currentView === 'year' &&  filtreChartYearSelected == 'Semaine'"
+          [colors]="chartYearWeek.colors"
+          [xlabel]="chartYearWeek.xlabel"
+          [name1]="chartYearWeek.name1"
+          [name2]="chartYearWeek.name2"
+          [dates]="chartYearWeek.dates"
+          [seuil]="chartYearWeek.seuil"
+          [nur]="chartYearWeek.nur"
+          [nur2]="chartYearWeek.nur2"
+          [title]="chartYearWeek.title">
+        </app-chart-double>
+        <div *ngIf="currentView === 'year'" class="button-group" style="margin-top: 10px;">
+          <button *ngFor="let button of filtreChartYear"
+                  (click)="setSelectChartYear(button)"
+                  [ngClass]="{'active': filtreChartYearSelected === button}">
+            {{ button}}
+          </button>
+        </div>
+        
 
         <!-- Message pour les autres vues -->
       </div>
