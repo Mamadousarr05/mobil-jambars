@@ -1,3 +1,4 @@
+import { ListeND } from "./liste_nd";
 import { LocationCarte } from "./location";
 import { OccupationPBO } from "./OccupationPBO";
 
@@ -14,7 +15,8 @@ export class Carte {
         public statutpbo ?: String,
         public libelleequipement ?: String,
         public location?: LocationCarte,
-        public occupation_pbo? : OccupationPBO
+        public occupation_pbo? : OccupationPBO,
+        public liste_nd? : ListeND
 
     ) { }
     
