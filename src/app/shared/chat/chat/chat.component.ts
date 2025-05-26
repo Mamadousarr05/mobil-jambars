@@ -2,8 +2,10 @@ import { chatService } from './../chat.service';
 import { Component, OnInit, EventEmitter, ViewChild, ElementRef, ChangeDetectorRef,Output, Input } from '@angular/core';
 import { QuestionService } from 'src/app/NUR/nurServices/chatbot-service';
 import { AuthenticationService } from 'src/app/services/_auth/authentication.services';
+import { Geolocation } from '@capacitor/geolocation';
 
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { Platform } from '@ionic/angular';
 
 @Component({
   selector: 'app-chat',
@@ -33,12 +35,12 @@ recordedBlob: Blob | null = null;
    userMessage = '';
    
    messages = [
-     { sender: 'bot', text: 'Bonjour 👋 Bonjour ! Comment puis-je vous aider.' }
+     { sender: 'bot', text: 'Bonjour 👋 ! Comment puis-je vous aider.' }
    ];
    chatHistory: { question?: string; response?: string; audioBlob?: Blob; isAudio?: boolean; audioUrl?: string }[] = [];
 
  
-   constructor(private questionService:QuestionService, private cdr: ChangeDetectorRef,private authService:AuthenticationService,private  chatService:chatService,private sanitizer: DomSanitizer) {}
+   constructor(private questionService:QuestionService, private platform: Platform, private cdr: ChangeDetectorRef,private authService:AuthenticationService,private  chatService:chatService,private sanitizer: DomSanitizer) {}
  
    ngOnInit() {
      this.getCurrentUser();
@@ -167,6 +169,10 @@ animateResponseDisplay(response: string): void {
         let botResponse = typeof response?.answer === 'string'
           ? response.answer
           : response?.answer?.message || 'Pas de réponse';
+
+          // if (botResponse==="Veuillez me fournir vos coordonnées géographiques") {
+            
+          // }          
   
         botResponse = botResponse.replace(/\*/g, '').replace(/\/n/g, '<br>');
   
@@ -190,7 +196,46 @@ animateResponseDisplay(response: string): void {
   }
   
   
- 
+  async getCurrentPosition() {
+    if (this.platform.is('capacitor')) {
+      const hasPermission = await this.checkPermissions();
+      if (hasPermission) {
+        const coordinates = await Geolocation.getCurrentPosition();
+        const lat = coordinates.coords.latitude;
+        const lon = coordinates.coords.longitude;
+  
+            }
+    } else {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+  
+          
+  
+            // Appeler la méthode pour calculer la distance
+          },
+          (error) => {
+            console.error('Error getting location', error);
+          }
+        );
+      } else {
+        console.error('Geolocation is not supported by this browser.');
+      }
+    }
+  }
+  
+
+  async checkPermissions(): Promise<boolean> {
+    const permStatus = await Geolocation.checkPermissions();
+    if (permStatus.location === 'granted') {
+      return true;
+    }
+
+    const reqStatus = await Geolocation.requestPermissions();
+    return reqStatus.location === 'granted';
+  }
    // cleanResponse(response: string): string {
    //   return response.replace(/*/g, '');
    // }

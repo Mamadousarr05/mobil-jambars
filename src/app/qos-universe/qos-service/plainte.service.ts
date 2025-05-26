@@ -39,4 +39,13 @@ export class PlainteService extends qosUniverseService<any> {
             catchError(this.handleError)
           );
       }
+        getPlainteById(id: string){
+      return this.http.get<ApiResponse<any[]>>(`${this.url}/id/${id}`).pipe(
+            map((data) => {
+              this.fetching = false;
+              return data;
+            }),
+            catchError(this.handleError)
+          );
+      }
 }

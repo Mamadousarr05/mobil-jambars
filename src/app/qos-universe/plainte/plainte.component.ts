@@ -71,6 +71,7 @@ statutLabels = [
   loadPlaintes(event?: any) {
     if (this.isFetching || this.page >= this.totalPages) return;
     this.isFetching = true;
+  this.isLoading = true;
  
     this.plainteService.getAllPlainteByUser(this.currentUser.email, this.page, this.pageSize).subscribe(
       (res: any) => {
@@ -79,8 +80,8 @@ statutLabels = [
           this.plaintes.push(...res.data.content);
           this.totalPages = res.data.totalPages;
           this.plaintesTotale = res.data.totalElements;
-          // console.log('plainte',this.plaintes);
-          
+          console.log('plainte',this.plaintes);
+          this.isLoading = false;
         }
         this.isFetching = false;
         if (event) {
@@ -96,9 +97,12 @@ statutLabels = [
     this.loadPlaintes(event);
   }
  
-  goToPlainteDetails(plainteId: string): void {
-    this.router.navigate(['qosUniverse/plainte', plainteId]);
-  }
+  goToPlainteDetails(idplainte: string) {
+  this.router.navigate(['qos-universe/plainte-details', idplainte], {
+    state: { fromList: true }
+  });
+}
+
  
   search(term: string) {
     term = term.toLowerCase();
@@ -133,6 +137,8 @@ getStatistiques() {
     }));
   });
 }
+
+
 }
  
 function Output(): (target: PlainteComponent, propertyKey: 'close') => void {

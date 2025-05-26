@@ -1,0 +1,70 @@
+<ion-header>
+  <ion-toolbar class="bg-white shadow-sm">
+    <ion-buttons slot="start">
+      <ion-menu-button class="text-white"></ion-menu-button>
+    </ion-buttons>
+    <ion-title>📝 Détail Plainte</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="bg-gray-100 min-h-screen p-4" *ngIf="plainte">
+
+  <!-- 🧾 Carte principale -->
+  <div class="bg-white rounded-2xl shadow-md p-5 space-y-6 animate-slide-in-up">
+
+    <!-- 🧷 Numéro et date -->
+    <div class="flex justify-between items-center border-b pb-2">
+      <span class="text-sm font-semibold text-orange-600">#{{ plainte.plainteNumber }}</span>
+      <span class="text-xs text-gray-400 italic">{{ plainte.dateReception | date: 'short' }}</span>
+    </div>
+
+    <!-- 📌 Objet -->
+    <div class="space-y-1">
+      <div class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Objet</div>
+      <div class="text-base font-bold text-gray-900">{{ plainte.objet }}</div>
+    </div>
+
+    <!-- 📝 Description -->
+    <div class="space-y-1">
+      <div class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Description</div>
+      <div class="text-sm text-gray-700 leading-relaxed">
+        {{ plainte.description }}
+      </div>
+    </div>
+
+    <!-- 📍 Statut -->
+    <div class="space-y-1">
+      <div class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Statut</div>
+      <span class="inline-block px-3 py-1 text-xs font-bold rounded-full shadow-sm"
+            [ngClass]="getStatusColor(plainte.statut?.statut)">
+        {{ plainte.statut?.statut || 'Non défini' }}
+      </span>
+    </div>
+
+    <!-- 👤 Infos Client -->
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <div class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Client</div>
+        <div class="text-sm text-gray-800">{{ plainte.numeroClient || 'N/A' }}</div>
+      </div>
+      <div>
+        <div class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Expéditeur</div>
+        <div class="text-sm text-gray-800">{{ plainte.expediteur }}</div>
+      </div>
+    </div>
+
+    <!-- 💬 Retour Client -->
+    <div *ngIf="plainte.retourClient" class="space-y-1">
+      <div class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Retour Client</div>
+      <div class="text-sm italic text-gray-600">"{{ plainte.retourClient }}"</div>
+    </div>
+
+    <!-- 👥 Groupe en charge -->
+    <div *ngIf="plainte.activeGroupe" class="space-y-1">
+      <div class="text-xs text-gray-500 uppercase font-semibold tracking-wider">Groupe en charge</div>
+      <div class="text-sm text-gray-800">{{ plainte.activeGroupe }}</div>
+    </div>
+
+  </div>
+
+</ion-content>

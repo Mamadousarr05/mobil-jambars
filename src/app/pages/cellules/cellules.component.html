@@ -10,7 +10,12 @@
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-
+<div *ngIf="isLoading" class="flex flex-col items-center justify-center h-[70vh]">
+  <div class="w-14 h-14 border-4 border-orange-400 border-dashed rounded-full animate-spin"></div>
+  <p class="mt-4 text-sm text-gray-500 font-medium animate-pulse">
+    Chargement en cours...
+  </p>
+</div>
 <ion-content class="ion-padding bg-gradient-to-b from-slate-50 via-orange-50 to-slate-100 min-h-screen" *ngIf="stats && stats.length">
   <div class="text-center mb-6">
     <!-- <h1 class="text-2xl font-bold text-orange-600 uppercase tracking-wider">Dashboard Cellules</h1> -->
@@ -37,6 +42,26 @@
       </div>
     </div>
   </div>
+ <ion-card class="mt-6 shadow-lg">
+  <ion-card-header>
+    <ion-card-title class="text-center text-orange-600 text-lg">
+      📊 Répartition des sites par région
+    </ion-card-title>
+  </ion-card-header>
+  <ion-card-content>
+    <apx-chart
+      *ngIf="chartOptions?.series"
+      [series]="chartOptions.series!"
+      [chart]="chartOptions.chart!"
+      [xaxis]="chartOptions.xaxis!"
+      [title]="chartOptions.title!"
+      [plotOptions]="chartOptions.plotOptions!"
+      style="display: block; height: 400px;">
+    </apx-chart>
+  </ion-card-content>
+</ion-card>
+
+
 </ion-content>
 
 

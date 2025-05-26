@@ -94,4 +94,10 @@ export class SiteService extends ResApiService<Site> {
 }),
 catchError(this.handleError))
   }
+
+    getCellulesRegionDashboard(technos:string[],date:string,params:any): Observable<any> {
+      // console.info('filtre'+params );
+  
+      return this.http.get(`${this.url}/regions/dashboard/technos/${technos}/date/${date}`, { params });
+    }
 }
