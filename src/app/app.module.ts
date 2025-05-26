@@ -32,7 +32,7 @@ import { TachesComponent } from './pages/taches/taches.component';
 import { NavFooterComponent } from './shared/Footer/nav-footer/nav-footer.component';
 import { CellulesComponent } from './pages/cellules/cellules.component';
 import { AcceuilComponent } from './pages/acceuil/acceuil.component';
-// import { SwiperModule } from 'swiper/angular';
+import { NgApexchartsModule } from 'ng-apexcharts';// import { SwiperModule } from 'swiper/angular';
 // import { GoogleMap } from '@capacitor/google-maps';
 
 export function tokenGetter() {
@@ -70,7 +70,7 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     HttpClientModule,
     ReactiveFormsModule,
     IonicStorageModule.forRoot(),
-
+NgApexchartsModule,
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: environment.production,
     }),

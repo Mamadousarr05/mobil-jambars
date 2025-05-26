@@ -8,6 +8,14 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <!-- ⏳ Loader moderne -->
+<div *ngIf="isLoading" class="flex flex-col items-center justify-center h-[70vh]">
+  <div class="w-14 h-14 border-4 border-orange-400 border-dashed rounded-full animate-spin"></div>
+  <p class="mt-4 text-sm text-gray-500 font-medium animate-pulse">
+    Chargement des plaintes en cours...
+  </p>
+</div>
+
   <!-- 🔢 Statistiques des plaintes -->
 <!-- 📊 Dashboard des statistiques -->
 <!-- 🎯 KPI Dashboard avec scroll horizontal stylé -->
@@ -42,9 +50,9 @@
 
   <!-- ⏳ Liste des plaintes -->
   <div *ngIf="!isLoading">
-    <div *ngFor="let plainte of plaintes; let i = index" [ngClass]="getRowStyle(i)" (click)="goToPlainteDetails(plainte.id)"
+   <div *ngFor="let plainte of plaintes; let i = index" [ngClass]="getRowStyle(i)" (click)="goToPlainteDetails(plainte.id)"
     class="rounded-2xl shadow-md p-4 mb-4 border border-gray-100 relative overflow-hidden transition hover:shadow-lg cursor-pointer">
-      <!-- Numéro plainte + date -->
+    <!-- Numéro plainte + date -->
       <div class="flex items-center justify-between mb-2">
         <div class="text-sm font-semibold text-orange-600">#{{ plainte.plainteNumber }}</div>
         <div class="text-xs text-gray-400">{{ plainte.dateReception | date: 'short' }}</div>

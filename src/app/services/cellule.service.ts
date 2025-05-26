@@ -50,6 +50,7 @@ export class CelluleService extends ResApiService<any> {
   getCellulesRegionDashboard(technos:string[],date:string,params:any): Observable<any> {
     // console.info('filtre'+params );
 
-    return this.http.get(`${this.url}/dashboard/technos/${technos}/date/${date}`, { params });
+    return this.http.get(`${this.url}/regions/dashboard/technos/${technos}/date/${date}`, { params });
   }
+  
 }
