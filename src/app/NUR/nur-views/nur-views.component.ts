@@ -84,10 +84,14 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
   monthlyData: any[] = [];
   currentDate: string = new Date().toISOString().split('T')[0];
   chartWeek: any;
+  chartYearWeek: any;
   showStyle:boolean = false;
-  searchingChart:boolean = false
+  searchingChart:boolean = false;
+
   currentView: string = 'day';
   showChartContent: boolean = true;
+  filtreChartYear:string [] = ["Mois","Semaine"];
+  filtreChartYearSelected : string = "Mois"
   @ViewChildren('weatherCard') weatherCards!: QueryList<ElementRef>;
   showChart:boolean = false
   preduction: Prediction[] = [];
@@ -168,13 +172,13 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       plotOptions: {
         bar: {
           horizontal: false,
-          columnWidth: "50%"
+          columnWidth: "80%"
         }
       },
       xaxis: {
         categories: [],
         labels: {
-          rotate: -45,
+          rotate: -90,
           style: {
             fontSize: '12px'
           }
@@ -187,7 +191,11 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       },
       dataLabels: {
         enabled: true,
-        formatter: (val: number) => val.toFixed(1)
+        formatter: (val: number) => val.toFixed(1),
+        style: {
+          colors: ['#000000'], 
+          fontWeight: 'bold'  
+        },
       },
       tooltip: {
         y: {
@@ -327,9 +335,9 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
           container.scrollLeft = 0;
         }, 50);
         
-        console.log('Chart scrolling initialized');
+        //console.log('Chart scrolling initialized');
       } else {
-        console.log('Chart scroll container not available yet, retrying...');
+        //console.log('Chart scroll container not available yet, retrying...');
         this.initChartScrolling(); // Réessayer
       }
     }, 500);
@@ -344,6 +352,9 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
         inline: 'center'
       });
     }
+  }
+  setSelectChartYear(value:string){
+    this.filtreChartYearSelected = value
   }
 
 
@@ -1017,6 +1028,8 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
         break;
       case 'year':
         this.loadYearlyData(this.currentDate + " 23:59:59");
+        this.loadYearlyWeekData(this.currentDate + " 23:59:59");
+        
         
         break;
       default:
@@ -1068,6 +1081,27 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       }
     );
   }
+  loadYearlyWeekData(date: string): void {
+    const cacheKey = 'nurYearWeek+'+this.formatDate(new Date(date),0);
+    if (this.cacheService.has(cacheKey)) {
+      const data:any = this.cacheService.get(cacheKey)?.value;
+      this.buildYearlyWeekChart(data);
+      this.isLoadingChart = false;
+      return;
+    }
+    this.cacheService.cachedRequest(
+      cacheKey,
+      this.weatherService.getEvolutionData(date, 'Annee-Week'),
+      10
+    ).subscribe(
+      (response: any) => {
+        this.buildYearlyWeekChart(response);
+        this.isLoadingChart = false;
+      },
+      (error: HttpErrorResponse) => {
+      }
+    );
+  }
   
 
   filterDuplicateDates(data: any[]): any[] {
@@ -1101,6 +1135,24 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     };
     this.showChart = true;
   }
+  buildYearlyWeekChart(response: any): void {
+    const weekOfYear =   Array.from({ length: 52 }, (_, i) => `S${i + 1}`);
+    const data = response.data.map((item: any) => parseFloat(item.nur.toFixed(1)));
+    const lastData = response.lastData.map((item: any) => parseFloat(item.nur.toFixed(1)));
+    this.chartYearWeek = {
+      title: 'Evolution NUR ANNÉE',
+      xlabel: 'Semaine',
+      name1: 'NUR ANNÉE',
+      name2: 'NUR ANNÉE-1',
+      dates: weekOfYear,
+      nur: data,
+      nur2: lastData,
+      seuil:300,
+      colors: ['#f39c12', '#3498db']
+    };
+    this.showChart = true;
+  }
+
 
   buildWeeklyChart(response: any): void {
     interface WeekDataResponse {
@@ -1233,7 +1285,6 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
   buildMonthlyChart(response: any): void {
 
     const generateMonthDays = () => {
-      // Utiliser le premier jour du mois actuel pour obtenir le nombre de jours
       const currentDate = new Date(response.data[0]?.date || this.currentDate);
       const year = currentDate.getFullYear();
       const month = currentDate.getMonth();

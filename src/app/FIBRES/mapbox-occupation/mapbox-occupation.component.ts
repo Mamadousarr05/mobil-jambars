@@ -272,6 +272,14 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       searchCoordButton.title = 'Recherche par coordonnées';
       searchCoordButton.onclick = () => this.openSearchCoordPopup();
 
+      // Bouton de recherche par Libelle PBO
+      const searchLibelleButton = document.createElement('button');
+      searchLibelleButton.className = 'mapboxgl-ctrl-icon';
+      searchLibelleButton.type = 'button';
+      searchLibelleButton.innerHTML = '🧭';
+      searchLibelleButton.title = 'Recherche par coordonnées';
+      searchLibelleButton.onclick = () => this.openSearchLibellePopup();
+
      
       const searchControlsContainer = document.createElement('div');
       searchControlsContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
@@ -280,6 +288,10 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       const searchPositionContainer = document.createElement('div');
       searchPositionContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
       searchPositionContainer.appendChild(searchCoordButton);
+
+      const searchLibelleContainer = document.createElement('div');
+      searchLibelleContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+      searchLibelleContainer.appendChild(searchLibelleButton);
   
       this.map.addControl(geolocate, 'top-right');
 
@@ -296,6 +308,13 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         searchPositionContainer.parentNode?.removeChild(searchPositionContainer);
       },
     }, 'top-right');
+
+    /* this.map.addControl({
+      onAdd: () => searchLibelleContainer,
+      onRemove: () => {
+        searchLibelleContainer.parentNode?.removeChild(searchLibelleContainer);
+      },
+    }, 'top-left'); */
 
     
   
@@ -339,9 +358,9 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         <div style="font-size: 13px;">
           <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par coordonnées</p>
           <label style="margin-top:8px; font-weight: bold;">Latitude:</label>
-          <input id="lat-input" type="number" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: 14.69"><br/><br/>
+          <input id="lat-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: 14.69"><br/><br/>
           <label style="margin-top: 4px; font-weight: bold;">Longitude:</label>
-          <input id="lng-input" type="number" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: -17.44"><br/><br/>
+          <input id="lng-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: -17.44"><br/><br/>
           <button id="search-coord-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
         </div>
       `;
@@ -417,31 +436,113 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
 
     addMarkersToMap(cartes: Carte[]): void {
       if (!this.map) return;
-    
+
       cartes.forEach((carte) => {
         if (carte.location?.lon !== undefined && carte.location?.lat !== undefined) {
           const color = this.getColorForOrderType(
             String(carte.ordertype || ''),
             carte.occupation_pbo?.taux_OCCUP__
           );
+          
+          // Créer le contenu du popup initial
           const popupContent = this.createPopupContent(carte);
-    
-        
+          
+          // Créer le marqueur
           const el = document.createElement('div');
           el.style.width = '12px';
           el.style.height = '12px';
           el.style.backgroundColor = color;
           el.style.borderRadius = '50%';
           el.style.cursor = 'pointer';
-    
+
           const marker = new mapboxgl.Marker({ element: el })
             .setLngLat([carte.location.lon, carte.location.lat])
             .setPopup(new mapboxgl.Popup({ offset: 25 }).setHTML(popupContent))
             .addTo(this.map);
-    
+
           this.markers.push(marker);
+
+          // Gestion des événements du popup
+          marker.getPopup().on('open', () => {
+            this.setupPopupEvents(marker, carte);
+          });
         }
       });
+    }
+
+    setupPopupEvents(marker: mapboxgl.Marker, carte: Carte): void {
+      setTimeout(() => {
+        const popupElement = marker.getPopup().getElement();
+        if (!popupElement) return;
+
+        const showClientsBtn = popupElement.querySelector('#showClientsBtn');
+        if (showClientsBtn) {
+          showClientsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.showClientsPopup(carte, marker.getLngLat());
+          });
+        }
+      }, 100);
+    }
+
+     showClientsPopup(carte: Carte, lngLat: mapboxgl.LngLat): void {
+        this.markers.forEach(m => {
+          const popup = m.getPopup();
+          if (popup.isOpen()) popup.remove();
+        });
+
+        const popup = new mapboxgl.Popup({ offset: 25, maxWidth: '800px' })
+          .setLngLat(lngLat)
+          .setHTML(this.createClientsTablePopup(carte))
+          .addTo(this.map);
+
+   
+        popup.on('open', () => {
+          setTimeout(() => {
+            const popupElement = popup.getElement();
+            if (!popupElement) return;
+
+            const closeBtn = popupElement.querySelector('#closePopupBtn');
+            if (closeBtn) {
+              closeBtn.addEventListener('click', () => {
+                popup.remove();
+              });
+            }
+          }, 100);
+        });
+      }
+
+    attachPopupEvents(carte: Carte, popup: mapboxgl.Popup): void {
+      setTimeout(() => {
+        const showClientsBtn = document.getElementById('showClientsBtn');
+        if (showClientsBtn) {
+          showClientsBtn.addEventListener('click', () => {
+    
+            popup.remove();
+            
+    
+            const tableContent = this.createClientsTablePopup(carte);
+            const newPopupContent = document.createElement('div');
+            newPopupContent.innerHTML = tableContent;
+            
+    
+            const newPopup = new mapboxgl.Popup({ offset: 25, maxWidth: '800px' })
+              .setDOMContent(newPopupContent)
+              .setLngLat(popup.getLngLat())
+              .addTo(this.map);
+            
+         
+            setTimeout(() => {
+              const closeBtn = document.getElementById('closePopupBtn');
+              if (closeBtn) {
+                closeBtn.addEventListener('click', () => {
+                  newPopup.remove();
+                });
+              }
+            }, 100);
+          });
+        }
+      }, 100);
     }
     
     getColorForOrderType(orderType: string, tauxOccupation?: number): string {
@@ -471,20 +572,68 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     createPopupContent(carte: Carte): string {
       return `
         <div style="width: "350px">
-          <p><strong style="color: #cf1804;">Equipement PBO :</strong> ${carte.occupation_pbo?.type_EQPT || 'N/A'}</p>
-          <p><strong>Libellé Equipement :</strong> ${carte.libelleequipement || 'N/A'}</p>
-          <p><strong>Type :</strong> ${carte.ordertype || 'Non spécifié'}</p>
-          <p><strong>Programme :</strong> ${carte.programme || 'N/A'}</p>
-          <p><strong>Statut PBO :</strong> ${carte.statutpbo || 'N/A'}</p>
-          <p><strong>nb_BRIN_OCC :</strong> ${carte.occupation_pbo?.nb_BRIN_OCC || 'N/A'}</p>
-          <p><strong>total_BRIN :</strong> ${carte.occupation_pbo?.total_BRIN || 'N/A'}</p>
-          <p><strong>taux_OCCUP :</strong> ${carte.occupation_pbo?.taux_OCCUP__ || 'N/A'}%</p>
-          <p><strong>Commune :</strong> ${carte.occupation_pbo?.commune || 'N/A'}</p>
-          <p><strong>Quartier :</strong> ${carte.occupation_pbo?.quartier || 'N/A'}</p>
-          <p><strong>Plaque du PBO :</strong> ${carte.occupation_pbo?.plaque || 'N/A'}</p>
+        <p><strong style="color: #cf1804;">Equipement PBO :</strong> ${carte.occupation_pbo?.type_EQPT || 'N/A'}</p>
+        <p><strong>Libellé Equipement :</strong> ${carte.libelleequipement || 'N/A'}</p>
+        <p><strong>Type :</strong> ${carte.ordertype || 'Non spécifié'}</p>
+        <p><strong>Programme :</strong> ${carte.programme || 'N/A'}</p>
+        <p><strong>Statut PBO :</strong> ${carte.statutpbo || 'N/A'}</p>
+        <p><strong>nb_BRIN_OCC :</strong> ${carte.occupation_pbo?.nb_BRIN_OCC || 'N/A'}</p>
+        <p><strong>total_BRIN :</strong> ${carte.occupation_pbo?.total_BRIN || 'N/A'}</p>
+        <p><strong>taux_OCCUP :</strong> ${carte.occupation_pbo?.taux_OCCUP__ || 'N/A'}</p>
+        <p><strong>Commune :</strong> ${carte.occupation_pbo?.commune || 'N/A'}</p>
+        <p><strong>Quartier :</strong> ${carte.occupation_pbo?.quartier || 'N/A'}</p>
+        <p><strong>Plaque du PBO :</strong> ${carte.occupation_pbo?.plaque || 'N/A'}</p>
+          <p><strong>Information Client :</strong> 
+            <button id="showClientsBtn" style="margin-left: 10px; padding: 2px 8px; background-color: #f39c12; color: white; border: none; border-radius: 4px; cursor: pointer;">
+              Voir clients
+            </button>
+          </p>
         </div>
       `;
     }
+
+    createClientsTablePopup(carte: Carte): string {
+      if (!carte.liste_nd?.nds_etats || carte.liste_nd.nds_etats.length === 0) {
+        return `
+          <div style="width: 90vw; max-width: 400px; padding: 15px;">
+            <h3 style="color: #cf1804; margin: 0 0 15px 0; font-size: 18px;">Aucun client connecté</h3>
+        `;
+      }
+
+      const clients = carte.liste_nd.nds_etats;
+      
+      return `
+        <div style="width: 90vw; max-width: 95%; padding: 10px; max-height: 70vh; overflow-y: auto;">
+          <h3 style="color: #cf1804; margin: 0 0 10px 0; font-size: 18px;">
+            Clients connectés au PBO ${carte.occupation_pbo?.plaque || ''}
+          </h3>
+          
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+              <thead>
+                <tr style="background-color: #f39c12; color: white;">
+                  <th style="padding: 8px 6px; text-align: left; font-weight: 500;">ND</th>
+                  <th style="padding: 8px 6px; text-align: left; font-weight: 500;">État</th>
+                  <th style="padding: 8px 6px; text-align: left; font-weight: 500;">Port Log.</th>
+                  <th style="padding: 8px 6px; text-align: left; font-weight: 500;">Port Phys.</th>
+                  <th style="padding: 8px 6px; text-align: left; font-weight: 500;">BRIN AM</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${clients.map((client, index) => `
+                  <tr style="border-bottom: 1px solid #eee; ${index % 2 === 0 ? 'background-color: #f9f9f9;' : ''}">
+                    <td style="padding: 8px 6px; word-break: break-all;">${client.nd || 'N/A'}</td>
+                    <td style="padding: 8px 6px;">${client.etat || 'N/A'}</td>
+                    <td style="padding: 8px 6px;">${client.port_LOGIQ || 'N/A'}</td>
+                    <td style="padding: 8px 6px;">${client.port_PHYS || 'N/A'}</td>
+                    <td style="padding: 8px 6px;">${client.num_BRIN_AM_2 || 'N/A'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
 
   getEQLS(): void {
     this.statistiqueEql.getAllEqlByRegion().subscribe(
@@ -720,7 +869,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
                   <span class="popup-value">${EqlOccupe}</span>
                 </div>
                <div class="popup-row">
-                  <span class="popup-label"><strong>Nombre de ménage:</strong></span>
+                  <span class="popup-label"><strong>Nombre de ménages:</strong></span>
                   <span class="popup-value">${menage}</span>
                 </div>
               </div>`
@@ -872,7 +1021,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
                   <span class="popup-value">${EqlOccupe}</span>
                 </div>
                 <div class="popup-row">
-                  <span class="popup-label"><strong>Nombre de ménage:</strong></span>
+                  <span class="popup-label"><strong>Nombre de ménages:</strong></span>
                   <span class="popup-value">${menage}</span>
                 </div>
               </div>`
@@ -930,7 +1079,6 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
 
 
     handleUserLocation(lon: number, lat: number): void {
-      // Supprimer seulement le marqueur de position utilisateur s'il existe
       this.markers = this.markers.filter(marker => {
         const isUserMarker = marker.getLngLat().lng === lon && marker.getLngLat().lat === lat;
         if (isUserMarker) {
@@ -947,8 +1095,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         speed: 1.2,
         curve: 1.42
       });
-    
-      // Ajouter le marqueur de position utilisateur
+
       const userMarker = new mapboxgl.Marker({
         color: '#4285F4',
         scale: 1.2
@@ -958,8 +1105,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         .addTo(this.map);
       
       this.markers.push(userMarker);
-      
-      // Charger les plaques à proximité sans délai
+
       this.loadPlaquesNearby(lon, lat);
     }
   
@@ -1126,7 +1272,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
                   <span class="popup-value">${EqlOccupe}</span>
                 </div>
                 <div class="popup-row">
-                  <span class="popup-label"><strong>Nombre de ménage:</strong></span>
+                  <span class="popup-label"><strong>Nombre de ménages:</strong></span>
                   <span class="popup-value">${menage}</span>
                 </div>
               </div>`)
@@ -1305,12 +1451,11 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
                   essential: true
               });
 
-              // Supprimer le marqueur précédent s'il existe
+              
               if (this.currentMarker) {
                   this.currentMarker.remove();
               }
 
-              // Créer et stocker le nouveau marqueur
               this.currentMarker = new mapboxgl.Marker()
                   .setLngLat([lon, lat])
                   .setPopup(new mapboxgl.Popup().setHTML(`
@@ -1321,8 +1466,6 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
                       </div>
                   `))
                   .addTo(this.map);
-
-              // Ouvrir automatiquement la popup
               this.currentMarker.togglePopup();
 
           } catch (error) {
@@ -1345,6 +1488,117 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
                 lat >= senegalBounds.minLat && 
                 lat <= senegalBounds.maxLat;
       }
+
+
+      openSearchLibellePopup(): void {
+        const popupContent = `
+          <div style="font-size: 13px;">
+            <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par Libellé d'Équipement</p>
+            <label style="margin-top:8px; font-weight: bold;">Libellé de l'équipement:</label>
+            <input id="libelle-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: NFO_X28"><br/><br/>
+            <button id="search-libelle-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
+          </div>
+        `;
+
+        const popup = new mapboxgl.Popup({ closeOnClick: true })
+          .setLngLat(this.map.getCenter())
+          .setHTML(popupContent)
+          .addTo(this.map);
+
+        setTimeout(() => {
+          const libelleInput = document.getElementById('libelle-input') as HTMLInputElement;
+          const searchBtn = document.getElementById('search-libelle-btn');
+
+          if (searchBtn) {
+            searchBtn.addEventListener('click', () => {
+              const libelleValue = libelleInput.value.trim();
+              if (libelleValue) {
+                this.searchAndZoomToLibelle(libelleValue);
+                popup.remove();
+              } else {
+                alert('Veuillez saisir un libellé d\'équipement.');
+              }
+            });
+          }
+        }, 0);
+      }
+
+      searchAndZoomToLibelle(libelleValue: string): void {
+        console.log('pour voir libelleequipement',this.cartes) 
+        const matchingCartes = this.cartes.filter(carte => 
+          carte.libelleequipement && carte.libelleequipement.toLowerCase().includes(libelleValue.toLowerCase())
+        );
+
+        if (matchingCartes.length === 0) {
+          alert(`Aucun équipement trouvé avec le libellé "${libelleValue}"`);
+          return;
+        }
+
+        if (matchingCartes.length === 1) {
+          const carte = matchingCartes[0];
+          const lon = carte.location?.lon;
+          const lat = carte.location?.lat;
+        
+          if (lon !== undefined && lat !== undefined) {
+            this.map.flyTo({
+              center: [lon, lat],
+              zoom: 20,
+              essential: true
+            });
+        
+            const marker = this.markers.find(m =>
+              m.getLngLat().lng.toFixed(6) === lon.toFixed(6) &&
+              m.getLngLat().lat.toFixed(6) === lat.toFixed(6)
+            );
+        
+            if (marker) {
+              marker.getPopup().addTo(this.map);
+            }
+          } else {
+            this.map.flyTo({
+              center: this.map.getCenter(),
+              zoom: 20,
+              essential: true
+            });
+          }
+        
+          return;
+        }
+
+        if (matchingCartes.length > 1) {
+          const bounds = new mapboxgl.LngLatBounds();
+
+          matchingCartes.forEach(carte => {
+            const lon = carte.location?.lon;
+            const lat = carte.location?.lat;
+
+            if (lon !== undefined && lat !== undefined) {
+              bounds.extend([lon, lat]);
+            }
+          });
+
+          this.map.fitBounds(bounds, {
+            padding: 50,
+            maxZoom: 15
+          });
+
+          const firstCarte = matchingCartes[0];
+          const firstLon = firstCarte.location?.lon;
+          const firstLat = firstCarte.location?.lat;
+
+          if (firstLon !== undefined && firstLat !== undefined) {
+            const firstMarker = this.markers.find(m =>
+              m.getLngLat().lng.toFixed(6) === firstLon.toFixed(6) &&
+              m.getLngLat().lat.toFixed(6) === firstLat.toFixed(6)
+            );
+
+            if (firstMarker) {
+              firstMarker.getPopup().addTo(this.map);
+            }
+          }
+        }
+      }
+      
  
 
   
