@@ -614,9 +614,8 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
                 <tr style="background-color: #f39c12; color: white;">
                   <th style="padding: 8px 6px; text-align: left; font-weight: 500;">ND</th>
                   <th style="padding: 8px 6px; text-align: left; font-weight: 500;">État</th>
-                  <th style="padding: 8px 6px; text-align: left; font-weight: 500;">Port Log.</th>
-                  <th style="padding: 8px 6px; text-align: left; font-weight: 500;">Port Phys.</th>
-                  <th style="padding: 8px 6px; text-align: left; font-weight: 500;">BRIN AM</th>
+                  <th style="padding: 8px 6px; text-align: left; font-weight: 500;">Port</th>
+                  <th style="padding: 8px 6px; text-align: left; font-weight: 500;">Coupleur</th>
                 </tr>
               </thead>
               <tbody>
@@ -624,7 +623,6 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
                   <tr style="border-bottom: 1px solid #eee; ${index % 2 === 0 ? 'background-color: #f9f9f9;' : ''}">
                     <td style="padding: 8px 6px; word-break: break-all;">${client.nd || 'N/A'}</td>
                     <td style="padding: 8px 6px;">${client.etat || 'N/A'}</td>
-                    <td style="padding: 8px 6px;">${client.port_LOGIQ || 'N/A'}</td>
                     <td style="padding: 8px 6px;">${client.port_PHYS || 'N/A'}</td>
                     <td style="padding: 8px 6px;">${client.num_BRIN_AM_2 || 'N/A'}</td>
                   </tr>
