@@ -8,8 +8,8 @@ import { Observable } from "rxjs";
 })
 export class FibreService {
   
-  serverURL = environment.API_FIBRE+"api"
- // serverURL = environment.apiUrl
+//  serverURL = environment.API_FIBRE+"api"
+   serverURL = environment.apiUrl
   constructor(private httpClient: HttpClient) {}
 
   download(file:any) {

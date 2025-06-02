@@ -43,6 +43,11 @@ export class StatistiquedashboardService {
       return this.fibreService.get(`/plaques_proches?lon=${lon}&lat=${lat}`);
     }
 
+    getlibelleEquipement(libelleequipement: string): Observable<Carte[]> {
+      return this.fibreService.get(`/libelle/${libelleequipement}`);
+    }
+
+
     public getCartesByOrderType(ordertype: string) {
       const params = new HttpParams().set('ordertype', ordertype);
       return this.fibreService.get(`/cartes`, { params });

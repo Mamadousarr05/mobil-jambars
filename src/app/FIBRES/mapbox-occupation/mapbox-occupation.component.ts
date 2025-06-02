@@ -25,7 +25,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
   kpiDepartements: EQLByDepartement[] = [];
   kpiCommunes: EQLByCommune[] = [];
   loading = true;
-  activeTab = 'region';
+  activeTab: string | null = 'region';
   latitude: number | null = null;
   longitude: number | null = null;
   mapLoaded = false;
@@ -41,22 +41,30 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     this.getEQLS();
     this.getOccupationDepartements();
     this.getOccupationCommunes();
+  //  this.getlibelleEquipement("CAM_H43_CP143B-144");
   }
 
-  setActiveTab(activeTab: string) {
-    this.activeTab = activeTab;
-    this.clearMapLayers();
-  
-    if (!this.mapLoaded) {
-      this.map.once('load', () => {
+      setActiveTab(tab: string) {
+      if (this.activeTab === tab) {
+        this.activeTab = null;
+        this.clearMapLayers();
+        return;
+      }
+      this.activeTab = tab;
+      this.clearMapLayers();
+      
+      if (!this.mapLoaded) {
+        this.map.once('load', () => {
+          this.displayCurrentTab();
+        });
+      } else {
         this.displayCurrentTab();
-      });
-    } else {
-      this.displayCurrentTab();
+      }
     }
-  }
   
-  private displayCurrentTab() {
+    private displayCurrentTab() {
+    if (!this.activeTab) return;
+
     switch (this.activeTab) {
       case 'region':
         if (this.regionsData) {
@@ -637,13 +645,26 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     this.statistiqueEql.getAllEqlByRegion().subscribe(
       (res: any) => {
         this.kpis = res;
-       // console.log('Régions data:', this.kpis);
+        console.log('Régions data:', this.kpis);
         if (this.mapLoaded && this.activeTab === 'region') {
           this.displayRegions();
         }
       },
       (error: any) => {
         console.error('Erreur lors de la récupération des statistiques des régions', error);
+        this.loading = false;
+      }
+    );
+  }
+
+  getlibelleEquipement(libelleequipement:string): void {
+    this.statistiqueEql.getlibelleEquipement("CAM_H43_CP143B-144").subscribe(
+      (res: any) => {
+        this.kpis = res;
+        console.log('libelleOneDta data:', this.kpis);
+      },
+      (error: any) => {
+        console.error('Erreur lors de la récupération du libelle equipement', error);
         this.loading = false;
       }
     );
