@@ -21,15 +21,29 @@ export class HomeComponent implements OnInit {
 
   loading: boolean | undefined;
   isMapReady = false;
+  isReady = false;
+  activeMetric: string = 'raccordes';
+
+setActiveMetric(metric: string): void {
+  this.activeMetric = metric;
+}
+
+shouldDisplay(metric: string): boolean {
+  return this.activeMetric === metric;
+}
+
 
   constructor(private kpiService: KpiService, private router:Router) {}
 
   ngOnInit() {
     this.getStatistiqueKpi();
     this.getnro();
-    // Simule un délai de chargement
     setTimeout(() => {
       this.isMapReady = true;
+    }, 500);
+
+    setTimeout(() => {
+      this.isReady = true;
     }, 500);
   
   }
@@ -137,5 +151,7 @@ export class HomeComponent implements OnInit {
     const clickableScopes = ['NON DEPLOYEES', 'DEPLOYEES', 'EN RETARD', 'FICTIVES'];
     return clickableScopes.includes(scope);
   }
+
+  
 
 }

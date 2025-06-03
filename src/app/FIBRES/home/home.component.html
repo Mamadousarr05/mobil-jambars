@@ -1,40 +1,71 @@
-<ion-header class="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-700 shadow-xl text-white">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-menu-button class="text-white"></ion-menu-button>
-    </ion-buttons>
-    <ion-title class="text-lg font-extrabold tracking-wide text-center">
-     Home Fibre
-    </ion-title>
-  </ion-toolbar>
-</ion-header>
+  <ion-header class="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-700 shadow-xl text-white">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-menu-button class="text-white"></ion-menu-button>
+      </ion-buttons>
+      <ion-title class="text-lg font-extrabold tracking-wide text-center">
+      Home Fibre
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
 
-<ion-content class="relative flex flex-col items-center justify-center p-4 bg-gradient-to-b from-gray-50 to-white min-h-screen">
-  <div class="flex justify-center items-center p-6 w-full h-auto">
-    <div class="min-w-full flex shadow-lg rounded-xl bg-gradient-to-r from-orange-400 to-yellow-400 h-auto p-4 text-white transition-transform transform hover:scale-105">
-      <div class="flex flex-col pl-4 pb-2 basis-1/2 space-y-4">
-        
-        <div class="text-2xl font-sans font-extrabold">FIBRE FTTH</div>
-        <div class="text-base font-sans font-semibold">Scope global</div>
-      </div>
-      <div class="flex basis-1/2 flex-col justify-center items-center">
-        <span class="text-4xl font-sans font-extrabold">{{ statistiqueKpi.nb_plaques_total }}</span>
+  <ion-content class="relative flex flex-col items-center justify-center p-4 bg-gradient-to-b from-gray-50 to-white min-h-screen">
+    <div class="flex justify-center items-center p-6 w-full h-auto">
+      <div class="min-w-full flex shadow-lg rounded-xl bg-gradient-to-r from-orange-400 to-yellow-400 h-auto p-4 text-white transition-transform transform hover:scale-105">
+        <div class="flex flex-col pl-4 pb-2 basis-1/2 space-y-4">
+          
+          <div class="text-2xl font-sans font-extrabold">FIBRE FTTH</div>
+          <div class="text-base font-sans font-semibold">Scope global</div>
+        </div>
+        <div class="flex basis-1/2 flex-col justify-center items-center">
+          <span class="text-4xl font-sans font-extrabold">{{ statistiqueKpi.nb_plaques_total }}</span>
+        </div>
       </div>
     </div>
-  </div>
-   <br> 
-   <div class="flex overflow-x-auto scrollbar-hide no-scrollbar flex-nowrap justify-start items-center pl-6 h-auto space-x-2 snap-x">
-    <div class="flex overflow-x-auto gap-4 pb-2">
-      <!-- Boucle pour les KPIs dynamiques -->
-        <div *ngFor="let kpi of kpis" class="snap-start scroll-ml-2 flex-shrink-0 w-48">
-          <div [class.cursor-pointer]="isClickable(kpi.scope)"
-              [class.pointer-events-none]="!isClickable(kpi.scope)"
-              (click)="isClickable(kpi.scope) ? navigateWithTab(kpi.scope) : null"
-              class="flex shadow-md rounded-md {{kpi.color}} h-full min-h-[70px] p-2 text-white snap-start scroll-ml-6 relative">
+    <br> 
+    <div class="flex overflow-x-auto scrollbar-hide no-scrollbar flex-nowrap justify-start items-center pl-6 h-auto space-x-2 snap-x">
+      <div class="flex overflow-x-auto gap-4 pb-2">
+        <!-- Boucle pour les KPIs dynamiques -->
+          <div *ngFor="let kpi of kpis" class="snap-start scroll-ml-2 flex-shrink-0 w-48">
+            <div [class.cursor-pointer]="isClickable(kpi.scope)"
+                [class.pointer-events-none]="!isClickable(kpi.scope)"
+                (click)="isClickable(kpi.scope) ? navigateWithTab(kpi.scope) : null"
+                class="flex shadow-md rounded-md {{kpi.color}} h-full min-h-[70px] p-2 text-white snap-start scroll-ml-6 relative">
+                
+              <!-- Icône flèche seulement pour les éléments cliquables -->
+              <svg *ngIf="isClickable(kpi.scope)" 
+                  xmlns="http://www.w3.org/2000/svg" 
+                  class="h-4 w-4 absolute top-2 right-2" 
+                  fill="none" 
+                  viewBox="0 0 24 24" 
+                  stroke="currentColor">
+                <path stroke-linecap="round" 
+                      stroke-linejoin="round" 
+                      stroke-width="2" 
+                      d="M9 5l7 7-7 7" />
+              </svg>
               
-            <!-- Icône flèche seulement pour les éléments cliquables -->
-            <svg *ngIf="isClickable(kpi.scope)" 
-                xmlns="http://www.w3.org/2000/svg" 
+              <div class="flex flex-col space-y-1 pl-3 w-full">
+                <div class="text-sm font-sans font-extrabold whitespace-nowrap">
+                  {{ kpi.scope }}
+                </div>
+                <div class="text-xl font-sans font-extrabold">
+                  {{ kpi.value }}
+                </div>
+                <div class="text-xs font-sans font-semibold whitespace-nowrap">
+                  {{ kpi.title }}
+                </div>
+              </div>
+            </div>
+          </div>
+    
+        <!-- Carte statique supplémentaire -->
+        <div class="snap-start scroll-ml-2 flex-shrink-0 w-48">
+          <div class="flex shadow-md rounded-md bg-cyan-400 h-full min-h-[70px] p-2 text-white snap-start scroll-ml-6 relative cursor-pointer hover:bg-cyan-500 transition-colors"
+              (click)="navigateWithTab('FICTIVES')">
+              
+            <!-- Icône flèche -->
+            <svg xmlns="http://www.w3.org/2000/svg" 
                 class="h-4 w-4 absolute top-2 right-2" 
                 fill="none" 
                 viewBox="0 0 24 24" 
@@ -47,62 +78,101 @@
             
             <div class="flex flex-col space-y-1 pl-3 w-full">
               <div class="text-sm font-sans font-extrabold whitespace-nowrap">
-                {{ kpi.scope }}
+                FICTIVES
               </div>
               <div class="text-xl font-sans font-extrabold">
-                {{ kpi.value }}
+                {{ statistiquenro.nro_sans_constitution }}
               </div>
               <div class="text-xs font-sans font-semibold whitespace-nowrap">
-                {{ kpi.title }}
+                NRO sans constitution
               </div>
-            </div>
-          </div>
-        </div>
-  
-      <!-- Carte statique supplémentaire -->
-      <div class="snap-start scroll-ml-2 flex-shrink-0 w-48">
-        <div class="flex shadow-md rounded-md bg-cyan-400 h-full min-h-[70px] p-2 text-white snap-start scroll-ml-6 relative cursor-pointer hover:bg-cyan-500 transition-colors"
-             (click)="navigateWithTab('FICTIVES')">
-             
-          <!-- Icône flèche -->
-          <svg xmlns="http://www.w3.org/2000/svg" 
-               class="h-4 w-4 absolute top-2 right-2" 
-               fill="none" 
-               viewBox="0 0 24 24" 
-               stroke="currentColor">
-            <path stroke-linecap="round" 
-                  stroke-linejoin="round" 
-                  stroke-width="2" 
-                  d="M9 5l7 7-7 7" />
-          </svg>
-          
-          <div class="flex flex-col space-y-1 pl-3 w-full">
-            <div class="text-sm font-sans font-extrabold whitespace-nowrap">
-              FICTIVES
-            </div>
-            <div class="text-xl font-sans font-extrabold">
-              {{ statistiquenro.nro_sans_constitution }}
-            </div>
-            <div class="text-xs font-sans font-semibold whitespace-nowrap">
-              NRO sans constitution
             </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-  <div class="container bg-white p-6 rounded-2xl shadow-2xl w-full">
-      <div *ngIf="isMapReady">
-        <app-mapbox-occupation></app-mapbox-occupation>
-      </div>
-      <div *ngIf="!isMapReady" class="loading-spinner flex flex-col items-center justify-center p-10">
-        <ion-spinner name="crescent" class="text-indigo-600"></ion-spinner>
-        <p class="mt-4 text-gray-600 font-semibold">Chargement de la carte...</p>
-      </div>
-  </div>
-</ion-content>
 
-<app-footer></app-footer>
+    <br>
+    <br>
+    <ng-container *ngIf="isReady; else loading">
+    <div class="w-full max-w-4xl mx-auto bg-white rounded-lg border border-gray-300 shadow">
+      <!-- Metric selection -->
+      <div class="flex justify-center space-x-2 border-b border-gray-300 p-3 rounded-t-lg bg-gray-50">
+        <span class="text-gray-700 font-semibold self-center">Sélectionner une métrique</span>
+      </div>
+
+      <div class="flex space-x-2 p-3 border-b border-gray-300 bg-gray-50">
+        <button
+          type="button"
+          (click)="setActiveMetric('plaques')"
+          [class]="activeMetric === 'plaques' ? 
+                  'flex-1 bg-orange-600 text-white rounded-md py-2 font-semibold' : 
+                  'flex-1 border border-gray-300 rounded-md py-2 text-gray-700 font-semibold hover:bg-gray-100'">
+          Plaques
+        </button>
+
+        <button
+          type="button"
+          (click)="setActiveMetric('raccordes')"
+          [class]="activeMetric === 'raccordes' ? 
+                  'flex-1 bg-green-600 text-white rounded-md py-2 font-semibold' : 
+                  'flex-1 border border-gray-300 rounded-md py-2 text-gray-700 font-semibold hover:bg-gray-100'">
+          Raccordés
+        </button>
+      </div>
+
+      <div class="relative min-h-[400px]">
+        <div
+          [ngStyle]="{
+            visibility: shouldDisplay('plaques') ? 'visible' : 'hidden',
+            position: shouldDisplay('plaques') ? 'relative' : 'absolute',
+            height: shouldDisplay('plaques') ? 'auto' : '0',
+            width: '100%'
+          }"
+          class="p-4 rounded-b-lg border border-t-0 border-gray-300 bg-white transition-opacity duration-300"
+        >
+          <h3 class="text-orange-600 font-semibold text-sm mb-4 text-center">Plaques par Zone DRV</h3>
+          <app-drv-plaque [visible]="shouldDisplay('plaques')"></app-drv-plaque>
+        </div>
+
+        <div
+          [ngStyle]="{
+            visibility: shouldDisplay('raccordes') ? 'visible' : 'hidden',
+            position: shouldDisplay('raccordes') ? 'relative' : 'absolute',
+            height: shouldDisplay('raccordes') ? 'auto' : '0',
+            width: '100%'
+          }"
+          class="p-4 rounded-b-lg border border-t-0 border-gray-300 bg-white transition-opacity duration-300"
+        >
+          <h3 class="text-green-600 font-semibold text-sm mb-4 text-center">Raccordés par Zone DRV</h3>
+          <app-drv-raccorde [visible]="shouldDisplay('raccordes')"></app-drv-raccorde>
+        </div>
+      </div>
+    </div>
+    </ng-container>
+    <ng-template #loading>
+        <div class="loading-spinner flex flex-col items-center justify-center p-10">
+          <ion-spinner name="crescent" class="text-indigo-600"></ion-spinner>
+          <p class="mt-4 text-gray-600 font-semibold">Chargement du diagramme...</p>
+        </div>
+      </ng-template>
+    
+    <br>
+    <br>
+    
+
+    <div class="container bg-white p-6 rounded-2xl shadow-2xl w-full">
+        <div *ngIf="isMapReady">
+          <app-mapbox-occupation></app-mapbox-occupation>
+        </div>
+        <div *ngIf="!isMapReady" class="loading-spinner flex flex-col items-center justify-center p-10">
+          <ion-spinner name="crescent" class="text-indigo-600"></ion-spinner>
+          <p class="mt-4 text-gray-600 font-semibold">Chargement de la carte...</p>
+        </div>
+    </div>
+  </ion-content>
+
+  <app-footer></app-footer>
 
 
 

@@ -215,7 +215,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
             setTimeout(() => {
               this.examplePopup?.remove();
               this.examplePopup = null;
-              console.log('Popup supprimé');
+             // console.log('Popup supprimé');
             }, 300);
           }
         }
@@ -645,7 +645,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     this.statistiqueEql.getAllEqlByRegion().subscribe(
       (res: any) => {
         this.kpis = res;
-        console.log('Régions data:', this.kpis);
+       // console.log('Régions data:', this.kpis);
         if (this.mapLoaded && this.activeTab === 'region') {
           this.displayRegions();
         }

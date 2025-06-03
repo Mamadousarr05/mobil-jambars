@@ -35,6 +35,14 @@ export class StatistiquedashboardService {
       return this.fibreService.get(`/taux_occupation_communes`);
     }
 
+    public getAllEqlByDrvPlaque() {
+      return this.fibreService.get(`/drv_plaques`);
+    }
+
+    public getAllEqlByDrvRaccordes() {
+      return this.fibreService.get(`/drv_raccordes`);
+    }
+
     public getAllCartes() {
       return this.fibreService.get(`/cartes`);
     }

@@ -749,19 +749,15 @@ showPlaquePopups(plaques: Carte[]): void {
 
 
     zoomToEquipementLocation(lat: number, lon: number, equipement: any): void {
-    // Vérifier si un marqueur existe déjà à cette position
     const existingMarker = this.markers.find(marker => 
         marker.getLngLat().lng === lon && 
         marker.getLngLat().lat === lat
     );
 
     if (existingMarker) {
-        // Fermer tous les popups ouverts
         this.markers.forEach(m => m.getPopup().remove());
-        // Ouvrir le popup du marqueur existant
         existingMarker.getPopup().addTo(this.map);
     } else {
-        // Créer un nouveau marqueur si aucun n'existe
         const color = this.getColorForOrderType(String(equipement.ordertype || ''));
         const popupContent = this.createPopupContent(equipement);
 
@@ -787,13 +783,12 @@ showPlaquePopups(plaques: Carte[]): void {
         marker.getPopup().addTo(this.map);
     }
 
-    // Zoomer sur la position
     this.map.flyTo({
         center: [lon, lat],
-        zoom: 20, // Réduire légèrement le zoom pour une meilleure visibilité
+        zoom: 20, 
         speed: 1.5
     });
-}
+   }
 
 
        openSearchLibellePopup(): void {
