@@ -13,7 +13,7 @@ export class HomePage implements OnInit {
   showLoadingScreen: boolean = true;
   currentUser:any
   constructor(private navBarService:NavbarService,private router: Router ,private authService:AuthenticationService) { }
-  publicApps = ['NUR','QOS UNIVERSE'];
+  publicApps = ['FIBRE','NUR','QOS UNIVERSE'];
    ngOnInit() {
     this.getCurrentUser()
     }

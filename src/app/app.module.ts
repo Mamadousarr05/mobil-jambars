@@ -33,6 +33,7 @@ import { NavFooterComponent } from './shared/Footer/nav-footer/nav-footer.compon
 import { CellulesComponent } from './pages/cellules/cellules.component';
 import { AcceuilComponent } from './pages/acceuil/acceuil.component';
 import { NgApexchartsModule } from 'ng-apexcharts';// import { SwiperModule } from 'swiper/angular';
+import { MapSitesComponent } from './pages/sites/map-sites/map-sites.component';
 // import { GoogleMap } from '@capacitor/google-maps';
 
 export function tokenGetter() {
@@ -57,6 +58,7 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     DetailsCandidatsComponent,
     TachesComponent,
     CellulesComponent,
+   
     AcceuilComponent
     
 

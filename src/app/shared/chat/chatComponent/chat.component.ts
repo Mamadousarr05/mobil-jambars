@@ -1,11 +1,12 @@
-import { chatService } from './../chat.service';
 import { Component, OnInit, EventEmitter, ViewChild, ElementRef, ChangeDetectorRef,Output, Input } from '@angular/core';
 import { QuestionService } from 'src/app/NUR/nurServices/chatbot-service';
+import { chatService } from './../chat.service';
+
 import { AuthenticationService } from 'src/app/services/_auth/authentication.services';
 import { Geolocation } from '@capacitor/geolocation';
 
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { Platform } from '@ionic/angular';
+import { AlertController, Platform } from '@ionic/angular';
 
 @Component({
   selector: 'app-chat',
@@ -40,7 +41,7 @@ recordedBlob: Blob | null = null;
    chatHistory: { question?: string; response?: string; audioBlob?: Blob; isAudio?: boolean; audioUrl?: string }[] = [];
 
  
-   constructor(private questionService:QuestionService, private platform: Platform, private cdr: ChangeDetectorRef,private authService:AuthenticationService,private  chatService:chatService,private sanitizer: DomSanitizer) {}
+   constructor(private questionService:QuestionService, private alertController: AlertController, private platform: Platform, private cdr: ChangeDetectorRef,private authService:AuthenticationService,private  chatService:chatService,private sanitizer: DomSanitizer) {}
  
    ngOnInit() {
      this.getCurrentUser();
@@ -58,7 +59,7 @@ recordedBlob: Blob | null = null;
  
    getCurrentUser() {
      this.currentUser = this.authService.getUser();
-     console.log('user', this.currentUser);
+    //  console.log('user', this.currentUser);
    }
  
   
@@ -139,6 +140,7 @@ animateResponseDisplay(response: string): void {
    historique:{role : string, content: string  }[] = [];
    messagesIA: { text: string, sender: 'user' | 'bot' }[] = [];
    sendQuestion(question: string, isFromAudio: boolean = false): void {
+   
     if (this.displayInterval) {
       clearInterval(this.displayInterval);
     }
@@ -158,21 +160,24 @@ animateResponseDisplay(response: string): void {
     if (this.application?.trim()) {
       chatRequest.application = this.application;
     }
-    // console.log('DATA',chatRequest);
+    console.log('DATA',chatRequest);
    
  
   
       this.chatService.sendQuestion(chatRequest) .subscribe(
       (response) => {
-        // console.log('response',response?.answer);
+        console.log('response',response?.answer);
         
         let botResponse = typeof response?.answer === 'string'
           ? response.answer
           : response?.answer?.message || 'Pas de réponse';
 
-          // if (botResponse==="Veuillez me fournir vos coordonnées géographiques") {
-            
-          // }          
+        // Après avoir affiché la réponse du bot
+if (botResponse.includes('Veuillez activer votre localisation ?')) {
+
+  this.getPositionUser();
+}
+  
   
         botResponse = botResponse.replace(/\*/g, '').replace(/\/n/g, '<br>');
   
@@ -195,37 +200,82 @@ animateResponseDisplay(response: string): void {
     );
   }
   
-  
-  async getCurrentPosition() {
+  async getCoordinates(): Promise<{ lat: number; lon: number } | null> {
+    console.log('cheeck');
+    
+  try {
     if (this.platform.is('capacitor')) {
-      const hasPermission = await this.checkPermissions();
-      if (hasPermission) {
-        const coordinates = await Geolocation.getCurrentPosition();
-        const lat = coordinates.coords.latitude;
-        const lon = coordinates.coords.longitude;
-  
-            }
-    } else {
-      if (navigator.geolocation) {
+      const perm = await this.checkPermissions();
+      if (perm) {
+        const pos = await Geolocation.getCurrentPosition();
+        return {
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude
+        };
+      }
+    } else if (navigator.geolocation) {
+      return new Promise((resolve, reject) => {
         navigator.geolocation.getCurrentPosition(
           (position) => {
-            const lat = position.coords.latitude;
-            const lon = position.coords.longitude;
-  
-          
-  
-            // Appeler la méthode pour calculer la distance
+            resolve({
+              lat: position.coords.latitude,
+              lon: position.coords.longitude
+            });
           },
           (error) => {
-            console.error('Error getting location', error);
+            console.error('Erreur géolocalisation :', error);
+            resolve(null);
           }
         );
-      } else {
-        console.error('Geolocation is not supported by this browser.');
-      }
+      });
     }
+  } catch (e) {
+    console.error('Erreur position :', e);
   }
-  
+  return null;
+}
+
+ 
+ async getPositionUser(): Promise<void> {
+  const coords = await this.getCoordinates();
+  if (coords) {
+    // ✅ Pop-up de confirmation pour l'utilisateur
+    const alert = await this.alertController.create({
+      header: 'Coordonnées envoyées ✅',
+      message: 'Votre position a bien été transmise au système.',
+      buttons: ['OK'],
+    });
+    await alert.present();
+
+    // 🟠 Ne pas afficher le message dans le chatHistory
+    const geoMessage = `Voici mes coordonnées : latitude=${coords.lat}, longitude=${coords.lon}`;
+    const chatRequest = {
+      question: geoMessage,
+      historique: this.historique,
+      user: this.currentUser.email,
+      application: this.application?.trim() || undefined,
+    };
+
+    // ✅ Envoyer silencieusement au chatbot
+    this.chatService.sendQuestion(chatRequest).subscribe(
+      (geoResponse) => {
+        console.log('la reponse');
+        
+        const geoBotResponse = geoResponse?.answer || 'Merci pour vos coordonnées.';
+        this.historique.push({ role: 'user', content: geoMessage });
+        this.historique.push({ role: 'assistant', content: geoBotResponse });
+
+        // 🟡 Affichage de la réponse du bot (optionnel, ou tu peux ignorer)
+        this.animateResponseDisplay(geoBotResponse);
+      },
+      (error) => {
+        console.error('Erreur lors de l\'envoi des coordonnées :', error);
+        this.animateResponseDisplay('Une erreur est survenue.');
+      }
+    );
+  }
+}
+
 
   async checkPermissions(): Promise<boolean> {
     const permStatus = await Geolocation.checkPermissions();

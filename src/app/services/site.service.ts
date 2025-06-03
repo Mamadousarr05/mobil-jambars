@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ResApiService } from './rest-api.service';
 import { HttpClient } from '@angular/common/http';
 import { Site } from '../_models/site';
-import { Observable, catchError, map } from 'rxjs';
+import { Observable, catchError, map, of } from 'rxjs';
 import { Storage } from '@ionic/storage-angular'; 
 import { InfiniteScrollCustomEvent } from '@ionic/angular';
 
@@ -100,4 +100,35 @@ catchError(this.handleError))
   
       return this.http.get(`${this.url}/regions/dashboard/technos/${technos}/date/${date}`, { params });
     }
+
+  getSites(page: number, size: number, params: any): Observable<any> {
+    console.info('filtre'+params );
+
+
+    return this.http.get(`${this.url}/page/${page}/size/${size}`, { params });
+  }
+  initieAps(data: any) {
+  
+
+    return this.http.post<any>(`${this.url}/aps/init`, data).pipe(
+      map((data) => {
+        this.updating = false;
+        return data;
+      }),
+      catchError(this.handleError)
+    );
+  }
+  
+
+ getSitesbyProximite(page: number, size: number, params: { latitude: number, longitude: number }): Observable<any> {
+  const httpParams = {
+    page: page.toString(),
+    size: size.toString(),
+    latitude: params.latitude.toString(),
+    longitude: params.longitude.toString()
+  };
+
+  return this.http.get(`${this.url}/aps/sites/proximite`, { params: httpParams });
 }
+
+  }
