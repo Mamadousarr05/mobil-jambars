@@ -10,9 +10,11 @@
          {{ useFrontCamera ? 'arrière' : 'avant' }}
       </ion-button> -->
       <!-- Bouton pour scanner le QR code -->
-      <ion-button (click)="scanQRCode()">
-        <ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
-      </ion-button>
+     <ion-button (click)="openCarte()">
+  <ion-icon slot="start" name="map-outline"></ion-icon>
+  Carte
+</ion-button>
+
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -24,6 +26,7 @@
     placeholder="Search site">
   </ion-searchbar>
   <ion-list *ngIf="!isLoading">
+    
     <ion-item *ngFor="let site of searchResults" lines="none" (click)="goToSiteDetail(site)" class="clickable-item">
       <ion-icon name="location-outline" slot="start"></ion-icon>
       <ion-label>{{ site.nomSite }}</ion-label>
@@ -110,3 +113,22 @@
    
   </ng-template>
 </ion-modal>
+<ion-modal [isOpen]="showCarte" (didDismiss)="closeCarte()" cssClass="fullscreen-modal">
+  <ng-template>
+    <ion-header translucent>
+      <ion-toolbar>
+        <ion-title>Carte des Sites</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeCarte()">
+            <ion-icon name="close-outline"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content fullscreen>
+      <app-map-sites></app-map-sites>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+

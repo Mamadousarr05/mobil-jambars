@@ -361,6 +361,50 @@ async clearAllApsNonEnvoyes() {
     }
   }
   
+   async InitieAps(formValue: any) {
+  if (this.taches && this.taches.site && this.taches.site.idSite) {
+
+    // Injecte l'id du site dans le formValue
+    formValue.idSite = this.taches.site.idSite;
+
+    const loading = await this.loadingCtrl.create({
+      message: 'Ajout en cours...',
+      spinner: 'crescent',
+      duration: 10000,
+    });
+    await loading.present();
+
+    try {
+      // Envoi de l'APS avec l'idSite ajouté
+      const response: any = await this.siteService.initieAps(formValue).toPromise();
+      const newAps = response;
+
+      if (newAps && newAps.length > 0) {
+        this.aps.push({ ...newAps[newAps.length - 1], envoye: true });
+
+        this.showToast('Nouveau candidat APS ajouté avec succès', 'middle');
+
+        const dernierAps = this.aps[this.aps.length - 1];
+        if (dernierAps) {
+          this.goToApsDetail(dernierAps);
+        }
+      } else {
+        throw new Error("Réponse invalide du serveur, APS non récupéré.");
+      }
+
+    } catch (error) {
+      console.error('Erreur lors de la clôture :', error);
+      this.aps.sort((a: any, b: any) => (b.id || 0) - (a.id || 0));
+      this.showToast("Échec de l'envoi. APS sauvegardé localement.", 'middle');
+    } finally {
+      await loading.dismiss();
+    }
+
+  } else {
+    this.showToast("Impossible d’initier l’APS : site introuvable.", 'middle');
+  }
+}
+
   async retryAps(aps: any) {
     const loading = await this.loadingCtrl.create({
       message: 'Ajout en cours...',
@@ -509,6 +553,7 @@ async retryApsNonEnvoye(aps: any) {
         this.isModalOpen=false
       this.modal.dismiss(this.candidatForm.value, 'confirm');
     this.chargerAps(this.candidatForm.value)
+    this.InitieAps(this.candidatForm.value)
       // this.showToast('APS remopnter avec succes','top');
 
       }

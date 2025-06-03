@@ -8,14 +8,16 @@ import { SitePageRoutingModule } from './site-routing.module';
 
 import { SitePage } from './site.page';
 import { LoadingScreenComponent } from '../loading-screen/loading-screen.component';
+import { MapSitesComponent } from './map-sites/map-sites.component';
 
 @NgModule({
-  declarations: [SitePage,LoadingScreenComponent],
+  declarations: [SitePage,LoadingScreenComponent,MapSitesComponent],
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
-    
+   
+   
    
     ReactiveFormsModule,
     SitePageRoutingModule

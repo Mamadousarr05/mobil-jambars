@@ -1,10 +1,10 @@
+// 📁 src/app/shared/chat/chat.module.ts
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
-import { ChatComponent } from './chat/chat.component';
 import { chatService } from './chat.service';
-
+import { ChatComponent } from './chatComponent/chat.component';
 
 @NgModule({
   declarations: [ChatComponent],
@@ -13,7 +13,7 @@ import { chatService } from './chat.service';
     FormsModule,
     IonicModule
   ],
-  exports: [ChatComponent], // Exporte pour pouvoir utiliser ailleurs
-  providers: [chatService]  // Si tu veux déclarer le service ici
+  exports: [ChatComponent],
+  providers: [chatService]
 })
 export class ChatModule {}

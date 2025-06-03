@@ -27,6 +27,8 @@ export class SitePage implements OnInit {
   localites:Localite[]=[]
   searchTerm$ = new Subject<string>();
   isLoading: boolean = false;
+   showCarte = false;
+
   page:number=0
   size:number=20
   totalPages:number=0
@@ -260,4 +262,13 @@ this.goToSiteDetail(response.data)
         console.log('Site not found with scanned QR code.');
       }
     }
+   
+openCarte() {
+  this.showCarte = true;
+}
+
+closeCarte() {
+  this.showCarte = false;
+}
+
 }
