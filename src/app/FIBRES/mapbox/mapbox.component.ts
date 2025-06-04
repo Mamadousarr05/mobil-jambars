@@ -728,7 +728,7 @@ showPlaquePopups(plaques: Carte[]): void {
       // Si la réponse est un objet, on le transforme en tableau
       this.cartes = res;
 
-      console.log('libelleOneDta data:', this.cartes);
+     // console.log('libelleOneDta data:', this.cartes);
 
       const lat = this.cartes[0]?.location?.lat;
       const lon = this.cartes[0]?.location?.lon;
@@ -833,73 +833,4 @@ showPlaquePopups(plaques: Carte[]): void {
           this.getlibelleEquipement(libelleValue);
         }
 
-
-
-        private searchByLibelleSegment(segment: string, exactMatch = false): Carte[] {
-          const segmentLower = segment.toLowerCase();
-          
-          return this.cartes.filter(carte => {
-            if (!carte.libelleequipement) return false;
-            
-            const libelleLower = carte.libelleequipement.toLowerCase();
-            
-            if (exactMatch) {
-              return libelleLower === segmentLower || 
-                    libelleLower.replace(/_/g, '-') === segmentLower.replace(/_/g, '-');
-            } else {
-              return libelleLower.includes(segmentLower) ||
-                    libelleLower.replace(/_/g, '-').includes(segmentLower.replace(/_/g, '-'));
-            }
-          });
-        }
-
-
-        private handleSearchResults(results: Carte[]): void {
-          if (results.length === 1) {
-            this.zoomToPlaque(results[0]);
-            this.openPlaquePopup(results[0]);
-            return;
-          }
-
-          const bounds = new mapboxgl.LngLatBounds();
-          
-          results.forEach(carte => {
-            if (carte.location?.lon && carte.location?.lat) {
-              bounds.extend([carte.location.lon, carte.location.lat]);
-            }
-          });
-
-          if (!bounds.isEmpty()) {
-            this.map.fitBounds(bounds, {
-              padding: 100,
-              maxZoom: 15
-            });
-
-            this.openPlaquePopup(results[0]);
-          }
-        }
-
-        private zoomToPlaque(carte: Carte): void {
-          if (carte.location?.lon && carte.location?.lat) {
-            this.map.flyTo({
-              center: [carte.location.lon, carte.location.lat],
-              zoom: 20,
-              essential: true
-            });
-          }
-        }
-
-        private openPlaquePopup(carte: Carte): void {
-          const marker = this.markers.find(m =>
-            m.getLngLat().lng === carte.location?.lon &&
-            m.getLngLat().lat === carte.location?.lat
-          );
-
-          if (marker) {
-      
-            this.markers.forEach(m => m.getPopup().remove());
-
-            marker.getPopup().addTo(this.map);
-          }
-        }
 }

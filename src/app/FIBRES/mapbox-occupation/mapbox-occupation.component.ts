@@ -317,12 +317,12 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       },
     }, 'top-right');
 
-    /* this.map.addControl({
+    this.map.addControl({
       onAdd: () => searchLibelleContainer,
       onRemove: () => {
         searchLibelleContainer.parentNode?.removeChild(searchLibelleContainer);
       },
-    }, 'top-left'); */
+    }, 'top-right');
 
     
   
@@ -612,9 +612,9 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       
       return `
         <div style="width: 90vw; max-width: 95%; padding: 10px; max-height: 70vh; overflow-y: auto;">
-          <h3 style="color: #cf1804; margin: 0 0 10px 0; font-size: 18px;">
-            Clients connectés au PBO ${carte.occupation_pbo?.plaque || ''}
-          </h3>
+         <h3 style="color: #cf1804; margin: 0 0 10px 0; font-size: 18px;">
+          Clients connectés au PBO ${carte.libelleequipement?.split('_').slice(2).join('_') || ''}
+        </h3>
           
           <div style="overflow-x: auto;">
             <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
@@ -657,18 +657,87 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     );
   }
 
-  getlibelleEquipement(libelleequipement:string): void {
-    this.statistiqueEql.getlibelleEquipement("CAM_H43_CP143B-144").subscribe(
+    getlibelleEquipement(libelleequipement: string): void {
+    this.statistiqueEql.getlibelleEquipement(libelleequipement).subscribe(
       (res: any) => {
-        this.kpis = res;
-        console.log('libelleOneDta data:', this.kpis);
+        this.cartes = res;
+        const lat = this.cartes[0]?.location?.lat;
+        const lon = this.cartes[0]?.location?.lon;
+
+        if (lat && lon) {
+          this.zoomToEquipementLocation(lat, lon, this.cartes[0]);
+        } else {
+          alert('Coordonnées non disponibles pour ce libellé.');
+        }
       },
       (error: any) => {
-        console.error('Erreur lors de la récupération du libelle equipement', error);
+        console.error('Erreur lors de la récupération du libellé équipement', error);
         this.loading = false;
       }
     );
   }
+
+   zoomToEquipementLocation(lat: number, lon: number, equipement: any): void {
+    const existingMarker = this.markers.find(marker => 
+        marker.getLngLat().lng === lon && 
+        marker.getLngLat().lat === lat
+    );
+
+    if (existingMarker) {
+        // Fermer tous les popups existants
+        this.markers.forEach(m => m.getPopup().remove());
+        
+        // Mettre à jour le contenu du popup existant
+        existingMarker.getPopup()
+            .setHTML(this.createPopupContent(equipement))
+            .addTo(this.map);
+        
+        // Ajouter les événements au popup
+        existingMarker.getPopup().on('open', () => {
+            this.setupPopupEvents(existingMarker, equipement);
+        });
+        
+        // Ouvrir le popup
+        existingMarker.getPopup().addTo(this.map);
+    } else {
+        const color = this.getColorForOrderType(String(equipement.ordertype || ''));
+        const popupContent = this.createPopupContent(equipement);
+
+        const el = document.createElement('div');
+        el.style.width = '12px';
+        el.style.height = '12px';
+        el.style.backgroundColor = color;
+        el.style.borderRadius = '50%';
+        el.style.cursor = 'pointer';
+
+        const popup = new mapboxgl.Popup({ 
+            offset: 25,
+            closeButton: true,
+            closeOnClick: false
+        }).setHTML(popupContent);
+
+        const marker = new mapboxgl.Marker({ element: el })
+            .setLngLat([lon, lat])
+            .setPopup(popup)
+            .addTo(this.map);
+
+        // Ajouter les événements au popup
+        marker.getPopup().on('open', () => {
+            this.setupPopupEvents(marker, equipement);
+        });
+
+        this.markers.push(marker);
+        marker.getPopup().addTo(this.map);
+    }
+
+    this.map.flyTo({
+        center: [lon, lat],
+        zoom: 20, 
+        speed: 1.5
+    });
+}
+
+ 
 
   getOccupationDepartements(): void {
     this.statistiqueEql.getAllEqlByDepartement().subscribe(
@@ -1509,114 +1578,47 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       }
 
 
-      openSearchLibellePopup(): void {
-        const popupContent = `
-          <div style="font-size: 13px;">
-            <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par Libellé d'Équipement</p>
-            <label style="margin-top:8px; font-weight: bold;">Libellé de l'équipement:</label>
-            <input id="libelle-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: NFO_X28"><br/><br/>
-            <button id="search-libelle-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
-          </div>
-        `;
-
-        const popup = new mapboxgl.Popup({ closeOnClick: true })
-          .setLngLat(this.map.getCenter())
-          .setHTML(popupContent)
-          .addTo(this.map);
-
-        setTimeout(() => {
-          const libelleInput = document.getElementById('libelle-input') as HTMLInputElement;
-          const searchBtn = document.getElementById('search-libelle-btn');
-
-          if (searchBtn) {
-            searchBtn.addEventListener('click', () => {
-              const libelleValue = libelleInput.value.trim();
-              if (libelleValue) {
-                this.searchAndZoomToLibelle(libelleValue);
-                popup.remove();
-              } else {
-                alert('Veuillez saisir un libellé d\'équipement.');
-              }
-            });
-          }
-        }, 0);
-      }
-
-      searchAndZoomToLibelle(libelleValue: string): void {
-        console.log('pour voir libelleequipement',this.cartes) 
-        const matchingCartes = this.cartes.filter(carte => 
-          carte.libelleequipement && carte.libelleequipement.toLowerCase().includes(libelleValue.toLowerCase())
-        );
-
-        if (matchingCartes.length === 0) {
-          alert(`Aucun équipement trouvé avec le libellé "${libelleValue}"`);
-          return;
-        }
-
-        if (matchingCartes.length === 1) {
-          const carte = matchingCartes[0];
-          const lon = carte.location?.lon;
-          const lat = carte.location?.lat;
-        
-          if (lon !== undefined && lat !== undefined) {
-            this.map.flyTo({
-              center: [lon, lat],
-              zoom: 20,
-              essential: true
-            });
-        
-            const marker = this.markers.find(m =>
-              m.getLngLat().lng.toFixed(6) === lon.toFixed(6) &&
-              m.getLngLat().lat.toFixed(6) === lat.toFixed(6)
-            );
-        
-            if (marker) {
-              marker.getPopup().addTo(this.map);
-            }
-          } else {
-            this.map.flyTo({
-              center: this.map.getCenter(),
-              zoom: 20,
-              essential: true
-            });
-          }
-        
-          return;
-        }
-
-        if (matchingCartes.length > 1) {
-          const bounds = new mapboxgl.LngLatBounds();
-
-          matchingCartes.forEach(carte => {
-            const lon = carte.location?.lon;
-            const lat = carte.location?.lat;
-
-            if (lon !== undefined && lat !== undefined) {
-              bounds.extend([lon, lat]);
-            }
-          });
-
-          this.map.fitBounds(bounds, {
-            padding: 50,
-            maxZoom: 15
-          });
-
-          const firstCarte = matchingCartes[0];
-          const firstLon = firstCarte.location?.lon;
-          const firstLat = firstCarte.location?.lat;
-
-          if (firstLon !== undefined && firstLat !== undefined) {
-            const firstMarker = this.markers.find(m =>
-              m.getLngLat().lng.toFixed(6) === firstLon.toFixed(6) &&
-              m.getLngLat().lat.toFixed(6) === firstLat.toFixed(6)
-            );
-
-            if (firstMarker) {
-              firstMarker.getPopup().addTo(this.map);
-            }
-          }
-        }
-      }
+     openSearchLibellePopup(): void {
+               const popupContent = `
+                 <div style="font-size: 13px;">
+                   <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par Libellé</p>
+                   <label style="margin-top:8px; font-weight: bold;">Libellé de l'équipement:</label>
+                   <input id="libelle-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: MBW_R06_CP314-315A"><br/><br/>
+                   <button id="search-libelle-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
+                 </div>
+               `;
+       
+               const popup = new mapboxgl.Popup({ closeOnClick: true })
+                 .setLngLat(this.map.getCenter())
+                 .setHTML(popupContent)
+                 .addTo(this.map);
+       
+               setTimeout(() => {
+                 const libelleInput = document.getElementById('libelle-input') as HTMLInputElement;
+                 const searchBtn = document.getElementById('search-libelle-btn');
+       
+                 if (searchBtn) {
+                   searchBtn.addEventListener('click', () => {
+                     const libelleValue = libelleInput.value.trim();
+                     if (libelleValue) {
+                       this.searchAndZoomToLibelle(libelleValue);
+                       popup.remove();
+                     } else {
+                       alert('Veuillez saisir un libellé d\'équipement.');
+                     }
+                   });
+                 }
+               }, 0);
+             }
+       
+             searchAndZoomToLibelle(libelleValue: string): void {
+               if (!libelleValue || libelleValue.trim() === '') {
+                 alert('Veuillez saisir un libellé valide.');
+                 return;
+               }
+     
+               this.getlibelleEquipement(libelleValue);
+             }
       
  
 
