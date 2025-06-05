@@ -35,6 +35,14 @@ export class StatistiquedashboardService {
       return this.fibreService.get(`/taux_occupation_communes`);
     }
 
+    public getAllEqlByDrvPlaque() {
+      return this.fibreService.get(`/drv_plaques`);
+    }
+
+    public getAllEqlByDrvRaccordes() {
+      return this.fibreService.get(`/drv_raccordes`);
+    }
+
     public getAllCartes() {
       return this.fibreService.get(`/cartes`);
     }
@@ -42,6 +50,11 @@ export class StatistiquedashboardService {
     getPlaquesNearby(lon: number, lat: number): Observable<Carte[]> {
       return this.fibreService.get(`/plaques_proches?lon=${lon}&lat=${lat}`);
     }
+
+    getlibelleEquipement(libelleequipement: string): Observable<Carte[]> {
+      return this.fibreService.get(`/libelle/${libelleequipement}`);
+    }
+
 
     public getCartesByOrderType(ordertype: string) {
       const params = new HttpParams().set('ordertype', ordertype);
