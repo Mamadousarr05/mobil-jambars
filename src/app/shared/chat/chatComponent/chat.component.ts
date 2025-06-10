@@ -114,6 +114,8 @@ animateResponseDisplay(response: string): void {
    private scrollToBottom(): void {
      setTimeout(() => {
        if (this.scrollAnchor) {
+        // console.log('');
+        
          this.scrollAnchor.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'end' });
        }
      }, 100);
