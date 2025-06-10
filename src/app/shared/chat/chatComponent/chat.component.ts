@@ -114,6 +114,8 @@ animateResponseDisplay(response: string): void {
    private scrollToBottom(): void {
      setTimeout(() => {
        if (this.scrollAnchor) {
+        // console.log('');
+        
          this.scrollAnchor.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'end' });
        }
      }, 100);
@@ -201,7 +203,7 @@ if (botResponse.includes('Veuillez activer votre localisation ?')) {
   }
   
   async getCoordinates(): Promise<{ lat: number; lon: number } | null> {
-    console.log('cheeck');
+    // console.log('cheeck');
     
   try {
     if (this.platform.is('capacitor')) {
@@ -240,13 +242,13 @@ if (botResponse.includes('Veuillez activer votre localisation ?')) {
   const coords = await this.getCoordinates();
   if (coords) {
     // ✅ Pop-up de confirmation pour l'utilisateur
-    const alert = await this.alertController.create({
-      header: 'Coordonnées envoyées ✅',
-      message: 'Votre position a bien été transmise au système.',
-      buttons: ['OK'],
-    });
-    await alert.present();
-
+    // const alert = await this.alertController.create({
+    //   header: 'Coordonnées envoyées ✅',
+    //   message: 'Votre position a bien été transmise au système.',
+    //   buttons: ['OK'],
+    // });
+    // await alert.present();
+this.isTyping=true
     // 🟠 Ne pas afficher le message dans le chatHistory
     const geoMessage = `Voici mes coordonnées : latitude=${coords.lat}, longitude=${coords.lon}`;
     const chatRequest = {
@@ -259,7 +261,7 @@ if (botResponse.includes('Veuillez activer votre localisation ?')) {
     // ✅ Envoyer silencieusement au chatbot
     this.chatService.sendQuestion(chatRequest).subscribe(
       (geoResponse) => {
-        console.log('la reponse');
+        // console.log('la reponse');
         
         const geoBotResponse = geoResponse?.answer || 'Merci pour vos coordonnées.';
         this.historique.push({ role: 'user', content: geoMessage });
