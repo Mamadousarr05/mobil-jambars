@@ -20,6 +20,8 @@ import { CarteComponent } from './carte/carte.component';
 import { MapboxOccupationComponent } from './mapbox-occupation/mapbox-occupation.component';
 import { ChatModule } from "../shared/chat/chat.module";
 import { FooterModule } from '../shared/Footer/footer.module';
+import { DrvPlaqueComponent } from './drv-plaque/drv-plaque.component';
+import { DrvRaccordeComponent } from './drv-raccorde/drv-raccorde.component';
 
 @NgModule({
 
@@ -36,7 +38,10 @@ import { FooterModule } from '../shared/Footer/footer.module';
     FibredatatableComponent,
     DataComponent,
     CarteComponent,
-    MapboxOccupationComponent ],
+    MapboxOccupationComponent,
+    DrvPlaqueComponent,
+    DrvRaccordeComponent  
+  ],
     
 
   imports: [

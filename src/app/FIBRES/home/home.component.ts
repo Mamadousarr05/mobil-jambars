@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { KpiService } from '../services/kpi.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs/operators';
 
 export interface Kpi {
   title: string;
@@ -21,18 +22,46 @@ export class HomeComponent implements OnInit {
 
   loading: boolean | undefined;
   isMapReady = false;
+  isReady = false;
+  activeMetric: string = 'raccordes';
 
-  constructor(private kpiService: KpiService, private router:Router) {}
 
-  ngOnInit() {
-    this.getStatistiqueKpi();
-    this.getnro();
-    // Simule un délai de chargement
-    setTimeout(() => {
-      this.isMapReady = true;
-    }, 500);
-  
+shouldDisplay(metric: string): boolean {
+  return this.activeMetric === metric;
+}
+
+
+
+
+  constructor(private kpiService: KpiService, private router: Router) {
+    const savedMetric = localStorage.getItem('activeMetric');
+    if (savedMetric) {
+      this.activeMetric = savedMetric;
+    }
   }
+
+  setActiveMetric(metric: string): void {
+    this.activeMetric = metric;
+    localStorage.setItem('activeMetric', metric);
+  }
+
+
+    ngOnInit() {
+      this.getStatistiqueKpi();
+      this.getnro();
+      
+      this.activeMetric = 'raccordes';
+      
+      setTimeout(() => {
+        this.isMapReady = true;
+      }, 500);
+
+      setTimeout(() => {
+        this.isReady = true;
+      }, 500);
+    }
+
+
 
   activeTab = 'plaqueadeployee';
 
@@ -137,5 +166,7 @@ export class HomeComponent implements OnInit {
     const clickableScopes = ['NON DEPLOYEES', 'DEPLOYEES', 'EN RETARD', 'FICTIVES'];
     return clickableScopes.includes(scope);
   }
+
+  
 
 }
