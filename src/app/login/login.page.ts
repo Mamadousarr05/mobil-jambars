@@ -40,6 +40,8 @@ export class LoginPage {
         if (res.error) {
           this.loginError = 'login ou password incorrect.';
         } else {
+          // console.log('res  login',res);
+          
           this.tokenService.token = res.data.access_token as string;
           this.authService.setUser(res.data);
           localStorage.setItem('isJustLoggedIn', 'true');
