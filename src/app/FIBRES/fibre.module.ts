@@ -23,6 +23,7 @@ import { FooterModule } from '../shared/Footer/footer.module';
 import { DrvPlaqueComponent } from './drv-plaque/drv-plaque.component';
 import { DrvRaccordeComponent } from './drv-raccorde/drv-raccorde.component';
 import { DrvTauxComponent } from './drv-taux/drv-taux.component';
+import { InspectionComponent } from './inspection/inspection.component';
 
 @NgModule({
 
@@ -42,7 +43,8 @@ import { DrvTauxComponent } from './drv-taux/drv-taux.component';
     MapboxOccupationComponent,
     DrvPlaqueComponent,
     DrvRaccordeComponent,
-    DrvTauxComponent
+    DrvTauxComponent,
+    InspectionComponent
   ],
     
 
@@ -57,7 +59,7 @@ import { DrvTauxComponent } from './drv-taux/drv-taux.component';
     MatSortModule,
     RouterModule.forChild(fibreRoutes),
     ChatModule,
-    FooterModule
+    FooterModule,
 ],
 
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

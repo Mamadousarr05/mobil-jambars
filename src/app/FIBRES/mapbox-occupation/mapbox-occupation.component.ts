@@ -579,65 +579,24 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
 
     createPopupContent(carte: Carte): string {
       return `
-        <div style="width: "400px">
-        <!-- Contenu ultra-compact -->
-      <div style="padding: 8px 10px; background: white; border-radius: 0 0 3px 3px;">
-        <!-- Section 1 -->
-        <p style="margin: 4px 0; display: flex; justify-content: space-between;">
-         <strong> <span style="color: #cf1804; font-weight: 600;">Equipement:</span></strong>
-          <span>${carte.occupation_pbo?.type_EQPT || 'N/A'}</span>
-        </p>
-        <p style="margin: 4px 0; display: flex; justify-content: space-between;">
-          <span style="font-weight: 600;">Libellé:</span>
+        <div style="width: "350px">
+       <p><strong style="color: #cf1804;">Equipement PBO :</strong> ${carte.occupation_pbo?.type_EQPT || 'N/A'}</p>
+        <p>
+          <span style="font-weight: 600;">Libellé : </span>
           <span>${carte.libelleequipement || 'N/A'}</span>
         </p>
-        <p style="margin: 4px 0; display: flex; justify-content: space-between;">
-          <span style="font-weight: 600;">Type:</span>
-          <span>${carte.ordertype || '-'}</span>
+       <p style="margin: 4px 0; display: flex; justify-content: space-between; align-items: baseline;">
+          <span style="font-weight: 600; white-space: nowrap;">Type :</span>
+          <span style="margin-right: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%;">${carte.ordertype || '-'}</span>
         </p>
-
-         <!-- Séparateur -->
-        <hr style="margin: 6px 0; border: 0; border-top: 1px solid #eee;">
-        
-        <!-- Section 2 -->
-        <p style="margin: 4px 0; display: flex; justify-content: space-between;">
-          <span style="font-weight: 600;">Programme</span>
-          <span>${carte.programme}</span>
-        </p>
-        <p style="margin: 4px 0; display: flex; justify-content: space-between;">
-          <span style="font-weight: 600;">Statut PBO:</span>
-          <span>${carte.statutpbo}</span>
-        </p>
-
-        
-        
-        <!-- Séparateur -->
-        <hr style="margin: 6px 0; border: 0; border-top: 1px solid #eee;">
-        
-        <!-- Section 2 -->
-        <p style="margin: 4px 0; display: flex; justify-content: space-between;">
-          <span style="font-weight: 600;">BRIN occupés:</span>
-          <span>${carte.occupation_pbo?.nb_BRIN_OCC || '0'}/${carte.occupation_pbo?.total_BRIN || '0'}</span>
-        </p>
-        <p style="margin: 4px 0; display: flex; justify-content: space-between;">
-          <span style="font-weight: 600;">Taux Occupation:</span>
-          <span>${carte.occupation_pbo?.taux_OCCUP__ || '0'}%</span>
-        </p>
-        
-        <!-- Séparateur -->
-        <hr style="margin: 6px 0; border: 0; border-top: 1px solid #eee;">
-        
-        <!-- Section 3 -->
-        <p style="margin: 4px 0; display: flex; justify-content: space-between;">
-          <span style="font-weight: 600;">Localisation:</span>
-          <span style="text-align: right;">${carte.occupation_pbo?.commune || 'N/A'}</span>
-        </p>
-        <p style="margin: 4px 0; display: flex; justify-content: space-between;">
-          <span style="font-weight: 600;">Quartier:</span>
-          <span>${carte.occupation_pbo?.quartier || 'N/A'}</span>
-        </p>
-        <p style="margin: 4px 0; display: flex; justify-content: space-between;">
-          <span style="font-weight: 600;">Plaque:</span>
+        <p><strong>Programme :</strong> ${carte.programme || 'N/A'}</p>
+        <p><strong>Statut PBO :</strong> ${carte.statutpbo || 'N/A'}</p>
+        <p><strong>BRIN occupés :</strong> ${carte.occupation_pbo?.nb_BRIN_OCC || '0'}/${carte.occupation_pbo?.total_BRIN || '0'}</p>
+        <p><strong>Taux d'occupation :</strong> ${carte.occupation_pbo?.taux_OCCUP__ || 'N/A'}%</p>
+        <p><strong>Commune :</strong> ${carte.occupation_pbo?.commune || 'N/A'}</p>
+        <p><strong>Quartier :</strong> ${carte.occupation_pbo?.quartier || 'N/A'}</p>
+        <p>
+          <span style="font-weight: 600;">Plaque : </span>
           <span>${carte.occupation_pbo?.plaque || 'N/A'}</span>
         </p>
         
