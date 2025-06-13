@@ -580,22 +580,43 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     createPopupContent(carte: Carte): string {
       return `
         <div style="width: "350px">
-        <p><strong style="color: #cf1804;">Equipement PBO :</strong> ${carte.occupation_pbo?.type_EQPT || 'N/A'}</p>
-        <p><strong>Libellé Equipement :</strong> ${carte.libelleequipement || 'N/A'}</p>
-        <p><strong>Type :</strong> ${carte.ordertype || 'Non spécifié'}</p>
+       <p><strong style="color: #cf1804;">Equipement PBO :</strong> ${carte.occupation_pbo?.type_EQPT || 'N/A'}</p>
+        <p>
+          <span style="font-weight: 600;">Libellé : </span>
+          <span>${carte.libelleequipement || 'N/A'}</span>
+        </p>
+       <p style="margin: 4px 0; display: flex; justify-content: space-between; align-items: baseline;">
+          <span style="font-weight: 600; white-space: nowrap;">Type :</span>
+          <span style="margin-right: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%;">${carte.ordertype || '-'}</span>
+        </p>
         <p><strong>Programme :</strong> ${carte.programme || 'N/A'}</p>
         <p><strong>Statut PBO :</strong> ${carte.statutpbo || 'N/A'}</p>
-        <p><strong>nb_BRIN_OCC :</strong> ${carte.occupation_pbo?.nb_BRIN_OCC || 'N/A'}</p>
-        <p><strong>total_BRIN :</strong> ${carte.occupation_pbo?.total_BRIN || 'N/A'}</p>
-        <p><strong>taux_OCCUP :</strong> ${carte.occupation_pbo?.taux_OCCUP__ || 'N/A'}</p>
+        <p><strong>BRIN occupés :</strong> ${carte.occupation_pbo?.nb_BRIN_OCC || '0'}/${carte.occupation_pbo?.total_BRIN || '0'}</p>
+        <p><strong>Taux d'occupation :</strong> ${carte.occupation_pbo?.taux_OCCUP__ || 'N/A'}%</p>
         <p><strong>Commune :</strong> ${carte.occupation_pbo?.commune || 'N/A'}</p>
         <p><strong>Quartier :</strong> ${carte.occupation_pbo?.quartier || 'N/A'}</p>
-        <p><strong>Plaque du PBO :</strong> ${carte.occupation_pbo?.plaque || 'N/A'}</p>
-          <p><strong>Information Client :</strong> 
-            <button id="showClientsBtn" style="margin-left: 10px; padding: 2px 8px; background-color: #f39c12; color: white; border: none; border-radius: 4px; cursor: pointer;">
-              Voir clients
-            </button>
-          </p>
+        <p>
+          <span style="font-weight: 600;">Plaque : </span>
+          <span>${carte.occupation_pbo?.plaque || 'N/A'}</span>
+        </p>
+        
+
+        <!-- Boutons super-compacts -->
+        <div style="display: flex; gap: 6px; margin-top: 8px;">
+          <button id="showClientsBtn" style="flex: 1; padding: 4px; background-color: #f39c12; color: white; border: none; border-radius: 2px; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center;">
+            <svg style="width: 12px; height: 12px; margin-right: 4px; fill: white;" viewBox="0 0 24 24">
+              <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+            </svg>
+            Clients
+          </button>
+          <button style="flex: 1; padding: 4px; background-color: #cf1804; color: white; border: none; border-radius: 2px; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center;">
+            <svg style="width: 12px; height: 12px; margin-right: 4px; fill: white;" viewBox="0 0 24 24">
+              <path d="M12,2L1,12H4V20H20V12H23M12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15Z"/>
+            </svg>
+            Inspecter
+          </button>
+        </div>
+      </div>
         </div>
       `;
     }
