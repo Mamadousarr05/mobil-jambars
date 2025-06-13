@@ -43,6 +43,11 @@ export class StatistiquedashboardService {
       return this.fibreService.get(`/drv_raccordes`);
     }
 
+    public getAllDrvByTaux() {
+      return this.fibreService.get(`/drv_taux`);
+    }
+
+
     public getAllCartes() {
       return this.fibreService.get(`/cartes`);
     }
