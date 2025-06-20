@@ -596,8 +596,8 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         <p><strong>Commune :</strong> ${carte.occupation_pbo?.commune || 'N/A'}</p>
         <p><strong>Quartier :</strong> ${carte.occupation_pbo?.quartier || 'N/A'}</p>
         <p>
-          <span style="font-weight: 600;">Plaque : </span>
-          <span>${carte.occupation_pbo?.plaque || 'N/A'}</span>
+          <span style="font-weight: 600;">Date Recette : </span>
+          <span>${carte.datederecette || 'N/A'}</span>
         </p>
         
 

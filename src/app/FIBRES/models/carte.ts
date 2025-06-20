@@ -13,6 +13,7 @@ export class Carte {
         public plaque ?: String,
         public programme ?: String,
         public statutpbo ?: String,
+        public datederecette ?: String,
         public libelleequipement ?: String,
         public location?: LocationCarte,
         public occupation_pbo? : OccupationPBO,
