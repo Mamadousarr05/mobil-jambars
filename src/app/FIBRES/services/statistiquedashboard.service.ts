@@ -60,6 +60,10 @@ export class StatistiquedashboardService {
       return this.fibreService.get(`/libelle/${libelleequipement}`);
     }
 
+    getlibellePlaque(plaque: string): Observable<Carte[]> {
+      return this.fibreService.get(`/plaque/${plaque}`);
+    }
+
 
     public getCartesByOrderType(ordertype: string) {
       const params = new HttpParams().set('ordertype', ordertype);

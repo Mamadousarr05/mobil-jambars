@@ -171,7 +171,7 @@ showPlaquePopups(plaques: Carte[]): void {
     searchPlaqueButton.type = 'button';
     searchPlaqueButton.innerHTML = '🔍';
     searchPlaqueButton.title = 'Recherche de plaque';
-    searchPlaqueButton.onclick = () => this.openSearchPlaquePopup();
+    searchPlaqueButton.onclick = () => this.openSearchPlaquesPopup();
 
      // Bouton de recherche par Libelle PBO
       const searchLibelleButton = document.createElement('button');
@@ -705,90 +705,87 @@ showPlaquePopups(plaques: Carte[]): void {
     }
   }
 
-  setupPopupCloseBehavior(): void {
-    this.map.on('click', (e) => {
-      const target = e.originalEvent.target as HTMLElement;
-      const isPopupContent = target.closest('.mapboxgl-popup-content');
-      const isCloseButton = target.closest('.mapboxgl-popup-close-button');
-      
-      if (!isPopupContent && !isCloseButton) {
-        document.querySelectorAll('.mapboxgl-popup').forEach(popup => {
-          (popup as HTMLElement).classList.remove('visible');
-          setTimeout(() => {
-            popup.remove();
-          }, 100);
+      setupPopupCloseBehavior(): void {
+        this.map.on('click', (e) => {
+          const target = e.originalEvent.target as HTMLElement;
+          const isPopupContent = target.closest('.mapboxgl-popup-content');
+          const isCloseButton = target.closest('.mapboxgl-popup-close-button');
+          
+          if (!isPopupContent && !isCloseButton) {
+            document.querySelectorAll('.mapboxgl-popup').forEach(popup => {
+              (popup as HTMLElement).classList.remove('visible');
+              setTimeout(() => {
+                popup.remove();
+              }, 100);
+            });
+          }
         });
       }
-    });
-  }
 
-  getlibelleEquipement(libelleequipement: string): void {
-  this.carteService.getlibelleEquipement(libelleequipement).subscribe(
-    (res: any) => {
-      // Si la réponse est un objet, on le transforme en tableau
-      this.cartes = res;
+      getlibelleEquipement(libelleequipement: string): void {
+        this.carteService.getlibelleEquipement(libelleequipement).subscribe(
+          (res: any) => {
+            this.cartes = res;
 
-     // console.log('libelleOneDta data:', this.cartes);
+            const lat = this.cartes[0]?.location?.lat;
+            const lon = this.cartes[0]?.location?.lon;
 
-      const lat = this.cartes[0]?.location?.lat;
-      const lon = this.cartes[0]?.location?.lon;
-
-      if (lat && lon) {
-        this.zoomToEquipementLocation(lat, lon, this.cartes[0]);
-      } else {
-        alert('Coordonnées non disponibles pour ce libellé.');
+            if (lat && lon) {
+              this.zoomToEquipementLocation(lat, lon, this.cartes[0]);
+            } else {
+              alert('Coordonnées non disponibles pour ce libellé.');
+            }
+          },
+          (error: any) => {
+            console.error('Erreur lors de la récupération du libellé équipement', error);
+            this.loading = false;
+          }
+        );
       }
-    },
-    (error: any) => {
-      console.error('Erreur lors de la récupération du libellé équipement', error);
-      this.loading = false;
-    }
-  );
-}
 
 
 
-    zoomToEquipementLocation(lat: number, lon: number, equipement: any): void {
-    const existingMarker = this.markers.find(marker => 
-        marker.getLngLat().lng === lon && 
-        marker.getLngLat().lat === lat
-    );
+      zoomToEquipementLocation(lat: number, lon: number, equipement: any): void {
+        const existingMarker = this.markers.find(marker => 
+            marker.getLngLat().lng === lon && 
+            marker.getLngLat().lat === lat
+        );
 
-    if (existingMarker) {
-        this.markers.forEach(m => m.getPopup().remove());
-        existingMarker.getPopup().addTo(this.map);
-    } else {
-        const color = this.getColorForOrderType(String(equipement.ordertype || ''));
-        const popupContent = this.createPopupContent(equipement);
+        if (existingMarker) {
+            this.markers.forEach(m => m.getPopup().remove());
+            existingMarker.getPopup().addTo(this.map);
+        } else {
+            const color = this.getColorForOrderType(String(equipement.ordertype || ''));
+            const popupContent = this.createPopupContent(equipement);
 
-        const el = document.createElement('div');
-        el.style.width = '12px';
-        el.style.height = '12px';
-        el.style.backgroundColor = color;
-        el.style.borderRadius = '50%';
-        el.style.cursor = 'pointer';
+            const el = document.createElement('div');
+            el.style.width = '12px';
+            el.style.height = '12px';
+            el.style.backgroundColor = color;
+            el.style.borderRadius = '50%';
+            el.style.cursor = 'pointer';
 
-        const popup = new mapboxgl.Popup({ 
-            offset: 25,
-            closeButton: true,
-            closeOnClick: false
-        }).setHTML(popupContent);
+            const popup = new mapboxgl.Popup({ 
+                offset: 25,
+                closeButton: true,
+                closeOnClick: false
+            }).setHTML(popupContent);
 
-        const marker = new mapboxgl.Marker({ element: el })
-            .setLngLat([lon, lat])
-            .setPopup(popup)
-            .addTo(this.map);
+            const marker = new mapboxgl.Marker({ element: el })
+                .setLngLat([lon, lat])
+                .setPopup(popup)
+                .addTo(this.map);
 
-        this.markers.push(marker);
-        marker.getPopup().addTo(this.map);
-    }
+            this.markers.push(marker);
+            marker.getPopup().addTo(this.map);
+        }
 
-    this.map.flyTo({
-        center: [lon, lat],
-        zoom: 20, 
-        speed: 1.5
-    });
-   }
+        this.map.flyTo({
+            center: [lon, lat],
+            zoom: 20, 
+            speed: 1.5
+        });
+      }
 
 
        openSearchLibellePopup(): void {
@@ -831,6 +828,115 @@ showPlaquePopups(plaques: Carte[]): void {
           }
 
           this.getlibelleEquipement(libelleValue);
+        }
+
+        getlibellePlaque(plaque: string): void {
+        this.carteService.getlibellePlaque(plaque).subscribe(
+          (res: any) => {
+            this.cartes = res;
+
+
+            const lat = this.cartes[0]?.location?.lat;
+            const lon = this.cartes[0]?.location?.lon;
+
+            if (lat && lon) {
+              this.zoomToPlaqueLocation(lat, lon, this.cartes[0]);
+            } else {
+              alert('Coordonnées non disponibles pour ce libellé.');
+            }
+          },
+          (error: any) => {
+            console.error('Erreur lors de la récupération du libellé équipement', error);
+            this.loading = false;
+          }
+        );
+      }
+
+
+
+      zoomToPlaqueLocation(lat: number, lon: number, equipement: any): void {
+        const existingMarker = this.markers.find(marker => 
+            marker.getLngLat().lng === lon && 
+            marker.getLngLat().lat === lat
+        );
+
+        if (existingMarker) {
+            this.markers.forEach(m => m.getPopup().remove());
+            existingMarker.getPopup().addTo(this.map);
+        } else {
+            const color = this.getColorForOrderType(String(equipement.ordertype || ''));
+            const popupContent = this.createPopupContent(equipement);
+
+            const el = document.createElement('div');
+            el.style.width = '12px';
+            el.style.height = '12px';
+            el.style.backgroundColor = color;
+            el.style.borderRadius = '50%';
+            el.style.cursor = 'pointer';
+
+            const popup = new mapboxgl.Popup({ 
+                offset: 25,
+                closeButton: true,
+                closeOnClick: false
+            }).setHTML(popupContent);
+
+            const marker = new mapboxgl.Marker({ element: el })
+                .setLngLat([lon, lat])
+                .setPopup(popup)
+                .addTo(this.map);
+
+            this.markers.push(marker);
+            marker.getPopup().addTo(this.map);
+        }
+
+        this.map.flyTo({
+            center: [lon, lat],
+            zoom: 15, 
+            speed: 1.5
+        });
+      }
+
+
+        openSearchPlaquesPopup(): void {
+          const popupContent = `
+            <div style="font-size: 13px;">
+              <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par Plaque</p>
+              <label style="margin-top:8px; font-weight: bold;">Plaque du PBO:</label>
+              <input id="libelle-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: MBW_R06"><br/><br/>
+              <button id="search-libelle-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
+            </div>
+          `;
+  
+          const popup = new mapboxgl.Popup({ closeOnClick: true })
+            .setLngLat(this.map.getCenter())
+            .setHTML(popupContent)
+            .addTo(this.map);
+  
+          setTimeout(() => {
+            const libelleInput = document.getElementById('libelle-input') as HTMLInputElement;
+            const searchBtn = document.getElementById('search-libelle-btn');
+  
+            if (searchBtn) {
+              searchBtn.addEventListener('click', () => {
+                const plaqueValue = libelleInput.value.trim();
+                if (plaqueValue) {
+                  this.searchAndZoomToPlaques(plaqueValue);
+                  popup.remove();
+                } else {
+                  alert('Veuillez saisir une plaque.');
+                }
+              });
+            }
+          }, 0);
+        }
+  
+        searchAndZoomToPlaques(plaqueValue: string): void {
+          if (!plaqueValue || plaqueValue.trim() === '') {
+            alert('Veuillez saisir un Plaque valide.');
+            return;
+          }
+
+          this.getlibellePlaque(plaqueValue);
         }
 
 }
