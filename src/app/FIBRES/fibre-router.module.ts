@@ -4,6 +4,7 @@ import { FibreComponent } from './fibre/fibre.component';
 import { HomeComponent } from './home/home.component';
 import { DataComponent } from './data/data.component';
 import { CarteComponent } from './carte/carte.component';
+import { InspectionComponent } from './inspection/inspection.component';
 
  
  
@@ -26,6 +27,11 @@ export const fibreRoutes: Routes = [
       {
         path: 'carte',
         component: CarteComponent
+      },
+
+      {
+        path: 'inspection',
+        component: InspectionComponent
       },
     ]
   }

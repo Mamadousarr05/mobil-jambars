@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, LOCALE_ID, NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, InjectionToken, LOCALE_ID, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
@@ -24,10 +24,29 @@ import { DrvPlaqueComponent } from './drv-plaque/drv-plaque.component';
 import { DrvRaccordeComponent } from './drv-raccorde/drv-raccorde.component';
 import { DrvTauxComponent } from './drv-taux/drv-taux.component';
 import { InspectionComponent } from './inspection/inspection.component';
+import { SdkConfig } from 'enabler-sdk-angular/sdkConfig';
+import { EnablerSdkModule } from 'enabler-sdk-angular';
+
+
+const fibreEnablerSdkConfig: SdkConfig = {
+APPLICATION_NAME: 'Fibre',
+APPLICATION_API_KEY: 'dGd6foR3fnJqRtjePnmq1ZYjwDlSd-XZ4QVmOA9HxUmrxFm4b4x8Mc1tbArPeoskC4WJZ_9oVL9_fNIJErDelg',
+API_ENDPOINT: 'https://api.orangesonatel.com/enabler'
+};
+
+
+export const SDK_CONFIG = new InjectionToken<any>('SDK_CONFIG');
+
+
+console.log('CONFIG FOURNIE À SDK:', fibreEnablerSdkConfig);
 
 @NgModule({
 
-  providers: [{ provide: LOCALE_ID, useValue: 'fr-FR' }],
+  providers: [{ provide: LOCALE_ID, useValue: 'fr-FR' },
+    { provide: SDK_CONFIG, useValue: fibreEnablerSdkConfig }
+  ],
+
+
   
   declarations: 
   [ 
@@ -49,6 +68,7 @@ import { InspectionComponent } from './inspection/inspection.component';
     
 
   imports: [
+
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -60,6 +80,7 @@ import { InspectionComponent } from './inspection/inspection.component';
     RouterModule.forChild(fibreRoutes),
     ChatModule,
     FooterModule,
+    EnablerSdkModule.forChild(fibreEnablerSdkConfig)
 ],
 
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
