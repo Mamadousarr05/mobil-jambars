@@ -7,6 +7,7 @@ import { EQLByDepartement } from '../models/EqlDepartement';
 import { EQLByCommune } from '../models/EqlCommune';
 import { forkJoin } from 'rxjs';
 import { Carte } from '../models/carte';
+import { Router } from '@angular/router';
 
 
 
@@ -34,7 +35,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
   markers: mapboxgl.Marker[] = [];
   currentMarker: mapboxgl.Marker | null = null;
 
-  constructor(private http: HttpClient, private statistiqueEql: StatistiquedashboardService) {}
+  constructor(private http: HttpClient, private statistiqueEql: StatistiquedashboardService, private router:Router) {}
 
   ngOnInit(): void {
     (mapboxgl as any).accessToken = 'pk.eyJ1IjoibWNpc3MiLCJhIjoiY2w5ZnR4ZjVvMGp6dTNucnFwaW51dW1veSJ9.QKLe5EHtREISWKRHYd6zIw';
@@ -491,6 +492,22 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
           });
         }
       }, 100);
+
+      setTimeout(() => {
+        const inspectBtn = document.getElementById('inspectBtn');
+        if (inspectBtn) {
+          inspectBtn.addEventListener('click', () => {
+            this.router.navigate(['/fibres/inspection'], {
+            queryParams: {
+              lib: carte.libelleequipement,
+              lat: carte.location?.lat,
+              lon: carte.location?.lon
+            }
+          });
+          });
+        }
+      }, 0);
+
     }
 
      showClientsPopup(carte: Carte, lngLat: mapboxgl.LngLat): void {
@@ -609,7 +626,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
             </svg>
             Clients
           </button>
-          <button style="flex: 1; padding: 4px; background-color: #cf1804; color: white; border: none; border-radius: 2px; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center;">
+          <button style="flex: 1; padding: 4px; background-color: #cf1804; color: white; border: none; border-radius: 2px; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center;" id="inspectBtn">
             <svg style="width: 12px; height: 12px; margin-right: 4px; fill: white;" viewBox="0 0 24 24">
               <path d="M12,2L1,12H4V20H20V12H23M12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15Z"/>
             </svg>
@@ -1640,6 +1657,11 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
      
                this.getlibelleEquipement(libelleValue);
              }
+
+
+        OnInspection(): void {
+        this.router.navigateByUrl('/fibres/inspection');
+        }
       
  
 

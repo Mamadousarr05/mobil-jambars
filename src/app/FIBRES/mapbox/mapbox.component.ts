@@ -21,6 +21,8 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
   longitude: number | null = null;
   private zoomEndTimeout: any;
   libelle: {} = {};
+  downloadUrl: string = '';
+  isSelectOpen: boolean = false;
 
   constructor(
     private http: HttpClient,
@@ -50,13 +52,11 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
     if (orderType) {
       this.getCartesByOrderType(orderType);
       
-      // Si on est zoomé, charger les plaques autour
-      if (this.map.getZoom() > 12) {
         const center = this.map.getCenter();
         this.loadPlaquesNearby(center.lng, center.lat);
       }
     }
-  }
+  
 }
 
   ngAfterViewInit(): void {
@@ -66,6 +66,7 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
       setTimeout(() => this.map?.resize(), 100);
     }
   }
+
 
   initializeMap(): void {
     this.map = new mapboxgl.Map({
@@ -355,17 +356,11 @@ showPlaquePopups(plaques: Carte[]): void {
   
 
     loadPlaquesNearby(lon: number, lat: number): void {
-    if (this.map && this.map.getZoom() <= 12) {
-      return;
-    }
-
     this.loading = true;
-    
     this.carteService.getPlaquesNearby(lon, lat).subscribe(
       (plaques: Carte[]) => {
-        console.log('Plaques reçues:', plaques);
-        
-        // Filtrer selon l'onglet actif
+       // console.log('Plaques reçues:', plaques);
+      
         let filteredPlaques = plaques;
         if (this.activeTab !== 'touteslesplaques') {
           const orderType = this.getCurrentOrderType();
@@ -379,10 +374,8 @@ showPlaquePopups(plaques: Carte[]): void {
           );
         });
 
-        // Ajouter les nouvelles plaques à cartes
         this.cartes = [...this.cartes, ...newPlaques];
-        
-        // Ajouter les marqueurs pour les nouvelles plaques
+
         this.addMarkersToMap(newPlaques);
         this.loading = false;
       },
@@ -451,7 +444,6 @@ showPlaquePopups(plaques: Carte[]): void {
   addMarkersToMap(cartes: Carte[]): void {
   if (!this.map) return;
 
-  // Filtrer selon l'onglet actif si nécessaire
   let plaquesToShow = cartes;
   if (this.activeTab !== 'touteslesplaques') {
     const orderType = this.getCurrentOrderType();
@@ -938,5 +930,71 @@ showPlaquePopups(plaques: Carte[]): void {
 
           this.getlibellePlaque(plaqueValue);
         }
+
+
+        downloadKMZ(): void {
+          const selectedCartes = this.activeTab === 'touteslesplaques'
+            ? this.cartes
+            : this.cartes.filter(c => c.ordertype === this.getCurrentOrderType());
+
+          if (!selectedCartes.length) {
+            alert("Aucune donnée à exporter.");
+            return;
+          }
+
+          const kmlHeader = `<?xml version="1.0" encoding="UTF-8"?>
+            <kml xmlns="http://www.opengis.net/kml/2.2">
+            <Document><name>Plaques PBO</name>`;
+
+          const kmlFooter = `</Document></kml>`;
+
+          const placemarks = selectedCartes.map(carte => {
+          const name = carte.libelleequipement || 'Inconnu';
+          const programme = carte.programme || 'Inconnu';
+          const commune = carte.occupation_pbo?.commune || 'Inconnu';
+          const quartier = carte.occupation_pbo?.quartier || 'Inconnu';
+          const nb_BRIN_OCC = carte.occupation_pbo?.nb_BRIN_OCC || 'Inconnu';
+          const total_BRIN = carte.occupation_pbo?.total_BRIN || 'Inconnu';
+          const taux_OCCUP = carte.occupation_pbo?.taux_OCCUP__ || 'Inconnu';
+          const lat = carte.location?.lat;
+          const lon = carte.location?.lon;
+
+          const description = `
+            <![CDATA[
+              <div>
+                <p><strong>Programme:</strong> ${programme}</p>
+                <p><strong>Commune:</strong> ${commune}</p>
+                <p><strong>Quartier:</strong> ${quartier}</p>
+                <p><strong>Nb BRIN OCC:</strong> ${nb_BRIN_OCC}</p>
+                <p><strong>Total BRIN:</strong> ${total_BRIN}</p>
+                <p><strong>Taux OCCUP:</strong> ${taux_OCCUP}</p>
+              </div>
+            ]]>`;
+
+          return `
+            <Placemark>
+              <name>${name}</name>
+              <description>${description}</description>
+              <Point>
+                <coordinates>${lon},${lat},0</coordinates>
+              </Point>
+            </Placemark>
+          `;
+        }).join('\n');
+
+
+
+          const fullKml = kmlHeader + placemarks + kmlFooter;
+          const blob = new Blob([fullKml], { type: 'application/vnd.google-earth.kml+xml' });
+
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          const filename = `plaques-${this.activeTab}.kml`;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }
+
 
 }

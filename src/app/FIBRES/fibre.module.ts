@@ -26,16 +26,16 @@ import { DrvTauxComponent } from './drv-taux/drv-taux.component';
 import { InspectionComponent } from './inspection/inspection.component';
 import { SdkConfig } from 'enabler-sdk-angular/sdkConfig';
 import { EnablerSdkModule } from 'enabler-sdk-angular';
+import { environment } from 'src/environments/environment';
 
 
 const fibreEnablerSdkConfig: SdkConfig = {
 APPLICATION_NAME: 'Fibre',
-APPLICATION_API_KEY: 'dGd6foR3fnJqRtjePnmq1ZYjwDlSd-XZ4QVmOA9HxUmrxFm4b4x8Mc1tbArPeoskC4WJZ_9oVL9_fNIJErDelg',
-API_ENDPOINT: 'https://api.orangesonatel.com/enabler'
+APPLICATION_API_KEY: 'FWfBEKpo412LZnux8HT3LuKlYYjbjRScqzbcNA8LgK79uv-goV7U4fj9ajHml2WMRtlg3PEM8MdyE7ZoGq8LhQ',
+API_ENDPOINT: environment.API_ENABLER
 };
 
 
-export const SDK_CONFIG = new InjectionToken<any>('SDK_CONFIG');
 
 
 console.log('CONFIG FOURNIE À SDK:', fibreEnablerSdkConfig);
@@ -43,7 +43,6 @@ console.log('CONFIG FOURNIE À SDK:', fibreEnablerSdkConfig);
 @NgModule({
 
   providers: [{ provide: LOCALE_ID, useValue: 'fr-FR' },
-    { provide: SDK_CONFIG, useValue: fibreEnablerSdkConfig }
   ],
 
 
