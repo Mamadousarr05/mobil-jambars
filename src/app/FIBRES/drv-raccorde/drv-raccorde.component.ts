@@ -54,7 +54,7 @@ export class DrvRaccordeComponent implements OnInit, OnChanges {
           data: []
         }
       ],
-      colors: ["#E26A2C"],
+      colors: ["#138d75"],
       chart: {
         height: 350,
         type: "bar",
@@ -128,7 +128,7 @@ export class DrvRaccordeComponent implements OnInit, OnChanges {
       },
       fill: {
         type: "solid",
-        colors: ["#E26A2C"],
+        colors: ["#138d75"],
         opacity: 1
       },
       tooltip: {

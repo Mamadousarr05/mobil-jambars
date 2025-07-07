@@ -24,10 +24,11 @@ export class HomeComponent implements OnInit {
   isMapReady = false;
   isReady = false;
   activeMetric: string = 'raccordes';
+  isCollapsed: boolean = true;
 
 
 shouldDisplay(metric: string): boolean {
-  return this.activeMetric === metric;
+  return !this.isCollapsed && this.activeMetric === metric;
 }
 
 

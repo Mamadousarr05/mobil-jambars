@@ -95,61 +95,142 @@
     <br>
     <br>
     <ng-container *ngIf="isReady; else loading">
-    <div class="w-full max-w-4xl mx-auto bg-white rounded-lg border border-gray-300 shadow">
-      <!-- Metric selection -->
-      <div class="flex justify-center space-x-2 border-b border-gray-300 p-3 rounded-t-lg bg-gray-50">
-        <span class="text-gray-700 font-semibold self-center">Sélectionner une métrique</span>
+    <div class="pl-6 h-auto px-4 sm:px-6 lg:px-8">
+   <div class="rounded-xl overflow-hidden border border-gray-300 shadow-lg">
+    <button 
+      (click)="isCollapsed = !isCollapsed"
+      class="w-full flex justify-between items-center p-4 bg-gradient-to-r from-orange-100 to-green-100 hover:from-orange-200 hover:to-green-200 transition-all duration-300">
+      <div class="flex items-center space-x-3">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#03904e;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#00a80b;stop-opacity:1" />
+          </linearGradient>
+          <path d="M3 7V17L12 21L21 17V7L12 3L3 7Z" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 21V3" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="text-gray-700 font-semibold self-center">Distribution Par Zone DRV</span>
       </div>
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600 transform transition-transform duration-300" 
+           [class.rotate-180]="!isCollapsed" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
 
-      <div class="flex space-x-2 p-3 border-b border-gray-300 bg-gray-50">
-        <button
-          type="button"
-          (click)="setActiveMetric('plaques')"
-          [class]="activeMetric === 'plaques' ? 
-                  'flex-1 bg-orange-600 text-white rounded-md py-2 font-semibold' : 
-                  'flex-1 border border-gray-300 rounded-md py-2 text-gray-700 font-semibold hover:bg-gray-100'">
-          Plaques
-        </button>
+    <div [class.hidden]="isCollapsed" class="bg-white">
+     
+        <div >
+          <div class="flex justify-center space-x-2 border-b border-gray-300 p-3 rounded-t-lg bg-gradient-to-r from-orange-50 to-green-50 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+            </svg>
+            <span class="text-gray-700 font-semibold self-center">Selectionner Une Metrique</span>
+          </div>
+          <div class="flex space-x-2 p-3 border-b border-gray-300 bg-gray-50">
+            <button
+              type="button"
+              (click)="setActiveMetric('plaques')"
+              [class]="activeMetric === 'plaques' ? 
+                  'flex-1 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-md py-2 font-semibold shadow-md transform transition-all duration-300 hover:scale-105' : 
+                  'flex-1 border border-gray-300 rounded-md py-2 text-gray-700 font-semibold hover:bg-gray-100 transform transition-all duration-300 hover:scale-105'">
+              <div class="flex items-center justify-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                <span>Plaques</span>
+              </div>
+            </button>
 
-        <button
-          type="button"
-          (click)="setActiveMetric('raccordes')"
-          [class]="activeMetric === 'raccordes' ? 
-                  'flex-1 bg-green-600 text-white rounded-md py-2 font-semibold' : 
-                  'flex-1 border border-gray-300 rounded-md py-2 text-gray-700 font-semibold hover:bg-gray-100'">
-          Raccordés
-        </button>
-      </div>
+            <button
+              type="button"
+              (click)="setActiveMetric('taux')"
+              [class]="activeMetric === 'taux' ? 
+                  'flex-1 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-md py-2 font-semibold shadow-md transform transition-all duration-300 hover:scale-105' : 
+                  'flex-1 border border-gray-300 rounded-md py-2 text-gray-700 font-semibold hover:bg-gray-100 transform transition-all duration-300 hover:scale-105'">
+              <div class="flex items-center justify-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span>Taux</span>
+              </div>
+            </button>
 
-      <div class="relative min-h-[400px]">
-        <div
-          [ngStyle]="{
-            visibility: shouldDisplay('plaques') ? 'visible' : 'hidden',
-            position: shouldDisplay('plaques') ? 'relative' : 'absolute',
-            height: shouldDisplay('plaques') ? 'auto' : '0',
-            width: '100%'
-          }"
-          class="p-4 rounded-b-lg border border-t-0 border-gray-300 bg-white transition-opacity duration-300"
-        >
-          <h3 class="text-orange-600 font-semibold text-sm mb-4 text-center">Plaques par Zone DRV</h3>
-          <app-drv-plaque [visible]="shouldDisplay('plaques')"></app-drv-plaque>
+            <button
+              type="button"
+              (click)="setActiveMetric('raccordes')"
+              [class]="activeMetric === 'raccordes' ? 
+                      'flex-1 bg-gradient-to-r from-orange-400 to-green-500 text-white rounded-md py-2 font-semibold shadow-md transform transition-all duration-300 hover:scale-105' : 
+                      'flex-1 border border-gray-300 rounded-md py-2 text-gray-700 font-semibold hover:bg-gray-100 transform transition-all duration-300 hover:scale-105'">
+               <div class="flex items-center justify-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span>Raccordés</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="relative min-h-[400px]">
+            <div
+              [ngStyle]="{
+                visibility: shouldDisplay('plaques') ? 'visible' : 'hidden',
+                position: shouldDisplay('plaques') ? 'relative' : 'absolute',
+                height: shouldDisplay('plaques') ? 'auto' : '0',
+                width: '100%'
+              }"
+              class="p-4 rounded-b-lg border border-t-0 border-gray-300 bg-gradient-to-br from-white to-orange-50 shadow-inner"
+            >
+              <h3 class="text-orange-600 font-semibold text-sm mb-4 text-center flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                Plaques par Zone DRV
+              </h3>
+              <app-drv-plaque [visible]="shouldDisplay('plaques')"></app-drv-plaque>
+            </div>
+
+            <div
+              [ngStyle]="{
+                visibility: shouldDisplay('taux') ? 'visible' : 'hidden',
+                position: shouldDisplay('taux') ? 'relative' : 'absolute',
+                height: shouldDisplay('taux') ? 'auto' : '0',
+                width: '100%'
+              }"
+              class="p-4 rounded-b-lg border border-t-0 border-gray-300 bg-gradient-to-br from-white to-orange-50 shadow-inner"
+            >
+              <h3 class="text-orange-600 font-semibold text-sm mb-4 text-center flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                Taux de Pénétration par Zone DRV
+              </h3>
+              <app-drv-taux [visible]="shouldDisplay('taux')"></app-drv-taux>
+            </div>
+
+            <div
+              [ngStyle]="{
+                visibility: shouldDisplay('raccordes') ? 'visible' : 'hidden',
+                position: shouldDisplay('raccordes') ? 'relative' : 'absolute',
+                height: shouldDisplay('raccordes') ? 'auto' : '0',
+                width: '100%'
+              }"
+              class="p-4 rounded-b-lg border border-t-0 border-gray-300 bg-gradient-to-br from-white to-orange-50 shadow-inner"
+            >
+              <h3 class="text-orange-500 font-semibold text-sm mb-4 text-center flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                Raccordés par Zone DRV
+              </h3>
+              <app-drv-raccorde [visible]="shouldDisplay('raccordes')"></app-drv-raccorde>
+            </div>
+          </div>
         </div>
-
-        <div
-          [ngStyle]="{
-            visibility: shouldDisplay('raccordes') ? 'visible' : 'hidden',
-            position: shouldDisplay('raccordes') ? 'relative' : 'absolute',
-            height: shouldDisplay('raccordes') ? 'auto' : '0',
-            width: '100%'
-          }"
-          class="p-4 rounded-b-lg border border-t-0 border-gray-300 bg-white transition-opacity duration-300"
-        >
-          <h3 class="text-green-600 font-semibold text-sm mb-4 text-center">Raccordés par Zone DRV</h3>
-          <app-drv-raccorde [visible]="shouldDisplay('raccordes')"></app-drv-raccorde>
-        </div>
-      </div>
+      
     </div>
-    </ng-container>
+  </div>
+</div>
+</ng-container>
     <ng-template #loading>
         <div class="loading-spinner flex flex-col items-center justify-center p-10">
           <ion-spinner name="crescent" class="text-indigo-600"></ion-spinner>
