@@ -52,7 +52,7 @@ export class CandidatsComponent implements OnInit {
   name: string = '';
   fileError: boolean = false;
   ListFileInfo: FileInfo[] = [];
-  typeSite: string[] = ['GRENFIELD', 'ROOFTOP'];
+  typeSite: string[] = ['GREENFIELD', 'ROOFTOP'];
   typeBailleur: string[] = ['MAIRIE', 'PRIVE', 'COLOC'];
   typeContrat: string[] = ['bail', 'convention'];
   typePropriete: string[] = [
@@ -312,6 +312,7 @@ async clearAllApsNonEnvoyes() {
   async chargerAps(formValue: any) {
     if (this.taches) {
       const ticketId = this.taches.idticket;
+      
       formValue.properties.aps.prospecteur = this.currentUser;
       formValue.files = this.ListFileInfo;
       formValue.properties.aps.commentaire=formValue.commentaire
