@@ -29,9 +29,13 @@ export class InspectionComponent implements OnInit {
   process: Process[] = [];
   inspectionProcesses: Process[] = [];
   selectedTypeProcess: Process[] = [];
+  domaines: string[] = ['BLOCAGE RURAL', 'ENERGIE ET ENVIRONNEMENT', 'AUTRE', 'GENIE CIVIL','PAYEMENT','QOS'];
+
   addProcess!: Process;
   loading: boolean = true;
   site: Site | null = null;
+  selectedInspectionType: string = ''; // défini par le ion-select
+
   currentUser: any;
   processForm: FormGroup;
   ListFileInfo: FileInfo[] = [];
@@ -73,6 +77,7 @@ export class InspectionComponent implements OnInit {
   CreateProcessForm(): FormGroup {
     return this.fb.group({
       description: [''],
+      domaine:[''],
       files: this.fb.array([]),
     });
   }
@@ -88,7 +93,108 @@ export class InspectionComponent implements OnInit {
       },
     });
   }
+handleInspectionType(event: any) {
+ this.selectedInspectionType= event.detail.value;
 
+  // console.log('Type sélectionné:', this.selectedInspectionType);
+  this.isModalOpen = true;
+}
+
+  onAddInspection() {
+  if (!this.selectedInspectionType) {
+    console.warn('Aucun type d\'inspection sélectionné');
+    return;
+  }
+
+  // Tu peux éventuellement adapter le formulaire ici selon le type
+  console.log('Type sélectionné:', this.selectedInspectionType);
+  this.isModalOpen = true;
+}
+ async addInspectionType(data: any) {
+  if (!this.site) {
+    console.error('Informations sur le site manquantes');
+    return;
+  }
+
+  const loading = await this.loadingController.create({
+    message: 'Veuillez patienter...',
+  });
+  await loading.present();
+
+  // Ajout des fichiers et photos
+  data.files = this.ListFileInfo;
+  this.photoService.photos.forEach(photo => {
+    const fileControl: FileInfo = {
+      name: photo.name,
+      type: 'image/jpeg',
+      data: photo.data,
+    };
+    this.ListFileInfo.push(fileControl);
+  });
+
+  // 🔁 Structure de l’objet inspectionData selon le type
+  let inspectionData: any;
+
+  if (this.selectedInspectionType === 'simple') {
+    inspectionData = {
+      description: data.description,
+ type: this.selectedTypeProcess,
+       priorite: 5,
+      date: new Date().toISOString(),
+      files: data.files,
+      demandeur: this.currentUser,
+      sites: [this.site],
+      projet: { idProjet: 1267 },
+    };
+  } else if (this.selectedInspectionType === 'remontee-bailleur') {
+    inspectionData = {
+      description:  data.domaine,
+ type: this.selectedTypeProcess,
+      date: new Date().toISOString(),
+      files: data.files,
+      demandeur: this.currentUser,
+      sites: [this.site],
+      projet: { idProjet: 1548 },
+    };
+  } else if (this.selectedInspectionType === 'demande-interne') {
+    inspectionData = {
+ type: this.selectedTypeProcess,
+       description:  data.domaine,
+      demandeur: this.currentUser,
+      sites: [this.site],
+      projet: { idProjet: 1547 },
+      files: data.files,
+      date: new Date().toISOString(),
+    };
+  } else {
+    loading.dismiss();
+    console.error('Type d’inspection non reconnu');
+    return;
+  }
+
+  console.log('👉 Données envoyées :', inspectionData);
+
+  this.processService.create(inspectionData).subscribe({
+    next: (response: any) => {
+      this.processForm.reset();
+      this.ListFileInfo = [];
+      this.photoService.photos = [];
+
+      if (response.data && response.data.length > 0) {
+        this.addProcess = response.data[0];
+        this.goToInspectionDetail(this.addProcess.idprocess);
+      } else {
+        console.error('Données de réponse invalides');
+      }
+
+      loading.dismiss();
+    },
+    error: (error) => {
+      console.error(error);
+      loading.dismiss();
+    },
+  });
+}
   fetchProcess(): void {
     this.processService.getAllByTypeId('type', '9').subscribe({
       next: (apiResponse: any) => {
@@ -315,7 +421,7 @@ console.log('les donnes send',inspectionData);
     if (ev.detail.role === 'confirm') {
       // console.log('donnes test');
       this.isModalOpen=false
-      this.addInspection(ev.detail.data);
+      this.addInspectionType(ev.detail.data);
     }
   }
 
@@ -412,7 +518,6 @@ console.log('les donnes send',inspectionData);
 filteredProjets: any[] = [];
 selectedProjet: any = null;
 
-domaines: any[] = [];
 filteredDomaines: any[] = [];
 selectedDomaine: any = null;
 
@@ -428,11 +533,7 @@ selectProjet(projet: any) {
 }
 
 // filtre dynamique domaine
-filterDomaine(term: string) {
-  this.filteredDomaines = this.domaines.filter(d =>
-    d.nom.toLowerCase().includes(term.toLowerCase())
-  );
-}
+
 selectDomaine(domaine: any) {
   this.selectedDomaine = domaine;
   this.processForm.patchValue({ domaineId: domaine.id });

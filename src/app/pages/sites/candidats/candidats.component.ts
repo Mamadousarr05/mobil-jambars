@@ -181,7 +181,7 @@ fetchProcesseBySite(siteId: string | null) {
         // Trouver la tâche ayant pour objet "chargement APS"
         const targetTask = firstRadioProcess.taches.find(
           (task: any) => 
-            task.objet.toLowerCase() === 'chargement aps' &&
+            task.instance.nom.toLowerCase() === 'chargement aps' &&
             ['en cours', 'en attente', 'cloture'].includes(task.statut.toLowerCase())
         );
 

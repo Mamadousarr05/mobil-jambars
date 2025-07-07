@@ -14,7 +14,7 @@ export class MapSitesComponent implements OnInit, OnDestroy {
   userLocation: [number, number] | null = null;
   sites: any[] = [];
   page = 0;
-  pageSize = 100;
+  pageSize = 10;
 
   constructor(private siteService: SiteService, private router: Router) {}
 
@@ -22,7 +22,31 @@ export class MapSitesComponent implements OnInit, OnDestroy {
     (mapboxgl as any).accessToken = 'pk.eyJ1IjoibWNpc3MiLCJhIjoiY2w5ZnR4ZjVvMGp6dTNucnFwaW51dW1veSJ9.QKLe5EHtREISWKRHYd6zIw';
     await this.getCurrentLocation();
     this.initMap();
+    if (!(window as any)['__mapboxDirectionEventRegistered']) {
+  window.addEventListener('site-directions', (event: any) => {
+    this.handleDirections(event.detail);
+  });
+  (window as any)['__mapboxDirectionEventRegistered'] = true;
+}
+
   }
+  handleDirections(site: any) {
+  if (!this.userLocation) {
+    alert("Position utilisateur non disponible");
+    return;
+  }
+
+  const [userLon, userLat] = this.userLocation;
+  const destination = `${site.latitude},${site.longitude}`;
+  const origin = `${userLat},${userLon}`;
+
+  // Ouvrir Google Maps dans un nouvel onglet
+  const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`;
+  window.open(mapsUrl, '_blank');
+
+  // Optionnel : tu peux ici générer un PDF/KML à partir du backend si besoin
+}
+
 
   ngOnDestroy(): void {
     if (this.map) this.map.remove();
@@ -71,9 +95,9 @@ export class MapSitesComponent implements OnInit, OnDestroy {
     const [longitude, latitude] = this.userLocation;
     this.siteService.getSitesbyProximite(this.page, this.pageSize, { latitude, longitude }).subscribe(
       (res: any) => {
-        const newSites = res.data?.content || [];
+        const newSites = res.content || [];
         this.sites = newSites;
-        // console.log('les sites',this.sites);
+         console.log('les sites',res);
         
         this.addSiteMarkers(newSites);
         this.highlightNearestSite();
@@ -84,16 +108,25 @@ export class MapSitesComponent implements OnInit, OnDestroy {
 
   addSiteMarkers(sites: any[]) {
     sites.forEach(site => {
-      const popupContent = `
-        <div style="font-family: 'Poppins', sans-serif; max-width: 220px;">
-          <strong style="color: #ff8000; font-size: 15px;">${site.nomSite}</strong><br/>
-          <small><strong>Localité :</strong> ${site.localite?.nom || 'Non défini'}</small><br/><br/>
-          <button onclick="window.dispatchEvent(new CustomEvent('site-detail', { detail: '${site.idSite}' }))"
-                  style="background-color:#ff8000;color:white;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;">
-            Voir détails
-          </button>
-        </div>
-      `;
+     const popupContent = `
+  <div style="font-family: 'Poppins', sans-serif; max-width: 230px;">
+    <strong style="color: #ff8000; font-size: 15px;">${site.nomSite}</strong><br/>
+    <small><strong>Localité :</strong> ${site.localite?.nom || 'Non défini'}</small><br/>
+    <small><strong>Latitude :</strong> ${site.latitude}</small><br/>
+    <small><strong>Longitude :</strong> ${site.longitude}</small><br/><br/>
+
+    <button onclick="window.dispatchEvent(new CustomEvent('site-detail', { detail: '${site.idSite}' }))"
+            style="background:#ff8000;color:white;border:none;padding:6px 10px;border-radius:5px;cursor:pointer;margin-bottom:5px;width:100%;">
+      Voir détails
+    </button>
+
+    <button onclick="window.dispatchEvent(new CustomEvent('site-directions', { detail: ${JSON.stringify(site)} }))"
+            style="background:#007bff;color:white;border:none;padding:6px 10px;border-radius:5px;cursor:pointer;width:100%;">
+      🧭 Itinéraire
+    </button>
+  </div>
+`;
+
 
       new mapboxgl.Marker({ color: 'orange' })
         .setLngLat([site.longitude, site.latitude])
@@ -110,20 +143,51 @@ export class MapSitesComponent implements OnInit, OnDestroy {
   }
 
   highlightNearestSite() {
-    if (!this.userLocation || this.sites.length === 0) return;
+  if (!this.userLocation || this.sites.length === 0) return;
 
-    const nearest = this.sites.reduce((prev, curr) => {
-      const prevDist = this.getDistance(this.userLocation!, [prev.longitude, prev.latitude]);
-      const currDist = this.getDistance(this.userLocation!, [curr.longitude, curr.latitude]);
-      return currDist < prevDist ? curr : prev;
+  const nearest = this.sites.reduce((prev, curr) => {
+    const prevDist = this.getDistance(this.userLocation!, [prev.longitude, prev.latitude]);
+    const currDist = this.getDistance(this.userLocation!, [curr.longitude, curr.latitude]);
+    return currDist < prevDist ? curr : prev;
+  });
+
+  const popupHTML = `
+    <div style="font-family:'Poppins',sans-serif;max-width:230px;">
+      <div style="font-weight:bold;color:#ff8000;font-size:15px;margin-bottom:5px;">
+        📍 Site le plus proche :
+        <div>${nearest.nomSite}</div>
+      </div>
+      <button onclick="window.dispatchEvent(new CustomEvent('site-detail', { detail: '${nearest.idSite}' }))"
+        style="background-color:#ff8000;color:white;border:none;padding:6px 10px;border-radius:6px;margin-bottom:5px;width:100%;cursor:pointer;">
+        Voir détails
+      </button>
+      <button onclick="window.dispatchEvent(new CustomEvent('site-itinerary', { detail: ${JSON.stringify([nearest.longitude, nearest.latitude])} }))"
+        style="background-color:#333;color:white;border:none;padding:6px 10px;border-radius:6px;width:100%;cursor:pointer;">
+        🔀 Itinéraire
+      </button>
+    </div>
+  `;
+
+  new mapboxgl.Marker({ color: 'red' })
+    .setLngLat([nearest.longitude, nearest.latitude])
+    .setPopup(new mapboxgl.Popup().setHTML(popupHTML))
+    .addTo(this.map)
+    .togglePopup();
+
+  if (!(window as any)['__mapboxItineraryRegistered']) {
+    window.addEventListener('site-detail', (event: any) => {
+      this.goToSiteDetail(event.detail);
     });
 
-    new mapboxgl.Marker({ color: 'red' })
-      .setLngLat([nearest.longitude, nearest.latitude])
-      .setPopup(new mapboxgl.Popup().setText(`📍 Site le plus proche : ${nearest.nomSite}`))
-      .addTo(this.map)
-      .togglePopup();
+    window.addEventListener('site-itinerary', (event: any) => {
+      const [lon, lat] = event.detail;
+      const [userLon, userLat] = this.userLocation!;
+      const googleMapsURL = `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLon}&destination=${lat},${lon}`;
+      window.open(googleMapsURL, '_blank');
+    });
+    (window as any)['__mapboxItineraryRegistered'] = true;
   }
+}
 
   getDistance([lon1, lat1]: [number, number], [lon2, lat2]: [number, number]) {
     const toRad = (val: number) => val * Math.PI / 180;
