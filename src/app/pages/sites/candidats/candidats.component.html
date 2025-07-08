@@ -263,7 +263,7 @@
             </ion-list>
           </div>
         </div>
-        <ion-item class="horizontal-item">
+        <!-- <ion-item class="horizontal-item">
           <ion-label class="flex items-center">Vue<span class="text-red-500 ml-1">*</span></ion-label>
           <ion-select  placeholder="Sélectionnez le type de vue" (ionChange)="onCaptureTypeChange($event)">
             <ion-select-option value="page-de-garde">Page de Garde</ion-select-option>
@@ -275,26 +275,11 @@
         
         
         <div class="file-upload-container">
-          <!-- <ion-icon name="attach-outline" (click)="triggerFileInput()" class="file-upload-icon"></ion-icon> -->
           <ion-icon name="camera-outline" (click)="addPhotoToGallery()" class="file-upload-icon"></ion-icon>
-          <!-- <input
-            id="file-upload"
-            type="file"
-            accept="image/*"
-            (change)="onFileSelectedTest($any($event.target).files, candidatForm)"
-            multiple
-            hidden
-            #fileInput
-          /> -->
+         
         </div>
     
-        <!-- <ion-grid>
-          <ion-row>
-            <ion-col size="3" *ngFor="let photo of photoService.photos; index as position">
-              <ion-img [src]="photo.webviewPath" class="uploaded-photo"></ion-img>
-            </ion-col>
-          </ion-row>
-        </ion-grid> -->
+       
     
         <div class="uploaded-files mt-4">
           <div *ngFor="let file of ListFileInfo; let i = index" class="flex justify-between items-center mb-2">
@@ -309,7 +294,7 @@
     
         <ion-note *ngIf="fileError" color="danger">
           Au moins un fichier est requis.
-        </ion-note>
+        </ion-note> -->
     
         <ion-item>
           <ion-label position="stacked">Commentaire</ion-label>
