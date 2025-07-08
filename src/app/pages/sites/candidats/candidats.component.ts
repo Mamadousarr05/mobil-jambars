@@ -52,7 +52,7 @@ export class CandidatsComponent implements OnInit {
   name: string = '';
   fileError: boolean = false;
   ListFileInfo: FileInfo[] = [];
-  typeSite: string[] = ['GRENFIELD', 'ROOFTOP'];
+  typeSite: string[] = ['GREENFIELD', 'ROOFTOP'];
   typeBailleur: string[] = ['MAIRIE', 'PRIVE', 'COLOC'];
   typeContrat: string[] = ['bail', 'convention'];
   typePropriete: string[] = [
@@ -184,6 +184,8 @@ fetchProcesseBySite(siteId: string | null) {
             task.objet.toLowerCase() === 'chargement aps' &&
             ['en cours', 'en attente', 'cloture'].includes(task.statut.toLowerCase())
         );
+        console.log('la tache',targetTask);
+        
 
         if (targetTask) {
           console.log('Tâche cible trouvée:', targetTask);
@@ -312,6 +314,7 @@ async clearAllApsNonEnvoyes() {
   async chargerAps(formValue: any) {
     if (this.taches) {
       const ticketId = this.taches.idticket;
+
       formValue.properties.aps.prospecteur = this.currentUser;
       formValue.files = this.ListFileInfo;
       formValue.properties.aps.commentaire=formValue.commentaire
@@ -328,12 +331,13 @@ async clearAllApsNonEnvoyes() {
         // Envoi de l'APS
         const response: any = await this.tacheService.cloturer(ticketId, formValue).toPromise();
         const newAps = response?.data?.site?.aps;
+
   
         if (newAps && newAps.length > 0) {
           this.aps.push({ ...newAps[newAps.length - 1], envoye: true });
   
-          this.showToast('Nouveau candidat APS ajouté avec succès', 'middle');
-  
+            this.showToast('Nouveau candidat APS ajouté avec succès', 'middle');
+
           // Redirection vers le dernier APS ajouté
           const dernierAps = this.aps[this.aps.length - 1];
           if (dernierAps) {
@@ -344,16 +348,16 @@ async clearAllApsNonEnvoyes() {
         }
       } catch (error) {
         console.error('Erreur lors de la clôture :', error);
-        await this.storage.set('selectedTaskId', ticketId);
-        // Sauvegarde locale complète du formValue en cas d'échec
-        const apsNonEnvoye = { ...formValue, envoye: false };
-        await this.saveApsLocally(apsNonEnvoye);
-        this.aps.push(apsNonEnvoye);
+        // await this.storage.set('selectedTaskId', ticketId);
+        // // Sauvegarde locale complète du formValue en cas d'échec
+        // const apsNonEnvoye = { ...formValue, envoye: false };
+        // await this.saveApsLocally(apsNonEnvoye);
+        // this.aps.push(apsNonEnvoye);
   
         // Trier par ID décroissant pour garder un affichage cohérent
         this.aps.sort((a: any, b: any) => (b.id || 0) - (a.id || 0));
   
-        this.showToast("Échec de l'envoi. APS sauvegardé localement.", 'middle');
+        this.showToast("Échec de l'envoi.", 'middle');
       } finally {
         // Fermeture du loader après l'opération
         await loading.dismiss();

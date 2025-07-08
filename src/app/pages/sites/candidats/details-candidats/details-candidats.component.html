@@ -140,6 +140,42 @@
       </div>
     </div>
   </div>
+  <!-- 📷 Upload de photos pour APS -->
+<div class="bg-white p-6 rounded-lg shadow-md">
+  <h2 class="text-xl font-bold text-gray-800 mb-4">Ajouter des images</h2>
+
+  <ion-item class="horizontal-item">
+    <ion-label class="flex items-center">Type de vue <span class="text-red-500 ml-1">*</span></ion-label>
+    <ion-select placeholder="Sélectionner" (ionChange)="onCaptureTypeChange($event)">
+      <ion-select-option value="page-de-garde">Page de Garde</ion-select-option>
+      <ion-select-option value="azimuts">Azimuts</ion-select-option>
+      <ion-select-option value="emplacement">Emplacement</ion-select-option>
+      <ion-select-option value="vueRouteAcces">Route d’Accès</ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <div class="file-upload-container mt-4 flex items-center gap-4">
+    <ion-icon name="camera-outline" (click)="addPhotoToGallery()" class="text-2xl text-blue-600"></ion-icon>
+    <ion-button expand="block" size="small" (click)="uploadFilesToAps()" [disabled]="ListFileInfo.length === 0">
+      Envoyer les images
+    </ion-button>
+  </div>
+
+  <div class="uploaded-files mt-4">
+    <div *ngFor="let file of ListFileInfo; let i = index" class="flex items-center mb-2 gap-3">
+      <img *ngIf="file.type.startsWith('image/')" [src]="'data:image/jpeg;base64,' + file.data" class="w-20 h-20 object-cover rounded shadow" />
+      <p class="text-sm flex-1">{{ file.name }}</p>
+      <ion-button color="danger" fill="clear" size="small" (click)="removeFile(i)">
+        <ion-icon name="trash-outline"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+
+  <ion-note *ngIf="fileError" color="danger">
+    Veuillez ajouter au moins une image.
+  </ion-note>
+</div>
+
   
 </ion-content>
 

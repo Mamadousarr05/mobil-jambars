@@ -9,9 +9,21 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <ion-button shape="round" (click)="openModal()" class="add-button" >
-    <ion-icon slot="icon-only" name="add-outline" class="green"></ion-icon>
-  </ion-button>
+ <div class="add-inspection-wrapper">
+  <ion-list>
+  <ion-item>
+    <ion-select aria-label="Fruit"  (ionChange)="handleInspectionType($event)" interface="popover" placeholder="Add Inspection">
+      <ion-select-option value="simple">Simple</ion-select-option>
+      <ion-select-option value="remontee-bailleur">Remontée bailleur</ion-select-option>
+      <ion-select-option value="demande-interne">Demande interne</ion-select-option>
+ 
+    </ion-select>
+  </ion-item>
+</ion-list>
+ 
+</div>
+
+
   <div *ngIf="loading" class="loading-container">
     <ion-spinner name="crescent" class="loading-spinner"></ion-spinner>
   </div>
@@ -63,40 +75,40 @@
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
-    <ion-content class="ion-padding">
-      <form [formGroup]="processForm">
-        <!-- 🏗️ Projet -->
-  <!--<ion-item>
-  <ion-label position="stacked">Projet</ion-label>
-  <ion-autocomplete
-    [data]="filteredProjets"
-    [debounce]="200"
-    (ionInput)="filterProjet($event.detail.value)"
-    (itemSelected)="selectProjet($event)"
-    [value]="selectedProjet?.nom"
-    placeholder="Rechercher un projet"
-  ></ion-autocomplete> 
-</ion-item>-->
+   <ion-content class="ion-padding">
+  <form [formGroup]="processForm">
+    <ion-textarea
+      *ngIf="selectedInspectionType === 'simple'"
+      label="Description (Simple)"
+      labelPlacement="stacked"
+      class="textera"
+      formControlName="description"
+      placeholder="Inspection simple">
+    </ion-textarea>
 
-<!-- 🧭 Domaine -->
-<!-- <ion-item>
-  <ion-label position="stacked">Domaine</ion-label>
-  <ion-autocomplete
-    [data]="filteredDomaines"
-    [debounce]="200"
-    (ionInput)="filterDomaine($event.detail.value)"
-    (itemSelected)="selectDomaine($event)"
-    [value]="selectedDomaine?.nom"
-    placeholder="Rechercher un domaine"
-  ></ion-autocomplete>
-</ion-item> -->
+   <div *ngIf="selectedInspectionType === 'remontee-bailleur'">
+  
+  <ion-item>
+    <ion-label>Domaine</ion-label>
+    <ion-select formControlName="domaine" multiple="true" placeholder="Sélectionner une domaines">
+      <ion-select-option *ngFor="let d of domaines" [value]="d">{{ d }}</ion-select-option>
+    </ion-select>
+  </ion-item>
+</div>
 
-          <ion-textarea label="Description" labelPlacement="stacked" class="textera" formControlName="description" placeholder="description"></ion-textarea>
-        
-       
-      </form>
-     
-    </ion-content>
+<div *ngIf="selectedInspectionType === 'demande-interne'">
+  
+  <ion-item>
+    <ion-label>Domaine</ion-label>
+    <ion-select formControlName="domaine" multiple="true" placeholder="Sélectionner  domaines">
+      <ion-select-option *ngFor="let d of domaines" [value]="d">{{ d }}</ion-select-option>
+    </ion-select>
+  </ion-item>
+</div>
+
+  </form>
+</ion-content>
+
     <!-- <ion-content class="ion-padding">
       <form [formGroup]="processForm">
         

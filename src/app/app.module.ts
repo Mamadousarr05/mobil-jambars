@@ -14,7 +14,7 @@ import {DatePipe, registerLocaleData} from '@angular/common';
 
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NavbarComponent } from './nav-bar/nav-bar.component';
 import { SiteDetailComponent } from './pages/sites/site-detail/site-detail.component';
 import { InspectionComponent } from './pages/inspections/inspections.component';
@@ -72,6 +72,8 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     HttpClientModule,
     ReactiveFormsModule,
     IonicStorageModule.forRoot(),
+    FormsModule,             // << obligatoire pour ngModel
+    ReactiveFormsModule ,     // << obligatoire pour reactive forms
 NgApexchartsModule,
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: environment.production,

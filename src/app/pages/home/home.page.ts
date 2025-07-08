@@ -73,6 +73,8 @@ export class HomePage implements OnInit {
     
     getCurrentUser() {
       this.currentUser = this.authService.getUser();
+      console.log('current user',this.currentUser);
+      
     }
     // Méthode pour sélectionner une application
    
