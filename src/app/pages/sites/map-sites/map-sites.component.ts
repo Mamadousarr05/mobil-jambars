@@ -30,21 +30,19 @@ export class MapSitesComponent implements OnInit, OnDestroy {
 }
 
   }
-  handleDirections(site: any) {
+ handleDirections(site: any) {
   if (!this.userLocation) {
     alert("Position utilisateur non disponible");
     return;
   }
 
   const [userLon, userLat] = this.userLocation;
-  const destination = `${site.latitude},${site.longitude}`;
   const origin = `${userLat},${userLon}`;
+  const destination = `${site.latitude},${site.longitude}`;
+  const googleMapsURL = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`;
 
-  // Ouvrir Google Maps dans un nouvel onglet
-  const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`;
-  window.open(mapsUrl, '_blank');
-
-  // Optionnel : tu peux ici générer un PDF/KML à partir du backend si besoin
+  // Tu peux aussi afficher une petite confirmation si tu veux ici
+  window.open(googleMapsURL, '_blank');
 }
 
 
@@ -161,7 +159,7 @@ export class MapSitesComponent implements OnInit, OnDestroy {
         style="background-color:#ff8000;color:white;border:none;padding:6px 10px;border-radius:6px;margin-bottom:5px;width:100%;cursor:pointer;">
         Voir détails
       </button>
-      <button onclick="window.dispatchEvent(new CustomEvent('site-itinerary', { detail: ${JSON.stringify([nearest.longitude, nearest.latitude])} }))"
+<button onclick="window.dispatchEvent(new CustomEvent('site-directions', { detail: ${JSON.stringify(nearest)} }))"
         style="background-color:#333;color:white;border:none;padding:6px 10px;border-radius:6px;width:100%;cursor:pointer;">
         🔀 Itinéraire
       </button>

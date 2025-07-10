@@ -85,6 +85,19 @@ export class ResApiService<T> {
       catchError(this.handleError)
     );
   }
+   createlogin<R>(data: any, params?: Record<string, string | number>) {
+    if (this.updating) return of();
+
+    this.updating = true;
+
+    return this.http.post<ApiResponse<R>>(`${this.auth}`, data, { params }).pipe(
+      map((data) => {
+        this.updating = false;
+        return data;
+      }),
+      catchError(this.handleError)
+    );
+  }
 
   update(
     id: number,
