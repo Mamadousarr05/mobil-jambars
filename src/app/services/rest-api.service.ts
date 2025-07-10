@@ -77,7 +77,7 @@ export class ResApiService<T> {
 
     this.updating = true;
 
-    return this.http.post<ApiResponse<R>>(`${this.auth}`, data, { params }).pipe(
+    return this.http.post<ApiResponse<R>>(`${this.url}`, data, { params }).pipe(
       map((data) => {
         this.updating = false;
         return data;
