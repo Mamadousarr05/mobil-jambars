@@ -138,7 +138,7 @@ handleInspectionType(event: any) {
   if (this.selectedInspectionType === 'simple') {
     inspectionData = {
       description: data.description,
- type: this.selectedTypeProcess,
+    type: this.selectedTypeProcess,
        priorite: 5,
       date: new Date().toISOString(),
       files: data.files,
@@ -147,26 +147,28 @@ handleInspectionType(event: any) {
       projet: { idProjet: 1267 },
     };
   } else if (this.selectedInspectionType === 'remontee-bailleur') {
-    inspectionData = {
-      description:  data.domaine,
- type: this.selectedTypeProcess,
-      date: new Date().toISOString(),
-      files: data.files,
-      demandeur: this.currentUser,
-      sites: [this.site],
-      projet: { idProjet: 1548 },
-    };
-  } else if (this.selectedInspectionType === 'demande-interne') {
-    inspectionData = {
- type: this.selectedTypeProcess,
-       description:  data.domaine,
-      demandeur: this.currentUser,
-      sites: [this.site],
-      projet: { idProjet: 1547 },
-      files: data.files,
-      date: new Date().toISOString(),
-    };
-  } else {
+  inspectionData = {
+    description: data.domaine,
+    type: this.selectedTypeProcess,
+    date: new Date().toISOString(),
+    files: data.files,
+    demandeur: this.currentUser,
+    priorite: 5,
+    sites: [this.site],
+    projet: { idProjet: 1548 },
+  };
+} else if (this.selectedInspectionType === 'demande-interne') {
+  inspectionData = {
+ description: data.domaine,  
+    type: this.selectedTypeProcess,
+    demandeur: this.currentUser,
+    sites: [this.site],
+    projet: { idProjet: 1547 },
+    priorite: 5,
+    files: data.files,
+    date: new Date().toISOString(),
+  };
+} else {
     loading.dismiss();
     console.error('Type d’inspection non reconnu');
     return;

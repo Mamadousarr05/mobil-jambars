@@ -184,7 +184,7 @@ fetchProcesseBySite(siteId: string | null) {
             task.objet.toLowerCase() === 'chargement aps' &&
             ['en cours', 'en attente', 'cloture'].includes(task.statut.toLowerCase())
         );
-        console.log('la tache',targetTask);
+        // console.log('la tache',firstRadioProcess);
         
 
         if (targetTask) {

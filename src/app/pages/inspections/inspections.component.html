@@ -76,37 +76,38 @@
       </ion-toolbar>
     </ion-header>
    <ion-content class="ion-padding">
-  <form [formGroup]="processForm">
-    <ion-textarea
-      *ngIf="selectedInspectionType === 'simple'"
-      label="Description (Simple)"
-      labelPlacement="stacked"
-      class="textera"
-      formControlName="description"
-      placeholder="Inspection simple">
-    </ion-textarea>
+ <form [formGroup]="processForm">
+  <ion-textarea
+    *ngIf="selectedInspectionType === 'simple'"
+    label="Description (Simple)"
+    labelPlacement="stacked"
+    class="textera"
+    formControlName="description"
+    placeholder="Inspection simple">
+  </ion-textarea>
 
-   <div *ngIf="selectedInspectionType === 'remontee-bailleur'">
-  
-  <ion-item>
-    <ion-label>Domaine</ion-label>
-    <ion-select formControlName="domaine" multiple="true" placeholder="Sélectionner une domaines">
-      <ion-select-option *ngFor="let d of domaines" [value]="d">{{ d }}</ion-select-option>
-    </ion-select>
-  </ion-item>
-</div>
+  <div *ngIf="selectedInspectionType === 'remontee-bailleur'">
+   
 
-<div *ngIf="selectedInspectionType === 'demande-interne'">
-  
-  <ion-item>
-    <ion-label>Domaine</ion-label>
-    <ion-select formControlName="domaine" multiple="true" placeholder="Sélectionner  domaines">
-      <ion-select-option *ngFor="let d of domaines" [value]="d">{{ d }}</ion-select-option>
-    </ion-select>
-  </ion-item>
-</div>
+    <ion-item>
+      <ion-label>Domaine</ion-label>
+      <ion-select formControlName="domaine" placeholder="Sélectionner un domaine">
+        <ion-select-option *ngFor="let d of domaines" [value]="d">{{ d }}</ion-select-option>
+      </ion-select>
+    </ion-item>
+  </div>
 
-  </form>
+  <div *ngIf="selectedInspectionType === 'demande-interne'">
+   
+    <ion-item>
+      <ion-label>Domaine</ion-label>
+      <ion-select formControlName="domaine" placeholder="Sélectionner un domaine">
+        <ion-select-option *ngFor="let d of domaines" [value]="d">{{ d }}</ion-select-option>
+      </ion-select>
+    </ion-item>
+  </div>
+</form>
+
 </ion-content>
 
     <!-- <ion-content class="ion-padding">
