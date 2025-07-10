@@ -35,7 +35,7 @@ export class LoginPage {
       username: rawData.username.toUpperCase().trim()
     };
   
-    this.authService.create(loginData).subscribe({
+    this.authService.createlogin(loginData).subscribe({
       next: (res: any) => {
         if (res.error) {
           this.loginError = 'login ou password incorrect.';

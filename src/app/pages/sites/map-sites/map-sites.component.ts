@@ -30,21 +30,19 @@ export class MapSitesComponent implements OnInit, OnDestroy {
 }
 
   }
-  handleDirections(site: any) {
+ handleDirections(site: any) {
   if (!this.userLocation) {
     alert("Position utilisateur non disponible");
     return;
   }
 
   const [userLon, userLat] = this.userLocation;
-  const destination = `${site.latitude},${site.longitude}`;
   const origin = `${userLat},${userLon}`;
+  const destination = `${site.latitude},${site.longitude}`;
+  const googleMapsURL = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`;
 
-  // Ouvrir Google Maps dans un nouvel onglet
-  const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`;
-  window.open(mapsUrl, '_blank');
-
-  // Optionnel : tu peux ici générer un PDF/KML à partir du backend si besoin
+  // Tu peux aussi afficher une petite confirmation si tu veux ici
+  window.open(googleMapsURL, '_blank');
 }
 
 
@@ -108,30 +106,34 @@ export class MapSitesComponent implements OnInit, OnDestroy {
 
   addSiteMarkers(sites: any[]) {
     sites.forEach(site => {
-     const popupContent = `
-  <div style="font-family: 'Poppins', sans-serif; max-width: 230px;">
-    <strong style="color: #ff8000; font-size: 15px;">${site.nomSite}</strong><br/>
-    <small><strong>Localité :</strong> ${site.localite?.nom || 'Non défini'}</small><br/>
-    <small><strong>Latitude :</strong> ${site.latitude}</small><br/>
-    <small><strong>Longitude :</strong> ${site.longitude}</small><br/><br/>
-
-    <button onclick="window.dispatchEvent(new CustomEvent('site-detail', { detail: '${site.idSite}' }))"
-            style="background:#ff8000;color:white;border:none;padding:6px 10px;border-radius:5px;cursor:pointer;margin-bottom:5px;width:100%;">
-      Voir détails
-    </button>
-
-    <button onclick="window.dispatchEvent(new CustomEvent('site-directions', { detail: ${JSON.stringify(site)} }))"
-            style="background:#007bff;color:white;border:none;padding:6px 10px;border-radius:5px;cursor:pointer;width:100%;">
-      🧭 Itinéraire
-    </button>
-  </div>
+    const popupContent = document.createElement('div');
+popupContent.style.fontFamily = 'Poppins, sans-serif';
+popupContent.style.maxWidth = '230px';
+popupContent.innerHTML = `
+  <strong style="color: #ff8000; font-size: 15px;">${site.nomSite}</strong><br/>
+  <small><strong>Localité :</strong> ${site.localite?.nom || 'Non défini'}</small><br/>
+  <small><strong>Latitude :</strong> ${site.latitude}</small><br/>
+  <small><strong>Longitude :</strong> ${site.longitude}</small><br/><br/>
 `;
 
+const detailBtn = document.createElement('button');
+detailBtn.textContent = 'Voir détails';
+detailBtn.style.cssText = 'background:#ff8000;color:white;border:none;padding:6px 10px;border-radius:5px;margin-bottom:5px;width:100%;cursor:pointer;';
+detailBtn.onclick = () => this.goToSiteDetail(site.idSite);
 
-      new mapboxgl.Marker({ color: 'orange' })
-        .setLngLat([site.longitude, site.latitude])
-        .setPopup(new mapboxgl.Popup({ offset: 25 }).setHTML(popupContent))
-        .addTo(this.map);
+const directionBtn = document.createElement('button');
+directionBtn.textContent = '🧭 Itinéraire';
+directionBtn.style.cssText = 'background:#007bff;color:white;border:none;padding:6px 10px;border-radius:5px;width:100%;cursor:pointer;';
+directionBtn.onclick = () => this.handleDirections(site);
+
+popupContent.appendChild(detailBtn);
+popupContent.appendChild(directionBtn);
+
+new mapboxgl.Marker({ color: 'orange' })
+  .setLngLat([site.longitude, site.latitude])
+  .setPopup(new mapboxgl.Popup({ offset: 25 }).setDOMContent(popupContent))
+  .addTo(this.map);
+
     });
 
     if (!(window as any)['__mapboxDetailEventRegistered']) {
@@ -161,7 +163,7 @@ export class MapSitesComponent implements OnInit, OnDestroy {
         style="background-color:#ff8000;color:white;border:none;padding:6px 10px;border-radius:6px;margin-bottom:5px;width:100%;cursor:pointer;">
         Voir détails
       </button>
-      <button onclick="window.dispatchEvent(new CustomEvent('site-itinerary', { detail: ${JSON.stringify([nearest.longitude, nearest.latitude])} }))"
+<button onclick="window.dispatchEvent(new CustomEvent('site-directions', { detail: ${JSON.stringify(nearest)} }))"
         style="background-color:#333;color:white;border:none;padding:6px 10px;border-radius:6px;width:100%;cursor:pointer;">
         🔀 Itinéraire
       </button>
