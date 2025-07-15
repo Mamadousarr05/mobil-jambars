@@ -286,7 +286,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       searchLibelleButton.className = 'mapboxgl-ctrl-icon';
       searchLibelleButton.type = 'button';
       searchLibelleButton.innerHTML = '🧭';
-      searchLibelleButton.title = 'Recherche par coordonnées';
+      searchLibelleButton.title = 'Recherche par Libelle et ND';
       searchLibelleButton.onclick = () => this.openSearchLibellePopup();
 
      
@@ -452,11 +452,10 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
             String(carte.ordertype || ''),
             carte.occupation_pbo?.taux_OCCUP__
           );
-          
-          // Créer le contenu du popup initial
+        
           const popupContent = this.createPopupContent(carte);
           
-          // Créer le marqueur
+      
           const el = document.createElement('div');
           el.style.width = '12px';
           el.style.height = '12px';
@@ -695,7 +694,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     );
   }
 
-    getlibelleEquipement(libelleequipement: string): void {
+  getlibelleEquipement(libelleequipement: string): void {
     this.statistiqueEql.getlibelleEquipement(libelleequipement).subscribe(
       (res: any) => {
         this.cartes = res;
@@ -715,6 +714,27 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     );
   }
 
+  getSearchND(nd: string): void {
+    this.statistiqueEql.getSearchND(nd).subscribe(
+      (res: any) => {
+        this.cartes = res;
+        const lat = this.cartes[0]?.location?.lat;
+        const lon = this.cartes[0]?.location?.lon;
+
+        if (lat && lon) {
+          this.zoomToEquipementLocation(lat, lon, this.cartes[0]);
+        } else {
+          alert('Coordonnées non disponibles pour ce ND.');
+        }
+      },
+      (error: any) => {
+        console.error('Erreur lors de la récupération du ND', error);
+        this.loading = false;
+      }
+    );
+  }
+
+
    zoomToEquipementLocation(lat: number, lon: number, equipement: any): void {
     const existingMarker = this.markers.find(marker => 
         marker.getLngLat().lng === lon && 
@@ -722,20 +742,19 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     );
 
     if (existingMarker) {
-        // Fermer tous les popups existants
+     
         this.markers.forEach(m => m.getPopup().remove());
         
-        // Mettre à jour le contenu du popup existant
+        
         existingMarker.getPopup()
             .setHTML(this.createPopupContent(equipement))
             .addTo(this.map);
         
-        // Ajouter les événements au popup
+      
         existingMarker.getPopup().on('open', () => {
             this.setupPopupEvents(existingMarker, equipement);
         });
-        
-        // Ouvrir le popup
+   
         existingMarker.getPopup().addTo(this.map);
     } else {
         const color = this.getColorForOrderType(String(equipement.ordertype || ''));
@@ -759,7 +778,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
             .setPopup(popup)
             .addTo(this.map);
 
-        // Ajouter les événements au popup
+   
         marker.getPopup().on('open', () => {
             this.setupPopupEvents(marker, equipement);
         });
@@ -1616,47 +1635,84 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       }
 
 
-     openSearchLibellePopup(): void {
-               const popupContent = `
-                 <div style="font-size: 13px;">
-                   <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par Libellé</p>
-                   <label style="margin-top:8px; font-weight: bold;">Libellé de l'équipement:</label>
-                   <input id="libelle-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: MBW_R06_CP314-315A"><br/><br/>
-                   <button id="search-libelle-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
-                 </div>
-               `;
-       
-               const popup = new mapboxgl.Popup({ closeOnClick: true })
-                 .setLngLat(this.map.getCenter())
-                 .setHTML(popupContent)
-                 .addTo(this.map);
-       
-               setTimeout(() => {
-                 const libelleInput = document.getElementById('libelle-input') as HTMLInputElement;
-                 const searchBtn = document.getElementById('search-libelle-btn');
-       
-                 if (searchBtn) {
-                   searchBtn.addEventListener('click', () => {
-                     const libelleValue = libelleInput.value.trim();
-                     if (libelleValue) {
-                       this.searchAndZoomToLibelle(libelleValue);
-                       popup.remove();
-                     } else {
-                       alert('Veuillez saisir un libellé d\'équipement.');
-                     }
-                   });
-                 }
-               }, 0);
-             }
-       
-             searchAndZoomToLibelle(libelleValue: string): void {
-               if (!libelleValue || libelleValue.trim() === '') {
-                 alert('Veuillez saisir un libellé valide.');
-                 return;
-               }
-     
-               this.getlibelleEquipement(libelleValue);
-             }
+            openSearchLibellePopup(): void {
+              const popupContent = `
+                <div style="font-size: 13px;">
+                  <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par Libellé ou par ND</p>
+                  <label style="margin-top:8px; font-weight: bold;">Libellé de l'équipement:</label>
+                  <input id="libelle-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: MBW_R06_CP314-315A"><br/><br/>
+
+                  <label style="margin-top:8px; font-weight: bold;">Numéro ND:</label>
+                  <input id="nd-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: 338978897"><br/><br/>
+                  <button id="search-libelle-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
+                </div>
+              `;
+
+              const popup = new mapboxgl.Popup({ closeOnClick: true })
+                .setLngLat(this.map.getCenter())
+                .setHTML(popupContent)
+                .addTo(this.map);
+
+              setTimeout(() => {
+                const libelleInput = document.getElementById('libelle-input') as HTMLInputElement;
+                const ndInput = document.getElementById('nd-input') as HTMLInputElement;
+                const searchBtn = document.getElementById('search-libelle-btn');
+
+                const performSearch = () => {
+                  const libelleValue = libelleInput.value.trim();
+                  const ndValue = ndInput.value.trim();
+
+                  if (libelleValue) {
+                    this.searchAndZoomToLibelle(libelleValue);
+                    popup.remove();
+                  } else if (ndValue) {
+                    this.searchAndZoomToND(ndValue);
+                    popup.remove();
+                  } else {
+                    alert('Veuillez saisir un libellé d\'équipement ou un numéro ND.');
+                  }
+                };
+
+                if (searchBtn) {
+                  searchBtn.addEventListener('click', performSearch);
+                }
+
+                if (libelleInput) {
+                  libelleInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                      performSearch();
+                    }
+                  });
+                }
+
+                if (ndInput) {
+                  ndInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                      performSearch();
+                    }
+                  });
+                }
+              }, 0);
+            }
+
+            searchAndZoomToLibelle(libelleValue: string): void {
+              if (!libelleValue || libelleValue.trim() === '') {
+                alert('Veuillez saisir un libellé valide.');
+                return;
+              }
+
+              this.getlibelleEquipement(libelleValue);
+            }
+
+            searchAndZoomToND(nd: string): void {
+              if (!nd || nd.trim() === '') {
+                alert('Veuillez saisir un numéro ND valide.');
+                return;
+              }
+
+              this.getSearchND(nd);
+            }
+
 
 
         OnInspection(): void {

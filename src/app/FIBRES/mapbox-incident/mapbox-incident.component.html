@@ -1,0 +1,21 @@
+  <div class="w-full">
+    <div class="nav-tabs-container">
+      <div class="button-group">
+        <button class="nav-link active" [class.active]="activeTab === 'touteslesincidents'" (click)="setActiveTab('touteslesincidents')">TOUTES LES INCIDENTS</button>
+      </div>
+    </div>  
+    <br>
+    <div id="map" style="width: 100%; height: 600px; border-radius: 10px;"></div>
+
+    <br>
+    <!-- Légende -->
+    <div class="legend">
+      <h4>Légende des Plaques</h4>
+      <div class="legend-item">
+        <div class="legend-color" style="background-color: #c0392b ;"></div>
+        <span>Remontées Incidents PBO</span>
+      </div>
+    </div>
+  </div>
+
+  <br>

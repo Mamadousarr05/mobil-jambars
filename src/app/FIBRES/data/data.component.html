@@ -58,7 +58,36 @@
       </ion-button>
     </div>
   </div>
+
+  <br>
+
+    <div class="kmz-downloader-container">
+      <h1 class="title font-semibold">Téléchargement des PBO et CLIENT sous format CSV</h1>
+      <p class="description">
+        Sélectionnez le type de pbo et client que vous souhaitez télécharger au format CSV pour les visualiser.
+      </p>
+
+      <div class="filter-section">
+        <div class="styled-select">
+          <select class="filter-select" style="font-size: 12px;" [(ngModel)]="selectedOption">
+            <option value="all_pbo">TOUTES LES PBO</option>
+            <option value="pbo_vide">TOUTES LES PBO VIDES</option>
+            <option value="all_client">TOUTES LES CLIENTS</option>
+          </select>
+          <div class="select-arrow"></div>
+        </div>
+      </div>
+
+      <div class="download-section">
+        <button class="download-btn" (click)="onDownload()" [disabled]="isLoading">
+          <span class="icon">↓</span>
+          <span class="text">
+            {{ isLoading ? 'Téléchargement...' : 'Télécharger' }}
+          </span>
+        </button>
+      </div>
+    </div>
   <br>
   <br>
-  <br>
+
 </ion-content>

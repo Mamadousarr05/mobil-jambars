@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { FibreService } from 'src/app/services/services/fibre.service';
 import { environment } from 'src/environments/environment';
 import { Carte } from '../models/carte';
+import { Incident } from '../models/incident';
 
 
 @Injectable({
@@ -56,12 +57,20 @@ export class StatistiquedashboardService {
       return this.fibreService.get(`/plaques_proches?lon=${lon}&lat=${lat}`);
     }
 
+    getPlaquesIncidents(lon: number, lat: number): Observable<Incident[]> {
+      return this.fibreService.get(`/plaques_incidents?lat=${lat}&lon=${lon}`);
+    }
+
     getlibelleEquipement(libelleequipement: string): Observable<Carte[]> {
       return this.fibreService.get(`/libelle/${libelleequipement}`);
     }
 
     getlibellePlaque(plaque: string): Observable<Carte[]> {
       return this.fibreService.get(`/plaque/${plaque}`);
+    }
+
+    getSearchND(nd: string): Observable<Carte[]> {
+      return this.fibreService.get(`/nd/${nd}`);
     }
 
 

@@ -27,6 +27,8 @@ import { InspectionComponent } from './inspection/inspection.component';
 import { SdkConfig } from 'enabler-sdk-angular/sdkConfig';
 import { EnablerSdkModule } from 'enabler-sdk-angular';
 import { environment } from 'src/environments/environment';
+import { MapboxIncidentComponent } from './mapbox-incident/mapbox-incident.component';
+import { IncidentComponent } from './incident/incident.component';
 
 
 const fibreEnablerSdkConfig: SdkConfig = {
@@ -62,7 +64,9 @@ console.log('CONFIG FOURNIE À SDK:', fibreEnablerSdkConfig);
     DrvPlaqueComponent,
     DrvRaccordeComponent,
     DrvTauxComponent,
-    InspectionComponent
+    InspectionComponent,
+    MapboxIncidentComponent,
+    IncidentComponent
   ],
     
 
