@@ -58,12 +58,19 @@ export class StatistiquedashboardService {
     }
 
     getPlaquesIncidents(lon: number, lat: number): Observable<Incident[]> {
-      return this.fibreService.get(`/plaques_incidents?lat=${lat}&lon=${lon}`);
+      const url = `/plaques_incidents?lat=${lat}&lon=${lon}`;
+      console.log('URL appelée:', url); // Affiche l'URL dans la console
+      return this.fibreService.get(url);
     }
 
     getlibelleEquipement(libelleequipement: string): Observable<Carte[]> {
       return this.fibreService.get(`/libelle/${libelleequipement}`);
     }
+
+    getSearchPboIncident(PBO: string): Observable<Incident[]> {
+      return this.fibreService.get(`/PBO/${PBO}`);
+    }
+
 
     getlibellePlaque(plaque: string): Observable<Carte[]> {
       return this.fibreService.get(`/plaque/${plaque}`);
@@ -72,6 +79,11 @@ export class StatistiquedashboardService {
     getSearchND(nd: string): Observable<Carte[]> {
       return this.fibreService.get(`/nd/${nd}`);
     }
+
+    getNDIncident(nd_: string): Observable<Incident[]> {
+      return this.fibreService.get(`/ndIncident/${nd_}`);
+    }
+
 
 
     public getCartesByOrderType(ordertype: string) {

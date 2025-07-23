@@ -179,7 +179,7 @@ showPlaquePopups(plaques: Carte[]): void {
       searchLibelleButton.className = 'mapboxgl-ctrl-icon';
       searchLibelleButton.type = 'button';
       searchLibelleButton.innerHTML = '🧭';
-      searchLibelleButton.title = 'Recherche par coordonnées';
+      searchLibelleButton.title = 'Recherche par libelle d\'équipement';
       searchLibelleButton.onclick = () => this.openSearchLibellePopup();
 
 
@@ -359,7 +359,7 @@ showPlaquePopups(plaques: Carte[]): void {
     this.loading = true;
     this.carteService.getPlaquesNearby(lon, lat).subscribe(
       (plaques: Carte[]) => {
-       // console.log('Plaques reçues:', plaques);
+       console.log('Plaques reçues:', plaques);
       
         let filteredPlaques = plaques;
         if (this.activeTab !== 'touteslesplaques') {
@@ -714,25 +714,8 @@ showPlaquePopups(plaques: Carte[]): void {
         });
       }
 
-      getlibelleEquipement(libelleequipement: string): void {
-        this.carteService.getlibelleEquipement(libelleequipement).subscribe(
-          (res: any) => {
-            this.cartes = res;
-
-            const lat = this.cartes[0]?.location?.lat;
-            const lon = this.cartes[0]?.location?.lon;
-
-            if (lat && lon) {
-              this.zoomToEquipementLocation(lat, lon, this.cartes[0]);
-            } else {
-              alert('Coordonnées non disponibles pour ce libellé.');
-            }
-          },
-          (error: any) => {
-            console.error('Erreur lors de la récupération du libellé équipement', error);
-            this.loading = false;
-          }
-        );
+      getlibelleEquipement(libelleequipement: string) {
+        return this.carteService.getlibelleEquipement(libelleequipement);
       }
 
 
@@ -780,38 +763,66 @@ showPlaquePopups(plaques: Carte[]): void {
       }
 
 
-       openSearchLibellePopup(): void {
-          const popupContent = `
-            <div style="font-size: 13px;">
-              <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par Libellé</p>
-              <label style="margin-top:8px; font-weight: bold;">Libellé de l'équipement:</label>
-              <input id="libelle-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: MBW_R06_CP314-315A"><br/><br/>
-              <button id="search-libelle-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
-            </div>
-          `;
-  
-          const popup = new mapboxgl.Popup({ closeOnClick: true })
-            .setLngLat(this.map.getCenter())
-            .setHTML(popupContent)
-            .addTo(this.map);
-  
-          setTimeout(() => {
-            const libelleInput = document.getElementById('libelle-input') as HTMLInputElement;
-            const searchBtn = document.getElementById('search-libelle-btn');
-  
-            if (searchBtn) {
-              searchBtn.addEventListener('click', () => {
-                const libelleValue = libelleInput.value.trim();
-                if (libelleValue) {
-                  this.searchAndZoomToLibelle(libelleValue);
-                  popup.remove();
-                } else {
-                  alert('Veuillez saisir un libellé d\'équipement.');
-                }
-              });
-            }
-          }, 0);
-        }
+      openSearchLibellePopup(): void {
+        const popupContent = `
+          <div style="font-size: 13px;">
+            <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par Libellé</p>
+            <label style="margin-top:8px; font-weight: bold;">Libellé de l'équipement:</label>
+            <input id="libelle-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: MBW_R06_CP314-315A" autocomplete="off"/>
+            <ul id="suggestions" style="list-style: none; padding-left: 0; margin-top: 8px; max-height: 150px; overflow-y: auto;"></ul>
+          </div>
+        `;
+
+        const popup = new mapboxgl.Popup({ closeOnClick: true })
+          .setLngLat(this.map.getCenter())
+          .setHTML(popupContent)
+          .addTo(this.map);
+
+        setTimeout(() => {
+          const libelleInput = document.getElementById('libelle-input') as HTMLInputElement;
+          const suggestionsList = document.getElementById('suggestions');
+
+          let timeout: any;
+
+          libelleInput.addEventListener('keyup', () => {
+            const value = libelleInput.value.trim();
+            if (timeout) clearTimeout(timeout);
+
+            timeout = setTimeout(() => {
+              if (value.length >= 3) {
+                this.getlibelleEquipement(value).subscribe((results) => {
+                  suggestionsList!.innerHTML = ''; 
+                  results.forEach(equipement => {
+                    const item = document.createElement('li');
+                    item.style.cursor = 'pointer';
+                    item.style.padding = '4px';
+                    item.style.borderBottom = '1px solid #ccc';
+                    item.textContent = typeof equipement.libelleequipement === 'string' ? equipement.libelleequipement : String(equipement.libelleequipement ?? '');
+
+                    item.addEventListener('click', () => {
+                      popup.remove();
+                      if (
+                        equipement.location &&
+                        typeof equipement.location.lat === 'number' &&
+                        typeof equipement.location.lon === 'number'
+                      ) {
+                        this.zoomToEquipementLocation(equipement.location.lat, equipement.location.lon, equipement);
+                      } else {
+                        alert('Coordonnées non disponibles pour cet équipement.');
+                      }
+                    });
+
+                    suggestionsList!.appendChild(item);
+                  });
+                });
+              } else {
+                suggestionsList!.innerHTML = '';
+              }
+            }, 300); // debounce
+          });
+        }, 0);
+      }
+
   
         searchAndZoomToLibelle(libelleValue: string): void {
           if (!libelleValue || libelleValue.trim() === '') {
