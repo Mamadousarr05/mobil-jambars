@@ -19,6 +19,7 @@ export class Incident {
         public num_BRIN_AM_2 ?: String,
         public fournisseur ?: String,
         public pbo ?: String,
+        public plaque ?: String,
         public libelle_RSP_FO ?: String,
         public occurrenceTime_ ?: String,
         public olt ?: String,

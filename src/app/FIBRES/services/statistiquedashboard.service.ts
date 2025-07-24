@@ -67,8 +67,8 @@ export class StatistiquedashboardService {
       return this.fibreService.get(`/libelle/${libelleequipement}`);
     }
 
-    getSearchPboIncident(PBO: string): Observable<Incident[]> {
-      return this.fibreService.get(`/PBO/${PBO}`);
+    getSearchPboIncident(pbo: string): Observable<Incident[]> {
+      return this.fibreService.get(`/pbo/${pbo}`);
     }
 
 

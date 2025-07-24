@@ -1696,7 +1696,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
                         }, 300);
                       });
                     }, 0);
-                  }
+            }
 
             searchAndZoomToLibelle(libelleValue: string): void {
               if (!libelleValue || libelleValue.trim() === '') {

@@ -51,12 +51,25 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
     searchLibelleButton.className = 'mapboxgl-ctrl-icon';
     searchLibelleButton.type = 'button';
     searchLibelleButton.innerHTML = '🧭';
-    searchLibelleButton.title = 'Recherche par libelle d\'équipement ou par ND';
+    searchLibelleButton.title = 'Recherche par PBO';
     searchLibelleButton.onclick = () => this.openSearchLibellePopup();
+
+    // Bouton de recherche par ND
+      const searchNDButton = document.createElement('button');
+      searchNDButton.className = 'mapboxgl-ctrl-icon';
+      searchNDButton.type = 'button';
+      searchNDButton.innerHTML = '📞';
+      searchNDButton.title = 'Recherche par Numéro ND';
+      searchNDButton.onclick = () => this.openSearchNDPopup();
+
 
     const searchLibelleContainer = document.createElement('div');
       searchLibelleContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
       searchLibelleContainer.appendChild(searchLibelleButton);
+
+      const searchNDContainer = document.createElement('div');
+      searchNDContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+      searchNDContainer.appendChild(searchNDButton);
 
     this.map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
     this.map.addControl(
@@ -79,6 +92,13 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
       onAdd: () => searchLibelleContainer,
       onRemove: () => {
         searchLibelleContainer.parentNode?.removeChild(searchLibelleContainer);
+      },
+    }, 'top-left');
+
+    this.map.addControl({
+      onAdd: () => searchNDContainer,
+      onRemove: () => {
+        searchNDContainer.parentNode?.removeChild(searchNDContainer);
       },
     }, 'top-left');
 
@@ -245,6 +265,7 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
         return `
           <div style="width: 350px">
             <p><strong style="color: #cf1804;">Numéro ND :</strong> ${carte.nd_ || 'N/A'}</p>
+            <p><strong>Plaque :</strong> ${carte.plaque || 'N/A'}</p>
             <p><strong>PBO :</strong> ${carte.pbo || 'N/A'}</p>
             <p><strong>Cause :</strong> ${carte.cause_incident || 'N/A'}</p>
             <p><strong>État Incident :</strong> ${carte.etat_incident || 'N/A'}</p>
@@ -273,73 +294,135 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
         }
 
        openSearchLibellePopup(): void {
-        const popupContent = `
-          <div style="font-size: 13px;">
-            <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par PBO ou par ND</p>
-            <label style="margin-top:8px; font-weight: bold;">PBO :</label>
-            <input id="libelle-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: CP314-315A"><br/><br/>
+    const popupContent = `
+      <div style="font-size: 13px;">
+        <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par pbo</p>
+        <label style="margin-top:8px; font-weight: bold;">PBO de l'équipement:</label>
+        <input id="libelle-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: CP314-315A" autocomplete="off"/>
+        <ul id="suggestions" style="list-style: none; padding-left: 0; margin-top: 8px; max-height: 150px; overflow-y: auto;"></ul>
+      </div>
+    `;
 
-            <label style="margin-top:8px; font-weight: bold;">Numéro ND:</label>
-            <input id="nd-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: 338978897"><br/><br/>
-            <button id="search-libelle-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
-          </div>
-        `;
+    const popup = new mapboxgl.Popup({ closeOnClick: true })
+      .setLngLat(this.map.getCenter())
+      .setHTML(popupContent)
+      .addTo(this.map);
 
-        const popup = new mapboxgl.Popup({ closeOnClick: true })
-          .setLngLat(this.map.getCenter())
-          .setHTML(popupContent)
-          .addTo(this.map);
+    setTimeout(() => {
+      const libelleInput = document.getElementById('libelle-input') as HTMLInputElement;
+      const suggestionsList = document.getElementById('suggestions');
 
-        setTimeout(() => {
-          const libelleInput = document.getElementById('libelle-input') as HTMLInputElement;
-          const ndInput = document.getElementById('nd-input') as HTMLInputElement;
-          const searchBtn = document.getElementById('search-libelle-btn');
+      let timeout: any;
 
-          const performSearch = () => {
-            const libelleValue = libelleInput.value.trim();
-            const ndValue = ndInput.value.trim();
+      libelleInput.addEventListener('keyup', () => {
+        const value = libelleInput.value.trim();
+        if (timeout) clearTimeout(timeout);
 
-            if (libelleValue) {
-              this.searchAndZoomToLibelle(libelleValue);
-              popup.remove();
-            } else if (ndValue) {
-              this.searchAndZoomToND(ndValue);
-              popup.remove();
-            } else {
-              alert('Veuillez saisir un libellé d\'équipement ou un numéro ND.');
-            }
-          };
+        timeout = setTimeout(() => {
+          if (value.length >= 3) {
+            this.getlibelleEquipementSuggestions(value).subscribe({
+              next: (results) => {
+                suggestionsList!.innerHTML = '';
+                
+                if (!results || results.length === 0) {
+                  const noResultsItem = document.createElement('li');
+                  noResultsItem.textContent = 'Aucun résultat trouvé';
+                  noResultsItem.style.padding = '8px';
+                  noResultsItem.style.color = '#999';
+                  suggestionsList!.appendChild(noResultsItem);
+                  return;
+                }
 
-          if (searchBtn) {
-            searchBtn.addEventListener('click', performSearch);
-          }
+                results.forEach(equipement => {
+                  if (!equipement) return;
+                  
+                  const item = document.createElement('li');
+                  item.style.cursor = 'pointer';
+                  item.style.padding = '6px 4px';
+                  item.style.borderBottom = '1px solid #eee';
+                  item.style.transition = 'background-color 0.2s';
+                  
+                  // Affichage plus propre du PBO
+                  item.textContent = String(equipement.pbo || equipement.fo_LIBELLE_EQPT_1_AV || 'PBO inconnu');
+                  
+                  item.addEventListener('mouseenter', () => {
+                    item.style.backgroundColor = '#f5f5f5';
+                  });
+                  
+                  item.addEventListener('mouseleave', () => {
+                    item.style.backgroundColor = '';
+                  });
 
-          if (libelleInput) {
-            libelleInput.addEventListener('keypress', (e) => {
-              if (e.key === 'Enter') {
-                performSearch();
+                  item.addEventListener('click', () => {
+                    popup.remove();
+                    console.log('Équipement sélectionné:', equipement);
+
+                    // Méthode robuste pour récupérer les coordonnées
+                    const getCoords = (eq: any) => {
+                      return eq?.carte?.location || 
+                             eq?.location || 
+                             eq?.geometry?.coordinates;
+                    };
+
+                    const location = getCoords(equipement);
+                    
+                    if (location) {
+                      let lat, lon;
+                      
+              
+                      if (location.lat && location.lon) {
+                        lat = parseFloat(location.lat);
+                        lon = parseFloat(location.lon);
+                      } else if (Array.isArray(location)) {
+                        [lon, lat] = location.map(parseFloat);
+                      } else {
+                        console.error('Format de coordonnées non reconnu:', location);
+                        alert('Format de coordonnées non supporté');
+                        return;
+                      }
+
+                      console.log('Coordonnées extraites:', { lat, lon });
+
+                      if (!isNaN(lat) && !isNaN(lon)) {
+                        this.zoomToEquipementLocation(lat, lon, equipement);
+                      } else {
+                        alert('Les coordonnées sont invalides');
+                      }
+                    } else {
+                      alert('Aucune information de localisation disponible');
+                      console.error('Localisation manquante pour:', equipement);
+                    }
+                  });
+
+                  suggestionsList!.appendChild(item);
+                });
+              },
+              error: (err) => {
+                console.error('Erreur lors de la recherche:', err);
+                suggestionsList!.innerHTML = '';
+                const errorItem = document.createElement('li');
+                errorItem.textContent = 'Erreur lors de la recherche';
+                errorItem.style.color = 'red';
+                suggestionsList!.appendChild(errorItem);
               }
             });
+          } else {
+            suggestionsList!.innerHTML = '';
           }
-
-          if (ndInput) {
-            ndInput.addEventListener('keypress', (e) => {
-              if (e.key === 'Enter') {
-                performSearch();
-              }
-            });
-          }
-        }, 0);
-      }
+        }, 300);
+      });
+    }, 0);
+}
 
 
-       searchAndZoomToLibelle(libelleValue: string): void {
-          if (!libelleValue || libelleValue.trim() === '') {
+
+       searchAndZoomToLibelle(pbo: string): void {
+          if (!pbo || pbo.trim() === '') {
             alert('Veuillez saisir un libellé valide.');
             return;
           }
 
-          this.getlibelleEquipement(libelleValue);
+          this.getlibelleEquipement(pbo);
        }
 
         searchAndZoomToND(nd: string): void {
@@ -352,68 +435,71 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
         }
 
 
-        getlibelleEquipement(PBO: string): void {
-        this.carteService.getSearchPboIncident(PBO).subscribe(
+      getlibelleEquipement(pbo: string): void {
+        this.loading = true;
+        this.carteService.getSearchPboIncident(pbo).subscribe(
           (res: any) => {
-            
-            
+            this.loading = false;
+            console.log('Réponse API complète:', res); // Debug crucial
+
             if (!res) {
-              alert('Aucune réponse du serveur');
+              alert('Erreur: Réponse vide du serveur');
               return;
             }
+
+            // Normalisation de la réponse (tableau ou objet unique)
             const equipements = Array.isArray(res) ? res : [res];
             
             if (equipements.length === 0) {
-              alert('Aucun équipement trouvé pour ce PBO');
+              alert(`Aucun équipement trouvé pour le PBO: ${pbo}`);
               return;
             }
 
             const equipement = equipements[0];
             console.log('Équipement trouvé:', equipement);
 
-            const location = equipement?.carte?.location || 
-                            equipement?.location || 
-                            equipement?.geometry?.coordinates;
+            // Extraction robuste des coordonnées
+            const getCoordinates = (data: any) => {
+              // Essayer plusieurs structures possibles
+              const loc = data?.carte?.location || data?.location || data?.geometry?.coordinates;
+              
+              if (loc?.lat && loc?.lon) return { lat: loc.lat, lon: loc.lon };
+              if (loc?.latitude && loc?.longitude) return { lat: loc.latitude, lon: loc.longitude };
+              if (Array.isArray(loc)) return { lat: loc[1], lon: loc[0] };
+              if (data?.latitude && data?.longitude) return { lat: data.latitude, lon: data.longitude };
+              
+              return null;
+            };
 
-            if (!location) {
-              console.error('Structure de localisation introuvable', equipement);
-              alert('Structure des données inattendue');
-              return;
-            }
-            let lat, lon;
+            const coords = getCoordinates(equipement);
             
-            if (location.lat && location.lon) {
-
-              lat = parseFloat(location.lat);
-              lon = parseFloat(location.lon);
-            } else if (location.latitude && location.longitude) {
-
-              lat = parseFloat(location.latitude);
-              lon = parseFloat(location.longitude);
-            } else if (Array.isArray(location)) {
-
-              lon = parseFloat(location[0]);
-              lat = parseFloat(location[1]);
-            } else {
-              console.error('Format de coordonnées non reconnu', location);
-              alert('Format de coordonnées non supporté');
+            if (!coords) {
+              console.error('Aucune coordonnée trouvable dans:', equipement);
+              alert('Coordonnées introuvables dans les données reçues');
               return;
             }
+
+            const lat = parseFloat(coords.lat);
+            const lon = parseFloat(coords.lon);
 
             if (isNaN(lat) || isNaN(lon)) {
-              console.error('Coordonnées invalides', {lat, lon});
-              alert('Coordonnées géographiques invalides');
+              console.error('Coordonnées invalides:', coords);
+              alert('Les coordonnées reçues sont invalides');
               return;
             }
 
             this.zoomToEquipementLocation(lat, lon, equipement);
           },
           (error: any) => {
-            console.error('Erreur API:', error);
-            alert('Erreur lors de la communication avec le serveur');
             this.loading = false;
+            console.error('Erreur API:', error);
+            alert(`Erreur lors de la recherche du PBO: ${error.message || 'Voir console'}`);
           }
         );
+      }
+
+      getlibelleEquipementSuggestions(pbo: string) {
+        return this.carteService.getSearchPboIncident(pbo);
       }
 
       getSearchND(nd: string): void {
@@ -509,6 +595,40 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
           essential: true
         });
       }
+
+
+       openSearchNDPopup(): void {
+                const popupContent = `
+                  <div style="font-size: 13px;">
+                    <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par ND</p>
+                    <label style="margin-top:8px; font-weight: bold;">Numéro ND:</label>
+                    <input id="libelle-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: 338977667"><br/><br/>
+                    <button id="search-libelle-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
+                  </div>
+                `;
+        
+                const popup = new mapboxgl.Popup({ closeOnClick: true })
+                  .setLngLat(this.map.getCenter())
+                  .setHTML(popupContent)
+                  .addTo(this.map);
+        
+                setTimeout(() => {
+                  const libelleInput = document.getElementById('libelle-input') as HTMLInputElement;
+                  const searchBtn = document.getElementById('search-libelle-btn');
+        
+                  if (searchBtn) {
+                    searchBtn.addEventListener('click', () => {
+                      const nd = libelleInput.value.trim();
+                      if (nd) {
+                        this.searchAndZoomToND(nd);
+                        popup.remove();
+                      } else {
+                        alert('Veuillez saisir un numéro ND.');
+                      }
+                    });
+                  }
+                }, 0);
+              }
 
 
 
