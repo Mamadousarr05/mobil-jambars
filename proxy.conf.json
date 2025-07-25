@@ -1,6 +1,6 @@
 {
   "/ping": {
-    "target": "http://localhost:8080",
+    "target": "https://gateway.jambars.orange-sonatel.com",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"

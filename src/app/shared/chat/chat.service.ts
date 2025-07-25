@@ -31,7 +31,25 @@ export class chatService {
    * @returns Observable contenant la réponse de l'API
    */
   sendQuestion(send: any): Observable<any> {
-    return this.http.post<any>(`${this.chatApiUrl}/chat`, send);
+    return this.http.post<any>(`${this.chatApiUrl}/chat/streaming`, send);
   }
- 
+ /**
+ * Envoie une question en streaming et retourne un reader pour traitement ligne par ligne
+ */
+sendQuestionStreamed(send: any): Promise<ReadableStreamDefaultReader<Uint8Array>> {
+    return this.http.post(this.chatApiUrl + '/chat/streaming', send, {
+      responseType: 'text' as 'json',
+      observe: 'response',
+    }).toPromise().then((res: any) => {
+      const body: any = res.body;
+      const reader = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode(body));
+          controller.close();
+        }
+      }).getReader();
+      return reader;
+    });
+  }
+
 }

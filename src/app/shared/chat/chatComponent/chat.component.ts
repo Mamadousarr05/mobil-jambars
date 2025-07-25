@@ -77,36 +77,7 @@ recordedBlob: Blob | null = null;
 }
 
  
-animateResponseDisplay(response: string): void {
-  let index = 0;
-  let displayText = '';
-  this.isTyping = true;
-  const interval = 20;
 
-  if (this.displayInterval) {
-    clearInterval(this.displayInterval);
-  }
-
-  this.displayInterval = setInterval(() => {
-    displayText += response.charAt(index);
-
-    for (let i = this.chatHistory.length - 1; i >= 0; i--) {
-      if (this.chatHistory[i].response !== undefined && this.chatHistory[i].response !== null) {
-        this.chatHistory[i].response = displayText;
-        break;
-      }
-    }
-
-    this.cdr.detectChanges();
-    index++;
-
-    if (index === response.length) {
-      clearInterval(this.displayInterval);
-      this.isTyping = false;
-      this.scrollToBottom();
-    }
-  }, interval);
-}
 
   
  
@@ -141,67 +112,98 @@ animateResponseDisplay(response: string): void {
    }
    historique:{role : string, content: string  }[] = [];
    messagesIA: { text: string, sender: 'user' | 'bot' }[] = [];
-   sendQuestion(question: string, isFromAudio: boolean = false): void {
-   
-    if (this.displayInterval) {
-      clearInterval(this.displayInterval);
-    }
-  
-    this.isTyping = true;
-  
-    if (!isFromAudio) {
-      this.chatHistory.push({ question, response: '' });
-    }
-  
-    const chatRequest: any = {
-      question,
-      historique: this.historique,
-      user: this.currentUser.email,
-    };
-  
-    if (this.application?.trim()) {
-      chatRequest.application = this.application;
-    }
-    console.log('DATA',chatRequest);
-   
- 
-  
-      this.chatService.sendQuestion(chatRequest) .subscribe(
-      (response) => {
-        console.log('response',response?.answer);
-        
-        let botResponse = typeof response?.answer === 'string'
-          ? response.answer
-          : response?.answer?.message || 'Pas de réponse';
+ private localisationTriggered = false;
 
-        // Après avoir affiché la réponse du bot
-if (botResponse.includes('Veuillez activer votre localisation ?')) {
+private handleStreamingChunks(reader: ReadableStreamDefaultReader<Uint8Array>, question: string, fullMessageObj: { response: string }) {
+  const decoder = new TextDecoder();
+  let fullResponse = '';
 
-  this.getPositionUser();
-}
-  
-  
-        botResponse = botResponse.replace(/\*/g, '').replace(/\/n/g, '<br>');
-  
+  const readChunk = () => {
+    reader.read().then(({ done, value }) => {
+      if (done) {
+        this.isTyping = false;
         this.historique.push({ role: 'user', content: question });
-        this.historique.push({ role: 'assistant', content: botResponse });
-  
-        for (let i = this.chatHistory.length - 1; i >= 0; i--) {
-          if (!this.chatHistory[i].response) {
-            this.chatHistory[i].response = botResponse;
-            break;
-          }
-        }
-  
-        this.animateResponseDisplay(botResponse);
-      },
-      (error) => {
-        console.error('❌ Erreur chatbot :', error);
-        this.animateResponseDisplay('Une erreur est survenue.');
+        this.historique.push({ role: 'assistant', content: fullResponse });
+        return;
       }
-    );
+
+      const chunk = decoder.decode(value, { stream: true });
+      const lines = chunk.split('\n').filter(l => l.trim());
+
+      for (const line of lines) {
+        try {
+          const parsed = JSON.parse(line);
+
+    if (parsed.status === 'streaming' && parsed.answer) {
+  const tempAnswer = parsed.answer.trim().toLowerCase();
+
+  // 🔸 Ignore temporairement le contenu visuel mais continue la boucle
+  if (
+    tempAnswer === 'génération en cours...' ||
+    tempAnswer === 'analyzing...'
+  ) {
+    continue; // ✅ skip sans bloquer les autres chunks de cette itération
   }
-  
+
+  fullResponse += parsed.answer;
+  fullMessageObj.response += parsed.answer;
+  this.animateResponseDisplay(fullMessageObj.response);
+  this.cdr.detectChanges();
+  this.scrollToBottom();
+
+  // ✅ Détection automatique de la demande de localisation
+  const cleanText = fullResponse.toLowerCase();
+  if (
+    !this.localisationTriggered &&
+    cleanText.includes('veuillez activer votre localisation')
+  ) {
+    this.localisationTriggered = true;
+    setTimeout(() => {
+      this.getPositionUser();
+    }, 300);
+  }
+}
+
+
+          if (parsed.status === 'done') {
+            // Rien à faire ici car on a déjà tout reçu
+            this.isTyping = false;
+          }
+
+        } catch (err) {
+          console.error("Erreur parsing chunk", err, line);
+        }
+      }
+
+      readChunk();
+    });
+  };
+
+  readChunk();
+}
+sendQuestion(question: string, isFromAudio: boolean = false): void {
+  this.isTyping = true;
+this.localisationTriggered = false;
+  const messageObj = { question, response: '' };
+  if (!isFromAudio) {
+    this.chatHistory.push(messageObj);
+  }
+
+  const chatRequest = {
+    question,
+    historique: this.historique,
+    user: this.currentUser.email,
+    application: this.application?.trim() || undefined
+  };
+
+  this.chatService.sendQuestionStreamed(chatRequest).then(reader => {
+    this.handleStreamingChunks(reader, question, messageObj);
+  }).catch(err => {
+    console.error("Erreur lors de l'envoi streamé", err);
+    this.isTyping = false;
+  });
+}
+
   async getCoordinates(): Promise<{ lat: number; lon: number } | null> {
     // console.log('cheeck');
     
@@ -236,47 +238,60 @@ if (botResponse.includes('Veuillez activer votre localisation ?')) {
   }
   return null;
 }
+animateResponseDisplay(response: string): void {
+  let index = 0;
+  let displayText = '';
+  this.isTyping = true;
+  const interval = 20;
+
+  if (this.displayInterval) {
+    clearInterval(this.displayInterval);
+  }
+
+  this.displayInterval = setInterval(() => {
+    displayText += response.charAt(index);
+
+    for (let i = this.chatHistory.length - 1; i >= 0; i--) {
+      if (this.chatHistory[i].response !== undefined && this.chatHistory[i].response !== null) {
+        this.chatHistory[i].response = displayText;
+        break;
+      }
+    }
+
+    this.cdr.detectChanges();
+    index++;
+
+    if (index === response.length) {
+      clearInterval(this.displayInterval);
+      this.isTyping = false;
+      this.scrollToBottom();
+    }
+  }, interval);
+}
 
  
- async getPositionUser(): Promise<void> {
+async getPositionUser(): Promise<void> {
   const coords = await this.getCoordinates();
   if (coords) {
-    // ✅ Pop-up de confirmation pour l'utilisateur
-    // const alert = await this.alertController.create({
-    //   header: 'Coordonnées envoyées ✅',
-    //   message: 'Votre position a bien été transmise au système.',
-    //   buttons: ['OK'],
-    // });
-    // await alert.present();
-this.isTyping=true
-    // 🟠 Ne pas afficher le message dans le chatHistory
     const geoMessage = `Voici mes coordonnées : latitude=${coords.lat}, longitude=${coords.lon}`;
+    const messageObj = { question: geoMessage, response: '' };
+    this.chatHistory.push(messageObj);
+
     const chatRequest = {
       question: geoMessage,
       historique: this.historique,
       user: this.currentUser.email,
       application: this.application?.trim() || undefined,
+      lat: coords.lat,
+      lon: coords.lon
     };
 
-    // ✅ Envoyer silencieusement au chatbot
-    this.chatService.sendQuestion(chatRequest).subscribe(
-      (geoResponse) => {
-        // console.log('la reponse');
-        
-        const geoBotResponse = geoResponse?.answer || 'Merci pour vos coordonnées.';
-        this.historique.push({ role: 'user', content: geoMessage });
-        this.historique.push({ role: 'assistant', content: geoBotResponse });
-
-        // 🟡 Affichage de la réponse du bot (optionnel, ou tu peux ignorer)
-        this.animateResponseDisplay(geoBotResponse);
-      },
-      (error) => {
-        console.error('Erreur lors de l\'envoi des coordonnées :', error);
-        this.animateResponseDisplay('Une erreur est survenue.');
-      }
-    );
+    const reader = await this.chatService.sendQuestionStreamed(chatRequest);
+    this.handleStreamingChunks(reader, geoMessage, messageObj);
   }
 }
+
+
 
 
   async checkPermissions(): Promise<boolean> {
