@@ -137,13 +137,17 @@ private handleStreamingChunks(reader: ReadableStreamDefaultReader<Uint8Array>, q
     if (parsed.status === 'streaming' && parsed.answer) {
   const tempAnswer = parsed.answer.trim().toLowerCase();
 
-  // 🔸 Ignore temporairement le contenu visuel mais continue la boucle
-  if (
-    tempAnswer === 'génération en cours...' ||
-    tempAnswer === 'analyzing...'
-  ) {
-    continue; // ✅ skip sans bloquer les autres chunks de cette itération
-  }
+ const normalized = tempAnswer
+  .toLowerCase()
+  .replace(/\u2026/g, '...') 
+  .trim();
+
+if (
+  normalized === 'génération en cours...' ||
+  normalized === 'analyzing...'
+) {
+  continue; 
+}
 
   fullResponse += parsed.answer;
   fullMessageObj.response += parsed.answer;
@@ -151,7 +155,6 @@ private handleStreamingChunks(reader: ReadableStreamDefaultReader<Uint8Array>, q
   this.cdr.detectChanges();
   this.scrollToBottom();
 
-  // ✅ Détection automatique de la demande de localisation
   const cleanText = fullResponse.toLowerCase();
   if (
     !this.localisationTriggered &&
@@ -166,7 +169,6 @@ private handleStreamingChunks(reader: ReadableStreamDefaultReader<Uint8Array>, q
 
 
           if (parsed.status === 'done') {
-            // Rien à faire ici car on a déjà tout reçu
             this.isTyping = false;
           }
 
