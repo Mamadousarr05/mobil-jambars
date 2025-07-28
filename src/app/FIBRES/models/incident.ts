@@ -1,4 +1,5 @@
 import { CarteIncident } from "./carteIncident";
+import { Ring } from "./ring";
 
 export class Incident {
    
@@ -12,6 +13,7 @@ export class Incident {
         public cause_incident ?: String,
         public date_heure_alarme ?: String,
         public plaque_occ ?: String,
+        public plaque_occ_coupleur ?: String,
         public nd_ ?: String,
         public etat_incident ?: String,
         public date_alarme ?: String,
@@ -25,6 +27,7 @@ export class Incident {
         public olt ?: String,
         public num_BRIN_AM_3 ?: String,
         public carte?: CarteIncident,
+        public ring?: Ring
         
     ) { }
     

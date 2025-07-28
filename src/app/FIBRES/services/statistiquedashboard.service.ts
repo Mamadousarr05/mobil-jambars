@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { catchError, of } from 'rxjs';
 import { FibreService } from 'src/app/services/services/fibre.service';
 import { environment } from 'src/environments/environment';
 import { Carte } from '../models/carte';
@@ -59,12 +60,17 @@ export class StatistiquedashboardService {
 
     getPlaquesIncidents(lon: number, lat: number): Observable<Incident[]> {
       const url = `/plaques_incidents?lat=${lat}&lon=${lon}`;
-      console.log('URL appelée:', url); // Affiche l'URL dans la console
+      console.log('URL appelée:', url); 
       return this.fibreService.get(url);
     }
 
     getlibelleEquipement(libelleequipement: string): Observable<Carte[]> {
-      return this.fibreService.get(`/libelle/${libelleequipement}`);
+      return this.fibreService.get(`/libelle/${libelleequipement}`).pipe(
+        catchError((error) => {
+          console.warn('Erreur lors de la recherche par libellé :', error);
+          return of([]); 
+        })
+      );
     }
 
     getSearchPboIncident(pbo: string): Observable<Incident[]> {
@@ -82,6 +88,10 @@ export class StatistiquedashboardService {
 
     getNDIncident(nd_: string): Observable<Incident[]> {
       return this.fibreService.get(`/ndIncident/${nd_}`);
+    }
+
+    getPlaqueIncident(plaque: string): Observable<Incident[]> {
+      return this.fibreService.get(`/plaqueIncident/${plaque}`);
     }
 
 
