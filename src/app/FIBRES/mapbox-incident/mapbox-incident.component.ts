@@ -265,7 +265,7 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
         this.markers.forEach(marker => marker.remove());
         this.markers = [];
         
-        
+       /*  
         if (this.map) {
           if (this.map.getLayer('plaques-ring-fill')) {
             this.map.removeLayer('plaques-ring-fill');
@@ -276,7 +276,7 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
           if (this.map.getSource('plaques-ring')) {
             this.map.removeSource('plaques-ring');
           }
-        }
+        } */
       }
 
       
@@ -677,6 +677,23 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
           this.addPlaqueRings([equipement]);
         }
 
+        setTimeout(() => {
+          const showPboBtn = document.getElementById('showPboBtn');
+          if (showPboBtn) {
+              showPboBtn.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  // Fermer le popup actuel
+                  popup.remove();
+                  // Ouvrir le nouveau popup PBO
+                  const pboPopupContent = this.createPboTablePopup(equipement);
+                  new mapboxgl.Popup({ closeOnClick: true })
+                      .setLngLat([lon, lat])
+                      .setHTML(pboPopupContent)
+                      .addTo(this.map);
+              });
+          }
+      }, 100);
+
         this.map.flyTo({
           center: [lon, lat],
           zoom: 18,
@@ -685,35 +702,51 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
       }
 
       zoomToPlaqueLocation(lat: number, lon: number, equipement: any): void {
-    const color = equipement.etat_incident?.toLowerCase() === 'resolue' ? '#16a085' : '#c0392b';
-    const popupContent = this.createPopupContent(equipement);
+        const color = equipement.etat_incident?.toLowerCase() === 'resolue' ? '#16a085' : '#c0392b';
+        const popupContent = this.createPopupContent(equipement);
 
-    const el = document.createElement('div');
-    el.style.width = '15px';
-    el.style.height = '15px';
-    el.style.backgroundColor = color;
-    el.style.borderRadius = '50%';
-    el.style.border = '2px solid white';
-    el.style.cursor = 'pointer';
+        const el = document.createElement('div');
+        el.style.width = '15px';
+        el.style.height = '15px';
+        el.style.backgroundColor = color;
+        el.style.borderRadius = '50%';
+        el.style.border = '2px solid white';
+        el.style.cursor = 'pointer';
 
-    const popup = new mapboxgl.Popup({ 
-      offset: 25,
-      closeButton: true,
-      closeOnClick: false
-    }).setHTML(popupContent);
+        const popup = new mapboxgl.Popup({ 
+          offset: 25,
+          closeButton: true,
+          closeOnClick: false
+        }).setHTML(popupContent);
 
-    const marker = new mapboxgl.Marker({ element: el })
-      .setLngLat([lon, lat])
-      .setPopup(popup)
-      .addTo(this.map);
+        const marker = new mapboxgl.Marker({ element: el })
+          .setLngLat([lon, lat])
+          .setPopup(popup)
+          .addTo(this.map);
 
-    this.markers.push(marker);
-    marker.getPopup().addTo(this.map);
+        this.markers.push(marker);
+        marker.getPopup().addTo(this.map);
 
-    // Ajouter le ring si présent
-    if (equipement.ring?.location) {
-      this.addPlaqueRings([equipement]);
-    }
+        if (equipement.ring?.location) {
+            this.addPlaqueRings([equipement]); // Ajoute seulement le nouveau ring
+        }
+
+    setTimeout(() => {
+          const showPboBtn = document.getElementById('showPboBtn');
+          if (showPboBtn) {
+              showPboBtn.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  // Fermer le popup actuel
+                  popup.remove();
+                  // Ouvrir le nouveau popup PBO
+                  const pboPopupContent = this.createPboTablePopup(equipement);
+                  new mapboxgl.Popup({ closeOnClick: true })
+                      .setLngLat([lon, lat])
+                      .setHTML(pboPopupContent)
+                      .addTo(this.map);
+              });
+          }
+      }, 100);
 
     this.map.flyTo({
       center: [lon, lat],

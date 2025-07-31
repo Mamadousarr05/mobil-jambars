@@ -24,23 +24,22 @@ import { DrvPlaqueComponent } from './drv-plaque/drv-plaque.component';
 import { DrvRaccordeComponent } from './drv-raccorde/drv-raccorde.component';
 import { DrvTauxComponent } from './drv-taux/drv-taux.component';
 import { InspectionComponent } from './inspection/inspection.component';
-import { SdkConfig } from 'enabler-sdk-angular/sdkConfig';
-import { EnablerSdkModule } from 'enabler-sdk-angular';
+
 import { environment } from 'src/environments/environment';
 import { MapboxIncidentComponent } from './mapbox-incident/mapbox-incident.component';
 import { IncidentComponent } from './incident/incident.component';
 
 
-const fibreEnablerSdkConfig: SdkConfig = {
+/* const fibreEnablerSdkConfig: SdkConfig = {
 APPLICATION_NAME: 'Fibre',
 APPLICATION_API_KEY: 'FWfBEKpo412LZnux8HT3LuKlYYjbjRScqzbcNA8LgK79uv-goV7U4fj9ajHml2WMRtlg3PEM8MdyE7ZoGq8LhQ',
 API_ENDPOINT: environment.API_ENABLER
-};
+}; */
 
 
 
 
-console.log('CONFIG FOURNIE À SDK:', fibreEnablerSdkConfig);
+// console.log('CONFIG FOURNIE À SDK:', fibreEnablerSdkConfig);
 
 @NgModule({
 
@@ -83,7 +82,7 @@ console.log('CONFIG FOURNIE À SDK:', fibreEnablerSdkConfig);
     RouterModule.forChild(fibreRoutes),
     ChatModule,
     FooterModule,
-    EnablerSdkModule.forChild(fibreEnablerSdkConfig)
+   // EnablerSdkModule.forChild(fibreEnablerSdkConfig)
 ],
 
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

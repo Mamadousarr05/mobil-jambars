@@ -644,7 +644,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
             </svg>
             Clients
           </button>
-          <button style="flex: 1; padding: 4px; background-color: #cf1804; color: white; border: none; border-radius: 2px; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center;" id="inspectBtn">
+          <button style="flex: 1; padding: 4px; background-color: #cf1804; color: white; border: none; border-radius: 2px; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center;" id="inspectBtns">
             <svg style="width: 12px; height: 12px; margin-right: 4px; fill: white;" viewBox="0 0 24 24">
               <path d="M12,2L1,12H4V20H20V12H23M12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15Z"/>
             </svg>

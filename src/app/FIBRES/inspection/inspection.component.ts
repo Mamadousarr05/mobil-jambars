@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { RemonteeType } from 'enabler-sdk-angular/lib/model/event-update-options';
+
 
 @Component({
   selector: 'app-inspection',
@@ -9,9 +9,9 @@ import { RemonteeType } from 'enabler-sdk-angular/lib/model/event-update-options
 })
 export class InspectionComponent  implements OnInit {
 
-  TypesRemontee : RemonteeType[] = [
+ /*  TypesRemontee : RemonteeType[] = [
     { label: 'PLAINTE', requiredFields: ['type', 'subject', 'description', 'location'] },
-  ];
+  ]; */
   libelle!: string;
   latitude!: number;
   longitude!: number;

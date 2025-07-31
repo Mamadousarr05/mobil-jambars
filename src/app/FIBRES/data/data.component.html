@@ -79,10 +79,10 @@
       </div>
 
       <div class="download-section">
-        <button class="download-btn" (click)="onDownload()" [disabled]="isLoading">
+        <button class="download-btn" (click)="onDownload()" >
           <span class="icon">↓</span>
           <span class="text">
-            {{ isLoading ? 'Téléchargement...' : 'Télécharger' }}
+            Télécharger {{ selectedOption === 'all_pbo' ? 'ALL PBO' : selectedOption === 'pbo_vide' ? 'PBO VIDE' : 'CLIENTS' }}
           </span>
         </button>
       </div>
