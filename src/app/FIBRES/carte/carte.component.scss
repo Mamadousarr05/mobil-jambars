@@ -4,7 +4,7 @@
   margin-bottom: 2rem;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #48c9b0 0%, #9c4221 100%);
+  background: linear-gradient(135deg, #41ffd6 0%, #fa9c10 100%);
   
   &::before {
     content: '';
@@ -13,7 +13,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%);
+    background: radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 100%);
   }
 
   h1 {
