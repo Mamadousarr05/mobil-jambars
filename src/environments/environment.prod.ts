@@ -8,4 +8,6 @@ export const environment = {
   API_PROPHET:'/prophet/',
   API_CHAT: '/xai/',
   API_FIBRE:'/fibre/',
+  API_ENABLER:'/enabler-api/',
+
 };

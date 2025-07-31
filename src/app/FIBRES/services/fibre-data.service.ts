@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { PlaqueRetard } from '../models/plaqueRetard';
-import { map } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { PlaqueNonDeployee } from '../models/plaqueNonDeployee';
 import { PlaqueOuvertes } from '../models/plaqueOuvertes';
 import { FibreService } from 'src/app/services/services/fibre.service';
@@ -16,6 +16,33 @@ export class FibreDataService {
     
     public getGlobalFIOO() {
       return this.fibreService.get("/plaques_fioo")
+    }
+
+    public getPboVides() : Observable<Blob> {
+      return this.fibreService.get("/export_pbo_vides", {
+      responseType: 'blob',
+      headers: new HttpHeaders({
+        'Accept': 'text/csv'
+        })
+      });
+    }
+
+    public getAllPbo() : Observable<Blob>{
+      return this.fibreService.get("/export_all_pbos", {
+      responseType: 'blob',
+      headers: new HttpHeaders({
+        'Accept': 'text/csv'
+        })
+      });
+    }
+
+    public getAllClients() : Observable<Blob> {
+      return this.fibreService.get("/export_all_clients", {
+      responseType: 'blob',
+      headers: new HttpHeaders({
+        'Accept': 'text/csv'
+        })
+      });
     }
 
     public getPlaqueRetard() {

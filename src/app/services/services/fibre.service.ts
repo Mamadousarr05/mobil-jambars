@@ -1,15 +1,15 @@
 import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { environment } from "src/environments/environment";
-import { Observable } from "rxjs";
+
 
 @Injectable({
   providedIn: "root",
 })
 export class FibreService {
   
- serverURL = environment.API_FIBRE+"api"
-  //   serverURL = environment.apiUrl
+   serverURL = environment.API_FIBRE+"api"
+    // serverURL = environment.apiUrl
   constructor(private httpClient: HttpClient) {}
 
   download(file:any) {
