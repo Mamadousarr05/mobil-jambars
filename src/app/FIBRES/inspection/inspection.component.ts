@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+
 
 @Component({
   selector: 'app-inspection',
@@ -7,8 +9,20 @@ import { Component, OnInit } from '@angular/core';
 })
 export class InspectionComponent  implements OnInit {
 
-  constructor() { }
+ /*  TypesRemontee : RemonteeType[] = [
+    { label: 'PLAINTE', requiredFields: ['type', 'subject', 'description', 'location'] },
+  ]; */
+  libelle!: string;
+  latitude!: number;
+  longitude!: number;
+  constructor(private route: ActivatedRoute) { }
 
-  ngOnInit() {}
+  ngOnInit(): void {
+  this.route.queryParams.subscribe(params => {
+    this.libelle = params['lib'];
+    this.latitude = +params['lat']; 
+    this.longitude = +params['lon'];
+  });
+}
 
 }

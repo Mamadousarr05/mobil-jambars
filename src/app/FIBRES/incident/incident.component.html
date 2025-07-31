@@ -1,0 +1,42 @@
+<ion-header class="bg-gradient-to-r from-purple-500 to--600 shadow-lg text-white">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button class="text-white"></ion-menu-button>
+    </ion-buttons>
+    <ion-title class="text-lg font-bold tracking-wide text-center">
+      Incident Fibre
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="relative">
+  <div class="map-intro-container bg-gradient-to-r from-orange-800 to-orange-800 text-white p-8 shadow-2xl">
+    <div class="max-w-4xl mx-auto text-center">
+      <h4 class="mb-6 flex items-center justify-center font-semibold text-4xl text-gray-500" style="color: #ffff;">
+      <ion-icon name="map" class="mr-4 text-3xl text-orange-400 animate-bounce"></ion-icon>
+      Incident FTTH
+    </h4>
+      <p class="mb-4 flex items-center justify-center">Visualiser les plaques PBO qui ont des incidents avec leur information supplémentaire</p>
+      <ion-button fill="outline" color="light" class="animate-pulse">
+        <ion-icon slot="start" name="layers"></ion-icon>
+        Incident PBO
+      </ion-button>
+    </div>
+  </div>
+
+ 
+  <div class="card p-6 rounded-2xl">
+    <div *ngIf="isMapReady">
+      <app-mapbox-incident></app-mapbox-incident>
+    </div>
+    <div *ngIf="!isMapReady" class="loading-spinner flex flex-col items-center justify-center p-10">
+      <ion-spinner name="crescent" class="text-indigo-600"></ion-spinner>
+        <p class="mt-4 text-gray-600 font-semibold">Chargement de la carte...</p>
+    </div>
+</div>
+<br>
+<br>
+<br>
+
+</ion-content>
+

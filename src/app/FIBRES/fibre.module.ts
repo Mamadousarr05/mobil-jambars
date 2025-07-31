@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, LOCALE_ID, NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, InjectionToken, LOCALE_ID, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
@@ -25,9 +25,28 @@ import { DrvRaccordeComponent } from './drv-raccorde/drv-raccorde.component';
 import { DrvTauxComponent } from './drv-taux/drv-taux.component';
 import { InspectionComponent } from './inspection/inspection.component';
 
+import { environment } from 'src/environments/environment';
+import { MapboxIncidentComponent } from './mapbox-incident/mapbox-incident.component';
+import { IncidentComponent } from './incident/incident.component';
+
+
+/* const fibreEnablerSdkConfig: SdkConfig = {
+APPLICATION_NAME: 'Fibre',
+APPLICATION_API_KEY: 'FWfBEKpo412LZnux8HT3LuKlYYjbjRScqzbcNA8LgK79uv-goV7U4fj9ajHml2WMRtlg3PEM8MdyE7ZoGq8LhQ',
+API_ENDPOINT: environment.API_ENABLER
+}; */
+
+
+
+
+// console.log('CONFIG FOURNIE À SDK:', fibreEnablerSdkConfig);
+
 @NgModule({
 
-  providers: [{ provide: LOCALE_ID, useValue: 'fr-FR' }],
+  providers: [{ provide: LOCALE_ID, useValue: 'fr-FR' },
+  ],
+
+
   
   declarations: 
   [ 
@@ -44,11 +63,14 @@ import { InspectionComponent } from './inspection/inspection.component';
     DrvPlaqueComponent,
     DrvRaccordeComponent,
     DrvTauxComponent,
-    InspectionComponent
+    InspectionComponent,
+    MapboxIncidentComponent,
+    IncidentComponent
   ],
     
 
   imports: [
+
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -60,6 +82,7 @@ import { InspectionComponent } from './inspection/inspection.component';
     RouterModule.forChild(fibreRoutes),
     ChatModule,
     FooterModule,
+   // EnablerSdkModule.forChild(fibreEnablerSdkConfig)
 ],
 
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

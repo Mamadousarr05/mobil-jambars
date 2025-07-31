@@ -36,8 +36,14 @@
     "changeOrigin": true,
     "logLevel": "debug"
   },
-  "/fibre": {
+  "/fibre/": {
     "target": "https://gateway.jambars.orange-sonatel.com",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/enabler-api/": {
+    "target": "https://gateway.jambars-rec.orange-sonatel.com",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug"
