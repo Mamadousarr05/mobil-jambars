@@ -277,19 +277,23 @@ async getPositionUser(): Promise<void> {
   if (coords) {
     const geoMessage = `Voici mes coordonnées : latitude=${coords.lat}, longitude=${coords.lon}`;
     const messageObj = { question: geoMessage, response: '' };
-    this.chatHistory.push(messageObj);
+    //  this.chatHistory.push(messageObj);
 
     const chatRequest = {
       question: geoMessage,
       historique: this.historique,
       user: this.currentUser.email,
-      application: this.application?.trim() || undefined,
-      lat: coords.lat,
-      lon: coords.lon
+      application: 'ftth',
+    
     };
+// console.log('log',chatRequest);
 
-    const reader = await this.chatService.sendQuestionStreamed(chatRequest);
+ this.chatService.sendQuestionStreamed(chatRequest).then(reader => {
     this.handleStreamingChunks(reader, geoMessage, messageObj);
+  }).catch(err => {
+    console.error("Erreur lors de l'envoi streamé", err);
+    this.isTyping = false;
+  });    // this.handleStreamingChunks(reader, geoMessage, messageObj);
   }
 }
 
