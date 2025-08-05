@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { TokenService } from 'src/app/services/_token/token.service';
 
 @Injectable({
   providedIn: 'root',
@@ -9,7 +10,7 @@ export class chatService {
   private apiUrlquestion = '/xai/questions';
   private chatApiUrl = '/xai';
   private apiChatAudioTranscription = '/xai/speech-to-text';
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private tokenService: TokenService,) {}
 
   transcribeAudio(file: Blob): Observable<any> {
     const formData = new FormData();
@@ -36,20 +37,23 @@ export class chatService {
  /**
  * Envoie une question en streaming et retourne un reader pour traitement ligne par ligne
  */
-sendQuestionStreamed(send: any): Promise<ReadableStreamDefaultReader<Uint8Array>> {
-    return this.http.post(this.chatApiUrl + '/chat/streaming', send, {
-      responseType: 'text' as 'json',
-      observe: 'response',
-    }).toPromise().then((res: any) => {
-      const body: any = res.body;
-      const reader = new ReadableStream({
-        start(controller) {
-          controller.enqueue(new TextEncoder().encode(body));
-          controller.close();
-        }
-      }).getReader();
-      return reader;
-    });
-  }
+
+sendQuestionStreamed(payload: any): Promise<ReadableStreamDefaultReader<Uint8Array>> {
+  return fetch(this.chatApiUrl + '/chat/streaming', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'text/plain',
+      'Authorization': `Bearer ${this.tokenService.token}`
+    },
+    body: JSON.stringify(payload)
+  }).then(response => {
+    if (!response.body) {
+      throw new Error('Pas de stream reçu');
+    }
+    return response.body.getReader(); // ✅ vrai stream
+  });
+}
+
 
 }

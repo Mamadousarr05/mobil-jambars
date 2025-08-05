@@ -20,43 +20,49 @@
     </div>
 
     <!-- ðŸ”¹ Corps du chatbot -->
-    <div class="p-4 h-[80vh] overflow-y-auto space-y-3">
-      <div class="bg-gray-100 text-gray-800 p-3 rounded-xl shadow">
-        Bonjour 👋 Comment puis-je vous aider..
-      </div>
+   <div class="p-4 h-[80vh] overflow-y-auto space-y-3">
+  <div class="bg-gray-100 text-gray-800 p-3 rounded-xl shadow">
+    Bonjour 👋 Comment puis-je vous aider..
+  </div>
 
-    <!-- 🎤 Si audio enregistré -->
-    <div *ngFor="let chat of chatHistory">
+  <!-- 🔄 Ping temporaire -->
+ 
 
-      <!-- 🔊 Message vocal -->
-      <div *ngIf="chat.audioUrl" class="bg-orange-100 p-3 rounded-xl shadow-md self-end max-w-xs ml-auto">
-        <audio *ngIf="chat.audioUrl" [src]="chat.audioUrl" controls class="w-full"></audio>
-      </div>
-    
-      <!-- ✍️ Message texte utilisateur -->
-      <div *ngIf="chat.question && !chat.audioUrl" class="bg-orange-500 text-white p-3 rounded-xl shadow-md self-end max-w-xs ml-auto">
-        {{ chat.question }}
-      </div>
-    
-      <!-- 🤖 Réponse du bot -->
-      <div *ngIf="chat.response" class="bg-gray-100 text-gray-800 p-3 rounded-xl shadow-md max-w-xs">
-        <p [innerHTML]="chat.response"></p>
-      </div>
+  <!-- 🎤 Historique -->
+  <div *ngFor="let chat of chatHistory">
+    <!-- 🔊 Audio -->
+    <div *ngIf="chat.audioUrl"
+         class="bg-orange-100 p-3 rounded-xl shadow-md self-end max-w-xs ml-auto">
+      <audio [src]="chat.audioUrl" controls class="w-full"></audio>
     </div>
-    
 
-      
-      <!-- ðŸ”¥ Animation de chargement moderne lorsqu'on attend la rÃ©ponse -->
-      <div *ngIf="isTyping" class="flex items-center space-x-1 p-3">
-        <div class="typing-indicator">
-          <span class="dot"></span>
-          <span class="dot"></span>
-          <span class="dot"></span>
-        </div>
-      </div>
-      
-      <div #scrollAnchor></div>
+    <!-- ✍️ Utilisateur -->
+    <div *ngIf="chat.sender === 'user'"
+         class="bg-orange-500 text-white p-3 rounded-xl shadow-md self-end max-w-xs ml-auto">
+      {{ chat.question }}
     </div>
+
+    <!-- 🤖 Bot -->
+    <div *ngIf="chat.sender === 'bot'"
+         class="bg-gray-100 text-gray-800 p-3 rounded-xl shadow-md max-w-xs">
+      <p [innerHTML]="chat.response"></p>
+    </div>
+  </div>
+ <div *ngIf="activePingMessage "
+       class="bg-yellow-50 text-yellow-800 px-4 py-2 rounded-lg shadow-md text-sm animate-fadeInOut">
+    {{ activePingMessage }}
+  </div>
+  <!-- ⌛ Typing -->
+  <div *ngIf="isTyping && !activePingMessage" class="flex items-center space-x-1 p-3">
+    <div class="typing-indicator">
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  </div>
+
+  <div #scrollAnchor></div>
+</div>
 
     <!-- ðŸ”¹ Zone de saisie utilisateur -->
    <!-- 🔹 Zone de saisie utilisateur -->
