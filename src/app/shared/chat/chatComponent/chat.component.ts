@@ -7,6 +7,16 @@ import { Geolocation } from '@capacitor/geolocation';
 
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { AlertController, Platform } from '@ionic/angular';
+interface ChatMessage {
+  sender?: 'user' | 'bot';
+  type?: 'ping' | 'chunk' | 'done';
+  question?: string;
+  response?: string;
+  audioBlob?: Blob;
+  isAudio?: boolean;
+  audioUrl?: string;
+}
+
 
 @Component({
   selector: 'app-chat',
@@ -26,7 +36,8 @@ export class ChatComponent implements OnInit {
      showScrollToBottom: boolean = false;
    @ViewChild('chatBody') chatBody!: ElementRef;
      displayInterval: any;
-  
+  chatHistory: ChatMessage[] = [];
+
    hasRecordedAudio: boolean = false;
 recordedBlob: Blob | null = null;
 
@@ -38,7 +49,6 @@ recordedBlob: Blob | null = null;
    messages = [
      { sender: 'bot', text: 'Bonjour 👋 ! Comment puis-je vous aider.' }
    ];
-   chatHistory: { question?: string; response?: string; audioBlob?: Blob; isAudio?: boolean; audioUrl?: string }[] = [];
 
  
    constructor(private questionService:QuestionService, private alertController: AlertController, private platform: Platform, private cdr: ChangeDetectorRef,private authService:AuthenticationService,private  chatService:chatService,private sanitizer: DomSanitizer) {}
@@ -77,6 +87,102 @@ recordedBlob: Blob | null = null;
 }
 
  
+pingTimeout: any;
+activePingMessage: string | null = null;
+private localisationTriggered = false;
+
+
+
+handleStream(event: any) {
+  if (event.type === 'ping') {
+    this.activePingMessage = event.answer;
+    this.cdr.detectChanges();
+    this.scrollToBottom();
+  }
+
+  else if (event.type === 'chunk') {
+    // Détection localisation
+    const cleanText = event.answer.toLowerCase();
+    if (!this.localisationTriggered &&
+        (cleanText.includes('veuillez activer votre localisation') ||
+         (cleanText.includes('latitude') && cleanText.includes('longitude')))) {
+      this.localisationTriggered = true;
+      setTimeout(() => this.getPositionUser(), 300);
+    }
+
+    // Ajoute le texte au dernier message bot ou crée-le
+    let lastBotMsg = this.chatHistory[this.chatHistory.length - 1];
+    if (!lastBotMsg || lastBotMsg.sender !== 'bot') {
+      lastBotMsg = { sender: 'bot', response: '' };
+      this.chatHistory.push(lastBotMsg);
+    }
+    lastBotMsg.response += event.answer;
+
+    // Retire ping affiché
+    this.activePingMessage = null;
+    this.cdr.detectChanges();
+    this.scrollToBottom();
+  }
+
+  else if (event.type === 'done') {
+    this.activePingMessage = null;
+
+    // Récupère le dernier message bot
+    const lastBotMsg = this.chatHistory[this.chatHistory.length - 1];
+   if (lastBotMsg?.sender === 'bot' && lastBotMsg.response) {
+  this.animateResponseDisplay(lastBotMsg.response);
+}
+
+    this.cdr.detectChanges();
+    this.scrollToBottom();
+  }
+}
+
+
+
+sendQuestion(question: string, isFromAudio: boolean = false): void {
+  if (!question.trim()) return;
+
+  this.isTyping = true;
+  this.localisationTriggered = false;
+
+  if (!isFromAudio) {
+    this.chatHistory.push({ sender: 'user', question });
+  }
+
+  const chatRequest = {
+    question,
+    historique: this.historique,
+    user: this.currentUser.email,
+    application: this.application?.trim() || undefined
+  };
+
+  this.chatService.sendQuestionStreamed(chatRequest).then(async reader => {
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      const chunk = decoder.decode(value, { stream: true });
+      const lines = chunk.split('\n').filter(l => l.trim());
+
+      for (const line of lines) {
+        try {
+          const parsed = JSON.parse(line);
+          this.handleStream(parsed);
+        } catch (err) {
+          console.error('Erreur parsing chunk', err, line);
+        }
+      }
+    }
+
+    this.isTyping = false;
+  }).catch(err => {
+    console.error('Erreur streaming', err);
+    this.isTyping = false;
+  });
+}
 
 
   
@@ -112,9 +218,12 @@ recordedBlob: Blob | null = null;
    }
    historique:{role : string, content: string  }[] = [];
    messagesIA: { text: string, sender: 'user' | 'bot' }[] = [];
- private localisationTriggered = false;
 
-private handleStreamingChunks(reader: ReadableStreamDefaultReader<Uint8Array>, question: string, fullMessageObj: { response: string }) {
+private handleStreamingChunks(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  question: string,
+  fullMessageObj: { response: string }
+) {
   const decoder = new TextDecoder();
   let fullResponse = '';
 
@@ -131,49 +240,25 @@ private handleStreamingChunks(reader: ReadableStreamDefaultReader<Uint8Array>, q
       const lines = chunk.split('\n').filter(l => l.trim());
 
       for (const line of lines) {
+        // ✅ Ignore toute ligne qui n’est pas du JSON valide
+        if (!line.trim().startsWith('{') || !line.trim().endsWith('}')) {
+          console.warn('⏭ Ignoré car pas JSON:', line);
+          continue;
+        }
+
         try {
           const parsed = JSON.parse(line);
 
-    if (parsed.status === 'streaming' && parsed.answer) {
-  const tempAnswer = parsed.answer.trim().toLowerCase();
+          // 🔥 Gestion des types ping/chunk/done
+          this.handleStream(parsed);
 
- const normalized = tempAnswer
-  .toLowerCase()
-  .replace(/\u2026/g, '...') 
-  .trim();
-
-if (
-  normalized === 'génération en cours...' ||
-  normalized === 'analyzing...'
-) {
-  continue; 
-}
-
-  fullResponse += parsed.answer;
-  fullMessageObj.response += parsed.answer;
-  this.animateResponseDisplay(fullMessageObj.response);
-  this.cdr.detectChanges();
-  this.scrollToBottom();
-
-  const cleanText = fullResponse.toLowerCase();
-  if (
-    !this.localisationTriggered &&
-    cleanText.includes('veuillez activer votre localisation')
-  ) {
-    this.localisationTriggered = true;
-    setTimeout(() => {
-      this.getPositionUser();
-    }, 300);
-  }
-}
-
-
-          if (parsed.status === 'done') {
-            this.isTyping = false;
+          // 📌 Accumule la réponse si c’est un chunk
+          if (parsed.type === 'chunk') {
+            fullResponse += parsed.answer;
           }
 
         } catch (err) {
-          console.error("Erreur parsing chunk", err, line);
+          console.error('Erreur parsing chunk:', err, line);
         }
       }
 
@@ -183,28 +268,11 @@ if (
 
   readChunk();
 }
-sendQuestion(question: string, isFromAudio: boolean = false): void {
-  this.isTyping = true;
-this.localisationTriggered = false;
-  const messageObj = { question, response: '' };
-  if (!isFromAudio) {
-    this.chatHistory.push(messageObj);
-  }
 
-  const chatRequest = {
-    question,
-    historique: this.historique,
-    user: this.currentUser.email,
-    application: this.application?.trim() || undefined
-  };
 
-  this.chatService.sendQuestionStreamed(chatRequest).then(reader => {
-    this.handleStreamingChunks(reader, question, messageObj);
-  }).catch(err => {
-    console.error("Erreur lors de l'envoi streamé", err);
-    this.isTyping = false;
-  });
-}
+pingMessages: string[] = [];
+
+
 
   async getCoordinates(): Promise<{ lat: number; lon: number } | null> {
     // console.log('cheeck');
@@ -240,7 +308,7 @@ this.localisationTriggered = false;
   }
   return null;
 }
-animateResponseDisplay(response: string): void {
+animateResponseDisplay(response: string ): void {
   let index = 0;
   let displayText = '';
   this.isTyping = true;
