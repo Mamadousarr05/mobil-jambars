@@ -11,6 +11,8 @@ import { CandidatsComponent } from './pages/sites/candidats/candidats.component'
 import { DetailsCandidatsComponent } from './pages/sites/candidats/details-candidats/details-candidats.component';
 import { LoadingScreenComponent } from './pages/loading-screen/loading-screen.component';
 import { TachesComponent } from './pages/taches/taches.component';
+import { ListProcessComponent } from './pages/process/list-process/list-process.component';
+import { AddProcessComponent } from './pages/process/add-process/add-process.component';
 
 const routes: Routes = [
   {
@@ -58,6 +60,17 @@ const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'process',
+    component: ListProcessComponent,
+    canActivate: [authGuard],
+  },
+
+  {
+    path: 'add-process',
+    component: AddProcessComponent,
+    canActivate: [authGuard],
+  },
+  {
     path: 'nur',
     loadChildren: () => import('./NUR/nur.module').then(m => m.NurModule),
     data: { roles: ['ROLE_ADMIN','ROLE_NUR','ROLE_NUR_ADMIN'] }
@@ -72,6 +85,13 @@ const routes: Routes = [
     loadChildren: () => import('./FIBRES/fibre.module').then(m => m.FibreModule),
      data: { roles: ['ROLE_ADMIN','ROLE_NUR','ROLE_NUR_ADMIN'] }
   },
+
+  {
+    path: 'mp-sites',
+    loadChildren: () => import('./MP-SITE/mp-site.module').then(m => m.MPSITEModule),
+     data: { roles: ['ROLE_ADMIN','ROLE_NUR','ROLE_NUR_ADMIN'] }
+  },
+
   {
     path: 'edf',
     loadChildren: () => import('./EDF/edf.module').then(m => m.EdfModule),
