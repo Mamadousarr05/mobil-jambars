@@ -12,6 +12,7 @@ export const environment = {
   API_CHAT: '/chat/',
   API_FIBRE:'/fibre/',
   API_ENABLER:'/enabler-api',
-  apiUrl:'http://localhost:8080/api'
+  apiUrl:'http://localhost:8080/api',
+  API_MP:'http://localhost:8080/ping'
 
 };

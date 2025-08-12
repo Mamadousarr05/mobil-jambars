@@ -4,7 +4,7 @@
         <ion-menu-button class="text-white"></ion-menu-button>
       </ion-buttons>
       <ion-title class="text-lg font-extrabold tracking-wide text-center">
-      Process Site
+      Opération Site
       </ion-title>
     </ion-toolbar>
   </ion-header>
@@ -17,12 +17,12 @@
     <div class="flex flex-col pl-4 basis-2/3 space-y-4">
       <div class="flex items-center space-x-3">
         <i class="fas fa-chess-queen text-3xl text-yellow-300 animate-pulse"></i>
-        <span class="text-xl font-sans tracking-wide">Process Site Stratégique</span>
+        <span class="text-xl font-sans tracking-wide">Opération Site Stratégique</span>
       </div>
       <div class="mt-4">
         <div class="flex items-center mb-2 space-x-2">
           <i class="fas fa-rocket text-sm text-cyan-300"></i>
-          <span class="text-xs font-medium">Progression</span>
+          <span class="text-xs font-medium">Progression Opération</span>
         </div>
         <div class="w-full bg-gray-800/40 rounded-full h-3">
           <div class="bg-gradient-to-r from-cyan-400 to-green-400 h-3 rounded-full animate-grow-width" style="width: 65%"></div>
@@ -99,7 +99,7 @@
             12
           </div>
           <div class="flex items-center text-xs font-sans font-semibold whitespace-nowrap">
-            <i class="fas fa-clock mr-1"></i> Process en attente
+            <i class="fas fa-clock mr-1"></i> Opérations en attente
           </div>
         </div>
       </div>
@@ -115,7 +115,7 @@
             24
           </div>
           <div class="flex items-center text-xs font-sans font-semibold whitespace-nowrap">
-            <i class="fas fa-spinner mr-1 animate-spin"></i> Process en cours
+            <i class="fas fa-spinner mr-1 animate-spin"></i> Opérations en cours
           </div>
         </div>
       </div>
@@ -131,7 +131,7 @@
             42
           </div>
           <div class="flex items-center text-xs font-sans font-semibold whitespace-nowrap">
-            <i class="fas fa-check-circle mr-1"></i> Process terminés
+            <i class="fas fa-check-circle mr-1"></i> Opérations terminés
           </div>
         </div>
       </div>
@@ -176,17 +176,18 @@
 <br>
   <div class="process-list-section">
    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
-    <h2 style="color: orangered; margin-top: 10px;">
-      <svg class="icon" viewBox="0 0 24 24">
+    <h4 style="color: orangered; display: flex; align-items: center; gap: 8px; margin-top: 5px;">
+      <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
         <path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/>
       </svg>
-      Liste des Process
-    </h2>
+      Liste des Opérations
+    </h4>
+
     <button class="btn btn-warning" routerLink="/add-process" style="margin-left: auto; background-color: #FF6D00; color: white; border: none; padding: 8px 16px; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; align-items: center; transition: all 0.3s ease;">
       <svg class="icon" viewBox="0 0 24 24" style="margin-right: 8px; width: 20px; height: 20px; fill: white;">
         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
       </svg>
-      Process
+      Opération
     </button>
   </div>
   
@@ -204,7 +205,7 @@
           </svg>
         </div>
         <div class="process-info">
-          <div class="process-name">Audit Financier Q2</div>
+          <div class="process-name">Check List Salle</div>
           <div class="process-meta">
             <div class="process-dates">
               <span>
@@ -224,7 +225,7 @@
               <svg class="icon" viewBox="0 0 24 24">
                 <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
               </svg>
-              Siège Social
+              OUAKAM ACE
             </div>
           </div>
         </div>
@@ -249,7 +250,7 @@
               </svg>
               Description:
             </span>
-            <span class="detail-value">Audit financier trimestriel pour le deuxième trimestre 2023 couvrant tous les départements.</span>
+            <span class="detail-value">Maintenance préventive du site stratégique de OUAKAM ACE.</span>
           </div>
           <div class="detail-item">
             <span class="detail-label">
@@ -258,7 +259,7 @@
               </svg>
               Type:
             </span>
-            <span class="detail-value">Financier</span>
+            <span class="detail-value">MP_Check_List_Salle</span>
           </div>
           <div class="detail-item">
             <span class="detail-label">
@@ -267,7 +268,7 @@
               </svg>
               Responsable:
             </span>
-            <span class="detail-value">Marie Dupont</span>
+            <span class="detail-value">Madiou Ba</span>
           </div>
           <div class="detail-item">
             <span class="detail-label">
@@ -297,24 +298,26 @@
           </div>
         </div>
         <div class="process-actions">
-          <button class="btn btn-action">
+          <button class="btn btn-action" routerLink="/add-tache-jour">
             <svg class="icon" viewBox="0 0 24 24">
               <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
             </svg>
-            Voir
+            Voir Tache
           </button>
-          <button class="btn btn-action">
+          <button class="btn btn-action" routerLink="/detail-tache">
             <svg class="icon" viewBox="0 0 24 24">
-              <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+              <path d="M15.5 14h-.79l-.28-.27a6.471 6.471 0 0 0 1.48-5.34C15.16 5.59 12.57 3 9.5 3S3.84 5.59 3.84 8.39c0 2.8 2.59 5.39 5.66 5.39 1.61 0 3.05-.7 4.07-1.81l.27.28v.79l4.25 4.25 1.41-1.41L15.5 14zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
             </svg>
-            Exporter
+            Détails
           </button>
+
           <button class="btn btn-action">
-            <svg class="icon" viewBox="0 0 24 24">
-              <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/>
-            </svg>
-            Imprimer
-          </button>
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zm3.46-9.12L10.88 12l-1.42 1.41 1.41 1.41L12 13.41l1.41 1.41 1.41-1.41L13.41 12l1.41-1.41-1.41-1.41L12 10.59l-1.41-1.41zM15.5 4l-1-1h-5l-1 1H5v2h14V4z"/>
+          </svg>
+          Supprimer
+        </button>
+
         </div>
       </div>
     </li>
@@ -327,7 +330,7 @@
           </svg>
         </div>
         <div class="process-info">
-          <div class="process-name">Recrutement Développeurs</div>
+          <div class="process-name">Test hebdo GE</div>
           <div class="process-meta">
             <div class="process-dates">
               <span>
@@ -347,7 +350,7 @@
               <svg class="icon" viewBox="0 0 24 24">
                 <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
               </svg>
-              Tech Hub
+              THIAROYE
             </div>
           </div>
         </div>
@@ -372,7 +375,7 @@
               </svg>
               Description:
             </span>
-            <span class="detail-value">Campagne de recrutement pour 5 développeurs full-stack avec expérience Angular.</span>
+            <span class="detail-value">Maintenance préventive du site stratégique de THIAROYE.</span>
           </div>
           <div class="detail-item">
             <span class="detail-label">
@@ -381,7 +384,7 @@
               </svg>
               Type:
             </span>
-            <span class="detail-value">Ressources Humaines</span>
+            <span class="detail-value">MP_Test_hebdo_GE</span>
           </div>
           <div class="detail-item">
             <span class="detail-label">
@@ -390,7 +393,7 @@
               </svg>
               Responsable:
             </span>
-            <span class="detail-value">Jean Martin</span>
+            <span class="detail-value">Ibrahima Ndiaye</span>
           </div>
           <div class="detail-item">
             <span class="detail-label">
@@ -424,20 +427,21 @@
             <svg class="icon" viewBox="0 0 24 24">
               <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
             </svg>
-            Voir
+            Voir Tache
           </button>
           <button class="btn btn-action">
             <svg class="icon" viewBox="0 0 24 24">
-              <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+              <path d="M15.5 14h-.79l-.28-.27a6.471 6.471 0 0 0 1.48-5.34C15.16 5.59 12.57 3 9.5 3S3.84 5.59 3.84 8.39c0 2.8 2.59 5.39 5.66 5.39 1.61 0 3.05-.7 4.07-1.81l.27.28v.79l4.25 4.25 1.41-1.41L15.5 14zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
             </svg>
-            Exporter
+            Détails
           </button>
           <button class="btn btn-action">
             <svg class="icon" viewBox="0 0 24 24">
-              <path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/>
+              <path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zm3.46-9.12L10.88 12l-1.42 1.41 1.41 1.41L12 13.41l1.41 1.41 1.41-1.41L13.41 12l1.41-1.41-1.41-1.41L12 10.59l-1.41-1.41zM15.5 4l-1-1h-5l-1 1H5v2h14V4z"/>
             </svg>
-            Imprimer
+            Supprimer
           </button>
+
         </div>
       </div>
     </li>

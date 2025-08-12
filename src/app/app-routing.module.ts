@@ -13,6 +13,8 @@ import { LoadingScreenComponent } from './pages/loading-screen/loading-screen.co
 import { TachesComponent } from './pages/taches/taches.component';
 import { ListProcessComponent } from './pages/process/list-process/list-process.component';
 import { AddProcessComponent } from './pages/process/add-process/add-process.component';
+import { AddTacheJourComponent } from './pages/process/taches/add-tache-jour/add-tache-jour.component';
+import { DeatilTacheComponent } from './pages/process/taches/deatil-tache/deatil-tache.component';
 
 const routes: Routes = [
   {
@@ -70,6 +72,19 @@ const routes: Routes = [
     component: AddProcessComponent,
     canActivate: [authGuard],
   },
+
+   {
+    path: 'add-tache-jour',
+    component: AddTacheJourComponent,
+    canActivate: [authGuard],
+  },
+
+  {
+    path: 'detail-tache',
+    component: DeatilTacheComponent,
+    canActivate: [authGuard],
+  },
+
   {
     path: 'nur',
     loadChildren: () => import('./NUR/nur.module').then(m => m.NurModule),

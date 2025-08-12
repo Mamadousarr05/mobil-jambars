@@ -452,11 +452,75 @@
     gap: 8px !important;
   }
 
-  .form-actions {
-    flex-direction: column;
-  }
-
-  .form-actions .btn {
-    width: 100%;
-  }
+  .process-form .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 32px;
 }
+
+.process-form .form-actions .btn {
+  padding: 8px 24px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.process-form .form-actions .btn i {
+  margin-right: 8px;
+}
+
+.process-form .form-actions .btn-secondary {
+  background: rgb(221, 33, 0);
+  border: 1px solid #e02f0c;
+  color: #ffffff;
+}
+
+.process-form .form-actions .btn-secondary:hover {
+  background: #e02f0c;
+}
+
+.process-form .form-actions .btn-primary {
+  background: #f56943;
+  border: 1px solid #f56943;
+  color: white;
+}
+
+.process-form .form-actions .btn-primary:hover {
+  background: #f56943;
+  border-color: #f56943;
+}
+}
+
+.stylish-select::placeholder {
+  color: #212529;
+  opacity: 1;    
+}
+
+.autocomplete-suggestions {
+  position: absolute;
+  z-index: 1000;
+  width: calc(100% - 30px); /* Ajustez selon votre mise en page */
+  max-height: 200px;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid #ddd;
+  border-top: none;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.autocomplete-suggestions li {
+  padding: 10px 15px;
+  cursor: pointer;
+}
+
+.autocomplete-suggestions li:hover {
+  background-color: #f5f5f5;
+}
+

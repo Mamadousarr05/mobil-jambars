@@ -3,6 +3,7 @@ import { Process } from '../_models/process';
 import { ApiResponse, ResApiService } from './rest-api.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, catchError, map, of } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -123,4 +124,15 @@ export class ProcessService extends ResApiService<Process> {
       catchError(this.handleError)
     );
   }
+
+  public getTypeOperation() {
+    return this.http.get(`${environment.API_MP}/oto/process/types/domaine/radio`, {
+    });
+  }
+
+  public getEquipe() {
+    return this.http.get(`${environment.API_MP}/utilisateurs/equipes`, {
+    });
+  }
+
 }

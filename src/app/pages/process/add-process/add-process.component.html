@@ -4,7 +4,7 @@
         <ion-menu-button class="text-white"></ion-menu-button>
       </ion-buttons>
       <ion-title class="text-lg font-extrabold tracking-wide text-center">
-      Process Site
+      Opération Site
       </ion-title>
     </ion-toolbar>
   </ion-header>
@@ -13,8 +13,8 @@
 
 <div class="process-container">
   <div class="process-header">
-    <h1><i class="fas fa-rocket"></i> Démarrer un Nouveau Basique</h1>
-    <p>Créez et configurez un nouveau basique pour votre organisation</p>
+    <h1><i class="fas fa-rocket"></i> Démarrer une nouvelle opération</h1>
+    <p>Créez et configurez une nouvelle opération pour votre organisation</p>
   </div>
 
   <div class="process-card">
@@ -26,10 +26,7 @@
         <label for="processType"><i class="fas fa-project-diagram"></i> Type de Processus *</label>
         <select id="processType"  class="form-control stylish-select">
           <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">Validation de facture</option>
-          <option value="approbation">Processus d'approbation</option>
-          <option value="audit">Audit interne</option>
-          <option value="recrutement">Processus de recrutement</option>
+          <option *ngFor="let operation of operations" [value]="operation.idprocess">{{ operation.nom}}</option>
         </select>
         <i class="fas fa-chevron-down select-arrow"></i>
       </div>
@@ -52,28 +49,28 @@
       </div>
 
       <div class="form-group">
-        <label for="frequency"><i class="fas fa-redo"></i> Périodicité *</label>
-        <select id="frequency"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez une périodicité</option>
-          <option value="daily">Journalière</option>
-          <option value="weekly">Hebdomadaire</option>
-          <option value="monthly">Mensuelle</option>
-          <option value="quarterly">Trimestrielle</option>
-          <option value="yearly">Annuelle</option>
-          <option value="none">Aucune (ponctuel)</option>
-        </select>
+        <label for="site"><i class="fas fa-redo"></i> Site Stratégique *</label>
+        <input 
+          type="text" 
+          id="site" 
+          class="form-control stylish-select" 
+          placeholder="Saisissez un site stratégique"
+          (input)="filterSiteAuto($event)"
+          #siteInput>
         <i class="fas fa-chevron-down select-arrow"></i>
+        <ul class="autocomplete-suggestions" *ngIf="filteredSites.length > 0">
+          <li *ngFor="let site of filteredSites" (click)="selectSite(site)">
+            {{ site.nomSite }}
+          </li>
+        </ul>
       </div>
+
 
       <div class="form-group">
         <label for="teams"><i class="fas fa-users"></i> Équipes concernées *</label>
         <select id="teams" class="form-control stylish-select">
-         <option value="" disabled selected>Sélectionnez une équipe pour ce basique</option>
-          <option value="finance">Finance</option>
-          <option value="rh">Ressources Humaines</option>
-          <option value="it">IT</option>
-          <option value="operations">Opérations</option>
-          <option value="marketing">Marketing</option>
+         <option value="" disabled selected>Sélectionnez une equipe</option>
+         <option *ngFor="let equipe of equipes" [value]="equipe.id">{{ equipe.nom}}</option>
         </select>
         <i class="fas fa-chevron-down select-arrow"></i>
       </div>
@@ -108,7 +105,7 @@
       <div class="form-group">
         <label for="description"><i class="fas fa-align-left"></i> Description</label>
         <textarea id="description" class="form-control stylish-textarea" rows="4" 
-                  placeholder="Décrivez le basique en détail..."></textarea>
+                  placeholder="Décrivez le process en détail..."></textarea>
       </div>
 
       <div class="form-actions">
@@ -116,7 +113,7 @@
           <i class="fas fa-times"></i> Annuler
         </button>
         <button type="submit" class="btn btn-primary">
-          <i class="fas fa-play"></i> Démarrer le Basique
+          <i class="fas fa-play"></i> Démarrer
         </button>
       </div>
     </form>

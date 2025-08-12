@@ -32,6 +32,9 @@ import { TachesComponent } from './pages/taches/taches.component';
 import { NavFooterComponent } from './shared/Footer/nav-footer/nav-footer.component';
 import { ListProcessComponent } from './pages/process/list-process/list-process.component';
 import { AddProcessComponent } from './pages/process/add-process/add-process.component';
+import { AddTacheJourComponent } from './pages/process/taches/add-tache-jour/add-tache-jour.component';
+import { DeatilTacheComponent } from './pages/process/taches/deatil-tache/deatil-tache.component';
+import { AutoCompleteModule } from 'primeng/autocomplete';
 // import { SwiperModule } from 'swiper/angular';
 // import { GoogleMap } from '@capacitor/google-maps';
 
@@ -57,7 +60,9 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     DetailsCandidatsComponent,
     TachesComponent,
     ListProcessComponent,
-    AddProcessComponent
+    AddProcessComponent,
+    AddTacheJourComponent,
+    DeatilTacheComponent
     
 
   ],
@@ -70,6 +75,7 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     HttpClientModule,
     ReactiveFormsModule,
     IonicStorageModule.forRoot(),
+    AutoCompleteModule,
 
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: environment.production,
