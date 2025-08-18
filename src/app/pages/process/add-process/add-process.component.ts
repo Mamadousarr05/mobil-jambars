@@ -1,9 +1,12 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { Equipe } from 'src/app/_models/equipe';
 import { Process } from 'src/app/_models/process';
 import { Site } from 'src/app/_models/site';
+import { AuthenticationService } from 'src/app/services/_auth/authentication.services';
 import { ProcessService } from 'src/app/services/process.service';
 import { SiteService } from 'src/app/services/site.service';
+import { environment } from 'src/environments/environment';
 
  interface AutoCompleteCompleteEvent {
   originalEvent: Event;
@@ -19,6 +22,8 @@ export class AddProcessComponent  implements OnInit {
 
   filteredSites: Site[] = [];
 
+  selectedSiteId: any = null  ; // ID du site sélectionné
+
   selectedSite: any = null;
 
   operations: Process[] = [];
@@ -27,7 +32,7 @@ export class AddProcessComponent  implements OnInit {
 
   equipes : Equipe[] = [];
 
-  constructor(private operationService:ProcessService, private siteService:SiteService) { }
+  constructor(private operationService:ProcessService, private siteService:SiteService, private router:Router, private authService:AuthenticationService) { }
 
   ngOnInit() {
     this.getOperations();
@@ -74,8 +79,10 @@ export class AddProcessComponent  implements OnInit {
   }
 }
 
+
 selectSite(site: any): void {
   this.selectedSite = site;
+  this.selectedSiteId = site.idSite;
   this.filteredSites = [];
 
   const input = document.getElementById('site') as HTMLInputElement;
@@ -84,6 +91,44 @@ selectSite(site: any): void {
   }
   
   console.log('Site sélectionné:', site);
+  console.log('ID du site:', this.selectedSiteId);
 }
+
+
+    onSubmit(data: any): void {
+
+        const user = this.authService.getUser();
+        if (!user || !user.email) {
+          console.error('Aucun utilisateur connecté ou email introuvable');
+          return;
+        }
+        console.log('Formulaire soumis :', data);
+            const payload = {
+              debut: data.debut,
+              fin: data.fin,
+              description: data.description,
+              statut: "en attente",
+              id_site: this.selectedSiteId,
+              type_id: data.type_id,
+              demandeur_email: user.email,
+              porteur_email: user.email,
+               priorite: parseInt(data.priorite),
+            };
+
+            console.log('Payload avant soumission :', payload); 
+
+            this.operationService.postProcess(`${environment.API_MP}/oto/operations`, payload)
+              .subscribe(
+                res => {
+                  console.log('Réponse du serveur :', res); 
+                  
+                  this.router.navigateByUrl("process");
+                },
+                err => {
+                  console.error('Erreur lors de la création de l\'agent :', err); 
+                }
+              );
+        }
+   
 
 }

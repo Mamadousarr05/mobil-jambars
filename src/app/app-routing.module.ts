@@ -80,7 +80,7 @@ const routes: Routes = [
   },
 
   {
-    path: 'detail-tache',
+    path: 'detail-tache/:id',
     component: DeatilTacheComponent,
     canActivate: [authGuard],
   },

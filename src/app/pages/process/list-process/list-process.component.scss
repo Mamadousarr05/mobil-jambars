@@ -450,3 +450,33 @@
   50% { transform: scale(1.02); }
   100% { transform: scale(1); }
 }
+
+
+.process-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.process-status .icon {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* Style pour "en attente" */
+.process-status.pending {
+  background-color: rgba(255, 152, 0, 0.1);
+  color: #FF9800;
+}
+
+/* Style pour "en cours" */
+.process-status.in-progress {
+  background-color: rgba(33, 150, 243, 0.1);
+  color: #2196F3;
+}
+

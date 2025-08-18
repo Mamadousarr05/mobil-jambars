@@ -1,4 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Process } from 'src/app/_models/process';
+import { ProcessService } from 'src/app/services/process.service';
 
 @Component({
   selector: 'app-deatil-tache',
@@ -7,8 +10,27 @@ import { Component, OnInit } from '@angular/core';
 })
 export class DeatilTacheComponent  implements OnInit {
 
-  constructor() { }
+  public currentProcess: Process = {} as Process;
 
-  ngOnInit() {}
+  constructor( private router:Router, private operationService:ProcessService, private activatedRoute: ActivatedRoute,) { }
+
+  ngOnInit() {
+
+     const id = this.activatedRoute.snapshot.params['id'];
+
+      this.operationService.getOneProcess(id).subscribe((data: any) => {
+        this.currentProcess = data.data;
+        console.log('Processus récupéré :', this.currentProcess);
+      }, err => {
+        console.error('Erreur lors de la récupération du process', err);
+      });
+
+
+  }
+
+
+  goBack() {
+     this.router.navigateByUrl(`/process`);
+  }
 
 }

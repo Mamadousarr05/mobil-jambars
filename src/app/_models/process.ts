@@ -7,12 +7,14 @@ import { TypeProcess } from './type-process';
 import { User } from './user';
 
 export interface Process {
+  id?: number;
   idprocess?: number;
   type: TypeProcess;
   nom?: string;
   statut: string;
   description?: string;
   debut?: Date;
+  fin?: Date;
   projet?: Projet;
   site: Site;
   taches: Ticket[];

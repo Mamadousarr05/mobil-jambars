@@ -135,4 +135,33 @@ export class ProcessService extends ResApiService<Process> {
     });
   }
 
+  public getProcessByEmail(email: string, page: number, size: number) {
+    const encodedEmail = encodeURIComponent(email); 
+    return this.http.get(
+      `${environment.API_MP}/oto/process/user/${encodedEmail}/page/${page}/size/${size}`
+    );
+  }
+
+  public getOneProcess(idprocess: string) {
+    return this.http.get(
+      `${environment.API_MP}/oto/process/${idprocess}`
+    );
+  }
+
+
+   public deleteressource(idprocess: number){
+    return this.http.delete(`${environment.API_MP}/oto/process/` + idprocess );
+    }
+
+    public postProcess(url: string, payload: any){ 
+      return this.http.post(url, payload, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+    }
+
+    
+
+
 }

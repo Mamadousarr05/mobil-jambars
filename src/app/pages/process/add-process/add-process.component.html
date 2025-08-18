@@ -20,13 +20,13 @@
   <div class="process-card">
    
 
-    <form  class="process-form">
+    <form  class="process-form" (ngSubmit)="onSubmit(processForm.value)" #processForm="ngForm">
 
       <div class="form-group">
         <label for="processType"><i class="fas fa-project-diagram"></i> Type de Processus *</label>
-        <select id="processType"  class="form-control stylish-select">
+        <select id="processType"  class="form-control stylish-select" name="type_id" ngModel>
           <option value="" disabled selected>Sélectionnez un type</option>
-          <option *ngFor="let operation of operations" [value]="operation.idprocess">{{ operation.nom}}</option>
+          <option *ngFor="let operation of operations" [value]="operation.id">{{ operation.nom}}</option>
         </select>
         <i class="fas fa-chevron-down select-arrow"></i>
       </div>
@@ -35,14 +35,14 @@
         <div class="form-group col-md-6">
           <label for="startDate"><i class="fas fa-calendar-alt"></i> Date de Début *</label>
           <div class="date-picker-container">
-            <input type="date" id="startDate" class="form-control date-picker" placeholder="Sélectionnez une date">
+            <input type="date" id="startDate" class="form-control date-picker" name="debut" ngModel placeholder="Sélectionnez une date">
             <i class="fas fa-calendar date-icon"></i>
           </div>
         </div>
         <div class="form-group col-md-6">
           <label for="endDate"><i class="fas fa-calendar-alt"></i> Date de Fin</label>
           <div class="date-picker-container">
-            <input type="date" id="endDate" class="form-control date-picker" placeholder="Sélectionnez une date">
+            <input type="date" id="endDate" class="form-control date-picker" name="fin" ngModel placeholder="Sélectionnez une date">
             <i class="fas fa-calendar date-icon"></i>
           </div>
         </div>
@@ -56,6 +56,7 @@
           class="form-control stylish-select" 
           placeholder="Saisissez un site stratégique"
           (input)="filterSiteAuto($event)"
+          name="id_site" ngModel
           #siteInput>
         <i class="fas fa-chevron-down select-arrow"></i>
         <ul class="autocomplete-suggestions" *ngIf="filteredSites.length > 0">
@@ -66,36 +67,36 @@
       </div>
 
 
-      <div class="form-group">
+     <!--  <div class="form-group">
         <label for="teams"><i class="fas fa-users"></i> Équipes concernées *</label>
         <select id="teams" class="form-control stylish-select">
          <option value="" disabled selected>Sélectionnez une equipe</option>
          <option *ngFor="let equipe of equipes" [value]="equipe.id">{{ equipe.nom}}</option>
         </select>
         <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
+      </div> -->
 
 
       <div class="form-group">
         <label><i class="fas fa-exclamation-circle"></i> Priorité *</label>
         <div class="priority-options">
           <label class="priority-option low">
-            <input type="radio" name="priority" value="low" class="priority-radio">
+            <input type="radio" name="priority" value="0" name="priorite" ngModel class="priority-radio">
             <span class="priority-dot"></span>
             <span class="priority-label">Basse</span>
           </label>
           <label class="priority-option medium">
-            <input type="radio" name="priority" value="medium" class="priority-radio">
+            <input type="radio" name="priority" value="1" name="priorite" ngModel  class="priority-radio">
             <span class="priority-dot"></span>
             <span class="priority-label">Moyenne</span>
           </label>
           <label class="priority-option high">
-            <input type="radio" name="priority" value="high" class="priority-radio">
+            <input type="radio" name="priority" value="2" name="priorite" ngModel class="priority-radio">
             <span class="priority-dot"></span>
             <span class="priority-label">Haute</span>
           </label>
           <label class="priority-option critical">
-            <input type="radio" name="priority" value="critical" class="priority-radio">
+            <input type="radio" name="priority" value="3" name="priorite" ngModel class="priority-radio">
             <span class="priority-dot"></span>
             <span class="priority-label">Critique</span>
           </label>
@@ -105,7 +106,7 @@
       <div class="form-group">
         <label for="description"><i class="fas fa-align-left"></i> Description</label>
         <textarea id="description" class="form-control stylish-textarea" rows="4" 
-                  placeholder="Décrivez le process en détail..."></textarea>
+                  placeholder="Décrivez le process en détail..." name="description" ngModel></textarea>
       </div>
 
       <div class="form-actions">
