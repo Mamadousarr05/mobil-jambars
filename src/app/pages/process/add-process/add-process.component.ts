@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { Equipe } from 'src/app/_models/equipe';
 import { Process } from 'src/app/_models/process';
 import { Site } from 'src/app/_models/site';
+import { User } from 'src/app/_models/user';
 import { AuthenticationService } from 'src/app/services/_auth/authentication.services';
 import { ProcessService } from 'src/app/services/process.service';
 import { SiteService } from 'src/app/services/site.service';
@@ -22,9 +23,16 @@ export class AddProcessComponent  implements OnInit {
 
   filteredSites: Site[] = [];
 
-  selectedSiteId: any = null  ; // ID du site sélectionné
+  filteredUsers: User[] = [];
+
+  selectedSiteId: any = null  ; 
+
+  selectedUserEmail: any = null  ; 
+
 
   selectedSite: any = null;
+
+  selectedUser: any = null; 
 
   operations: Process[] = [];
 
@@ -79,6 +87,22 @@ export class AddProcessComponent  implements OnInit {
   }
 }
 
+filterUserAuto(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  const query = input.value;
+  
+  if (query && query.length >= 3) {
+    this.operationService.autocomplete(query).subscribe({
+      next: (apiResponse: any) => {
+        this.filteredUsers = Array.isArray(apiResponse.data) ? apiResponse.data : [];
+      },
+      error: (error) => console.error('Erreur lors du filtrage des users', error),
+    });
+  } else {
+    this.filteredUsers = [];
+  }
+}
+
 
 selectSite(site: any): void {
   this.selectedSite = site;
@@ -94,6 +118,20 @@ selectSite(site: any): void {
   console.log('ID du site:', this.selectedSiteId);
 }
 
+selectUser(user: any): void {
+  this.selectedUser = user;
+  this.selectedUserEmail = user.email;
+  this.filteredUsers = [];
+
+  const input = document.getElementById('user') as HTMLInputElement;
+  if (input) {
+    input.value = user.prenom + ' ' + user.nom;
+  }
+  
+  console.log('user sélectionné:', user);
+  //console.log('ID du site:', this.selectedSiteId);
+}
+
 
     onSubmit(data: any): void {
 
@@ -107,12 +145,13 @@ selectSite(site: any): void {
               debut: data.debut,
               fin: data.fin,
               description: data.description,
-              statut: "en attente",
+            //  statut: "en attente",
               id_site: this.selectedSiteId,
               type_id: data.type_id,
               demandeur_email: user.email,
-              porteur_email: user.email,
-               priorite: parseInt(data.priorite),
+              porteur_email: this.selectedUserEmail,
+              priorite: parseInt(data.priorite),
+              periodicite: data.periodicite
             };
 
             console.log('Payload avant soumission :', payload); 

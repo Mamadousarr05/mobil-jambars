@@ -23,214 +23,58 @@
 
     <form  class="process-form">
 
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Contrôle fermeture portes et fenêtres (etat des portes) *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
+      <div class="form-group" *ngFor="let tache of currentProcess.taches; let i = index">
+        <label><i class="fas fa-project-diagram"></i> {{tache?.objet}} *</label>
+        
+        <div class="checkbox-group">
+          <div class="pretty-checkbox">
+            <input 
+              type="radio" 
+              [id]="'statusOk' + i" 
+              [name]="'statut' + i" 
+              value="ok"
+              [(ngModel)]="tache.statut">
+            <label [for]="'statusOk' + i" class="ok-label">
+              <i class="fas fa-check-circle"></i> OK
+            </label>
+          </div>
 
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Contrôle fonctionnement des appareils de climatisation *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
+          <div class="pretty-checkbox">
+            <input 
+              type="radio" 
+              [id]="'statusNok' + i" 
+              [name]="'statut' + i" 
+              value="nok"
+              [(ngModel)]="tache.statut">
+            <label [for]="'statusNok' + i" class="nok-label">
+              <i class="fas fa-times-circle"></i> NOK
+            </label>
+          </div>
 
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Contrôle etat unité extérieurs des appareils de climatisation (Etat des condenseurs) *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
-
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Contrôle éclairage salle *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
+          <button class="comment-btn" (click)="openCommentModal()">
+            <i class="fas fa-comment-dots"></i>
+          </button>
+        </div>
       </div>
 
 
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Contrôle absence matériels encombrants au niveau des salles *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
-
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Vérification des malfaçons effectués par des tiers *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
-
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Contrôle etat faux-plancher techniques *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
-
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Vérification étanchéité du local (passage cables bouchés ou pas; passage liaison frigo; etc.) *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
-
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Contrôle visuel fermeture des coffrets électriques *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
-
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Autres Controles salle IT *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
-
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Contrôle absence d'alarme au niveau des centrales SSI *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
-
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Contrôle visuel pannel GE (Etat manu/auto du GE) *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
-
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Relève niveau tension batterie de démarrage *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
-
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> contrôle etat cosses des battaries *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
-
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Contrôle absence d'alarme au niveau des centrales SSI *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
-
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Contrôle etat radiateur: absence de fuite *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
-
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Contrôle visuel etat vanne de remplissage GE (Ouverte ou fermée) *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
-
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Vérification des consignes de températions réglées *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
-
-      <div class="form-group">
-        <label for="processType"><i class="fas fa-project-diagram"></i> Contrôle visuel abesence de fuites huile ou carburant *</label>
-        <select id="processType"  class="form-control stylish-select">
-          <option value="" disabled selected>Sélectionnez un type</option>
-          <option value="validation">OK</option>
-          <option value="approbation">NOK</option>
-          <option value="audit">RAS</option>
-        </select>
-        <i class="fas fa-chevron-down select-arrow"></i>
+      <div class="modal-overlay" *ngIf="showCommentModal">
+        <div class="modal-container">
+          <div class="modal-header">
+            <h3>Ajouter un commentaire</h3>
+            <button class="close-btn" (click)="closeCommentModal()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <textarea placeholder="Saisissez vos observations..."></textarea>
+          </div>
+          <div class="modal-footer">
+            <button class="save-btn">
+              <i class="fas fa-save"></i> Enregistrer
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="form-actions">

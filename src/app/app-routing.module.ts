@@ -74,7 +74,7 @@ const routes: Routes = [
   },
 
    {
-    path: 'add-tache-jour',
+    path: 'taches-operation/:id',
     component: AddTacheJourComponent,
     canActivate: [authGuard],
   },

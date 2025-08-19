@@ -161,7 +161,17 @@ export class ProcessService extends ResApiService<Process> {
       });
     }
 
-    
+    autocomplete(nom: string, params?: Record<string, string | number>) {
+    this.fetching = true;
+    return this.http.get<any>(`${environment.API_MP}/utilisateurs/autocomplete?query=${nom}`).pipe(
+      map((data) => {
+        this.fetching = false;
+        return data;
+      })
+    );
+  }
+
+
 
 
 }

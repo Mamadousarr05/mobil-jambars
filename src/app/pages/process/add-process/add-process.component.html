@@ -67,7 +67,25 @@
       </div>
 
 
-     <!--  <div class="form-group">
+      <div class="form-group">
+        <label for="teams"><i class="fas fa-users"></i>Responsable Équipes concernées *</label>
+        <input 
+          type="text" 
+          id="user" 
+          class="form-control stylish-select" 
+          placeholder="Saisissez un Responsable"
+          (input)="filterUserAuto($event)"
+          name="porteur_email" ngModel
+          #userInput>
+        <i class="fas fa-chevron-down select-arrow"></i>
+        <ul class="autocomplete-suggestions" *ngIf="filteredUsers.length > 0">
+          <li *ngFor="let user of filteredUsers" (click)="selectUser(user)">
+            {{ user.prenom }} {{ user.nom }}
+          </li>
+        </ul>
+      </div>
+
+      <!--  <div class="form-group">
         <label for="teams"><i class="fas fa-users"></i> Équipes concernées *</label>
         <select id="teams" class="form-control stylish-select">
          <option value="" disabled selected>Sélectionnez une equipe</option>
@@ -75,6 +93,18 @@
         </select>
         <i class="fas fa-chevron-down select-arrow"></i>
       </div> -->
+
+      <div class="form-group">
+        <label for="frequency"><i class="fas fa-redo"></i> Périodicité *</label>
+        <select id="frequency" name="periodicite" ngModel class="form-control stylish-select">
+          <option value="" disabled selected>Sélectionnez une périodicité</option>
+          <option value="JOURNALIERE">Journalière</option>
+          <option value="HEBDOMADAIRE">Hebdomadaire</option>
+          <option value="MENSUELLE">Mensuelle</option>
+          <option value="ANNUELLE">Annuelle</option>
+        </select>
+        <i class="fas fa-chevron-down select-arrow"></i>
+      </div>
 
 
       <div class="form-group">

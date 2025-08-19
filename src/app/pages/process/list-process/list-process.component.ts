@@ -37,7 +37,7 @@ export class ListProcessComponent  implements OnInit {
 
       const email = user.email; 
       const page = 0;
-      const size = 10;
+      const size = 10000;
 
       this.operationService.getProcessByEmail(email, page, size).subscribe(
         (res: any) => {
@@ -55,7 +55,11 @@ export class ListProcessComponent  implements OnInit {
 
     onViewTask(process: any): void {
     this.router.navigateByUrl(`detail-tache/${process}`);
-  }
+    }
+
+    onEditTask(process: any): void {
+    this.router.navigateByUrl(`taches-operation/${process}`);
+    }
 
     onDeleteProcess(idprocess:number){
   
