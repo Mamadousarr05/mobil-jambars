@@ -21,71 +21,65 @@
   <div class="process-card">
    
 
-    <form  class="process-form">
+    <form class="process-form" (ngSubmit)="validerToutesLesTaches()">
 
-      <div class="form-group" *ngFor="let tache of currentProcess.taches; let i = index">
-        <label><i class="fas fa-project-diagram"></i> {{tache?.objet}} *</label>
-        
-        <div class="checkbox-group">
-          <div class="pretty-checkbox">
-            <input 
-              type="radio" 
-              [id]="'statusOk' + i" 
-              [name]="'statut' + i" 
-              value="ok"
-              [(ngModel)]="tache.statut">
-            <label [for]="'statusOk' + i" class="ok-label">
-              <i class="fas fa-check-circle"></i> OK
-            </label>
-          </div>
-
-          <div class="pretty-checkbox">
-            <input 
-              type="radio" 
-              [id]="'statusNok' + i" 
-              [name]="'statut' + i" 
-              value="nok"
-              [(ngModel)]="tache.statut">
-            <label [for]="'statusNok' + i" class="nok-label">
-              <i class="fas fa-times-circle"></i> NOK
-            </label>
-          </div>
-
-          <button class="comment-btn" (click)="openCommentModal()">
-            <i class="fas fa-comment-dots"></i>
-          </button>
-        </div>
+  <div class="form-group" *ngFor="let tache of currentProcess.taches; let i = index">
+    <label><i class="fas fa-project-diagram"></i> {{tache?.objet}} *</label>
+    
+    <div *ngIf="tacheStatus[tache.idticket]" class="current-status">
+      Statut: {{getStatutText(tacheStatus[tache.idticket])}}
+    </div>
+    
+    <div class="checkbox-group">
+      <div class="pretty-checkbox">
+        <input 
+          type="radio" 
+          [id]="'statusOk' + i" 
+          [name]="'statut' + i" 
+          [checked]="tacheStatus[tache.idticket] === 'cloture'"
+          [disabled]="tacheStatus[tache.idticket] === 'cloture' || tacheStatus[tache.idticket] === 'rejete' || loading[tache.idticket]"
+          (click)="onStatutCloturer(tache.idticket)">
+        <label [for]="'statusOk' + i" class="ok-label">
+          <i class="fas fa-check-circle"></i> OK
+        </label>
+        <span *ngIf="loading[tache.idticket]" class="loading-spinner">⏳</span>
       </div>
 
-
-      <div class="modal-overlay" *ngIf="showCommentModal">
-        <div class="modal-container">
-          <div class="modal-header">
-            <h3>Ajouter un commentaire</h3>
-            <button class="close-btn" (click)="closeCommentModal()">
-              <i class="fas fa-times"></i>
-            </button>
-          </div>
-          <div class="modal-body">
-            <textarea placeholder="Saisissez vos observations..."></textarea>
-          </div>
-          <div class="modal-footer">
-            <button class="save-btn">
-              <i class="fas fa-save"></i> Enregistrer
-            </button>
-          </div>
-        </div>
+      <div class="pretty-checkbox">
+        <input 
+          type="radio" 
+          [id]="'statusNok' + i" 
+          [name]="'statut' + i" 
+          [checked]="tacheStatus[tache.idticket] === 'rejete'"
+          [disabled]="tacheStatus[tache.idticket] === 'cloture' || tacheStatus[tache.idticket] === 'rejete' || loading[tache.idticket]"
+          (click)="onStatutRejeter(tache.idticket)">
+        <label [for]="'statusNok' + i" class="nok-label">
+          <i class="fas fa-times-circle"></i> NOK
+        </label>
+        <span *ngIf="loading[tache.idticket]" class="loading-spinner">⏳</span>
       </div>
 
-      <div class="form-actions">
-        <button type="reset" class="btn btn-secondary">
-          <i class="fas fa-times"></i> Annuler
-        </button>
-        <button type="submit" class="btn btn-primary">
-          <i class="fas fa-play"></i> Valider
-        </button>
-      </div>
-    </form>
+      <button type="button" class="comment-btn" (click)="openCommentModal()">
+        <i class="fas fa-comment-dots"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="button" class="btn btn-secondary" (click)="reinitialiserStatuts()">
+      <i class="fas fa-sync-alt"></i> Annuler
+    </button>
+    <button 
+      type="submit" 
+      class="btn btn-primary"
+      [disabled]="!allTachesChecked || finalizing"
+      [class.btn-disabled]="!allTachesChecked || finalizing">
+      <i class="fas fa-check-double"></i> 
+      <span *ngIf="!finalizing">Terminer</span>
+      <span *ngIf="finalizing">Traitement</span>
+    </button>
+  </div>
+</form>
   </div>
 </div>
 

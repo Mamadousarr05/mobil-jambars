@@ -171,6 +171,20 @@ export class ProcessService extends ResApiService<Process> {
     );
   }
 
+  public cloturerTache(idTicket: number, payload: any) {
+    return this.http.post(`${environment.API_MP}/oto/tickets/cloturer/` + idTicket, payload);
+  }
+
+  public rejeterTache(idTicket: number, payload: any) {
+    return this.http.post(`${environment.API_MP}/oto/tickets/rejeter/` + idTicket, payload);
+  }
+
+  public cloturerProcess(idprocess: number){
+    return this.http.put(`${environment.API_MP}/oto/process/cloturer/` + idprocess, null );
+  }
+
+
+
 
 
 

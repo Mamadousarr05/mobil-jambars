@@ -213,13 +213,13 @@
                 </svg>
                 {{process.debut| date: 'dd/MM/yyyy'}}
               </span>
-              <!-- <span>
+              <span>
                 <svg class="icon" viewBox="0 0 24 24">
                   <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
                 </svg>
                 {{ process.fin ? (process.fin | date: 'dd/MM/yyyy') : 'N/A' }}
         
-              </span> -->
+              </span>
             </div>
             <div class="process-site">
               <svg class="icon" viewBox="0 0 24 24">
@@ -233,7 +233,7 @@
               'process-status': true,
               'pending': process.statut === 'en attente',
               'in-progress': process.statut === 'en cours',
-              'completed': process.statut === 'termine'
+              'completed': process.statut === 'cloture'
             }">
           
           <!-- Icône pour "en attente" -->
@@ -247,7 +247,7 @@
           </svg>
           
           <!-- Icône pour "terminé" -->
-          <svg *ngIf="process.statut === 'termine'" class="icon" viewBox="0 0 24 24">
+          <svg *ngIf="process.statut === 'cloture'" class="icon" viewBox="0 0 24 24">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
           </svg>
           
