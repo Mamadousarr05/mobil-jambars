@@ -28,6 +28,7 @@ import { InspectionComponent } from './inspection/inspection.component';
 import { environment } from 'src/environments/environment';
 import { MapboxIncidentComponent } from './mapbox-incident/mapbox-incident.component';
 import { IncidentComponent } from './incident/incident.component';
+import { DrvZonePlaqueComponent } from './drv-zone-plaque/drv-zone-plaque.component';
 
 
 /* const fibreEnablerSdkConfig: SdkConfig = {
@@ -65,7 +66,8 @@ API_ENDPOINT: environment.API_ENABLER
     DrvTauxComponent,
     InspectionComponent,
     MapboxIncidentComponent,
-    IncidentComponent
+    IncidentComponent,
+    DrvZonePlaqueComponent
   ],
     
 

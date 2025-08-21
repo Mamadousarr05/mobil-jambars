@@ -41,6 +41,10 @@ export class StatistiquedashboardService {
       return this.fibreService.get(`/drv_plaques`);
     }
 
+    public DrvPlaque() {
+      return this.fibreService.get(`/drv_plaques_zones`);
+    }
+
     public getAllEqlByDrvRaccordes() {
       return this.fibreService.get(`/drv_raccordes`);
     }

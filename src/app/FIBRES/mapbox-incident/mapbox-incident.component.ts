@@ -346,13 +346,8 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
         <p><strong>État Ligne :</strong> ${carte.etat_ligne || 'N/A'}</p>
         <p><strong>Date :</strong> ${carte.date_heure_alarme || 'N/A'}</p>
           <div style="display: flex; gap: 2px; margin-top: 8px;">
-            <button id="showClientsBtn" style="width: 110px; padding: 4px; background-color: #f39c12; color: white; border: none; border-radius: 2px; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center;">
-              <svg style="width: 12px; height: 12px; margin-right: 4px; fill: white;" viewBox="0 0 24 24">
-                <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
-              </svg>
-              Clients
-            </button>
-            <button id="showPboBtn" style="width: 110px; padding: 4px; background-color: #cf1804; color: white; border: none; border-radius: 2px; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center;">
+            
+            <button id="showPboBtn" style="width: 210px; padding: 4px; background-color: #cf1804; color: white; border: none; border-radius: 2px; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center;">
               <svg style="width: 12px; height: 12px; margin-right: 4px; fill: white;" viewBox="0 0 24 24">
                 <path d="M12,2L1,12H4V20H20V12H23M12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15Z"/>
               </svg>
