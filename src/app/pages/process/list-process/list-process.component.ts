@@ -14,6 +14,7 @@ export class ListProcessComponent  implements OnInit {
 
   operations: Process[] = [];
   users: User[] = [];
+  page: number = 0;
 
   constructor( private operationService:ProcessService, private authService:AuthenticationService, private router:Router) { }
 
@@ -52,6 +53,8 @@ export class ListProcessComponent  implements OnInit {
 
     
 
+    
+
 
     onViewTask(process: any): void {
     this.router.navigateByUrl(`detail-tache/${process}`);
@@ -73,6 +76,21 @@ export class ListProcessComponent  implements OnInit {
       }
      );
     }
+
+     search(term: string) {
+      term = term.toLowerCase();
+      if (!term) {
+        this.page = 0;
+        this.operations = [];
+        this.getProcessByMail();
+        return;
+      }
+      this.operations = this.operations.filter((operation) =>
+        operation.description && operation.description.toLowerCase().includes(term)
+      );
+      }
+
+    
   
 
   
