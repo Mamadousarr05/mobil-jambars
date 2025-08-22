@@ -13,6 +13,10 @@ import { LoadingScreenComponent } from './pages/loading-screen/loading-screen.co
 import { TachesComponent } from './pages/taches/taches.component';
 import { AcceuilComponent } from './pages/acceuil/acceuil.component';
 import { CellulesComponent } from './pages/cellules/cellules.component';
+import { ListProcessComponent } from './pages/process/list-process/list-process.component';
+import { AddProcessComponent } from './pages/process/add-process/add-process.component';
+import { AddTacheJourComponent } from './pages/process/taches/add-tache-jour/add-tache-jour.component';
+import { DeatilTacheComponent } from './pages/process/taches/deatil-tache/deatil-tache.component';
 
 const routes: Routes = [
   {
@@ -70,6 +74,30 @@ const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    path: 'process',
+    component: ListProcessComponent,
+    canActivate: [authGuard],
+  },
+
+  {
+    path: 'add-process',
+    component: AddProcessComponent,
+    canActivate: [authGuard],
+  },
+
+   {
+    path: 'taches-operation/:id',
+    component: AddTacheJourComponent,
+    canActivate: [authGuard],
+  },
+
+  {
+    path: 'detail-tache/:id',
+    component: DeatilTacheComponent,
+    canActivate: [authGuard],
+  },
+
+  {
     path: 'nur',
     loadChildren: () => import('./NUR/nur.module').then(m => m.NurModule),
     data: { roles: ['ROLE_ADMIN','ROLE_NUR','ROLE_NUR_ADMIN'] }
@@ -84,6 +112,13 @@ const routes: Routes = [
     loadChildren: () => import('./FIBRES/fibre.module').then(m => m.FibreModule),
      data: { roles: ['ROLE_ADMIN','ROLE_NUR','ROLE_NUR_ADMIN'] }
   },
+
+  {
+    path: 'mp-sites',
+    loadChildren: () => import('./MP-SITE/mp-site.module').then(m => m.MPSITEModule),
+     data: { roles: ['ROLE_ADMIN','ROLE_NUR','ROLE_NUR_ADMIN'] }
+  },
+
   {
     path: 'edf',
     loadChildren: () => import('./EDF/edf.module').then(m => m.EdfModule),
