@@ -29,13 +29,14 @@ import { environment } from 'src/environments/environment';
 import { MapboxIncidentComponent } from './mapbox-incident/mapbox-incident.component';
 import { IncidentComponent } from './incident/incident.component';
 import { DrvZonePlaqueComponent } from './drv-zone-plaque/drv-zone-plaque.component';
+import { EnablerSdkModule, SdkConfig } from 'enabler-sdk-angular';
 
 
-/* const fibreEnablerSdkConfig: SdkConfig = {
+const fibreEnablerSdkConfig: SdkConfig = {
 APPLICATION_NAME: 'Fibre',
 APPLICATION_API_KEY: 'FWfBEKpo412LZnux8HT3LuKlYYjbjRScqzbcNA8LgK79uv-goV7U4fj9ajHml2WMRtlg3PEM8MdyE7ZoGq8LhQ',
 API_ENDPOINT: environment.API_ENABLER
-}; */
+};
 
 
 
@@ -84,7 +85,7 @@ API_ENDPOINT: environment.API_ENABLER
     RouterModule.forChild(fibreRoutes),
     ChatModule,
     FooterModule,
-   // EnablerSdkModule.forChild(fibreEnablerSdkConfig)
+    EnablerSdkModule.forChild(fibreEnablerSdkConfig)
 ],
 
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
