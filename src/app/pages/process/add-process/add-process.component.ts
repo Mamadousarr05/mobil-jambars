@@ -50,6 +50,10 @@ export class AddProcessComponent  implements OnInit {
   getOperations(): void {
     this.operationService.getTypeOperation().subscribe(
       (res: any) => {
+        /* this.filteredTypesProcess = this.typesProcess.filter((typeProcess) => {
+      const isMember = typeProcess.equipe?.membres.some(
+        (member: User) => member.email === this.currentUser?.email
+      ); */
         this.operations = res.data;
         console.log('Operations récupérées :', this.operations);
       },
