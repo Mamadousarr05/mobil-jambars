@@ -73,7 +73,7 @@ class EventService {
     constructor(config, http) {
         this.config = config;
         this.http = http;
-        this.apiUrl = config.API_ENDPOINT + '/events';
+        this.apiUrl = config.API_ENDPOINT + 'events';
         this.client_key = config.APPLICATION_API_KEY;
     }
     addEvent(body, files) {
@@ -327,7 +327,7 @@ class EventPublicService {
     constructor(config, http) {
         this.config = config;
         this.http = http;
-        this.apiUrl = config.API_ENDPOINT + '/events';
+        this.apiUrl = config.API_ENDPOINT + 'events';
         this.client_key = config.APPLICATION_API_KEY;
     }
     findEventById(id) {
