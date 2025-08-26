@@ -65,7 +65,8 @@
     "vite": "^5.4.8",
     "webpack": "^5.96.1",
     "xlsx": "^0.18.5",
-    "zone.js": "~0.14.2"
+    "zone.js": "~0.14.2",
+    "enabler-sdk-angular": "file:./enabler-sdk-angular"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^18.0.0",
