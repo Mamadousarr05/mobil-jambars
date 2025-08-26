@@ -65,9 +65,9 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     TachesComponent,
     CellulesComponent,
    
-    AcceuilComponent
+    AcceuilComponent,
     ListProcessComponent,
-    AddProcessComponent,
+    AddProcessComponent, 
     AddTacheJourComponent,
     DeatilTacheComponent
     
