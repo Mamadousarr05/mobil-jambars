@@ -40,6 +40,8 @@ export class AddProcessComponent  implements OnInit {
 
   equipes : Equipe[] = [];
 
+  currentUser: User | null = this.authService.getUser();
+
   constructor(private operationService:ProcessService, private siteService:SiteService, private router:Router, private authService:AuthenticationService) { }
 
   ngOnInit() {
@@ -48,20 +50,31 @@ export class AddProcessComponent  implements OnInit {
   }
 
   getOperations(): void {
-    this.operationService.getTypeOperation().subscribe(
-      (res: any) => {
-        /* this.filteredTypesProcess = this.typesProcess.filter((typeProcess) => {
-      const isMember = typeProcess.equipe?.membres.some(
-        (member: User) => member.email === this.currentUser?.email
-      ); */
-        this.operations = res.data;
-        console.log('Operations récupérées :', this.operations);
-      },
-      error => {
-        console.error('Erreur lors de la récupération des Opérations :', error);
-      }
-    );
-  }
+  this.operationService.getTypeOperation().subscribe(
+    (res: any) => {
+      const allOperations = res.data;
+      this.operations = allOperations.filter((operation: any) => {
+        const equipe = operation?.equipe;
+
+        if (!equipe) {
+          return false;
+        }
+        const isMember = equipe.membres?.some(
+          (member: any) => member.email === this.currentUser?.email
+        );
+        const isResponsable = equipe.responsable?.email === this.currentUser?.email;
+
+        return isMember || isResponsable;
+      });
+
+      console.log('Opérations visibles pour cet utilisateur :', this.operations);
+    },
+    error => {
+      console.error('Erreur lors de la récupération des Opérations :', error);
+    }
+  );
+}
+
 
   getEquipes(): void {
     this.operationService.getEquipe().subscribe(
