@@ -22,6 +22,7 @@ export class HomePage implements OnInit {
       { app: 'QOS Universe', description: 'Suivi Qos et plaintes réseau' },
       { app: 'SONIS', description: 'Network Inventory' },
       { app: 'NUR', description: 'Indisponibilités réseaux' },
+      { app: 'SITE', description: 'Maintenance Préventive Site' },
     ];
   
     currentDescription: string = this.descriptions[0].description;
@@ -88,8 +89,11 @@ export class HomePage implements OnInit {
         case 'FIBRE':
           this.router.navigate(['/fibres/home']);
           break;
-        case 'QOS UNIVERSE':
-          this.router.navigate(['/qos-universe/plaintes']);
+        case "site":
+          this.router.navigate([`/mp-sites/home`]);  
+          break;
+        case "qos-universe":
+          this.router.navigate([`/qos-universe/plaintes`]);  
           break;
         case 'NUR':
           this.router.navigate(['/nur/dashboard']);

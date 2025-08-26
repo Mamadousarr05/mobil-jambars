@@ -1,0 +1,86 @@
+ <ion-header class="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-700 shadow-xl text-white">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-menu-button class="text-white"></ion-menu-button>
+      </ion-buttons>
+      <ion-title class="text-lg font-extrabold tracking-wide text-center">
+      Tache Opération
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+<ion-content class="relative flex flex-col items-center justify-center p-4 bg-gradient-to-b from-gray-50 to-white min-h-screen">
+
+<div class="process-container">
+ <div class="process-header">
+    <h1><i class="fas fa-check-circle"></i> Validation d’une nouvelle tâche</h1>
+    <p>Formulaire de validation et lancement d’une nouvelle tâche</p>
+</div>
+
+
+  <div class="process-card">
+   
+
+    <form class="process-form" (ngSubmit)="validerToutesLesTaches()">
+
+  <div class="form-group" *ngFor="let tache of currentProcess.taches; let i = index">
+    <label><i class="fas fa-project-diagram"></i> {{tache?.objet}} *</label>
+    
+    <div *ngIf="tacheStatus[tache.idticket]" class="current-status">
+      Statut: {{getStatutText(tacheStatus[tache.idticket])}}
+    </div>
+    
+    <div class="checkbox-group">
+      <div class="pretty-checkbox">
+        <input 
+          type="radio" 
+          [id]="'statusOk' + i" 
+          [name]="'statut' + i" 
+          [checked]="tacheStatus[tache.idticket] === 'cloture'"
+          [disabled]="tacheStatus[tache.idticket] === 'cloture' || tacheStatus[tache.idticket] === 'rejete' || loading[tache.idticket]"
+          (click)="onStatutCloturer(tache.idticket)">
+        <label [for]="'statusOk' + i" class="ok-label">
+          <i class="fas fa-check-circle"></i> OK
+        </label>
+        <span *ngIf="loading[tache.idticket]" class="loading-spinner">⏳</span>
+      </div>
+
+      <div class="pretty-checkbox">
+        <input 
+          type="radio" 
+          [id]="'statusNok' + i" 
+          [name]="'statut' + i" 
+          [checked]="tacheStatus[tache.idticket] === 'rejete'"
+          [disabled]="tacheStatus[tache.idticket] === 'cloture' || tacheStatus[tache.idticket] === 'rejete' || loading[tache.idticket]"
+          (click)="onStatutRejeter(tache.idticket)">
+        <label [for]="'statusNok' + i" class="nok-label">
+          <i class="fas fa-times-circle"></i> NOK
+        </label>
+        <span *ngIf="loading[tache.idticket]" class="loading-spinner">⏳</span>
+      </div>
+
+      <button type="button" class="comment-btn" (click)="openCommentModal()">
+        <i class="fas fa-comment-dots"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="button" class="btn btn-secondary" (click)="reinitialiserStatuts()">
+      <i class="fas fa-sync-alt"></i> Annuler
+    </button>
+    <button 
+      type="submit" 
+      class="btn btn-primary"
+      [disabled]="!allTachesChecked || finalizing"
+      [class.btn-disabled]="!allTachesChecked || finalizing">
+      <i class="fas fa-check-double"></i> 
+      <span *ngIf="!finalizing">Terminer</span>
+      <span *ngIf="finalizing">Traitement</span>
+    </button>
+  </div>
+</form>
+  </div>
+</div>
+
+</ion-content>

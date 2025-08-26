@@ -9,5 +9,5 @@ export const environment = {
   API_CHAT: '/xai/',
   API_FIBRE:'/fibre/',
   API_ENABLER:'/enabler-api/',
-
+  API_MP: '/ping/',
 };

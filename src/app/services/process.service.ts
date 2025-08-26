@@ -3,6 +3,7 @@ import { Process } from '../_models/process';
 import { ApiResponse, ResApiService } from './rest-api.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, catchError, map, of } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -135,4 +136,68 @@ export class ProcessService extends ResApiService<Process> {
       catchError(this.handleError)
     );
   }
+
+  public getTypeOperation() {
+    return this.http.get(`${environment.API_MP}/oto/process/types/domaine/radio`, {
+    });
+  }
+
+  public getEquipe() {
+    return this.http.get(`${environment.API_MP}/utilisateurs/equipes`, {
+    });
+  }
+
+  public getProcessByEmail(email: string, page: number, size: number) {
+    const encodedEmail = encodeURIComponent(email); 
+    return this.http.get(
+      `${environment.API_MP}/oto/process/user/${encodedEmail}/page/${page}/size/${size}`
+    );
+  }
+
+  public getOneProcess(idprocess: string) {
+    return this.http.get(
+      `${environment.API_MP}/oto/process/${idprocess}`
+    );
+  }
+
+
+   public deleteressource(idprocess: number){
+    return this.http.delete(`${environment.API_MP}/oto/process/` + idprocess );
+    }
+
+    public postProcess(url: string, payload: any){ 
+      return this.http.post(url, payload, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+    }
+
+    autocomplete(nom: string, params?: Record<string, string | number>) {
+    this.fetching = true;
+    return this.http.get<any>(`${environment.API_MP}/utilisateurs/autocomplete?query=${nom}`).pipe(
+      map((data) => {
+        this.fetching = false;
+        return data;
+      })
+    );
+  }
+
+  public cloturerTache(idTicket: number, payload: any) {
+    return this.http.post(`${environment.API_MP}/oto/tickets/cloturer/` + idTicket, payload);
+  }
+
+  public rejeterTache(idTicket: number, payload: any) {
+    return this.http.post(`${environment.API_MP}/oto/tickets/rejeter/` + idTicket, payload);
+  }
+
+  public cloturerProcess(idprocess: number){
+    return this.http.put(`${environment.API_MP}/oto/process/cloturer/` + idprocess, null );
+  }
+
+
+
+
+
+
 }

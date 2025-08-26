@@ -1,0 +1,390 @@
+.process-detail-mobile {
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  max-width: 100%;
+  background: #f5f7fa;
+  min-height: 100vh;
+  color: #333;
+}
+
+.detail-header {
+  position: relative;
+  height: 270px;
+  overflow: hidden;
+  color: white;
+}
+
+.detail-header .header-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, #fe9d4c 0%, #ff821d 100%);
+  z-index: 1;
+}
+
+.detail-header .header-background::after {
+  content: '';
+  position: absolute;
+  bottom: -50px;
+  left: -20%;
+  right: -20%;
+  height: 100px;
+  background: #f5f7fa;
+  border-radius: 50%;
+  z-index: 2;
+  pointer-events: none; /* Ne bloque plus les clics */
+}
+
+.detail-header .back-button {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999; /* Toujours au-dessus */
+  backdrop-filter: blur(5px);
+}
+
+.detail-header .back-button svg {
+  width: 24px;
+  height: 24px;
+  fill: white;
+}
+
+.detail-header .header-content {
+  position: relative;
+  z-index: 3;
+  padding: 60px 24px 24px;
+  text-align: center;
+}
+
+.detail-header .header-content .process-icon {
+  background: rgba(255, 255, 255, 0.2);
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+  backdrop-filter: blur(5px);
+}
+
+.detail-header .header-content .process-icon svg {
+  width: 32px;
+  height: 32px;
+  fill: white;
+}
+
+.detail-header .header-content h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.detail-header .header-content .process-site {
+  margin-top: 8px;
+  opacity: 0.9;
+  font-size: 0.9rem;
+}
+
+.main-card {
+  position: relative;
+  margin: -40px 16px 0;
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  z-index: 4;
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+.status-badge {
+  position: absolute;
+  top: -16px;
+  right: 24px;
+  background: #4CAF50;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+}
+
+.status-badge svg {
+  width: 16px;
+  height: 16px;
+  fill: white;
+}
+
+.status-badge.completed {
+  background: #4CAF50;
+}
+
+.card-section {
+  margin-bottom: 24px;
+}
+
+.card-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  margin: 0 0 12px 0;
+  color: #f2862d;
+}
+
+.card-section h2 svg {
+  width: 20px;
+  height: 20px;
+  fill: #f2862d;
+}
+
+.card-section p {
+  margin: 0;
+  line-height: 1.5;
+  color: #555;
+}
+
+.info-columns {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eee;
+}
+
+.info-item:last-child {
+  border-bottom: none;
+}
+
+.info-item .info-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.info-item .info-label svg {
+  width: 18px;
+  height: 18px;
+  fill: #f2862d;
+  opacity: 0.8;
+}
+
+.info-item .info-value {
+  font-weight: 600;
+  color: #333;
+}
+
+.progress-section {
+  background: #f9f9f9;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 24px 0;
+}
+
+.progress-section .progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.progress-section .progress-header h2 {
+  font-size: 1.1rem;
+  margin: 0;
+  color: #f2862d;
+}
+
+.progress-section .progress-header span {
+  font-weight: 600;
+  color: #4CAF50;
+}
+
+.progress-section .progress-container {
+  width: 100%;
+}
+
+.progress-section .progress-bar {
+  height: 8px;
+  background: #e0e0e0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-section .progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f9b432, #f79d0c);
+  border-radius: 4px;
+}
+
+.results-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  margin: 0 0 12px 0;
+  color: #f2862d;
+}
+
+.results-section h2 svg {
+  width: 20px;
+  height: 20px;
+  fill: #f2862d;
+}
+
+.results-list {
+  padding-left: 20px;
+  margin: 0;
+}
+
+.results-list li {
+  margin-bottom: 8px;
+  position: relative;
+  padding-left: 8px;
+}
+
+.results-list li::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  background: #4CAF50;
+  border-radius: 50%;
+}
+
+.action-button {
+  width: 100%;
+  background: linear-gradient(135deg, #fe9d4c 0%, #ff821d 100%);
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.action-button svg {
+  width: 20px;
+  height: 20px;
+  fill: white;
+}
+
+.action-button:active {
+  transform: scale(0.98);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Styles des statuts */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+
+.status-badge svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.status-badge.pending {
+  background-color: rgba(255, 152, 0, 0.1);
+  color: #FF9800;
+}
+
+.status-badge.in-progress {
+  background-color: rgba(33, 150, 243, 0.1);
+  color: #2196F3;
+}
+
+.status-badge.completed {
+  background-color: rgba(46, 125, 50, 0.1);
+  color: #2e7d32;
+}
+
+/* Styles des priorités */
+.low-priority {
+  color: #4CAF50;
+}
+.medium-priority {
+  color: #FFC107;
+}
+.high-priority {
+  color: #FF9800;
+}
+.critical-priority {
+  color: #F44336;
+  font-weight: bold;
+}
+
+/* Boutons d'action */
+.action-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s;
+}
+
+.pending-action {
+  background-color: #2196F3;
+  color: white;
+}
+
+.completed-action {
+  background-color: #4CAF50;
+  color: white;
+}
+
+.action-button svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}

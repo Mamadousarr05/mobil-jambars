@@ -34,6 +34,12 @@ import { CellulesComponent } from './pages/cellules/cellules.component';
 import { AcceuilComponent } from './pages/acceuil/acceuil.component';
 import { NgApexchartsModule } from 'ng-apexcharts';// import { SwiperModule } from 'swiper/angular';
 import { MapSitesComponent } from './pages/sites/map-sites/map-sites.component';
+import { ListProcessComponent } from './pages/process/list-process/list-process.component';
+import { AddProcessComponent } from './pages/process/add-process/add-process.component';
+import { AddTacheJourComponent } from './pages/process/taches/add-tache-jour/add-tache-jour.component';
+import { DeatilTacheComponent } from './pages/process/taches/deatil-tache/deatil-tache.component';
+import { AutoCompleteModule } from 'primeng/autocomplete';
+// import { SwiperModule } from 'swiper/angular';
 // import { GoogleMap } from '@capacitor/google-maps';
 
 export function tokenGetter() {
@@ -59,7 +65,11 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     TachesComponent,
     CellulesComponent,
    
-    AcceuilComponent
+    AcceuilComponent,
+    ListProcessComponent,
+    AddProcessComponent, 
+    AddTacheJourComponent,
+    DeatilTacheComponent
     
 
   ],
@@ -75,6 +85,8 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     FormsModule,             // << obligatoire pour ngModel
     ReactiveFormsModule ,     // << obligatoire pour reactive forms
 NgApexchartsModule,
+    AutoCompleteModule,
+
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: environment.production,
     }),
