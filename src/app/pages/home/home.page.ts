@@ -92,7 +92,7 @@ export class HomePage implements OnInit {
         case "site":
           this.router.navigate([`/mp-sites/home`]);  
           break;
-        case "qos-universe":
+        case "QOS UNIVERSE":
           this.router.navigate([`/qos-universe/plaintes`]);  
           break;
         case 'NUR':
