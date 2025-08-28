@@ -49,19 +49,30 @@
       </div>
 
       <div class="form-group">
-        <label for="site"><i class="fas fa-redo"></i> Site Stratégique *</label>
+        <label for="site"><i class="fas fa-redo"></i> Sites Stratégiques *</label>
+        
+        <div class="selected-sites-container" *ngIf="selectedSites.length > 0">
+          <div class="selected-site-tag" *ngFor="let site of selectedSites; let i = index">
+            {{ site.nomSite }}
+            <span class="remove-site" (click)="removeSite(i)">×</span>
+          </div>
+        </div>
+
         <input 
           type="text" 
           id="site" 
           class="form-control stylish-select" 
           placeholder="Saisissez un site stratégique"
           (input)="filterSiteAuto($event)"
-          name="id_site" ngModel
+          name="id_site" 
+          [(ngModel)]="siteSearchText"
           #siteInput>
         <i class="fas fa-chevron-down select-arrow"></i>
+        
         <ul class="autocomplete-suggestions" *ngIf="filteredSites.length > 0">
           <li *ngFor="let site of filteredSites" (click)="selectSite(site)">
             {{ site.nomSite }}
+            <span class="site-checkmark" *ngIf="isSiteSelected(site)">✓</span>
           </li>
         </ul>
       </div>
@@ -72,7 +83,7 @@
           type="text" 
           id="user" 
           class="form-control stylish-select" 
-          placeholder="Saisissez un Responsable"
+          placeholder="Saisissez un technicien"
           (input)="filterUserAuto($event)"
           name="porteur_email" ngModel
           #userInput>
