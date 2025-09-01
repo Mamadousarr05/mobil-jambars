@@ -130,6 +130,12 @@ handleStream(event: any) {
     // Récupère le dernier message bot
     const lastBotMsg = this.chatHistory[this.chatHistory.length - 1];
    if (lastBotMsg?.sender === 'bot' && lastBotMsg.response) {
+    if (!this.localisationTriggered &&
+        (lastBotMsg.response.includes('Veuillez activer votre localisation ?') ||
+         (lastBotMsg.response.includes('latitude') && lastBotMsg.response.includes('longitude')))) {
+      this.localisationTriggered = true;
+      setTimeout(() => this.getPositionUser(), 300);
+    }
   this.animateResponseDisplay(lastBotMsg.response);
 }
 
