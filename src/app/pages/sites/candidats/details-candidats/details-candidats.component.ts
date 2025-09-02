@@ -142,16 +142,18 @@ async addPhotoToGallery() {
     return;
   }
 
-  this.siteService.uploadApsFiles(this.aps.id, this.ListFileInfo).subscribe({
-    next: () => {
+  this.siteService.uploadApsFiles(this.aps.id, this.ListFileInfo).subscribe(
+    (res:any) => {
+      // console.log('response',res);
+      
       this.showToast('Images envoyées avec succès.', 'bottom');
       this.ListFileInfo = [];
     },
-    error: (err) => {
+   (err:any) => {
       console.error(err);
       this.showToast("Erreur lors de l'envoi des images", 'bottom');
     },
-  });
+  );
 }
 
 
