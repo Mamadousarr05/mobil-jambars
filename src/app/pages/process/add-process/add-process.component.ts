@@ -173,7 +173,7 @@ export class AddProcessComponent implements OnInit {
       id_site: siteIds, 
       type_id: data.type_id,
       demandeur_email: user.email,
-      porteur_email: this.selectedUserEmail,
+      porteur_email: user.email,
       priorite: parseInt(data.priorite),
       periodicite: data.periodicite
     };

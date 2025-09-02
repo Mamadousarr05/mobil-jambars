@@ -173,7 +173,7 @@
 <br>
   <div class="process-list-section">
    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
-    <h4 style="color: orangered; display: flex; align-items: center; gap: 8px; margin-top: 5px;">
+    <h4 style="color: orangered; display: flex; align-items: center; gap: 8px; margin-top: 5px;" (click)="actualiserProcess()">
       <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
         <path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/>
       </svg>
@@ -194,6 +194,40 @@
     placeholder="Rechercher ">
   </ion-searchbar>
    <br>
+    <div class="empty-state-container" *ngIf="operations.length === 0">
+      <div class="empty-state">
+        <div class="empty-state-icon">
+          <svg class="main-icon" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="48" cy="48" r="44" stroke="#E4E7EC" stroke-width="4"/>
+            <path d="M36 36H60V60H36V36Z" fill="#E4E7EC"/>
+            <path d="M64 20H32C29.7909 20 28 21.7909 28 24V72C28 74.2091 29.7909 76 32 76H64C66.2091 76 68 74.2091 68 72V24C68 21.7909 66.2091 20 64 20Z" stroke="#E4E7EC" stroke-width="4"/>
+            <path d="M44 28H52" stroke="#E4E7EC" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="48" cy="48" r="16" fill="#F9FAFB" stroke="#E4E7EC" stroke-width="4"/>
+            <path d="M48 44V52" stroke="#667085" stroke-width="2" stroke-linecap="round"/>
+            <path d="M48 56V56.5" stroke="#667085" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 class="empty-state-title">Aucune opération de maintenance disponible</h2>
+        <p class="empty-state-description">
+          Il n'y a actuellement aucune opération de maintenance programmée ou en cours.
+          Les nouvelles opérations apparaîtront ici une fois créées.
+        </p>
+        <div class="empty-state-actions">
+          <button class="btn btn-primary" routerLink="/add-process">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+            </svg>
+            Créer une nouvelle opération
+          </button>
+          <button class="btn btn-secondary">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+            </svg>
+            Actualiser
+          </button>
+        </div>
+      </div>
+      </div>
     <ul class="process-list">
     <li class="process-item" *ngFor="let process of operations; let i = index" [class.active]="activeProcessId === process.idprocess" [class.cloture]="process.statut === 'cloture'">
       <div class="process-summary" (click)="toggleDetails(process.idprocess!)">

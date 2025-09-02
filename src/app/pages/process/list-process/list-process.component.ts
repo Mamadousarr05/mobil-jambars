@@ -90,6 +90,12 @@ export class ListProcessComponent  implements OnInit {
       );
       }
 
+      actualiserProcess() {
+        this.page = 0;
+        this.operations = [];
+        this.getProcessByMail();
+      }
+
     
   
 

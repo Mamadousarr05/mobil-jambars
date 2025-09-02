@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Process } from 'src/app/_models/process';
 import { ProcessService } from 'src/app/services/process.service';
@@ -29,14 +29,13 @@ export class AddTacheJourComponent implements OnInit {
     this.operationService.getOneProcess(id).subscribe((data: any) => {
       this.currentProcess = data.data;
       console.log('Processus récupéré :', this.currentProcess);
-      // Vérifier les statuts existants des tâches
       this.checkExistingStatuses();
     }, err => {
       console.error('Erreur lors de la récupération du process', err);
     });
   }
 
-  // Vérifier les statuts existants des tâches au chargement
+
   checkExistingStatuses() {
     if (this.currentProcess && this.currentProcess.taches) {
       this.currentProcess.taches.forEach(tache => {
@@ -69,15 +68,13 @@ export class AddTacheJourComponent implements OnInit {
     const payload = {
       commentaire: "Statut Clôturé",
     }
-    
-    // Activer le loading pour cette tâche
+
     this.loading[idticket] = true;
     
     this.operationService.cloturerTache(idticket, payload)
     .subscribe({
       next: (data: any) => {
         console.log('✅ Ticket clôturé avec succès', data);
-        // Mettre à jour le statut après confirmation du serveur
         this.tacheStatus[idticket] = 'cloture';
         this.checkAllTachesCompleted();
         this.loading[idticket] = false;
@@ -90,13 +87,12 @@ export class AddTacheJourComponent implements OnInit {
   }
 
   onStatutRejeter(idticket: number) {
+    
     console.log('Tentative de rejet du ticket:', idticket);
     
     const payload = {
       commentaire: "Statut Rejeté",
     }
-    
-    // Activer le loading pour cette tâche
     this.loading[idticket] = true;
     
     this.operationService.rejeterTache(idticket, payload)
@@ -133,8 +129,8 @@ export class AddTacheJourComponent implements OnInit {
       console.log('✅ Validation de toutes les tâches...');
       this.finaliserProcessus();
     } else {
-      //console.warn('⚠️ Impossible de valider: toutes les tâches ne sont pas complétées');
-      alert('Veuillez compléter toutes les tâches avant de valider.');
+      console.warn('⚠️ Impossible de valider: toutes les tâches ne sont pas complétées');
+      //alert('Veuillez compléter toutes les tâches avant de valider.');
     }
   }
 
@@ -181,4 +177,124 @@ export class AddTacheJourComponent implements OnInit {
       default: return 'En attente';
     }
   }
+
+    showCommentField: { [key: number]: boolean } = {};
+    rejectionComment: { [key: number]: string } = {};
+    pendingStatusChange: { [key: number]: string } = {};
+
+    selectedStatus: { [key: number]: string } = {};
+
+      onStatusChange(taskId: number, event: any): void {
+        const status = event.target.value;
+        this.selectedStatus[taskId] = status;
+        
+        if (!this.expandedTasks[taskId]) {
+          this.toggleTaskDetails(taskId);
+        }
+      }
+
+      confirmStatus(taskId: number): void {
+        const status = this.selectedStatus[taskId];
+        const comment = this.tacheComments[taskId] || '';
+        
+        // Validation pour le rejet
+        if (status === 'rejete' && (!comment || comment.trim() === '')) {
+          alert('Un commentaire est obligatoire pour le rejet de la tâche.');
+          return;
+        }
+        
+        this.loading[taskId] = true;
+        
+        const payload = {
+          commentaire: comment,
+        };
+        
+        if (status === 'cloture') {
+          this.operationService.cloturerTache(taskId, payload).subscribe({
+            next: (data: any) => {
+              console.log('✅ Ticket clôturé avec succès', data);
+              this.tacheStatus[taskId] = 'cloture';
+              this.selectedStatus[taskId] = '';
+              this.checkAllTachesCompleted();
+              this.loading[taskId] = false;
+            },
+            error: (err: any) => {
+              console.error('❌ Erreur lors de la clôture:', err);
+              this.loading[taskId] = false;
+            }
+          });
+        } else if (status === 'rejete') {
+          this.operationService.rejeterTache(taskId, payload).subscribe({
+            next: (data: any) => {
+              console.log('✅ Ticket rejeté avec succès', data);
+              this.tacheStatus[taskId] = 'rejete';
+              this.selectedStatus[taskId] = '';
+              this.checkAllTachesCompleted();
+              this.loading[taskId] = false;
+            },
+            error: (err: any) => {
+              console.error('❌ Erreur lors du rejet:', err);
+              this.loading[taskId] = false;
+            }
+          });
+        }
+      }
+
+      cancelStatus(taskId: number): void {
+        this.selectedStatus[taskId] = '';
+        this.tacheStatus[taskId] = '';
+      }
+
+
+
+      expandedTasks: { [key: number]: boolean } = {};
+      tacheComments: { [key: number]: string } = {};
+
+      toggleTaskDetails(taskId: number): void {
+        this.expandedTasks[taskId] = !this.expandedTasks[taskId];
+      }
+
+      getStatusClass(status: string): string {
+        if (!status) return 'status-pending';
+        if (status === 'cloture') return 'status-completed';
+        if (status === 'rejete') return 'status-rejected';
+        return 'status-pending';
+      }
+
+      saveComment(taskId: number): void {
+        // Implémentez la sauvegarde du commentaire
+        console.log('Commentaire pour la tâche', taskId, ':', this.tacheComments[taskId]);
+      }
+
+      validateStatus(taskId: number, status: string): void {
+        const inputElement = event?.target as HTMLInputElement;
+        const inputValue = inputElement?.value?.toUpperCase() || '';
+        
+        if (status === 'cloture' && inputValue === 'OK') {
+          this.onStatutCloturer(taskId);
+        } else if (status === 'rejete' && inputValue === 'NOK') {
+          this.onStatutRejeter(taskId);
+        } else {
+          console.log('Valeur incorrecte. Tapez "OK" ou "NOK"');
+
+          inputElement.classList.add('input-error');
+          setTimeout(() => {
+            inputElement.classList.remove('input-error');
+          }, 1000);
+        }
+        
+        if (event && event.type === 'click') {
+          const input = (event.target as HTMLElement).parentElement?.querySelector('input');
+          if (input) {
+            input.value = '';
+          }
+        }
+      }
+
+    
+
+
+
+
+
 }
