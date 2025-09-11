@@ -35,6 +35,8 @@ import { AddProcessComponent } from './pages/process/add-process/add-process.com
 import { AddTacheJourComponent } from './pages/process/taches/add-tache-jour/add-tache-jour.component';
 import { DeatilTacheComponent } from './pages/process/taches/deatil-tache/deatil-tache.component';
 import { AutoCompleteModule } from 'primeng/autocomplete';
+import { ListPaComponent } from './pages/process/pa/list-pa/list-pa.component';
+import { AddPaComponent } from './pages/process/pa/add-pa/add-pa.component';
 // import { SwiperModule } from 'swiper/angular';
 // import { GoogleMap } from '@capacitor/google-maps';
 
@@ -62,7 +64,9 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     ListProcessComponent,
     AddProcessComponent,
     AddTacheJourComponent,
-    DeatilTacheComponent
+    DeatilTacheComponent,
+    ListPaComponent,
+    AddPaComponent
     
 
   ],

@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { AlertController } from '@ionic/angular';
 import { Equipe } from 'src/app/_models/equipe';
 import { Process } from 'src/app/_models/process';
 import { Site } from 'src/app/_models/site';
@@ -8,6 +9,7 @@ import { AuthenticationService } from 'src/app/services/_auth/authentication.ser
 import { ProcessService } from 'src/app/services/process.service';
 import { SiteService } from 'src/app/services/site.service';
 import { environment } from 'src/environments/environment';
+
 
 interface AutoCompleteCompleteEvent {
   originalEvent: Event;
@@ -36,7 +38,8 @@ export class AddProcessComponent implements OnInit {
     private operationService: ProcessService, 
     private siteService: SiteService, 
     private router: Router, 
-    private authService: AuthenticationService
+    private authService: AuthenticationService,
+    private alertController: AlertController,
   ) { }
 
   ngOnInit() {
@@ -74,7 +77,7 @@ export class AddProcessComponent implements OnInit {
     this.operationService.getEquipe().subscribe(
       (res: any) => {
         this.equipes = res.data;
-        console.log('Equipes récupérées :', this.operations);
+        console.log('Equipes récupérées :', this.equipes);
       },
       error => {
         console.error('Erreur lors de la récupération des Equipes :', error);
@@ -149,46 +152,74 @@ export class AddProcessComponent implements OnInit {
     console.log('user sélectionné:', user);
   }
 
-  onSubmit(data: any): void {
-    const user = this.authService.getUser();
-    if (!user || !user.email) {
-      console.error('Aucun utilisateur connecté ou email introuvable');
-      return;
+    async onSubmit(data: any) {
+      const user = this.authService.getUser();
+      if (!user || !user.email) {
+        console.error('Aucun utilisateur connecté ou email introuvable');
+        return;
+      }
+
+      if (this.selectedSites.length === 0) {
+        console.error('Veuillez sélectionner au moins un site');
+        return;
+      }
+
+      console.log('Formulaire soumis :', data);
+
+      const siteIds = this.selectedSites.map(site => site.idSite);
+
+      const alert = await this.alertController.create({
+        header: '⚠️ Soumettre une opération ?',
+        message: "Êtes-vous sûr de vouloir soumettre cette opération ? Vous ne pourrez plus le modifier par la suite.",
+        buttons: [
+          { text: 'Annuler', role: 'cancel' },
+          { 
+            text: 'Oui, soumettre',
+            handler: () => {
+              const payload = {
+                debut: data.debut,
+                fin: data.fin,
+                description: data.description,
+                id_site: siteIds,
+                type_id: data.type_id,
+                demandeur_email: user.email,
+                priorite: parseInt(data.priorite),
+                periodicite: data.periodicite,
+                id_equipe: parseInt(data.id_equipe),
+              };
+
+              console.log('Payload avant soumission :', payload);
+
+              this.operationService.postProcess(`${environment.API_MP}/oto/operations`, payload)
+                .subscribe({
+                  next: res => {
+                    console.log('Réponse du serveur :', res);
+                    this.showSuccessPopup();
+                  },
+                  error: err => console.error('Erreur lors de la création de l\'agent :', err)
+                });
+            }
+          }
+        ]
+      });
+
+      await alert.present();
     }
 
-    if (this.selectedSites.length === 0) {
-      console.error('Veuillez sélectionner au moins un site');
-      return;
+
+    async showSuccessPopup() {
+      const alert = await this.alertController.create({
+        header: 'Opération créée',
+        message: '✅ Cette opération a été créée avec succès.',
+        buttons: ['OK']
+      });
+      await alert.present();
+      alert.onDidDismiss().then(() => {
+        this.router.navigateByUrl('process');
+      });
     }
 
-    console.log('Formulaire soumis :', data);
-    
-   
-    const siteIds = this.selectedSites.map(site => site.idSite);
-    
-    const payload = {
-      debut: data.debut,
-      fin: data.fin,
-      description: data.description,
-      id_site: siteIds, 
-      type_id: data.type_id,
-      demandeur_email: user.email,
-      porteur_email: user.email,
-      priorite: parseInt(data.priorite),
-      periodicite: data.periodicite
-    };
-
-    console.log('Payload avant soumission :', payload); 
-
-    this.operationService.postProcess(`${environment.API_MP}/oto/operations`, payload)
-      .subscribe(
-        res => {
-          console.log('Réponse du serveur :', res); 
-          this.router.navigateByUrl("process");
-        },
-        err => {
-          console.error('Erreur lors de la création de l\'agent :', err); 
-        }
-      );
+  goBack() {
+    this.router.navigateByUrl(`/process`);
   }
 }

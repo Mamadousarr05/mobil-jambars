@@ -14,7 +14,11 @@
 <div class="process-container">
   <div class="process-header">
     <h1><i class="fas fa-rocket"></i> Démarrer une nouvelle opération</h1>
-    <p>Créez et configurez une nouvelle opération pour votre organisation</p>
+    <p>
+      <button class="text-back-button" (click)="goBack()">
+          <i class="fas fa-arrow-left"></i>
+        </button>
+      Créez et configurez une nouvelle opération pour votre organisation</p>
   </div>
 
   <div class="process-card">
@@ -95,14 +99,14 @@
         </ul>
       </div> -->
 
-      <!--  <div class="form-group">
+       <div class="form-group">
         <label for="teams"><i class="fas fa-users"></i> Équipes concernées *</label>
-        <select id="teams" class="form-control stylish-select">
+        <select id="teams" class="form-control stylish-select" name="id_equipe" ngModel>
          <option value="" disabled selected>Sélectionnez une equipe</option>
          <option *ngFor="let equipe of equipes" [value]="equipe.id">{{ equipe.nom}}</option>
         </select>
         <i class="fas fa-chevron-down select-arrow"></i>
-      </div> -->
+      </div>
 
       <div class="form-group">
         <label for="frequency"><i class="fas fa-redo"></i> Périodicité *</label>

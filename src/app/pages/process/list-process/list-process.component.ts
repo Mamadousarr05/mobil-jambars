@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { AlertController } from '@ionic/angular';
 import { Process } from 'src/app/_models/process';
 import { User } from 'src/app/_models/user';
 import { AuthenticationService } from 'src/app/services/_auth/authentication.services';
@@ -16,7 +17,7 @@ export class ListProcessComponent  implements OnInit {
   users: User[] = [];
   page: number = 0;
 
-  constructor( private operationService:ProcessService, private authService:AuthenticationService, private router:Router) { }
+  constructor( private operationService:ProcessService, private authService:AuthenticationService, private router:Router,  private alertController: AlertController) { }
 
   ngOnInit() {
     this.getProcessByMail();
@@ -64,18 +65,42 @@ export class ListProcessComponent  implements OnInit {
     this.router.navigateByUrl(`taches-operation/${process}`);
     }
 
-    onDeleteProcess(idprocess:number){
-  
-      this.operationService.deleteressource(idprocess)
-      .subscribe((data: any)=>{
-        console.log('Processus supprimé avec succès', data);
-        this.getProcessByMail(); 
-      },
-      (err: any) => {
-        console.log(err);
-      }
-     );
-    }
+     async onDeleteProcess(idprocess: number) {
+      const alert = await this.alertController.create({
+      header: '⚠️ Supprimer Une opération ?',
+      message: 'Êtes-vous sûr de vouloir supprimer cette opération ? Vous ne pourrez plus la modifier par la suite.',
+      buttons: [
+        {
+          text: 'Annuler',
+          role: 'cancel',
+        },
+        {
+          text: 'Oui, supprimer',
+          handler: () => {
+            this.operationService.deleteressource(idprocess).subscribe({
+              next: () => {
+                this.showSuccessPopup();
+                this.getProcessByMail();
+              },
+              error: (err) => console.error(err),
+            });
+          }
+        }
+      ]
+    });
+
+    await alert.present();
+  }
+
+  async showSuccessPopup() {
+    const alert = await this.alertController.create({
+      header: 'Opération supprimée',
+      message: '✅ Opération supprimée avec succès !',
+      buttons: ['OK'],
+    });
+    await alert.present();
+  }
+
 
      search(term: string) {
       term = term.toLowerCase();
@@ -95,6 +120,34 @@ export class ListProcessComponent  implements OnInit {
         this.operations = [];
         this.getProcessByMail();
       }
+
+      get ProcessEnCours() {
+      return this.operations.filter(i => i.statut === 'en cours');
+      }
+
+      get ProcessEnAttente() {
+      return this.operations.filter(i => i.statut === 'en attente');
+      }
+
+      get ProcessTermine() {
+      return this.operations.filter(i => i.statut === 'cloture');
+      }
+
+      get ProcessGelee() {
+      return this.operations.filter(i => i.statut === 'gelee');
+      }
+
+      get ProcessSoldee() {
+      return this.operations.filter(i => i.statut === 'soldee');
+      }
+
+
+       goPa() {
+          this.router.navigateByUrl(`/pa`);
+        }
+
+
+
 
     
   

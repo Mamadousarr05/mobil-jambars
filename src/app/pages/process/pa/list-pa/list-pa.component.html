@@ -1,0 +1,172 @@
+ <ion-header class="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-700 shadow-xl text-white">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-menu-button class="text-white"></ion-menu-button>
+      </ion-buttons>
+      <ion-title class="text-lg font-extrabold tracking-wide text-center">
+      Opération - Plans d'Action
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+<ion-content class="relative flex flex-col items-center justify-center p-4 bg-gradient-to-b from-gray-50 to-white min-h-screen">
+
+<div class="detail-header">
+    <div class="header-background"></div>
+    <button class="back-button" (click)="goBack()" >
+      <svg viewBox="0 0 24 24">
+        <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+      </svg>
+    </button>
+    <div class="header-content">
+      <div class="process-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+        </svg>
+      </div>
+      <h1>Plan d'action</h1>
+      <div class="process-site">PA Opération</div>
+    </div>
+  </div>
+
+<div class="pa-container">
+  <!-- En-tête avec bouton de création -->
+  <div class="pa-header">
+    <h2 class="pa-title">
+      <svg class="icon title-icon" viewBox="0 0 24 24">
+        <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+      </svg>
+      Liste des Plans d'Action
+    </h2>
+    <button class="btn btn-create" (click)="goPa()">
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+      </svg>
+      Nouveau PA
+    </button>
+  </div>
+
+  <!-- Liste des PA -->
+  <div class="pa-list">
+    <div class="pa-item" *ngFor="let pa of paList; let i = index" (click)="toggleDetails(pa.id)">
+      <div class="pa-main-info">
+        <div class="pa-icon">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+          </svg>
+        </div>
+        
+        <div class="pa-content">
+          <div class="pa-name">{{pa.name}}</div>
+          <div class="pa-comment">{{pa.comment}}</div>
+          
+          <div class="pa-meta">
+            <div class="pa-meta-item">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+              </svg>
+              {{pa.porteur}}
+            </div>
+            <div class="pa-meta-item">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M17,12V3A1,1 0 0,0 16,2H3A1,1 0 0,0 2,3V17L6,13H16A1,1 0 0,0 17,12M21,6H19V15H6V17A1,1 0 0,0 7,18H18L22,22V7A1,1 0 0,0 21,6Z"/>
+              </svg>
+              {{pa.operation}}
+            </div>
+            <div class="pa-meta-item">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9M12,3A1,1 0 0,1 13,4A1,1 0 0,1 12,5A1,1 0 0,1 11,4A1,1 0 0,1 12,3M19,3H14.82C14.4,1.84 13.3,1 12,1C10.7,1 9.6,1.84 9.18,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3Z"/>
+              </svg>
+              {{pa.tache}}
+            </div>
+          </div>
+        </div>
+        
+        <div class="pa-status" [ngClass]="pa.status">
+          <span>{{getStatusText(pa.status)}}</span>
+        </div>
+        
+        <div class="pa-toggle">
+          <svg class="icon" [class.rotated]="activePAId === pa.id" viewBox="0 0 24 24">
+            <path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"/>
+          </svg>
+        </div>
+      </div>
+      
+      <!-- Détails du PA (dépliables) -->
+      <div class="pa-details" [class.open]="activePAId === pa.id">
+        <div class="details-grid">
+          <div class="detail-item">
+            <span class="detail-label">Nom du PA:</span>
+            <span class="detail-value">{{pa.name}}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Commentaire:</span>
+            <span class="detail-value">{{pa.comment}}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Porteur:</span>
+            <span class="detail-value">{{pa.porteur}}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Opération:</span>
+            <span class="detail-value">{{pa.operation}}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Tâche associée:</span>
+            <span class="detail-value">{{pa.tache}}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Date de création:</span>
+            <span class="detail-value">{{pa.creationDate}}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Échéance:</span>
+            <span class="detail-value">{{pa.dueDate }}</span>
+          </div>
+        </div>
+        
+        <div class="pa-actions">
+          <button class="btn btn-action">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"/>
+            </svg>
+            Modifier
+          </button>
+          <button class="btn btn-action">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z"/>
+            </svg>
+            Supprimer
+          </button>
+          <button class="btn btn-action">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M14.06,9L15,9.94L5.92,19H5V18.08L14.06,9M17.66,3C17.41,3 17.15,3.1 16.96,3.29L15.13,5.12L18.88,8.87L20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18.17,3.09 17.92,3 17.66,3M14.06,6.19L3,17.25V21H6.75L17.81,9.94L14.06,6.19Z"/>
+            </svg>
+            Exporter
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Message si aucun PA -->
+  <div class="pa-empty" *ngIf="paList.length === 0">
+    <svg class="icon" viewBox="0 0 24 24">
+      <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+    </svg>
+    <h3>Aucun Plan d'Action</h3>
+    <p>Commencez par créer votre premier plan d'action</p>
+    <button class="btn btn-create">
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+      </svg>
+      Créer un PA
+    </button>
+  </div>
+</div>
+
+<br>
+<br>
+<br>
+</ion-content>

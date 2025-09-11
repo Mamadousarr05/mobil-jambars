@@ -15,6 +15,8 @@ import { ListProcessComponent } from './pages/process/list-process/list-process.
 import { AddProcessComponent } from './pages/process/add-process/add-process.component';
 import { AddTacheJourComponent } from './pages/process/taches/add-tache-jour/add-tache-jour.component';
 import { DeatilTacheComponent } from './pages/process/taches/deatil-tache/deatil-tache.component';
+import { ListPaComponent } from './pages/process/pa/list-pa/list-pa.component';
+import { AddPaComponent } from './pages/process/pa/add-pa/add-pa.component';
 
 const routes: Routes = [
   {
@@ -64,6 +66,18 @@ const routes: Routes = [
   {
     path: 'process',
     component: ListProcessComponent,
+    canActivate: [authGuard],
+  },
+
+  {
+    path: 'pa',
+    component: ListPaComponent,
+    canActivate: [authGuard],
+  },
+
+  {
+    path: 'add-pa',
+    component: AddPaComponent,
     canActivate: [authGuard],
   },
 

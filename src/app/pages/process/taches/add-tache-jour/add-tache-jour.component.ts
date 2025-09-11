@@ -1,5 +1,6 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ToastController } from '@ionic/angular';
 import { Process } from 'src/app/_models/process';
 import { ProcessService } from 'src/app/services/process.service';
 
@@ -11,17 +12,18 @@ import { ProcessService } from 'src/app/services/process.service';
 export class AddTacheJourComponent implements OnInit {
 
   public currentProcess: Process = {} as Process;
-  tacheStatus: { [key: number]: string } = {}; // Stocke le statut de chaque tâche
+  tacheStatus: { [key: number]: string } = {};
   allTachesChecked: boolean = false;
   showCommentModal: boolean = false;
   comment: string = '';
-  loading: { [key: number]: boolean } = {}; // Pour gérer le loading par tâche
-  finalizing: boolean = false; // Pour gérer le loading de finalisation
+  loading: { [key: number]: boolean } = {};
+  finalizing: boolean = false;
 
   constructor( 
     private router:Router, 
     private operationService:ProcessService, 
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private toastController: ToastController
   ) { }
 
   ngOnInit() {
@@ -137,26 +139,41 @@ export class AddTacheJourComponent implements OnInit {
   finaliserProcessus() {
     console.log('Finalisation du processus...');
     this.finalizing = true;
-    
+
     if (this.currentProcess.idprocess !== undefined) {
       this.operationService.cloturerProcess(this.currentProcess.idprocess).subscribe({
-        next: (response) => {
+        next: async (response) => {
           console.log('Processus terminé avec succès:', response);
           this.finalizing = false;
-          alert('Processus terminé avec succès !');
+          await this.showToast('Processus terminé avec succès !', 'success');
           this.router.navigateByUrl('/process');
         },
-        error: (error) => {
+        error: async (error) => {
           console.error('Erreur lors de la finalisation du processus:', error);
           this.finalizing = false;
+          await this.showToast('Erreur lors de la finalisation du processus.', 'danger');
         }
       });
     } else {
       this.finalizing = false;
-      alert('ID du processus manquant, impossible de finaliser le processus.');
       console.error('ID du processus manquant, impossible de finaliser le processus.');
+      this.showToast('ID du processus manquant, impossible de finaliser le processus.', 'warning');
     }
   }
+
+
+    async showToast(message: string, color: 'success' | 'danger' | 'warning') {
+      const toast = await this.toastController.create({
+        message: message,
+        duration: 6000,
+        color: color,
+        position: 'top',
+        icon: color === 'success' ? 'checkmark-circle' :
+              color === 'danger' ? 'close-circle' :
+              'alert-circle'
+      });
+      await toast.present();
+    }
 
   reinitialiserStatuts() {
     if (confirm('Êtes-vous sûr de vouloir réinitialiser tous les statuts ?')) {
@@ -196,8 +213,7 @@ export class AddTacheJourComponent implements OnInit {
       confirmStatus(taskId: number): void {
         const status = this.selectedStatus[taskId];
         const comment = this.tacheComments[taskId] || '';
-        
-        // Validation pour le rejet
+
         if (status === 'rejete' && (!comment || comment.trim() === '')) {
           alert('Un commentaire est obligatoire pour le rejet de la tâche.');
           return;
@@ -261,11 +277,6 @@ export class AddTacheJourComponent implements OnInit {
         return 'status-pending';
       }
 
-      saveComment(taskId: number): void {
-        // Implémentez la sauvegarde du commentaire
-        console.log('Commentaire pour la tâche', taskId, ':', this.tacheComments[taskId]);
-      }
-
       validateStatus(taskId: number, status: string): void {
         const inputElement = event?.target as HTMLInputElement;
         const inputValue = inputElement?.value?.toUpperCase() || '';
@@ -291,10 +302,73 @@ export class AddTacheJourComponent implements OnInit {
         }
       }
 
-    
+      tacheFiles: { [key: number]: File[] } = {};
 
+      onFileSelected(event: any, taskId: number): void {
+        const files: FileList = event.target.files;
+        if (!this.tacheFiles[taskId]) {
+          this.tacheFiles[taskId] = [];
+        }
+        
+        for (let i = 0; i < files.length; i++) {
+          this.tacheFiles[taskId].push(files[i]);
+        }
+      }
 
+      getFiles(taskId: number): File[] {
+        return this.tacheFiles[taskId] || [];
+      }
 
+      hasFiles(taskId: number): boolean {
+        return this.tacheFiles[taskId] && this.tacheFiles[taskId].length > 0;
+      }
 
+      isImage(file: File): boolean {
+        return file.type.startsWith('image/');
+      }
+
+      tacheFilePreviews: { [key: number]: string[] } = {};
+
+      getFilePreview(file: File, taskId: number, index: number): string {
+        if (!this.tacheFilePreviews[taskId]) {
+          this.tacheFilePreviews[taskId] = [];
+        }
+        
+        if (!this.tacheFilePreviews[taskId][index]) {
+          this.tacheFilePreviews[taskId][index] = URL.createObjectURL(file);
+        }
+        
+        return this.tacheFilePreviews[taskId][index];
+      }
+
+      removeFile(taskId: number, index: number): void {
+        if (this.tacheFiles[taskId]) {
+          if (this.tacheFilePreviews[taskId] && this.tacheFilePreviews[taskId][index]) {
+            URL.revokeObjectURL(this.tacheFilePreviews[taskId][index]);
+            this.tacheFilePreviews[taskId].splice(index, 1);
+          }
+          
+          this.tacheFiles[taskId].splice(index, 1);
+        }
+      }
+
+      formatFileSize(bytes: number): string {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+      }
+
+      openCamera(taskId: number): void {
+        console.log('Ouvrir la caméra pour la tâche', taskId);
+      }
+
+      triggerFileUpload(idticket: number) {
+        const fileInput = document.getElementById(`file-upload-${idticket}`) as HTMLInputElement;
+        if (fileInput) {
+          fileInput.click();
+        }
+      }
 
 }

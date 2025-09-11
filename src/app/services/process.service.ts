@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Process } from '../_models/process';
 import { ApiResponse, ResApiService } from './rest-api.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, catchError, map, of } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
@@ -171,12 +171,62 @@ export class ProcessService extends ResApiService<Process> {
     );
   }
 
-  public cloturerTache(idTicket: number, payload: any) {
-    return this.http.post(`${environment.API_MP}/oto/tickets/cloturer/` + idTicket, payload);
+    public cloturerTache(idTicket: number, payload: any, files?: File[]): Observable<any> {
+    if (!files || files.length === 0) {
+      return this.http.post(`${environment.API_MP}/oto/tickets/cloturer/` + idTicket, payload);
+    }
+    
+    return this.convertFilesToBase64(files).pipe(
+      switchMap((fileData: any[]) => {
+        const payloadWithFiles = {
+          ...payload,
+          files: fileData
+        };
+        return this.http.post(`${environment.API_MP}/oto/tickets/cloturer/` + idTicket, payloadWithFiles);
+      })
+    );
   }
 
-  public rejeterTache(idTicket: number, payload: any) {
-    return this.http.post(`${environment.API_MP}/oto/tickets/rejeter/` + idTicket, payload);
+  public rejeterTache(idTicket: number, payload: any, files?: File[]): Observable<any> {
+    if (!files || files.length === 0) {
+      return this.http.post(`${environment.API_MP}/oto/tickets/rejeter/` + idTicket, payload);
+    }
+    
+    return this.convertFilesToBase64(files).pipe(
+      switchMap((fileData: any[]) => {
+        const payloadWithFiles = {
+          ...payload,
+          files: fileData
+        };
+        return this.http.post(`${environment.API_MP}/oto/tickets/rejeter/` + idTicket, payloadWithFiles);
+      })
+    );
+  }
+
+  private convertFilesToBase64(files: File[]): Observable<any[]> {
+    const conversionObservables = files.map(file => 
+      this.fileToBase64(file).pipe(
+        map(base64 => ({
+          name: file.name,
+          type: file.type,
+          data: base64.split(',')[1]
+        }))
+      )
+    );
+    
+    return forkJoin(conversionObservables);
+  }
+
+  private fileToBase64(file: File): Observable<string> {
+    return new Observable(observer => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => {
+        observer.next(reader.result as string);
+        observer.complete();
+      };
+      reader.onerror = error => observer.error(error);
+    });
   }
 
   public cloturerProcess(idprocess: number){
