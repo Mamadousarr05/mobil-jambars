@@ -54,66 +54,38 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   initializeMap(): void {
-  this.map = new mapboxgl.Map({
-    container: 'map',
-    style: 'mapbox://styles/mapbox/streets-v11',
-    center: [-14.4524, 14.4974],
-    zoom: 6,
-  });
-
-  // Configuration des contrôles de la carte
-  this.setupMapControls();
-
-  this.map.on('load', () => {
-    // Initialiser la source des rings (vide au début)
-    this.map.addSource('plaques-ring', {
-      type: 'geojson',
-      data: {
-        type: 'FeatureCollection',
-        features: []
-      }
+    this.map = new mapboxgl.Map({
+      container: 'map',
+      style: 'mapbox://styles/mapbox/streets-v11',
+      center: [-14.4524, 14.4974],
+      zoom: 6,
     });
 
-    // Ajouter les couches pour les rings (elles seront vides initialement)
-    this.map.addLayer({
-      id: 'plaques-ring-fill',
-      type: 'fill',
-      source: 'plaques-ring',
-      paint: {
-        'fill-color': '#00ff00',
-        'fill-opacity': 0.1
-      }
+    // Configuration des contrôles de la carte
+    this.setupMapControls();
+
+    this.map.on('load', () => {
+      this.fetchRegionsData();
+      const center = this.map.getCenter();
+      this.loadPlaquesIncident(center.lng, center.lat);
     });
 
-    this.map.addLayer({
-      id: 'plaques-ring-border',
-      type: 'line',
-      source: 'plaques-ring',
-      paint: {
-        'line-color': '#00ff00',
-        'line-width': 2
-      }
+    this.map.on('moveend', () => {
+      this.onMapMove();
     });
 
-    this.fetchRegionsData();
-    const center = this.map.getCenter();
-    this.loadPlaquesIncident(center.lng, center.lat);
-  });
+    this.map.on('zoomend', () => {
+      this.onMapZoom();
+    });
 
-  this.map.on('moveend', () => {
-    this.onMapMove();
-  });
+    this.map.on('error', (error: any) => {
+      console.error('Error on the map:', error);
+    });
 
-  this.map.on('zoomend', () => {
-    this.onMapZoom();
-  });
+    
 
-  this.map.on('error', (error: any) => {
-    console.error('Error on the map:', error);
-  });
-
-  this.setupPopupCloseBehavior();
-}
+    this.setupPopupCloseBehavior();
+  }
 
   setupMapControls(): void {
     // Création des boutons de recherche
