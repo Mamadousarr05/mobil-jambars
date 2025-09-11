@@ -17,6 +17,19 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
   cartes: Incident[] = [];
   markers: mapboxgl.Marker[] = [];
   currentMarker?: mapboxgl.Marker;
+  displayedMarkers: mapboxgl.Marker[] = [];
+  allIncidents: Incident[] = [];
+  visibleBounds: mapboxgl.LngLatBounds | null = null;
+  zoomLevel = 6;
+  debounceTimer: any;
+  clusterMarkers: mapboxgl.Marker[] = [];
+
+  // Configuration du clustering
+  clusterConfig = {
+    zoomThreshold: 10, // Niveau de zoom à partir duquel on affiche les détails
+    clusterRadius: 50, // Rayon de regroupement
+    maxMarkers: 200,   // Nombre maximum de marqueurs à afficher simultanément
+  };
 
   constructor(
     private http: HttpClient,
@@ -41,118 +54,290 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   initializeMap(): void {
-     this.map = new mapboxgl.Map({
-      container: 'map',
-      style: 'mapbox://styles/mapbox/streets-v11',
-      center: [-14.4524, 14.4974],
-      zoom: 6,
+  this.map = new mapboxgl.Map({
+    container: 'map',
+    style: 'mapbox://styles/mapbox/streets-v11',
+    center: [-14.4524, 14.4974],
+    zoom: 6,
+  });
+
+  // Configuration des contrôles de la carte
+  this.setupMapControls();
+
+  this.map.on('load', () => {
+    // Initialiser la source des rings (vide au début)
+    this.map.addSource('plaques-ring', {
+      type: 'geojson',
+      data: {
+        type: 'FeatureCollection',
+        features: []
+      }
     });
 
-    const searchLibelleButton = document.createElement('button');
-    searchLibelleButton.className = 'mapboxgl-ctrl-icon';
-    searchLibelleButton.type = 'button';
-    searchLibelleButton.innerHTML = '🧭';
-    searchLibelleButton.title = 'Recherche par PBO';
-    searchLibelleButton.onclick = () => this.openSearchLibellePopup();
+    // Ajouter les couches pour les rings (elles seront vides initialement)
+    this.map.addLayer({
+      id: 'plaques-ring-fill',
+      type: 'fill',
+      source: 'plaques-ring',
+      paint: {
+        'fill-color': '#00ff00',
+        'fill-opacity': 0.1
+      }
+    });
 
-    // Bouton de recherche par ND
-      const searchNDButton = document.createElement('button');
-      searchNDButton.className = 'mapboxgl-ctrl-icon';
-      searchNDButton.type = 'button';
-      searchNDButton.innerHTML = '📞';
-      searchNDButton.title = 'Recherche par Numéro ND';
-      searchNDButton.onclick = () => this.openSearchNDPopup();
+    this.map.addLayer({
+      id: 'plaques-ring-border',
+      type: 'line',
+      source: 'plaques-ring',
+      paint: {
+        'line-color': '#00ff00',
+        'line-width': 2
+      }
+    });
 
-      // Bouton de recherche par Localité
-      const searchLocaliteButton = document.createElement('button');
-      searchLocaliteButton.className = 'mapboxgl-ctrl-icon';
-      searchLocaliteButton.type = 'button';
-      searchLocaliteButton.innerHTML = '🔍';
-      searchLocaliteButton.title = 'Recherche de Localité';
-      searchLocaliteButton.onclick = () => this.openSearchLocalitePopup();
+    this.fetchRegionsData();
+    const center = this.map.getCenter();
+    this.loadPlaquesIncident(center.lng, center.lat);
+  });
 
-      // Bouton de recherche par plaque
-      const searchPlaqueButton = document.createElement('button');
-      searchPlaqueButton.className = 'mapboxgl-ctrl-icon';
-      searchPlaqueButton.type = 'button';
-      searchPlaqueButton.innerHTML = '📡';
-      searchPlaqueButton.title = 'Recherche par Plaque';
-      searchPlaqueButton.onclick = () => this.openSearchPlaquePopup();
+  this.map.on('moveend', () => {
+    this.onMapMove();
+  });
 
+  this.map.on('zoomend', () => {
+    this.onMapZoom();
+  });
 
-      const searchLibelleContainer = document.createElement('div');
-      searchLibelleContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
-      searchLibelleContainer.appendChild(searchLibelleButton);
+  this.map.on('error', (error: any) => {
+    console.error('Error on the map:', error);
+  });
 
-      const searchNDContainer = document.createElement('div');
-      searchNDContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
-      searchNDContainer.appendChild(searchNDButton);
+  this.setupPopupCloseBehavior();
+}
 
-      const searchLocaliteContainer = document.createElement('div');
-      searchLocaliteContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
-      searchLocaliteContainer.appendChild(searchLocaliteButton);
+  setupMapControls(): void {
+    // Création des boutons de recherche
+    const searchLibelleButton = this.createControlButton('🧭', 'Recherche par PBO', () => this.openSearchLibellePopup());
+    const searchNDButton = this.createControlButton('📞', 'Recherche par Numéro ND', () => this.openSearchNDPopup());
+    const searchLocaliteButton = this.createControlButton('🔍', 'Recherche de Localité', () => this.openSearchLocalitePopup());
+    const searchPlaqueButton = this.createControlButton('📡', 'Recherche par Plaque', () => this.openSearchPlaquePopup());
+
+    // Ajout des contrôles standards
+    this.map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
+    this.map.addControl(
+      new mapboxgl.GeolocateControl({
+        positionOptions: {
+          enableHighAccuracy: true,
+        },
+        trackUserLocation: true,
+        showUserHeading: true,
+      }),
+      'top-right'
+    );
+    this.map.addControl(new mapboxgl.FullscreenControl(), 'top-right');
+    this.map.addControl(
+      new mapboxgl.ScaleControl({ maxWidth: 80, unit: 'metric' }),
+      'bottom-right'
+    );
+
+    // Ajout des contrôles personnalisés
+    this.addCustomControl(searchLibelleButton, 'top-left');
+    this.addCustomControl(searchNDButton, 'top-left');
+    this.addCustomControl(searchLocaliteButton, 'top-left');
+    this.addCustomControl(searchPlaqueButton, 'top-left');
+  }
+
+  createControlButton(icon: string, title: string, onClick: () => void): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.className = 'mapboxgl-ctrl-icon';
+    button.type = 'button';
+    button.innerHTML = icon;
+    button.title = title;
+    button.onclick = onClick;
+    return button;
+  }
+
+  addCustomControl(button: HTMLButtonElement, position: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'): void {
+    const container = document.createElement('div');
+    container.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+    container.appendChild(button);
+
+    this.map.addControl({
+      onAdd: () => container,
+      onRemove: () => {
+        container.parentNode?.removeChild(container);
+      },
+    }, position);
+  }
+
+  onMapMove(): void {
+    // Utiliser un debounce pour éviter des appels trop fréquents
+    if (this.debounceTimer) {
+      clearTimeout(this.debounceTimer);
+    }
+
+    this.debounceTimer = setTimeout(() => {
+      const bounds = this.map.getBounds();
+      this.visibleBounds = bounds;
+      this.updateVisibleMarkers();
+    }, 300);
+  }
+
+  onMapZoom(): void {
+    this.zoomLevel = this.map.getZoom();
+    this.updateVisibleMarkers();
+  }
+
+  updateVisibleMarkers(): void {
+    if (!this.visibleBounds || this.allIncidents.length === 0) return;
+
+    // Supprimer les marqueurs actuellement affichés
+    this.clearDisplayedMarkers();
+
+    // Si le zoom est trop éloigné, utiliser le clustering
+    if (this.zoomLevel < this.clusterConfig.zoomThreshold) {
+      this.showClusters();
+      return;
+    }
+
+    // Filtrer les incidents visibles dans la vue actuelle
+    const visibleIncidents = this.allIncidents.filter(incident => {
+      const lon = incident.carte?.location?.lon;
+      const lat = incident.carte?.location?.lat;
       
-      const searchPlaqueContainer = document.createElement('div');
-      searchPlaqueContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
-      searchPlaqueContainer.appendChild(searchPlaqueButton);
-
-
-      this.map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
-      this.map.addControl(
-        new mapboxgl.GeolocateControl({
-          positionOptions: {
-            enableHighAccuracy: true,
-          },
-          trackUserLocation: true,
-          showUserHeading: true,
-        }),
-        'top-right'
-      );
-      this.map.addControl(new mapboxgl.FullscreenControl(), 'top-right');
-      this.map.addControl(
-        new mapboxgl.ScaleControl({ maxWidth: 80, unit: 'metric' }),
-        'bottom-right'
-      );
-
-    this.map.addControl({
-      onAdd: () => searchLibelleContainer,
-      onRemove: () => {
-        searchLibelleContainer.parentNode?.removeChild(searchLibelleContainer);
-      },
-    }, 'top-left');
-
-    this.map.addControl({
-      onAdd: () => searchNDContainer,
-      onRemove: () => {
-        searchNDContainer.parentNode?.removeChild(searchNDContainer);
-      },
-    }, 'top-left');
-
-    this.map.addControl({
-      onAdd: () => searchLocaliteContainer,
-      onRemove: () => {
-        searchLocaliteContainer.parentNode?.removeChild(searchLocaliteContainer);
-      },
-    }, 'top-left');
-
-    this.map.addControl({
-      onAdd: () => searchPlaqueContainer,
-      onRemove: () => {
-        searchPlaqueContainer.parentNode?.removeChild(searchPlaqueContainer);
-      },
-    }, 'top-left');
-
-    this.map.on('load', () => {
-      this.fetchRegionsData();
-      const center = this.map.getCenter();
-      this.loadPlaquesIncident(center.lng, center.lat);
+      if (!lon || !lat || isNaN(lon) || isNaN(lat)) return false;
+      
+      return this.visibleBounds!.contains([lon, lat]);
     });
 
-    this.map.on('error', (error: any) => {
-      console.error('Error on the map:', error);
-    });
+    // Limiter le nombre de marqueurs affichés
+    const limitedIncidents = visibleIncidents.slice(0, this.clusterConfig.maxMarkers);
+    
+    // Ajouter les marqueurs visibles
+    this.addMarkersToMap(limitedIncidents);
+  }
 
-     this.setupPopupCloseBehavior();
+  showClusters(): void {
+    // Effacer les clusters précédents
+    this.clearClusterMarkers();
+    
+    // Regrouper les incidents par zone
+    const clusters = this.createClusters();
+    
+    // Ajouter des marqueurs pour chaque cluster
+    clusters.forEach(cluster => {
+      const el = document.createElement('div');
+      el.className = 'cluster-marker';
+      el.innerHTML = `<span>${cluster.count}</span>`;
+      el.style.width = '30px';
+      el.style.height = '30px';
+      el.style.backgroundColor = 'rgba(207, 25, 4, 0.7)';
+      el.style.borderRadius = '50%';
+      el.style.display = 'flex';
+      el.style.alignItems = 'center';
+      el.style.justifyContent = 'center';
+      el.style.color = 'white';
+      el.style.fontWeight = 'bold';
+      el.style.cursor = 'pointer';
+
+      const popupContent = this.createClusterPopupContent(cluster.incidents);
+      
+      const popup = new mapboxgl.Popup({ offset: 25 })
+        .setHTML(popupContent);
+
+      const marker = new mapboxgl.Marker({ element: el })
+        .setLngLat([cluster.centerLon, cluster.centerLat])
+        .setPopup(popup)
+        .addTo(this.map);
+
+      this.clusterMarkers.push(marker);
+    });
+  }
+
+  createClusters(): any[] {
+    const clusters = [];
+    const processedIncidents = new Set();
+    
+    // Regrouper les incidents proches
+    for (let i = 0; i < this.allIncidents.length; i++) {
+      if (processedIncidents.has(i)) continue;
+      
+      const incident = this.allIncidents[i];
+      const lon = incident.carte?.location?.lon;
+      const lat = incident.carte?.location?.lat;
+      
+      if (!lon || !lat || isNaN(lon) || isNaN(lat)) continue;
+      
+      const cluster = {
+        incidents: [incident],
+        centerLon: lon,
+        centerLat: lat,
+        count: 1
+      };
+      
+      processedIncidents.add(i);
+      
+      // Chercher les incidents proches
+      for (let j = i + 1; j < this.allIncidents.length; j++) {
+        if (processedIncidents.has(j)) continue;
+        
+        const otherIncident = this.allIncidents[j];
+        const otherLon = otherIncident.carte?.location?.lon;
+        const otherLat = otherIncident.carte?.location?.lat;
+        
+        if (!otherLon || !otherLat || isNaN(otherLon) || isNaN(otherLat)) continue;
+        
+        // Calculer la distance
+        const distance = this.calculateDistance(lon, lat, otherLon, otherLat);
+        
+        if (distance < this.clusterConfig.clusterRadius) {
+          cluster.incidents.push(otherIncident);
+          cluster.centerLon = (cluster.centerLon * cluster.count + otherLon) / (cluster.count + 1);
+          cluster.centerLat = (cluster.centerLat * cluster.count + otherLat) / (cluster.count + 1);
+          cluster.count++;
+          processedIncidents.add(j);
+        }
+      }
+      
+      clusters.push(cluster);
+    }
+    
+    return clusters;
+  }
+
+  calculateDistance(lon1: number, lat1: number, lon2: number, lat2: number): number {
+    // Formule haversine simplifiée pour les courtes distances
+    const R = 6371; // Rayon de la Terre en km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = 
+      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+      Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    const distance = R * c;
+    return distance;
+  }
+
+  createClusterPopupContent(incidents: Incident[]): string {
+    const sampleIncidents = incidents.slice(0, 5); // Afficher seulement 5 incidents dans le popup
+    
+    return `
+      <div style="max-width: 300px;">
+        <h3 style="margin: 0 0 10px 0; color: #cf1804;">Cluster (${incidents.length} incidents)</h3>
+        ${sampleIncidents.map(incident => `
+          <div style="border-bottom: 1px solid #eee; padding: 5px 0;">
+            <p style="margin: 2px 0;"><strong>PBO:</strong> ${incident.pbo || 'N/A'}</p>
+            <p style="margin: 2px 0;"><strong>État:</strong> ${incident.etat_incident || 'N/A'}</p>
+          </div>
+        `).join('')}
+        ${incidents.length > 5 ? `<p style="margin: 5px 0; font-style: italic;">... et ${incidents.length - 5} de plus</p>` : ''}
+        <button style="margin-top: 10px; padding: 5px 10px; background-color: #cf1804; color: white; border: none; border-radius: 3px; cursor: pointer;"
+                onclick="zoomToCluster(${incidents[0].carte?.location?.lat}, ${incidents[0].carte?.location?.lon})">
+          Zoomer sur cette zone
+        </button>
+      </div>
+    `;
   }
 
   fetchRegionsData(): void {
@@ -195,7 +380,6 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
       layout: {},
       paint: {
         'line-color': '#c0392b',
-        
       },
     });
   }
@@ -234,107 +418,108 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
     });
   }
 
-      loadPlaquesIncident(lon: number, lat: number): void {
-        this.loading = true;
-        this.carteService.getPlaquesIncidents(lat, lon).subscribe(
-          (plaques: Incident[]) => {
-            console.log('Plaques reçues:', plaques);
+  loadPlaquesIncident(lon: number, lat: number): void {
+    this.loading = true;
+    this.carteService.getPlaquesIncidents(lat, lon).subscribe(
+      (plaques: Incident[]) => {
+        console.log('Plaques reçues:', plaques.length);
 
-            this.clearMarkers();
-
-            const validPlaques = plaques.filter(plaque => 
-              plaque.carte?.location?.lon && 
-              plaque.carte?.location?.lat &&
-              !isNaN(plaque.carte.location.lon) && 
-              !isNaN(plaque.carte.location.lat)
-            );
-
-            this.cartes = validPlaques;
-            this.addMarkersToMap(validPlaques);
-            this.addPlaqueRings(validPlaques); // Ajoutez cette ligne
-            this.loading = false;
-          },
-          (error) => {
-            console.error('Erreur lors de la récupération des plaques:', error);
-            this.loading = false;
-          }
+        // Stocker toutes les données
+        this.allIncidents = plaques.filter(plaque => 
+          plaque.carte?.location?.lon && 
+          plaque.carte?.location?.lat &&
+          !isNaN(plaque.carte.location.lon) && 
+          !isNaN(plaque.carte.location.lat)
         );
-      }
 
-      clearMarkers(): void {
-        this.markers.forEach(marker => marker.remove());
-        this.markers = [];
+        this.cartes = this.allIncidents;
         
-       /*  
-        if (this.map) {
-          if (this.map.getLayer('plaques-ring-fill')) {
-            this.map.removeLayer('plaques-ring-fill');
-          }
-          if (this.map.getLayer('plaques-ring-border')) {
-            this.map.removeLayer('plaques-ring-border');
-          }
-          if (this.map.getSource('plaques-ring')) {
-            this.map.removeSource('plaques-ring');
-          }
-        } */
+        // Afficher seulement les marqueurs visibles
+        this.visibleBounds = this.map.getBounds();
+        this.zoomLevel = this.map.getZoom();
+        this.updateVisibleMarkers();
+        
+        this.loading = false;
+      },
+      (error) => {
+        console.error('Erreur lors de la récupération des plaques:', error);
+        this.loading = false;
       }
+    );
+  }
 
+  clearMarkers(): void {
+    this.markers.forEach(marker => marker.remove());
+    this.markers = [];
+  }
+
+  clearDisplayedMarkers(): void {
+    this.displayedMarkers.forEach(marker => marker.remove());
+    this.displayedMarkers = [];
+  }
+
+  clearClusterMarkers(): void {
+    this.clusterMarkers.forEach(marker => marker.remove());
+    this.clusterMarkers = [];
+  }
+
+  addMarkersToMap(cartes: Incident[]): void {
+    if (!this.map) return;
+
+    cartes.forEach((carte) => {
+      const lon = carte.carte?.location?.lon;
+      const lat = carte.carte?.location?.lat;
       
-      addMarkersToMap(cartes: Incident[]): void {
-          if (!this.map) return;
+      if (lon !== undefined && lat !== undefined && !isNaN(lon) && !isNaN(lat)) {
+        const color = carte.etat_incident?.toLowerCase() === 'resolue' ? '#16a085' : '#c0392b';
 
-          cartes.forEach((carte) => {
-              const lon = carte.carte?.location?.lon;
-              const lat = carte.carte?.location?.lat;
-              
-              if (lon !== undefined && lat !== undefined && !isNaN(lon) && !isNaN(lat)) {
-                  const color = carte.etat_incident?.toLowerCase() === 'resolue' ? '#16a085' : '#c0392b';
+        const popupContent = this.createPopupContent(carte);
 
-                  const popupContent = this.createPopupContent(carte);
+        const el = document.createElement('div');
+        el.style.width = '12px';
+        el.style.height = '12px';
+        el.style.backgroundColor = color;
+        el.style.borderRadius = '50%';
+        el.style.cursor = 'pointer';
 
-                  const el = document.createElement('div');
-                  el.style.width = '12px';
-                  el.style.height = '12px';
-                  el.style.backgroundColor = color;
-                  el.style.borderRadius = '50%';
-                  el.style.cursor = 'pointer';
+        const popup = new mapboxgl.Popup({ 
+          offset: 25,
+          closeButton: true,
+          closeOnClick: false
+        }).setHTML(popupContent);
 
-                  const popup = new mapboxgl.Popup({ 
-                      offset: 25,
-                      closeButton: true,
-                      closeOnClick: false
-                  }).setHTML(popupContent);
+        const marker = new mapboxgl.Marker({ element: el })
+          .setLngLat([lon, lat])
+          .setPopup(popup)
+          .addTo(this.map);
 
-                  const marker = new mapboxgl.Marker({ element: el })
-                      .setLngLat([lon, lat])
-                      .setPopup(popup)
-                      .addTo(this.map);
+        // Gestion du clic sur le bouton PBO
+        marker.getElement().addEventListener('click', () => {
+          setTimeout(() => {
+            const showPboBtn = document.getElementById('showPboBtn');
+            if (showPboBtn) {
+              showPboBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                // Fermer le popup actuel
+                popup.remove();
+                // Ouvrir le nouveau popup PBO
+                const pboPopupContent = this.createPboTablePopup(carte);
+                new mapboxgl.Popup({ closeOnClick: true })
+                  .setLngLat([lon, lat])
+                  .setHTML(pboPopupContent)
+                  .addTo(this.map);
+              });
+            }
+          }, 100);
+        });
 
-                  // Gestion du clic sur le bouton PBO
-                  marker.getElement().addEventListener('click', () => {
-                      setTimeout(() => {
-                          const showPboBtn = document.getElementById('showPboBtn');
-                          if (showPboBtn) {
-                              showPboBtn.addEventListener('click', (e) => {
-                                  e.stopPropagation();
-                                  // Fermer le popup actuel
-                                  popup.remove();
-                                  // Ouvrir le nouveau popup PBO
-                                  const pboPopupContent = this.createPboTablePopup(carte);
-                                  new mapboxgl.Popup({ closeOnClick: true })
-                                      .setLngLat([lon, lat])
-                                      .setHTML(pboPopupContent)
-                                      .addTo(this.map);
-                              });
-                          }
-                      }, 100);
-                  });
-
-                  this.markers.push(marker);
-              }
-          });
+        this.markers.push(marker);
+        this.displayedMarkers.push(marker);
       }
-    createPopupContent(carte: Incident): string {
+    });
+  }
+
+  createPopupContent(carte: Incident): string {
     return `
       <div style="width: 350px">
         <p><strong style="color: #cf1804;">Numéro ND :</strong> ${carte.nd_ || 'N/A'}</p>
@@ -345,36 +530,34 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
         <p><strong>Fournisseur :</strong> ${carte.fournisseur || 'N/A'}</p>
         <p><strong>État Ligne :</strong> ${carte.etat_ligne || 'N/A'}</p>
         <p><strong>Date :</strong> ${carte.date_heure_alarme || 'N/A'}</p>
-          <div style="display: flex; gap: 2px; margin-top: 8px;">
-            
-            <button id="showPboBtn" style="width: 210px; padding: 4px; background-color: #cf1804; color: white; border: none; border-radius: 2px; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center;">
-              <svg style="width: 12px; height: 12px; margin-right: 4px; fill: white;" viewBox="0 0 24 24">
-                <path d="M12,2L1,12H4V20H20V12H23M12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15Z"/>
-              </svg>
-              PBO
-            </button>
-          </div>
+        <div style="display: flex; gap: 2px; margin-top: 8px;">
+          <button id="showPboBtn" style="width: 210px; padding: 4px; background-color: #cf1804; color: white; border: none; border-radius: 2px; cursor: pointer; font-size: 11px; display: flex; align-items: center; justify-content: center;">
+            <svg style="width: 12px; height: 12px; margin-right: 4px; fill: white;" viewBox="0 0 24 24">
+              <path d="M12,2L1,12H4V20H20V12H23M12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15Z"/>
+            </svg>
+            PBO
+          </button>
         </div>
       </div>
     `;
-}
+  }
 
-    setupPopupCloseBehavior(): void {
+  setupPopupCloseBehavior(): void {
     this.map.on('click', (e) => {
-        const target = e.originalEvent.target as HTMLElement;
-        const isPopupContent = target.closest('.mapboxgl-popup-content');
-        const isCloseButton = target.closest('.mapboxgl-popup-close-button');
-        
-        if (!isPopupContent && !isCloseButton) {
-            // Fermer tous les popups
-            document.querySelectorAll('.mapboxgl-popup').forEach(popup => {
-                (popup as HTMLElement).remove();
-            });
-        }
+      const target = e.originalEvent.target as HTMLElement;
+      const isPopupContent = target.closest('.mapboxgl-popup-content');
+      const isCloseButton = target.closest('.mapboxgl-popup-close-button');
+      
+      if (!isPopupContent && !isCloseButton) {
+        // Fermer tous les popups
+        document.querySelectorAll('.mapboxgl-popup').forEach(popup => {
+          (popup as HTMLElement).remove();
+        });
+      }
     });
-}
+  }
 
-       openSearchLibellePopup(): void {
+   openSearchLibellePopup(): void {
         const popupContent = `
           <div style="font-size: 13px;">
             <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par pbo</p>
@@ -697,57 +880,62 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
       }
 
       zoomToPlaqueLocation(lat: number, lon: number, equipement: any): void {
-        const color = equipement.etat_incident?.toLowerCase() === 'resolue' ? '#16a085' : '#c0392b';
-        const popupContent = this.createPopupContent(equipement);
+  const color = equipement.etat_incident?.toLowerCase() === 'resolue' ? '#16a085' : '#c0392b';
+  const popupContent = this.createPopupContent(equipement);
 
-        const el = document.createElement('div');
-        el.style.width = '15px';
-        el.style.height = '15px';
-        el.style.backgroundColor = color;
-        el.style.borderRadius = '50%';
-        el.style.border = '2px solid white';
-        el.style.cursor = 'pointer';
+  const el = document.createElement('div');
+  el.style.width = '15px';
+  el.style.height = '15px';
+  el.style.backgroundColor = color;
+  el.style.borderRadius = '50%';
+  el.style.border = '2px solid white';
+  el.style.cursor = 'pointer';
 
-        const popup = new mapboxgl.Popup({ 
-          offset: 25,
-          closeButton: true,
-          closeOnClick: false
-        }).setHTML(popupContent);
+  const popup = new mapboxgl.Popup({ 
+    offset: 25,
+    closeButton: true,
+    closeOnClick: false
+  }).setHTML(popupContent);
 
-        const marker = new mapboxgl.Marker({ element: el })
+  const marker = new mapboxgl.Marker({ element: el })
+    .setLngLat([lon, lat])
+    .setPopup(popup)
+    .addTo(this.map);
+
+  this.markers.push(marker);
+  marker.getPopup().addTo(this.map);
+
+  // Ajouter le ring sans supprimer les autres
+  if (equipement.ring?.location) {
+    this.addPlaqueRings([equipement]);
+  }
+
+  // Gestion de la fermeture du popup pour nettoyer si nécessaire
+  popup.on('close', () => {
+    // Optionnel: supprimer le ring quand le popup est fermé
+    // this.removePlaqueRing(`${equipement.plaque}-${/* timestamp */}`);
+  });
+
+  setTimeout(() => {
+    const showPboBtn = document.getElementById('showPboBtn');
+    if (showPboBtn) {
+      showPboBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        popup.remove();
+        const pboPopupContent = this.createPboTablePopup(equipement);
+        new mapboxgl.Popup({ closeOnClick: true })
           .setLngLat([lon, lat])
-          .setPopup(popup)
+          .setHTML(pboPopupContent)
           .addTo(this.map);
+      });
+    }
+  }, 100);
 
-        this.markers.push(marker);
-        marker.getPopup().addTo(this.map);
-
-        if (equipement.ring?.location) {
-            this.addPlaqueRings([equipement]); // Ajoute seulement le nouveau ring
-        }
-
-    setTimeout(() => {
-          const showPboBtn = document.getElementById('showPboBtn');
-          if (showPboBtn) {
-              showPboBtn.addEventListener('click', (e) => {
-                  e.stopPropagation();
-                  // Fermer le popup actuel
-                  popup.remove();
-                  // Ouvrir le nouveau popup PBO
-                  const pboPopupContent = this.createPboTablePopup(equipement);
-                  new mapboxgl.Popup({ closeOnClick: true })
-                      .setLngLat([lon, lat])
-                      .setHTML(pboPopupContent)
-                      .addTo(this.map);
-              });
-          }
-      }, 100);
-
-    this.map.flyTo({
-      center: [lon, lat],
-      zoom: 14,
-      essential: true
-    });
+  this.map.flyTo({
+    center: [lon, lat],
+    zoom: 14,
+    essential: true
+  });
 }
        openSearchNDPopup(): void {
                 const popupContent = `
@@ -783,61 +971,90 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
               }
 
               addPlaqueRings(plaques: Incident[]): void {
-                if (this.map.getLayer('plaques-ring-fill')) {
-                  this.map.removeLayer('plaques-ring-fill');
-                }
-                if (this.map.getLayer('plaques-ring-border')) {
-                  this.map.removeLayer('plaques-ring-border');
-                }
-                if (this.map.getSource('plaques-ring')) {
-                  this.map.removeSource('plaques-ring');
-                }
+  const plaquesWithRing = plaques.filter(plaque => plaque.ring?.location);
+  
+  if (plaquesWithRing.length === 0) return;
 
+  // Vérifier si la source existe déjà
+  if (!this.map.getSource('plaques-ring')) {
+    this.map.addSource('plaques-ring', {
+      type: 'geojson',
+      data: {
+        type: 'FeatureCollection',
+        features: []
+      }
+    });
+  }
 
-                const plaquesWithRing = plaques.filter(plaque => plaque.ring?.location);
+  // Récupérer les features existantes
+  const existingSource = this.map.getSource('plaques-ring') as mapboxgl.GeoJSONSource;
+  const currentData = (existingSource as any)._data as GeoJSON.FeatureCollection;
+  
+  // Créer les nouvelles features
+  const newFeatures = plaquesWithRing.map(plaque => ({
+    type: "Feature" as const,
+    geometry: {
+      type: "Polygon" as const,
+      coordinates: [plaque.ring?.location as number[][]]
+    },
+    properties: {
+      id: `${plaque.plaque}-${Date.now()}`, // Identifiant unique
+      plaque: plaque.plaque,
+      pbo: plaque.pbo
+    }
+  }));
 
-                if (plaquesWithRing.length === 0) return;
+  // Fusionner avec les features existantes
+  const allFeatures = [...currentData.features, ...newFeatures];
+  
+  // Mettre à jour la source
+  existingSource.setData({
+    type: 'FeatureCollection',
+    features: allFeatures
+  });
 
-                const features = plaquesWithRing.map(plaque => ({
-                  type: "Feature" as const,
-                  geometry: {
-                    type: "Polygon" as const,
-                    coordinates: [plaque.ring?.location as number[][]]
-                  },
-                  properties: {
-                    plaque: plaque.plaque,
-                    pbo: plaque.pbo
-                  }
-                }));
+  // Ajouter les couches si elles n'existent pas
+  if (!this.map.getLayer('plaques-ring-fill')) {
+    this.map.addLayer({
+      id: 'plaques-ring-fill',
+      type: 'fill',
+      source: 'plaques-ring',
+      paint: {
+        'fill-color': '#00ff00',
+        'fill-opacity': 0.1
+      }
+    });
+  }
 
-                this.map.addSource('plaques-ring', {
-                  type: 'geojson',
-                  data: {
-                    type: 'FeatureCollection',
-                    features: features
-                  }
-                });
+  if (!this.map.getLayer('plaques-ring-border')) {
+    this.map.addLayer({
+      id: 'plaques-ring-border',
+      type: 'line',
+      source: 'plaques-ring',
+      paint: {
+        'line-color': '#00ff00',
+        'line-width': 2
+      }
+    });
+  }
+}
 
-                this.map.addLayer({
-                  id: 'plaques-ring-fill',
-                  type: 'fill',
-                  source: 'plaques-ring',
-                  paint: {
-                    'fill-color': '#00ff00',
-                    'fill-opacity': 0.1
-                  }
-                });
-
-                this.map.addLayer({
-                  id: 'plaques-ring-border',
-                  type: 'line',
-                  source: 'plaques-ring',
-                  paint: {
-                    'line-color': '#00ff00',
-                    'line-width': 2
-                  }
-                });
-              }
+removePlaqueRing(plaqueId: string): void {
+  if (!this.map.getSource('plaques-ring')) return;
+  
+  const source = this.map.getSource('plaques-ring') as mapboxgl.GeoJSONSource;
+  const currentData = (source as any)._data as GeoJSON.FeatureCollection;
+  
+  // Filtrer pour supprimer le ring spécifique
+  const filteredFeatures = currentData.features.filter(feature => 
+    feature.properties && feature.properties['id'] !== plaqueId
+  );
+  
+  source.setData({
+    type: 'FeatureCollection',
+    features: filteredFeatures
+  });
+}
 
               createPboTablePopup(carte: Incident): string {
                 const plaqueOcc = carte.plaque_occ ?? '';
@@ -1159,14 +1376,25 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
 }
 
 
-  
 
-  
 
   ngOnDestroy(): void {
-    if (this.map) {
-      this.map.remove();
+  if (this.map) {
+    // Supprimer les couches et sources spécifiques aux rings
+    if (this.map.getLayer('plaques-ring-fill')) {
+      this.map.removeLayer('plaques-ring-fill');
     }
-    this.clearMarkers();
+    if (this.map.getLayer('plaques-ring-border')) {
+      this.map.removeLayer('plaques-ring-border');
+    }
+    if (this.map.getSource('plaques-ring')) {
+      this.map.removeSource('plaques-ring');
+    }
+    
+    this.map.remove();
   }
+  this.clearMarkers();
+  this.clearDisplayedMarkers();
+  this.clearClusterMarkers();
+}
 }
