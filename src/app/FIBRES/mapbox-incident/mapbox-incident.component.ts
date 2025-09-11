@@ -156,23 +156,42 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   onMapZoom(): void {
-    this.zoomLevel = this.map.getZoom();
-    this.updateVisibleMarkers();
+  this.zoomLevel = this.map.getZoom();
+  
+  // Mettre à jour l'affichage des rings en fonction du zoom
+  if (this.zoomLevel > 12) {
+    // Si le zoom est suffisant, afficher les rings des marqueurs visibles
+    const visibleIncidents = this.allIncidents.filter(incident => {
+      const lon = incident.carte?.location?.lon;
+      const lat = incident.carte?.location?.lat;
+      
+      if (!lon || !lat || isNaN(lon) || isNaN(lat)) return false;
+      
+      return this.visibleBounds!.contains([lon, lat]);
+    });
+    
+    const limitedIncidents = visibleIncidents.slice(0, this.clusterConfig.maxMarkers);
+    this.addPlaqueRings(limitedIncidents);
+  } else {
+    // Si le zoom est trop faible, supprimer les rings
+    this.removeAllPlaqueRings();
   }
+  
+  this.updateVisibleMarkers();    
+}
 
-  updateVisibleMarkers(): void {
+    updateVisibleMarkers(): void {
     if (!this.visibleBounds || this.allIncidents.length === 0) return;
 
-    // Supprimer les marqueurs actuellement affichés
     this.clearDisplayedMarkers();
 
-    // Si le zoom est trop éloigné, utiliser le clustering
     if (this.zoomLevel < this.clusterConfig.zoomThreshold) {
       this.showClusters();
+
+      this.removeAllPlaqueRings();
       return;
     }
 
-    // Filtrer les incidents visibles dans la vue actuelle
     const visibleIncidents = this.allIncidents.filter(incident => {
       const lon = incident.carte?.location?.lon;
       const lat = incident.carte?.location?.lat;
@@ -182,21 +201,33 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
       return this.visibleBounds!.contains([lon, lat]);
     });
 
-    // Limiter le nombre de marqueurs affichés
     const limitedIncidents = visibleIncidents.slice(0, this.clusterConfig.maxMarkers);
     
-    // Ajouter les marqueurs visibles
     this.addMarkersToMap(limitedIncidents);
+    
+    if (this.zoomLevel > 12) {
+      this.addPlaqueRings(limitedIncidents);
+    } else {
+      this.removeAllPlaqueRings();
+    }
   }
 
+
+removeAllPlaqueRings(): void {
+  if (!this.map.getSource('plaques-ring')) return;
+  
+  const source = this.map.getSource('plaques-ring') as mapboxgl.GeoJSONSource;
+  source.setData({
+    type: 'FeatureCollection',
+    features: []
+  });
+}
+
   showClusters(): void {
-    // Effacer les clusters précédents
     this.clearClusterMarkers();
     
-    // Regrouper les incidents par zone
     const clusters = this.createClusters();
-    
-    // Ajouter des marqueurs pour chaque cluster
+
     clusters.forEach(cluster => {
       const el = document.createElement('div');
       el.className = 'cluster-marker';
@@ -230,7 +261,6 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
     const clusters = [];
     const processedIncidents = new Set();
     
-    // Regrouper les incidents proches
     for (let i = 0; i < this.allIncidents.length; i++) {
       if (processedIncidents.has(i)) continue;
       
@@ -248,8 +278,7 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
       };
       
       processedIncidents.add(i);
-      
-      // Chercher les incidents proches
+
       for (let j = i + 1; j < this.allIncidents.length; j++) {
         if (processedIncidents.has(j)) continue;
         
@@ -259,7 +288,6 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
         
         if (!otherLon || !otherLat || isNaN(otherLon) || isNaN(otherLat)) continue;
         
-        // Calculer la distance
         const distance = this.calculateDistance(lon, lat, otherLon, otherLat);
         
         if (distance < this.clusterConfig.clusterRadius) {
@@ -278,8 +306,7 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   calculateDistance(lon1: number, lat1: number, lon2: number, lat2: number): number {
-    // Formule haversine simplifiée pour les courtes distances
-    const R = 6371; // Rayon de la Terre en km
+    const R = 6371;
     const dLat = (lat2 - lat1) * Math.PI / 180;
     const dLon = (lon2 - lon1) * Math.PI / 180;
     const a = 
@@ -292,7 +319,7 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   createClusterPopupContent(incidents: Incident[]): string {
-    const sampleIncidents = incidents.slice(0, 5); // Afficher seulement 5 incidents dans le popup
+    const sampleIncidents = incidents.slice(0, 5);
     
     return `
       <div style="max-width: 300px;">
@@ -465,16 +492,13 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
           .setPopup(popup)
           .addTo(this.map);
 
-        // Gestion du clic sur le bouton PBO
         marker.getElement().addEventListener('click', () => {
           setTimeout(() => {
             const showPboBtn = document.getElementById('showPboBtn');
             if (showPboBtn) {
               showPboBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                // Fermer le popup actuel
                 popup.remove();
-                // Ouvrir le nouveau popup PBO
                 const pboPopupContent = this.createPboTablePopup(carte);
                 new mapboxgl.Popup({ closeOnClick: true })
                   .setLngLat([lon, lat])
@@ -590,7 +614,6 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
                     popup.remove();
                     console.log('Équipement sélectionné:', equipement);
 
-                    // Méthode robuste pour récupérer les coordonnées
                     const getCoords = (eq: any) => {
                       return eq?.carte?.location || 
                              eq?.location || 
@@ -832,9 +855,7 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
           if (showPboBtn) {
               showPboBtn.addEventListener('click', (e) => {
                   e.stopPropagation();
-                  // Fermer le popup actuel
                   popup.remove();
-                  // Ouvrir le nouveau popup PBO
                   const pboPopupContent = this.createPboTablePopup(equipement);
                   new mapboxgl.Popup({ closeOnClick: true })
                       .setLngLat([lon, lat])
@@ -852,63 +873,59 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
       }
 
       zoomToPlaqueLocation(lat: number, lon: number, equipement: any): void {
-  const color = equipement.etat_incident?.toLowerCase() === 'resolue' ? '#16a085' : '#c0392b';
-  const popupContent = this.createPopupContent(equipement);
+        const color = equipement.etat_incident?.toLowerCase() === 'resolue' ? '#16a085' : '#c0392b';
+        const popupContent = this.createPopupContent(equipement);
 
-  const el = document.createElement('div');
-  el.style.width = '15px';
-  el.style.height = '15px';
-  el.style.backgroundColor = color;
-  el.style.borderRadius = '50%';
-  el.style.border = '2px solid white';
-  el.style.cursor = 'pointer';
+        const el = document.createElement('div');
+        el.style.width = '15px';
+        el.style.height = '15px';
+        el.style.backgroundColor = color;
+        el.style.borderRadius = '50%';
+        el.style.border = '2px solid white';
+        el.style.cursor = 'pointer';
 
-  const popup = new mapboxgl.Popup({ 
-    offset: 25,
-    closeButton: true,
-    closeOnClick: false
-  }).setHTML(popupContent);
+        const popup = new mapboxgl.Popup({ 
+          offset: 25,
+          closeButton: true,
+          closeOnClick: false
+        }).setHTML(popupContent);
 
-  const marker = new mapboxgl.Marker({ element: el })
-    .setLngLat([lon, lat])
-    .setPopup(popup)
-    .addTo(this.map);
-
-  this.markers.push(marker);
-  marker.getPopup().addTo(this.map);
-
-  // Ajouter le ring sans supprimer les autres
-  if (equipement.ring?.location) {
-    this.addPlaqueRings([equipement]);
-  }
-
-  // Gestion de la fermeture du popup pour nettoyer si nécessaire
-  popup.on('close', () => {
-    // Optionnel: supprimer le ring quand le popup est fermé
-    // this.removePlaqueRing(`${equipement.plaque}-${/* timestamp */}`);
-  });
-
-  setTimeout(() => {
-    const showPboBtn = document.getElementById('showPboBtn');
-    if (showPboBtn) {
-      showPboBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        popup.remove();
-        const pboPopupContent = this.createPboTablePopup(equipement);
-        new mapboxgl.Popup({ closeOnClick: true })
+        const marker = new mapboxgl.Marker({ element: el })
           .setLngLat([lon, lat])
-          .setHTML(pboPopupContent)
+          .setPopup(popup)
           .addTo(this.map);
-      });
-    }
-  }, 100);
 
-  this.map.flyTo({
-    center: [lon, lat],
-    zoom: 14,
-    essential: true
-  });
-}
+        this.markers.push(marker);
+        marker.getPopup().addTo(this.map);
+        if (equipement.ring?.location) {
+          this.addPlaqueRings([equipement]);
+        }
+
+        popup.on('close', () => {
+
+        });
+
+        setTimeout(() => {
+          const showPboBtn = document.getElementById('showPboBtn');
+          if (showPboBtn) {
+            showPboBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              popup.remove();
+              const pboPopupContent = this.createPboTablePopup(equipement);
+              new mapboxgl.Popup({ closeOnClick: true })
+                .setLngLat([lon, lat])
+                .setHTML(pboPopupContent)
+                .addTo(this.map);
+            });
+          }
+        }, 100);
+
+        this.map.flyTo({
+          center: [lon, lat],
+          zoom: 14,
+          essential: true
+        });
+      }
        openSearchNDPopup(): void {
                 const popupContent = `
                   <div style="font-size: 13px;">
@@ -947,7 +964,6 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
   
   if (plaquesWithRing.length === 0) return;
 
-  // Vérifier si la source existe déjà
   if (!this.map.getSource('plaques-ring')) {
     this.map.addSource('plaques-ring', {
       type: 'geojson',
@@ -958,11 +974,9 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
     });
   }
 
-  // Récupérer les features existantes
   const existingSource = this.map.getSource('plaques-ring') as mapboxgl.GeoJSONSource;
   const currentData = (existingSource as any)._data as GeoJSON.FeatureCollection;
-  
-  // Créer les nouvelles features
+
   const newFeatures = plaquesWithRing.map(plaque => ({
     type: "Feature" as const,
     geometry: {
@@ -970,22 +984,19 @@ export class MapboxIncidentComponent implements OnInit, OnDestroy, AfterViewInit
       coordinates: [plaque.ring?.location as number[][]]
     },
     properties: {
-      id: `${plaque.plaque}-${Date.now()}`, // Identifiant unique
+      id: `${plaque.plaque}-${Date.now()}`, 
       plaque: plaque.plaque,
       pbo: plaque.pbo
     }
   }));
 
-  // Fusionner avec les features existantes
   const allFeatures = [...currentData.features, ...newFeatures];
-  
-  // Mettre à jour la source
+
   existingSource.setData({
     type: 'FeatureCollection',
     features: allFeatures
   });
 
-  // Ajouter les couches si elles n'existent pas
   if (!this.map.getLayer('plaques-ring-fill')) {
     this.map.addLayer({
       id: 'plaques-ring-fill',
@@ -1016,8 +1027,7 @@ removePlaqueRing(plaqueId: string): void {
   
   const source = this.map.getSource('plaques-ring') as mapboxgl.GeoJSONSource;
   const currentData = (source as any)._data as GeoJSON.FeatureCollection;
-  
-  // Filtrer pour supprimer le ring spécifique
+
   const filteredFeatures = currentData.features.filter(feature => 
     feature.properties && feature.properties['id'] !== plaqueId
   );
