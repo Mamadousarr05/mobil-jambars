@@ -17,6 +17,7 @@ import { ListProcessComponent } from './pages/process/list-process/list-process.
 import { AddProcessComponent } from './pages/process/add-process/add-process.component';
 import { AddTacheJourComponent } from './pages/process/taches/add-tache-jour/add-tache-jour.component';
 import { DeatilTacheComponent } from './pages/process/taches/deatil-tache/deatil-tache.component';
+import { DashboardTabsComponent } from './pages/dashboard-tabs/dashboard-tabs.component';
 
 const routes: Routes = [
   {
@@ -31,6 +32,10 @@ const routes: Routes = [
       import('./pages/home/home.module').then((m) => m.HomePageModule),
     canActivate: [authGuard],
   },
+
+  
+    { path: 'dashboard', component: DashboardTabsComponent },
+
   {
     path: 'welcome',
     component:LoadingScreenComponent,

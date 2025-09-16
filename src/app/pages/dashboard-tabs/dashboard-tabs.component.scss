@@ -1,0 +1,9 @@
+/* état actif style Tailwind-like */
+.active-tab {
+  @apply bg-emerald-100 text-emerald-700;
+}
+
+/* optionnel: bouton menu blanc */
+.white-back-button {
+  --color: #eef0f5;
+}

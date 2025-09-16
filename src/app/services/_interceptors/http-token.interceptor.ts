@@ -1,4 +1,4 @@
-import { catchError, delay, retryWhen, take, timeout } from 'rxjs/operators';
+import { catchError, tap, timeout } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { TokenService } from '../_token/token.service';
 import { AuthenticationService } from '../_auth/authentication.services';
@@ -7,60 +7,61 @@ import { inject } from '@angular/core';
 import { throwError, TimeoutError } from 'rxjs';
 
 export const HttpTokenInterceptor: HttpInterceptorFn = (req, next) => {
-  // console.log('request',req);
-  
   const tokenService = inject(TokenService);
   const router = inject(Router);
   const authService = inject(AuthenticationService);
   const authToken = tokenService.token;
-  const customTimeout = 60000; 
-  
-  if (!req.url.includes('login')) {
-    const authReq = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${authToken}`
-      }
-     
-      
-    });
-    
 
-    return next(authReq).pipe(
-      timeout(customTimeout),
-      retryWhen(errors =>
-        errors.pipe(
-          delay(1000), // Délai plus court entre les essais
-          take(1) // Limitation à un seul réessai
-        )
-      ),
-      catchError((err: any) => {
-        if (err instanceof HttpErrorResponse) {
-          if (err.status === 401) {
+ 
+  const isLoginRequest = req.url.endsWith('/login') || /\/login(\?.*)?$/.test(req.url);
+
+  const authReq = isLoginRequest || !authToken
+    ? req
+    : req.clone({ setHeaders: { Authorization: `Bearer ${authToken}` } });
+
+  // console.log(`[Interceptor] ${isLoginRequest ? 'Requête login détectée, pas de token ajouté' : 'Token ajouté'}: ${req.url}`);
+
+  return next(authReq).pipe(
+    
+  
+    catchError((err: any) => {
+      console.error(`[Interceptor] Erreur capturée:`, err);
+
+      if (err instanceof HttpErrorResponse) {
+        switch (err.status) {
+          // case 400: // Bad Request
+          //   console.warn(`[Interceptor] Requête invalide (400) pour: ${req.url}`);
+          //   break;
+
+          case 401:
+            console.warn(`[Interceptor] Session expirée (401), redirection vers login.`);
             authService.logout();
-          } else {
-            console.error('HTTP error:', err);
-          }
-        } else if (err instanceof TimeoutError) {
-          console.error(`Request timed out after ${customTimeout}ms`, err);
-        } else {
-          console.error('An unexpected error occurred:', err);
+            router.navigate(['/login']);
+            break;
+
+          // case 403: // Forbidden
+          //   console.warn(`[Interceptor] Accès refusé (403) pour: ${req.url}`);
+          //   break;
+
+          // case 504: // Gateway Timeout
+          //   console.warn(`[Interceptor] Délai d'attente dépassé (504) pour: ${req.url}`);
+          //   break;
+
+          // case 500: // Internal Server Error
+          //   console.warn(`[Interceptor] Erreur serveur (500) pour: ${req.url}`);
+          //   break;
+
+          // default:
+          //   console.warn(`[Interceptor] Erreur inattendue (${err.status}) pour: ${req.url}`);
+          //   break;
         }
-        return throwError(() => err);
-      })
-    );
-  } else {
-    return next(req).pipe(
-      timeout(customTimeout),
-      catchError((err: any) => {
-        if (err instanceof HttpErrorResponse) {
-          console.error('HTTP error on login page:', err);
-        } else if (err instanceof TimeoutError) {
-          console.error(`Request timed out after ${customTimeout}ms on login page`, err);
-        } else {
-          console.error('An unexpected error occurred on login page:', err);
-        }
-        return throwError(() => err);
-      })
-    );
-  }
+      } else if (err instanceof TimeoutError) {
+        // console.error(`[Interceptor] Délai dépassé pour: ${req.url}`);
+      } else {
+        console.error(`[Interceptor] Erreur inconnue:`, err);
+      }
+
+      return throwError(() => err);
+    })
+  );
 };

@@ -39,6 +39,8 @@ import { AddProcessComponent } from './pages/process/add-process/add-process.com
 import { AddTacheJourComponent } from './pages/process/taches/add-tache-jour/add-tache-jour.component';
 import { DeatilTacheComponent } from './pages/process/taches/deatil-tache/deatil-tache.component';
 import { AutoCompleteModule } from 'primeng/autocomplete';
+
+import { DashboardTabsComponent } from './pages/dashboard-tabs/dashboard-tabs.component';
 // import { SwiperModule } from 'swiper/angular';
 // import { GoogleMap } from '@capacitor/google-maps';
 
@@ -69,7 +71,9 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     ListProcessComponent,
     AddProcessComponent, 
     AddTacheJourComponent,
-    DeatilTacheComponent
+    DeatilTacheComponent,
+   
+    DashboardTabsComponent
     
 
   ],
@@ -81,6 +85,7 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     AppRoutingModule,
     HttpClientModule,
     ReactiveFormsModule,
+    
     IonicStorageModule.forRoot(),
     FormsModule,             // << obligatoire pour ngModel
     ReactiveFormsModule ,     // << obligatoire pour reactive forms
