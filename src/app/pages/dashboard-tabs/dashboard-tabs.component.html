@@ -1,0 +1,434 @@
+<!-- HEADER compact & sticky -->
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button class="white-back-button"></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Dashboard</ion-title>
+    <ion-buttons slot="end">
+      <ion-button>
+        <ion-avatar class="w-8 h-8 border border-white shadow">
+          <!-- <img alt="CS" src="assets/avatar-placeholder.png" /> -->
+        </ion-avatar>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- SEGMENTED TABS -->
+  <div class="px-3 mt-2">
+    <div class="bg-white rounded-2xl shadow-md p-1 grid grid-cols-3 gap-1 text-[13px] font-semibold">
+      <!-- Sites -->
+    <button
+  type="button"
+  class="rounded-xl py-2 text-center hover:bg-slate-100"
+  [ngClass]="{'active-tab': activeTab==='sites'}"
+  (click)="setTab('sites')"
+  disabled>
+  Sites
+</button>
+
+<button
+  type="button"
+  class="rounded-xl py-2 text-center hover:bg-slate-100"
+  [ngClass]="{'active-tab': activeTab==='projets'}"
+  (click)="setTab('projets')"
+  disabled>
+  Projets
+</button>
+
+      <!-- Statuts -->
+      <button
+        type="button"
+        class="rounded-xl py-2 text-center hover:bg-slate-100"
+        [ngClass]="{'active-tab': activeTab==='process'}"
+        (click)="setTab('process')">
+        Process
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTENU qui change sous les onglets -->
+  <div class="px-3 mt-3 pb-6">
+    <ng-container [ngSwitch]="activeTab">
+      <!-- ======================= SITES ======================= -->
+      <ng-container *ngSwitchCase="'sites'">
+        <!-- Mets ton composant si tu l'as -->
+        <!-- <app-sites-dashboard></app-sites-dashboard> -->
+       <div class="px-4 mt-4 grid grid-cols-2 gap-3">
+  <!-- PLANIFIÉ -->
+  <div class="bg-white rounded-2xl shadow-md p-3">
+    <div class="text-[11px] font-bold text-slate-500">PLANIFIÉ</div>
+    <div class="flex items-center justify-between mt-1">
+      <div class="text-xl font-extrabold">120</div>
+      <span class="px-2 py-1 rounded-full bg-blue-100 text-blue-700 text-[11px]">24%</span>
+    </div>
+  </div>
+
+  <!-- EN RECHERCHE -->
+  <div class="bg-white rounded-2xl shadow-md p-3">
+    <div class="text-[11px] font-bold text-slate-500">EN RECHERCHE</div>
+    <div class="flex items-center justify-between mt-1">
+      <div class="text-xl font-extrabold">45</div>
+      <span class="px-2 py-1 rounded-full bg-pink-100 text-pink-600 text-[11px]">9%</span>
+    </div>
+  </div>
+
+  <!-- ACQUIS -->
+  <div class="bg-white rounded-2xl shadow-md p-3">
+    <div class="text-[11px] font-bold text-slate-500">ACQUIS</div>
+    <div class="flex items-center justify-between mt-1">
+      <div class="text-xl font-extrabold">62</div>
+      <span class="px-2 py-1 rounded-full bg-amber-100 text-amber-700 text-[11px]">12%</span>
+    </div>
+  </div>
+
+  <!-- EN NÉGOCIATION -->
+  <div class="bg-white rounded-2xl shadow-md p-3">
+    <div class="text-[11px] font-bold text-slate-500">EN NÉGOCIATION</div>
+    <div class="flex items-center justify-between mt-1">
+      <div class="text-xl font-extrabold">38</div>
+      <span class="px-2 py-1 rounded-full bg-violet-100 text-violet-700 text-[11px]">7%</span>
+    </div>
+  </div>
+
+  <!-- EN DÉPLOIEMENT -->
+  <div class="bg-white rounded-2xl shadow-md p-3">
+    <div class="text-[11px] font-bold text-slate-500">EN DÉPLOIEMENT</div>
+    <div class="flex items-center justify-between mt-1">
+      <div class="text-xl font-extrabold">102</div>
+      <span class="px-2 py-1 rounded-full bg-orange-100 text-orange-700 text-[11px]">20%</span>
+    </div>
+  </div>
+
+  <!-- EN SERVICE -->
+  <div class="bg-white rounded-2xl shadow-md p-3">
+    <div class="text-[11px] font-bold text-slate-500">EN SERVICE</div>
+    <div class="flex items-center justify-between mt-1">
+      <div class="text-xl font-extrabold">172</div>
+      <span class="px-2 py-1 rounded-full bg-teal-100 text-teal-700 text-[11px]">28%</span>
+    </div>
+  </div>
+</div>
+
+<!-- Donut + légende -->
+<div class="px-4 mt-4">
+  <div class="bg-white rounded-2xl shadow-md p-4">
+    <div class="text-[13px] font-extrabold mb-3">Répartition des statuts (N & %)</div>
+
+    <!-- petit donut SVG -->
+    <div class="flex items-center gap-4">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="52" fill="none" stroke="#EEF1F4" stroke-width="14"/>
+        <!-- ordre: planifié 24 / recherche 9 / acquis 12 / nego 7 / déploiement 20 / service 28 -->
+        <g transform="rotate(-90 70 70)" stroke-linecap="round" fill="none" stroke-width="14">
+          <circle cx="70" cy="70" r="52" stroke="url(#blue)" stroke-dasharray="78.4 248.3"/>
+          <circle cx="70" cy="70" r="52" stroke="url(#pink)" stroke-dasharray="29.4 297.3" stroke-dashoffset="-78.4"/>
+          <circle cx="70" cy="70" r="52" stroke="url(#amber)" stroke-dasharray="39.2 287.5" stroke-dashoffset="-107.8"/>
+          <circle cx="70" cy="70" r="52" stroke="url(#violet)" stroke-dasharray="22.9 303.8" stroke-dashoffset="-147.0"/>
+          <circle cx="70" cy="70" r="52" stroke="url(#orange)" stroke-dasharray="65.3 261.4" stroke-dashoffset="-169.9"/>
+          <circle cx="70" cy="70" r="52" stroke="url(#teal)" stroke-dasharray="91.5 235.2" stroke-dashoffset="-235.2"/>
+        </g>
+        <defs>
+          <linearGradient id="blue"><stop stop-color="#1971FF"/><stop offset="1" stop-color="#66A3FF"/></linearGradient>
+          <linearGradient id="pink"><stop stop-color="#FF4D6D"/><stop offset="1" stop-color="#FF94A8"/></linearGradient>
+          <linearGradient id="amber"><stop stop-color="#FFC107"/><stop offset="1" stop-color="#FFE082"/></linearGradient>
+          <linearGradient id="violet"><stop stop-color="#6A5AE0"/><stop offset="1" stop-color="#9F8CFF"/></linearGradient>
+          <linearGradient id="orange"><stop stop-color="#FF7A00"/><stop offset="1" stop-color="#FFB84D"/></linearGradient>
+          <linearGradient id="teal"><stop stop-color="#00C2A8"/><stop offset="1" stop-color="#5AF2DD"/></linearGradient>
+        </defs>
+        <text x="70" y="70" text-anchor="middle" dominant-baseline="middle" class="fill-slate-700 font-extrabold">639</text>
+      </svg>
+
+      <div class="text-[12px] space-y-1">
+        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-blue-500"></span>Planifié — 120 (24%)</div>
+        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-pink-500"></span>En recherche — 45 (9%)</div>
+        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Acquis — 62 (12%)</div>
+        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-violet-500"></span>En négociation — 38 (7%)</div>
+        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-orange-500"></span>En déploiement — 102 (20%)</div>
+        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-teal-500"></span>En service — 172 (28%)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mini bar chart -->
+<div class="px-4 mt-4 pb-6">
+  <div class="bg-white rounded-2xl shadow-md p-4">
+    <div class="text-[13px] font-extrabold mb-3">Activité récente</div>
+    <div class="grid grid-cols-8 gap-2">
+      <div class="h-20 bg-orange-300 rounded-xl"></div>
+      <div class="h-24 bg-teal-300 rounded-xl"></div>
+      <div class="h-28 bg-violet-300 rounded-xl"></div>
+      <div class="h-20 bg-blue-300 rounded-xl"></div>
+      <div class="h-24 bg-pink-300 rounded-xl"></div>
+      <div class="h-20 bg-orange-300 rounded-xl"></div>
+      <div class="h-16 bg-teal-300 rounded-xl"></div>
+      <div class="h-24 bg-violet-300 rounded-xl"></div>
+    </div>
+    <div class="mt-3 h-2 bg-slate-200 rounded-full">
+      <div class="h-2 bg-emerald-400 rounded-full w-[69%]"></div>
+    </div>
+  </div>
+</div>
+
+      </ng-container>
+
+      <!-- ====================== PROJETS ====================== -->
+      <ng-container *ngSwitchCase="'projets'">
+        <!-- Si tu as déjà ton composant, remplace le bloc par <app-projects-dashboard></app-projects-dashboard> -->
+      <!-- HEADER compact & sticky -->
+
+
+<!-- RECHERCHE compacte -->
+<div class="px-3 mt-2">
+  <div class="bg-white rounded-2xl shadow-md px-3 py-2 flex items-center gap-2">
+    <i class="pi pi-search text-slate-400"></i>
+    <input pInputText type="text" placeholder="Rechercher un projet, un site..."
+           class="flex-1 border-0 outline-none focus:ring-0 text-[13px]" />
+  </div>
+</div>
+
+<!-- CHIPS fins -->
+<div class="px-3 mt-2 flex gap-2 overflow-x-auto">
+  <span class="p-chip p-component !h-7 !text-[12px]"><span class="p-chip-text">Région: Toutes</span></span>
+  <span class="p-chip p-component !h-7 !text-[12px]"><span class="p-chip-text">Type: RAN</span></span>
+  <span class="p-chip p-component !h-7 !text-[12px]"><span class="p-chip-text">Priorité: P1</span></span>
+</div>
+
+<!-- GRID cartes projets (gap réduit) -->
+<div class="px-3 mt-3 grid grid-cols-2 gap-2 pb-6">
+  <!-- CARD 1 -->
+  <a routerLink="/projets/extension-4g"
+     class="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition p-3 block group">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div class="text-[13px] font-extrabold leading-none">Extension 4G</div>
+        <div class="text-[11px] text-slate-500 mt-1">Région DK</div>
+      </div>
+      <!-- sparkline -->
+      <svg width="64" height="28" viewBox="0 0 64 28" class="shrink-0">
+        <polyline points="0,20 10,12 20,16 30,8 40,14 50,6 64,10"
+                  fill="none" stroke="currentColor" class="text-emerald-400"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- progress -->
+    <div class="mt-2 h-1.5 bg-slate-200 rounded-full">
+      <div class="h-1.5 rounded-full bg-emerald-400 w-[73%]"></div>
+    </div>
+
+    <!-- stats -->
+    <div class="mt-2 text-[11px] space-y-1">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-blue-500"></span>Planifié 32
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-teal-500"></span>En service 58
+      </div>
+    </div>
+  </a>
+
+  <!-- CARD 2 -->
+  <a routerLink="/projets/nodeb-upgrade"
+     class="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition p-3 block group">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div class="text-[13px] font-extrabold leading-none">NodeB Upgrade</div>
+        <div class="text-[11px] text-slate-500 mt-1">Région DK</div>
+      </div>
+      <svg width="64" height="28" viewBox="0 0 64 28">
+        <polyline points="0,16 12,18 24,14 36,12 48,10 64,12"
+                  fill="none" stroke="currentColor" class="text-orange-400"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="mt-2 h-1.5 bg-slate-200 rounded-full">
+      <div class="h-1.5 rounded-full bg-orange-400 w-[48%]"></div>
+    </div>
+    <div class="mt-2 text-[11px] space-y-1">
+      <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-violet-500"></span>Négociation 21</div>
+      <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-blue-500"></span>Planifié 17</div>
+    </div>
+  </a>
+
+  <!-- CARD 3 -->
+  <a routerLink="/projets/5g-sa"
+     class="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition p-3 block group">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div class="text-[13px] font-extrabold leading-none">5G SA déploiement</div>
+        <div class="text-[11px] text-slate-500 mt-1">Région SN</div>
+      </div>
+      <svg width="64" height="28" viewBox="0 0 64 28">
+        <polyline points="0,22 10,18 20,14 30,12 40,10 50,8 64,6"
+                  fill="none" stroke="currentColor" class="text-orange-400"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="mt-2 h-1.5 bg-slate-200 rounded-full">
+      <div class="h-1.5 rounded-full bg-orange-400 w-[83%]"></div>
+    </div>
+    <div class="mt-2 text-[11px] space-y-1">
+      <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-orange-500"></span>Déploiement 64</div>
+      <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-teal-500"></span>En service 12</div>
+    </div>
+  </a>
+
+  <!-- CARD 4 -->
+  <a routerLink="/projets/indoor"
+     class="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition p-3 block group">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div class="text-[13px] font-extrabold leading-none">Indoor coverage</div>
+        <div class="text-[11px] text-slate-500 mt-1">Région DK</div>
+      </div>
+      <svg width="64" height="28" viewBox="0 0 64 28">
+        <polyline points="0,20 12,16 24,18 36,16 48,14 64,12"
+                  fill="none" stroke="currentColor" class="text-blue-400"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="mt-2 h-1.5 bg-slate-200 rounded-full">
+      <div class="h-1.5 rounded-full bg-blue-400 w-[33%]"></div>
+    </div>
+    <div class="mt-2 text-[11px] space-y-1">
+      <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-blue-500"></span>Planifié 28</div>
+      <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-violet-500"></span>Négociation 11</div>
+    </div>
+  </a>
+</div>
+
+<!-- BARRE INFO collante (hauteur réduite) -->
+<div class="px-3 pb-3 sticky bottom-2">
+  <div class="bg-white rounded-2xl shadow-md px-4 py-2 text-[12px] text-slate-500 truncate">
+    Région: Toutes · Type: RAN · Priorité: P1
+  </div>
+</div>
+
+      </ng-container>
+
+     <!-- ====================== PROCESS ====================== -->
+<!-- ====================== PROCESS ====================== -->
+<ng-container *ngSwitchCase="'process'">
+
+  <!-- Filtre -->
+  <!-- <div class="mt-3 bg-white rounded-2xl shadow-md px-3 py-2 flex items-center gap-2">
+    <i class="pi pi-search text-slate-400"></i>
+    <input pInputText [(ngModel)]="filterKeyword" (ngModelChange)="loadProcessesDashboard()"
+           placeholder="Filtrer par nom de projet…" class="flex-1 border-0 outline-none focus:ring-0 text-[13px]"/>
+  </div> -->
+
+  <!-- Type d'affichage -->
+  <!-- <ion-segment [(ngModel)]="processDisplay" class="px-3 mt-2">
+    <ion-segment-button value="cards"><ion-label>Cartes</ion-label></ion-segment-button>
+    <ion-segment-button value="trend"><ion-label>Tendance</ion-label></ion-segment-button>
+    <ion-segment-button value="regions"><ion-label>Répartition</ion-label></ion-segment-button>
+  </ion-segment> -->
+
+  <!-- ============= CARTES (grid) ============= -->
+  <div *ngIf="processDisplay==='cards'">
+    <!-- skeleton cartes -->
+    <div *ngIf="isLoading" class="grid grid-cols-1 md:grid-cols-2 gap-3 p-3">
+      <div *ngFor="let _ of loadingCards" class="rounded-2xl p-4 bg-white shadow">
+        <ion-skeleton-text animated style="width: 60%; height: 16px"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 44px; height: 18px; margin-top:6px"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 100%; height: 8px; margin-top:12px"></ion-skeleton-text>
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <ion-skeleton-text animated style="width: 100%; height: 28px"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 100%; height: 28px"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 100%; height: 28px"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 100%; height: 28px"></ion-skeleton-text>
+        </div>
+      </div>
+    </div>
+
+    <!-- cartes réelles -->
+    <div *ngIf="!isLoading && processeDashboard?.length"
+         class="grid grid-cols-1 md:grid-cols-2 gap-3 p-3">
+      <div *ngFor="let process of processeDashboard.slice(0,4)"
+           class="rounded-2xl p-4 shadow-lg text-white transition-transform duration-300 transform hover:scale-[1.02]"
+           [ngStyle]="{ 'background': getProcessGradient(process.type) }">
+
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <i [ngClass]="getIconByType(process.type)" class="text-2xl"></i>
+            <h3 class="text-base font-bold uppercase tracking-wide">{{ process.type }}</h3>
+          </div>
+          <span class="bg-white text-black text-xs px-3 py-1 rounded-full font-semibold shadow-md">
+            {{ getTotalProcess(process.data) }}
+          </span>
+        </div>
+
+        <!-- barre empilée -->
+        <div class="mt-1 h-2 bg-white/25 rounded-full overflow-hidden flex">
+          <ng-container *ngFor="let s of getFormattedStatus(process)">
+            <div class="h-2" [ngStyle]="{ 'width.%': (s.count / (getTotalProcess(process.data) || 1)) * 100,
+                                            'background': getStatusColorHex(s.statut) }"></div>
+          </ng-container>
+        </div>
+
+        <div class="flex flex-wrap gap-3 mt-2 text-[11px]">
+          <div class="flex items-center gap-1" *ngFor="let s of getFormattedStatus(process)">
+            <span class="w-2 h-2 rounded-full" [style.background]="getStatusColorHex(s.statut)"></span>
+            <span class="opacity-90 capitalize">{{ s.statut }}</span>
+            <span class="opacity-90 font-bold">{{ s.count }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!isLoading && !processeDashboard?.length" class="p-4 text-center text-slate-500">
+      Aucun process trouvé.
+    </div>
+  </div>
+  <div *ngIf="isLoading" class="bg-white rounded-2xl shadow-md p-3">
+    <ion-skeleton-text animated style="width:100%;height:240px;border-radius:16px"></ion-skeleton-text>
+  </div>
+
+  <div *ngIf="!isLoading && trendOpts" class="bg-white rounded-2xl shadow-md p-3">
+    <div class="text-[13px] font-extrabold mb-2">Tendance des processus</div>
+    <apx-chart
+      [series]="trendOpts.series"
+      [chart]="trendOpts.chart"
+      [xaxis]="trendOpts.xaxis"
+      [stroke]="trendOpts.stroke"
+      [legend]="trendOpts.legend"
+      [grid]="trendOpts.grid"
+      [markers]="trendOpts.markers"
+      [tooltip]="trendOpts.tooltip"
+      [colors]="trendOpts.colors">
+    </apx-chart>
+  </div>
+    <div *ngIf="isLoading" class="bg-white rounded-2xl shadow-md p-3 space-y-3">
+    <ion-skeleton-text animated style="width:40%;height:16px"></ion-skeleton-text>
+    <ion-skeleton-text animated style="width:100%;height:12px;border-radius:999px"></ion-skeleton-text>
+    <ion-skeleton-text animated style="width:100%;height:12px;border-radius:999px"></ion-skeleton-text>
+    <ion-skeleton-text animated style="width:100%;height:12px;border-radius:999px"></ion-skeleton-text>
+  </div>
+
+  <div *ngIf="!isLoading && regionOpts" class="bg-white rounded-2xl shadow-md p-3">
+    <div class="text-[13px] font-extrabold mb-2">Répartition par processus</div>
+    <apx-chart
+      [series]="regionOpts.series"
+      [chart]="regionOpts.chart"
+      [xaxis]="regionOpts.xaxis"
+      [legend]="regionOpts.legend"
+      [grid]="regionOpts.grid"
+      [plotOptions]="regionOpts.plotOptions"
+      [dataLabels]="regionOpts.dataLabels"
+      [colors]="regionOpts.colors">
+    </apx-chart>
+  </div>
+  <!-- ============= TENDANCE (ligne) ============= -->
+  <!-- TENDANCE -->
+
+
+</ng-container>
+
+
+    </ng-container>
+  </div>
+</ion-content>

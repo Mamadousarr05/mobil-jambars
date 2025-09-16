@@ -26,7 +26,7 @@
         </svg>
       </div>
       <h1>Maintenance Préventive</h1>
-      <div class="process-site">{{currentProcess.site?.nomSite}}</div>
+      <div class="process-site">{{currentProcess.site.nomSite}}</div>
     </div>
   </div>
 
@@ -75,7 +75,7 @@
           Responsable
         </div>
         <div class="info-value">
-          {{ currentProcess.type?.equipe?.responsable?.prenom }} {{ currentProcess.type?.equipe?.responsable?.nom }}
+          {{ currentProcess.type.equipe?.responsable?.prenom }} {{ currentProcess.type.equipe?.responsable?.nom }}
         </div>
       </div>
 
@@ -87,7 +87,7 @@
           Période
         </div>
         <div class="info-value">
-          {{ currentProcess?.debut | date: 'dd/MM/yyyy' }} - {{ currentProcess?.fin | date: 'dd/MM/yyyy' }}
+          {{ currentProcess.debut | date: 'dd/MM/yyyy' }} - {{ currentProcess.fin | date: 'dd/MM/yyyy' }}
         </div>
       </div>
 
@@ -99,7 +99,7 @@
           Site
         </div>
         <div class="info-value">
-          {{ currentProcess.site?.nomSite }}
+          {{ currentProcess.site.nomSite }}
         </div>
       </div>
     </div>

@@ -48,6 +48,8 @@ sendQuestionStreamed(payload: any): Promise<ReadableStreamDefaultReader<Uint8Arr
     },
     body: JSON.stringify(payload)
   }).then(response => {
+    console.log('response',response);
+    
     if (!response.body) {
       throw new Error('Pas de stream reçu');
     }

@@ -28,7 +28,10 @@ export class ChatComponent implements OnInit {
   @Output() chatClosed = new EventEmitter<void>();
 
   @Input() application: string = '';
- 
+    @Input() suivi_application?: string = '';
+
+ historique: { role: string; content: string }[] = [];
+   messagesIA: { text: string, sender: 'user' | 'bot' }[] = [];
      chatbotOptions: string[] = [];
      userInput: string = '';
      isTyping: boolean = false;
@@ -126,7 +129,7 @@ handleStream(event: any) {
 
   else if (event.type === 'done') {
     this.activePingMessage = null;
-
+//this.historique.push(role:'us')
     // Récupère le dernier message bot
     const lastBotMsg = this.chatHistory[this.chatHistory.length - 1];
    if (lastBotMsg?.sender === 'bot' && lastBotMsg.response) {
@@ -137,12 +140,17 @@ handleStream(event: any) {
       setTimeout(() => this.getPositionUser(), 300);
     }
   this.animateResponseDisplay(lastBotMsg.response);
+   this.historique.push({
+      role: 'assistant',
+      content: lastBotMsg.response
+    });
+  }
 }
 
     this.cdr.detectChanges();
     this.scrollToBottom();
   }
-}
+
 
 
 
@@ -154,41 +162,102 @@ sendQuestion(question: string, isFromAudio: boolean = false): void {
 
   if (!isFromAudio) {
     this.chatHistory.push({ sender: 'user', question });
+    this.historique.push({ role: 'user', content: question });
   }
 
   const chatRequest = {
     question,
     historique: this.historique,
+    suivi_application: this.suivi_application || '',
     user: this.currentUser.email,
-    application: this.application?.trim() || undefined
+    application: this.application?.trim() || ''
   };
 
-  this.chatService.sendQuestionStreamed(chatRequest).then(async reader => {
-    const decoder = new TextDecoder();
+  this.chatService.sendQuestionStreamed(chatRequest)
+    .then(reader => {
+      let fullResponse = '';
 
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
+      // 👇 Utilise le parseur robuste
+      this.parseStream(reader, (msg) => {
+        // Normalise si le backend met "status": "done" au lieu de "type": "done"
+        const type = msg.type || msg.status;
 
-      const chunk = decoder.decode(value, { stream: true });
-      const lines = chunk.split('\n').filter(l => l.trim());
-
-      for (const line of lines) {
-        try {
-          const parsed = JSON.parse(line);
-          this.handleStream(parsed);
-        } catch (err) {
-          console.error('Erreur parsing chunk', err, line);
+        if (type === 'ping') {
+          this.activePingMessage = msg.answer || msg.message || '';
+          this.cdr.detectChanges();
+          this.scrollToBottom();
+          return;
         }
-      }
-    }
 
-    this.isTyping = false;
-  }).catch(err => {
-    console.error('Erreur streaming', err);
-    this.isTyping = false;
-  });
+        if (type === 'chunk') {
+          const text = msg.answer ?? '';
+          // Détection localisation (inchangé)
+          const cleanText = (text + '').toLowerCase();
+          if (!this.localisationTriggered &&
+              (cleanText.includes('veuillez activer votre localisation') ||
+               (cleanText.includes('latitude') && cleanText.includes('longitude')))) {
+            this.localisationTriggered = true;
+            setTimeout(() => this.getPositionUser(), 300);
+          }
+
+          // Affichage live
+          let lastBotMsg = this.chatHistory[this.chatHistory.length - 1];
+          if (!lastBotMsg || lastBotMsg.sender !== 'bot') {
+            lastBotMsg = { sender: 'bot', response: '' };
+            this.chatHistory.push(lastBotMsg);
+          }
+          lastBotMsg.response += text;
+
+          fullResponse += text;
+
+          this.activePingMessage = null;
+          this.cdr.detectChanges();
+          this.scrollToBottom();
+          return;
+        }
+
+        if (type === 'done') {
+          // Si le backend met la réponse finale dans msg.answer, privilégie-la
+          if (typeof msg.answer === 'string' && msg.answer.trim()) {
+            fullResponse = msg.answer;
+          }
+
+          // Remplacer le streaming par la version finale
+          const lastBotMsg = this.chatHistory[this.chatHistory.length - 1];
+          if (lastBotMsg && lastBotMsg.sender === 'bot') {
+            lastBotMsg.response = '';
+            this.animateResponseDisplay(fullResponse);
+          } else {
+            this.chatHistory.push({ sender: 'bot', response: '' });
+            this.animateResponseDisplay(fullResponse);
+          }
+
+          // Sauvegarde historique
+          this.historique.push({ role: 'assistant', content: fullResponse });
+
+          // (optionnel) relance géoloc si besoin détecté seulement à la fin
+          if (!this.localisationTriggered &&
+              (fullResponse.includes('Veuillez activer votre localisation') ||
+               (fullResponse.includes('latitude') && fullResponse.includes('longitude')))) {
+            this.localisationTriggered = true;
+            setTimeout(() => this.getPositionUser(), 300);
+          }
+
+          this.activePingMessage = null;
+          this.cdr.detectChanges();
+          this.scrollToBottom();
+          return;
+        }
+
+        // Si le backend envoie d'autres messages (logs, meta), on ignore
+      });
+    })
+    .catch(err => {
+      console.error('Erreur streaming', err);
+      this.isTyping = false;
+    });
 }
+
 
 
   
@@ -222,8 +291,7 @@ sendQuestion(question: string, isFromAudio: boolean = false): void {
    handleOptionClick(option: string): void {
      this.sendQuestion(option);
    }
-   historique:{role : string, content: string  }[] = [];
-   messagesIA: { text: string, sender: 'user' | 'bot' }[] = [];
+
 
 private handleStreamingChunks(
   reader: ReadableStreamDefaultReader<Uint8Array>,
@@ -237,8 +305,18 @@ private handleStreamingChunks(
     reader.read().then(({ done, value }) => {
       if (done) {
         this.isTyping = false;
+
+        // ✅ Remplace le chunk affiché par la réponse finale
+        const lastBotMsg = this.chatHistory[this.chatHistory.length - 1];
+        if (lastBotMsg && lastBotMsg.sender === 'bot') {
+          lastBotMsg.response = ''; // reset
+          this.animateResponseDisplay(fullResponse); // réaffiche proprement
+        }
+
+        // ✅ Sauvegarde dans l’historique
         this.historique.push({ role: 'user', content: question });
         this.historique.push({ role: 'assistant', content: fullResponse });
+
         return;
       }
 
@@ -246,26 +324,37 @@ private handleStreamingChunks(
       const lines = chunk.split('\n').filter(l => l.trim());
 
       for (const line of lines) {
-        // ✅ Ignore toute ligne qui n’est pas du JSON valide
         if (!line.trim().startsWith('{') || !line.trim().endsWith('}')) {
           console.warn('⏭ Ignoré car pas JSON:', line);
           continue;
         }
 
-        try {
-          const parsed = JSON.parse(line);
+       try {
+  // 🔥 Vérifie que la ligne ressemble bien à du JSON avant de parser
+  if (line.trim().startsWith('{') && line.trim().endsWith('}')) {
+    const parsed = JSON.parse(line);
+    this.handleStream(parsed);
 
-          // 🔥 Gestion des types ping/chunk/done
-          this.handleStream(parsed);
+    if (parsed.type === 'chunk') {
+      fullResponse += parsed.answer;
+    }
 
-          // 📌 Accumule la réponse si c’est un chunk
-          if (parsed.type === 'chunk') {
-            fullResponse += parsed.answer;
-          }
+    // ✅ Lors du "done", on remplace le texte accumulé
+    if (parsed.type === 'done') {
+      const lastBotMsg = this.chatHistory[this.chatHistory.length - 1];
+      if (lastBotMsg && lastBotMsg.sender === 'bot') {
+        lastBotMsg.response = '';
+        this.animateResponseDisplay(fullResponse);
+      }
+      this.historique.push({ role: 'assistant', content: fullResponse });
+    }
+  } else {
+    console.warn('⏭ Ignoré car pas JSON complet:', line);
+  }
+} catch (err) {
+  console.error('Erreur parsing chunk sécurisé', err, line);
+}
 
-        } catch (err) {
-          console.error('Erreur parsing chunk:', err, line);
-        }
       }
 
       readChunk();
@@ -274,6 +363,7 @@ private handleStreamingChunks(
 
   readChunk();
 }
+
 
 
 pingMessages: string[] = [];
@@ -461,6 +551,7 @@ uploadAudio(blob: Blob) {
           audioUrl: audioUrl,
           response: '' // on attend la réponse plus bas
         });
+        this.historique.push({ role: 'user', content: transcription });
        // ✅ on envoie la transcription (mais elle n'apparaîtra pas dans le fil)
         this.sendQuestion(transcription, true); // true pour indiquer que c'est un vocal
       }
@@ -478,6 +569,91 @@ createAudioUrl(blob: Blob): SafeUrl {
   return this.sanitizer.bypassSecurityTrustUrl(url);
 }
 
+// ---- Utils streaming JSON robustes ----
+private tryParseJSON(s: string): any | null {
+  try { return JSON.parse(s); } catch { return null; }
+}
+
+/** Extrait le prochain objet JSON complet dans s, en gérant chaînes/échappements. */
+private extractNextJSONObject(s: string): { obj: any; end: number } | null {
+  // Certains backends SSE préfixent "data: ". On tolère ça.
+  // On cherche le premier '{'
+  let start = s.indexOf('{');
+  if (start === -1) return null;
+
+  let depth = 0;
+  let inString = false;
+  let escape = false;
+
+  for (let i = start; i < s.length; i++) {
+    const ch = s[i];
+
+    if (inString) {
+      if (escape) { escape = false; continue; }
+      if (ch === '\\') { escape = true; continue; }
+      if (ch === '"') { inString = false; continue; }
+      continue;
+    } else {
+      if (ch === '"') { inString = true; continue; }
+      if (ch === '{') depth++;
+      else if (ch === '}') {
+        depth--;
+        if (depth === 0) {
+          const candidate = s.slice(start, i + 1);
+          const obj = this.tryParseJSON(candidate);
+          if (obj !== null) {
+            return { obj, end: i + 1 };
+          }
+          // sinon on continue; il y avait une '}' dans une chaîne mal comptée
+        }
+      }
+    }
+  }
+  return null; // pas encore complet
+}
+
+/** Lis le reader, accumulateur de réponse, et callbacks pour events. */
+private parseStream(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  onMessage: (msg: any) => void,
+  onDone?: () => void
+) {
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  const pump = async () => {
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+
+        // Certains flux SSE envoient "data: {...}\n\n"
+        // On retire "data:" et espaces en début de ligne pour aider.
+        buffer = buffer.replace(/\n?data:\s*/g, '\n');
+
+        // Tente d'extraire autant d'objets que possible
+        while (true) {
+          const found = this.extractNextJSONObject(buffer);
+          if (!found) break;
+          onMessage(found.obj);
+          buffer = buffer.slice(found.end);
+        }
+      }
+
+      // flush final si le buffer contient un JSON complet résiduel
+      const maybe = this.tryParseJSON(buffer.trim());
+      if (maybe) onMessage(maybe);
+      onDone?.();
+    } catch (e) {
+      console.error('Erreur stream:', e);
+    } finally {
+      this.isTyping = false;
+    }
+  };
+  pump();
+}
 
   
  }
