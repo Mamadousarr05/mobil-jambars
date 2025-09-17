@@ -33,6 +33,7 @@ export class AddProcessComponent implements OnInit {
   equipes: Equipe[] = [];
   currentUser: User | null = this.authService.getUser();
   siteSearchText: string = '';
+  
 
   constructor(
     private operationService: ProcessService, 
@@ -119,25 +120,24 @@ export class AddProcessComponent implements OnInit {
   }
 
   selectSite(site: Site): void {
+  // On force la sélection d’un seul site
+  this.selectedSites = [site];
 
-    if (!this.isSiteSelected(site)) {
-      this.selectedSites.push(site);
-    }
+  this.siteSearchText = '';
+  this.filteredSites = [];
 
-    this.siteSearchText = '';
-    this.filteredSites = [];
-    
-    console.log('Sites sélectionnés:', this.selectedSites);
-  }
+  console.log('Site sélectionné:', this.selectedSites[0]);
+}
 
-  isSiteSelected(site: Site): boolean {
-    return this.selectedSites.some(s => s.idSite === site.idSite);
-  }
+isSiteSelected(site: Site): boolean {
+  return this.selectedSites.length > 0 && this.selectedSites[0].idSite === site.idSite;
+}
 
-  removeSite(index: number): void {
-    this.selectedSites.splice(index, 1);
-    console.log('Sites sélectionnés après suppression:', this.selectedSites);
-  }
+removeSite(index: number): void {
+  this.selectedSites = [];
+  console.log('Aucun site sélectionné');
+}
+
 
   selectUser(user: any): void {
     this.selectedUser = user;
@@ -185,7 +185,8 @@ export class AddProcessComponent implements OnInit {
                 demandeur_email: user.email,
                 priorite: parseInt(data.priorite),
                 periodicite: data.periodicite,
-                id_equipe: parseInt(data.id_equipe),
+                porteur_email: this.selectedUserEmail ,
+               // id_equipe: parseInt(data.id_equipe),
               };
 
               console.log('Payload avant soumission :', payload);

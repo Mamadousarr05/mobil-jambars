@@ -81,15 +81,15 @@
         </ul>
       </div>
 
-     <!--  <div class="form-group">
-        <label for="teams"><i class="fas fa-users"></i>Technicien Intervention *</label>
+      <div class="form-group">
+        <label for="teams"><i class="fas fa-users"></i>Porteur *</label>
         <input 
           type="text" 
           id="user" 
           class="form-control stylish-select" 
-          placeholder="Saisissez un technicien"
+          placeholder="Choisir un porteur"
           (input)="filterUserAuto($event)"
-          name="porteur_email" ngModel
+          name="porteur_email" [(ngModel)]="selectedUserEmail"
           #userInput>
         <i class="fas fa-chevron-down select-arrow"></i>
         <ul class="autocomplete-suggestions" *ngIf="filteredUsers.length > 0">
@@ -97,16 +97,16 @@
             {{ user.prenom }} {{ user.nom }}
           </li>
         </ul>
-      </div> -->
+      </div>
 
-       <div class="form-group">
+       <!-- <div class="form-group">
         <label for="teams"><i class="fas fa-users"></i> Équipes concernées *</label>
         <select id="teams" class="form-control stylish-select" name="id_equipe" ngModel>
          <option value="" disabled selected>Sélectionnez une equipe</option>
          <option *ngFor="let equipe of equipes" [value]="equipe.id">{{ equipe.nom}}</option>
         </select>
         <i class="fas fa-chevron-down select-arrow"></i>
-      </div>
+      </div> -->
 
       <div class="form-group">
         <label for="frequency"><i class="fas fa-redo"></i> Périodicité *</label>

@@ -128,7 +128,7 @@
                 </div>
                 <div class="preview-info">
                   <div class="file-name">{{ file.name }}</div>
-                  <div class="file-size">{{ formatFileSize(file.size) }}</div>
+                  <!-- <div class="file-size">{{ formatFileSize(file.size) }}</div> -->
                 </div>
                 <button type="button" class="remove-file-btn" (click)="removeFile(tache.idticket, i)">
                   <svg class="icon" viewBox="0 0 24 24">
@@ -187,5 +187,40 @@
 
   </div>
 </div>
+
+<div class="action-container">
+  <div class="header">
+    <i class="icon icon-wrench"></i>
+    <h2>Actions Correctives</h2>
+  </div>
+  
+  <div class="form-section">
+    <div class="input-group">
+      <label for="action"><i class="icon icon-pencil"></i> Action de correction</label>
+      <textarea id="action" [(ngModel)]="actionText" placeholder="Décrivez l'action corrective à réaliser..."></textarea>
+    </div>
+    
+    <div class="input-group">
+      <label for="porteur"><i class="icon icon-user"></i> Porteur de l'action</label>
+      <select id="porteur" [(ngModel)]="selectedPorteur">
+        <option value="" disabled selected>Sélectionnez un porteur</option>
+        <option *ngFor="let porteur of porteurs" [value]="porteur.id">{{porteur.nom}}</option>
+      </select>
+    </div>
+  </div>
+  
+  <div class="actions" *ngIf="actionText && selectedPorteur">
+    <button class="btn btn-validate" (click)="validerAction()">
+      <i class="icon icon-check"></i> Valider
+    </button>
+    <button class="btn btn-cancel" (click)="annulerAction()">
+      <i class="icon icon-cross"></i> Annuler
+    </button>
+  </div>
+</div>
+
+<br>
+<br>
+<br>
 
 </ion-content>

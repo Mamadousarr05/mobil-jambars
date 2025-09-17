@@ -4,12 +4,23 @@ import { ToastController } from '@ionic/angular';
 import { Process } from 'src/app/_models/process';
 import { ProcessService } from 'src/app/services/process.service';
 
+export interface FileInfo {
+  name: string;
+  data: string; 
+  type: string;
+ // size?: string;
+}
+
 @Component({
   selector: 'app-add-tache-jour',
   templateUrl: './add-tache-jour.component.html',
   styleUrls: ['./add-tache-jour.component.scss'],
 })
+
+
 export class AddTacheJourComponent implements OnInit {
+
+  
 
   public currentProcess: Process = {} as Process;
   tacheStatus: { [key: number]: string } = {};
@@ -218,13 +229,20 @@ export class AddTacheJourComponent implements OnInit {
           alert('Un commentaire est obligatoire pour le rejet de la tâche.');
           return;
         }
-        
+
         this.loading[taskId] = true;
-        
+
         const payload = {
           commentaire: comment,
+         // date: new Date().toISOString(), 
+        //  properties: {}, 
+        //  files: this.tacheFiles[taskId] || []
         };
-        
+
+        console.log("📦 Payload envoyé :", payload);
+
+        console.log("📤 Payload envoyé pour la tâche:", taskId, payload);
+
         if (status === 'cloture') {
           this.operationService.cloturerTache(taskId, payload).subscribe({
             next: (data: any) => {
@@ -255,6 +273,7 @@ export class AddTacheJourComponent implements OnInit {
           });
         }
       }
+
 
       cancelStatus(taskId: number): void {
         this.selectedStatus[taskId] = '';
@@ -302,20 +321,36 @@ export class AddTacheJourComponent implements OnInit {
         }
       }
 
-      tacheFiles: { [key: number]: File[] } = {};
+      tacheFiles: { [key: number]: FileInfo[] } = {};
 
-      onFileSelected(event: any, taskId: number): void {
-        const files: FileList = event.target.files;
-        if (!this.tacheFiles[taskId]) {
-          this.tacheFiles[taskId] = [];
-        }
-        
-        for (let i = 0; i < files.length; i++) {
-          this.tacheFiles[taskId].push(files[i]);
+      onFileSelected(event: Event, taskId: number): void {
+        const input = event.target as HTMLInputElement;
+        if (input.files && input.files.length > 0) {
+          Array.from(input.files).forEach(file => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const base64String = (reader.result as string).split(',')[1]; 
+            
+              const fileInfo: FileInfo = {
+                name: file.name,
+                type: file.type,
+                data: base64String
+              };
+
+              if (!this.tacheFiles[taskId]) {
+                this.tacheFiles[taskId] = [];
+              }
+              this.tacheFiles[taskId].push(fileInfo);
+            };
+            reader.readAsDataURL(file);
+          });
         }
       }
 
-      getFiles(taskId: number): File[] {
+
+
+
+      getFiles(taskId: number): FileInfo[] {
         return this.tacheFiles[taskId] || [];
       }
 
@@ -323,19 +358,24 @@ export class AddTacheJourComponent implements OnInit {
         return this.tacheFiles[taskId] && this.tacheFiles[taskId].length > 0;
       }
 
-      isImage(file: File): boolean {
+      isImage(file: FileInfo): boolean {
         return file.type.startsWith('image/');
       }
 
       tacheFilePreviews: { [key: number]: string[] } = {};
 
-      getFilePreview(file: File, taskId: number, index: number): string {
+      getFilePreview(file: FileInfo, taskId: number, index: number): string {
         if (!this.tacheFilePreviews[taskId]) {
           this.tacheFilePreviews[taskId] = [];
         }
         
         if (!this.tacheFilePreviews[taskId][index]) {
-          this.tacheFilePreviews[taskId][index] = URL.createObjectURL(file);
+          // For FileInfo, create a data URL from base64
+          if (file.type.startsWith('image/')) {
+            this.tacheFilePreviews[taskId][index] = `data:${file.type};base64,${file.data}`;
+          } else {
+            this.tacheFilePreviews[taskId][index] = '';
+          }
         }
         
         return this.tacheFilePreviews[taskId][index];
@@ -361,8 +401,12 @@ export class AddTacheJourComponent implements OnInit {
       }
 
       openCamera(taskId: number): void {
-        console.log('Ouvrir la caméra pour la tâche', taskId);
-      }
+          const fileInput = document.getElementById(`file-upload-${taskId}`) as HTMLInputElement;
+          if (fileInput) {
+            fileInput.setAttribute('capture', 'environment'); 
+            fileInput.click();
+          }
+        }
 
       triggerFileUpload(idticket: number) {
         const fileInput = document.getElementById(`file-upload-${idticket}`) as HTMLInputElement;
@@ -370,5 +414,25 @@ export class AddTacheJourComponent implements OnInit {
           fileInput.click();
         }
       }
+
+
+    actionText: string = '';
+    selectedPorteur: string = '';
+    porteurs = [
+      { id: '1', nom: 'Mouhamadou Moustapha Sy' },
+      { id: '2', nom: 'Fatou Sylla' },
+      { id: '3', nom: 'Madiou Ba' }
+    ];
+
+    validerAction() {
+      
+      console.log('Action validée:', this.actionText, 'Porteur:', this.selectedPorteur);
+      this.annulerAction(); 
+    }
+
+    annulerAction() {
+      this.actionText = '';
+      this.selectedPorteur = '';
+    }
 
 }
