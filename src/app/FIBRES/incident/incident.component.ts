@@ -7,65 +7,62 @@ import { Incident } from '../models/incident';
   templateUrl: './incident.component.html',
   styleUrls: ['./incident.component.scss'],
 })
-export class IncidentComponent  implements OnInit {
+export class IncidentComponent implements OnInit {
   isMapReady = false;
+  loading = false;
 
-  plaquesincidents: Incident[] = [];
+  plaquesincidents: Incident[] = []; // toujours un tableau
 
-  constructor(
-      private carteService: StatistiquedashboardService
-    ) {}
+  constructor(private carteService: StatistiquedashboardService) {}
 
-    loading: boolean = false;
+  ngOnInit() {
+    // Active la carte après un petit délai
+    setTimeout(() => {
+      this.isMapReady = true;
+    }, 500);
 
-    ngOnInit() {
-      setTimeout(() => {
-        this.isMapReady = true;
-      }, 500);
+    const lon = 14.4974;
+    const lat = -14.4524;
+    this.loadPlaquesIncident(lat, lon);
+  }
 
-      const lon = 14.4974; 
-      const lat = -14.4524;
-      this.loadPlaquesIncident(lat, lon);
-    }
+  get incidentsNonResolus() {
+    return this.plaquesincidents.filter(
+      (i) => i.etat_incident === 'non resolue'
+    );
+  }
 
-    get incidentsNonResolus() {
-      return this.plaquesincidents.filter(i => i.etat_incident === 'non resolue');
-    }
+  get incidentsResolus() {
+    return this.plaquesincidents.filter(
+      (i) => i.etat_incident === 'resolue'
+    );
+  }
 
-   get incidentsResolus() {
-      return this.plaquesincidents.filter(i => i.etat_incident === 'resolue');
-    }
+  loadPlaquesIncident(lon: number, lat: number): void {
+    this.loading = true;
 
+    this.carteService.getPlaquesIncidents(lat, lon).subscribe({
+      next: (plaques: Incident[] | null) => {
+        console.log('Plaques reçues:', plaques);
+        this.plaquesincidents = plaques ?? [];
 
-       
-      pboResolus: number = 42;  // À remplacer par votre valeur réelle
-      pboNonResolus: number = 18;  // À remplacer par votre valeur réelle
-      totalPbo: number = this.pboResolus + this.pboNonResolus;
-
-
-      loadPlaquesIncident(lon: number, lat: number): void {
-        this.loading = true;
-        this.carteService.getPlaquesIncidents(lat, lon).subscribe(
-          (plaques: Incident[]) => {
-            this.plaquesincidents = plaques;
-            this.loading = false;
-           // console.log('Plaques  reçues:', plaques);
-
-
-            const validPlaques = plaques.filter(plaque => 
-              plaque.carte?.location?.lon && 
-              plaque.carte?.location?.lat &&
-              !isNaN(plaque.carte.location.lon) && 
-              !isNaN(plaque.carte.location.lat)
-            );
-
-            
-          },
-          (error) => {
-            console.error('Erreur lors de la récupération des plaques:', error);
-            this.loading = false;
-          }
+        const validPlaques = this.plaquesincidents.filter(
+          (plaque) =>
+            plaque.carte?.location?.lon != null &&
+            plaque.carte?.location?.lat != null &&
+            !isNaN(plaque.carte.location.lon) &&
+            !isNaN(plaque.carte.location.lat)
         );
-      }
 
+        console.log('Plaques valides:', validPlaques);
+
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Erreur lors de la récupération des plaques:', err);
+        this.plaquesincidents = []; 
+        this.loading = false;
+      },
+    });
+  }
 }
