@@ -70,7 +70,7 @@ const routes: Routes = [
   },
 
   {
-    path: 'pa',
+    path: 'pa/:processId',
     component: ListPaComponent,
     canActivate: [authGuard],
   },

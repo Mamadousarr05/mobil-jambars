@@ -65,6 +65,10 @@ export class ListProcessComponent  implements OnInit {
     this.router.navigateByUrl(`taches-operation/${process}`);
     }
 
+    onViewPa(process: any): void {
+    this.router.navigateByUrl(`pa/${process}`);
+    }
+
      async onDeleteProcess(idprocess: number) {
       const alert = await this.alertController.create({
       header: '⚠️ Supprimer Une opération ?',

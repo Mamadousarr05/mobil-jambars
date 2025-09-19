@@ -154,6 +154,19 @@ export class ProcessService extends ResApiService<Process> {
     );
   }
 
+  public getValiderAction(id: string) {
+    return this.http.post(
+      `${environment.API_MP}/action/${id}/valider`,
+      null
+    );
+  }
+
+  public getOneProcessAction(processId: string) {
+    return this.http.get(
+      `${environment.API_MP}/action/process/${processId}/action`
+    );
+  }
+
   public getAction() {
     return this.http.get(`${environment.API_MP}/action`, {
     });
