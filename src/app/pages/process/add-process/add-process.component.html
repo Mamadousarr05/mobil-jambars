@@ -81,7 +81,7 @@
         </ul>
       </div>
 
-      <div class="form-group">
+     <div class="form-group">
         <label for="teams"><i class="fas fa-users"></i>Porteur *</label>
         <input 
           type="text" 
@@ -89,7 +89,8 @@
           class="form-control stylish-select" 
           placeholder="Choisir un porteur"
           (input)="filterUserAuto($event)"
-          name="porteur_email" [(ngModel)]="selectedUserEmail"
+          name="porteur_email"
+          [(ngModel)]="selectedUserDisplay"  
           #userInput>
         <i class="fas fa-chevron-down select-arrow"></i>
         <ul class="autocomplete-suggestions" *ngIf="filteredUsers.length > 0">
@@ -98,6 +99,7 @@
           </li>
         </ul>
       </div>
+
 
        <!-- <div class="form-group">
         <label for="teams"><i class="fas fa-users"></i> Équipes concernées *</label>

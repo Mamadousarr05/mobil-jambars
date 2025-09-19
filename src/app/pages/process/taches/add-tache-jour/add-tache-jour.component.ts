@@ -1,8 +1,14 @@
 import { Component, HostListener, OnInit } from '@angular/core';
+import { NgForm } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ToastController } from '@ionic/angular';
+import { AlertController, ToastController } from '@ionic/angular';
 import { Process } from 'src/app/_models/process';
+import { Site } from 'src/app/_models/site';
+import { User } from 'src/app/_models/user';
+import { AuthenticationService } from 'src/app/services/_auth/authentication.services';
 import { ProcessService } from 'src/app/services/process.service';
+import { environment } from 'src/environments/environment';
+
 
 export interface FileInfo {
   name: string;
@@ -30,11 +36,21 @@ export class AddTacheJourComponent implements OnInit {
   loading: { [key: number]: boolean } = {};
   finalizing: boolean = false;
 
+  filteredSites: Site[] = [];
+  filteredUsers: User[] = [];
+  selectedSites: Site[] = []; 
+  selectedUserEmail: any = null;
+  selectedUser: any = null;
+  selectedUserDisplay: string = '';
+
+
   constructor( 
     private router:Router, 
     private operationService:ProcessService, 
     private activatedRoute: ActivatedRoute,
-    private toastController: ToastController
+    private toastController: ToastController,
+    private authService: AuthenticationService,
+    private alertController: AlertController,
   ) { }
 
   ngOnInit() {
@@ -416,7 +432,7 @@ export class AddTacheJourComponent implements OnInit {
       }
 
 
-    actionText: string = '';
+    action: string = '';
     selectedPorteur: string = '';
     porteurs = [
       { id: '1', nom: 'Mouhamadou Moustapha Sy' },
@@ -424,15 +440,111 @@ export class AddTacheJourComponent implements OnInit {
       { id: '3', nom: 'Madiou Ba' }
     ];
 
-    validerAction() {
-      
-      console.log('Action validée:', this.actionText, 'Porteur:', this.selectedPorteur);
-      this.annulerAction(); 
+   validerAction(): void {
+      console.log('Action validée:', this.action, 'Porteur email:', this.selectedUserEmail);
+      this.annulerAction();
     }
 
-    annulerAction() {
-      this.actionText = '';
-      this.selectedPorteur = '';
+    annulerAction(): void {
+      this.action = '';
+      this.selectedUserDisplay = '';
+      this.selectedUserEmail = '';
     }
+
+     selectUser(user: any): void {
+        this.selectedUser = user;
+
+        this.selectedUserEmail = user.email;
+
+        this.selectedUserDisplay = user.prenom + ' ' + user.nom;
+
+        this.filteredUsers = [];
+
+        console.log('user sélectionné:', user);
+      }
+
+      filterUserAuto(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        const query = input.value;
+        
+        if (query && query.length >= 3) {
+          this.operationService.autocomplete(query).subscribe({
+            next: (apiResponse: any) => {
+              this.filteredUsers = Array.isArray(apiResponse.data) ? apiResponse.data : [];
+            },
+            error: (error) => console.error('Erreur lors du filtrage des users', error),
+          });
+        } else {
+          this.filteredUsers = [];
+        }
+      }
+
+
+      async onSubmit(data: any, processForm: NgForm) {
+        const user = this.authService.getUser();
+        if (!user || !user.email) {
+          console.error('Aucun utilisateur connecté ou email introuvable');
+          return;
+        }
+
+        console.log('Formulaire soumis :', data);
+
+        const alert = await this.alertController.create({
+          header: '⚠️ Soumettre une opération ?',
+          message: "Êtes-vous sûr de vouloir soumettre cette opération ? Vous ne pourrez plus le modifier par la suite.",
+          buttons: [
+            { text: 'Annuler', role: 'cancel' },
+            {
+              text: 'Oui, soumettre',
+              handler: () => {
+                const payload = {
+                  action: data.action,
+                  porteur_action: this.selectedUserEmail,
+                  demandeur_action: user.email,
+                  processId: this.currentProcess.idprocess,
+                  statut: 'en attente',
+                  date_creation: new Date().toISOString(),
+                };
+
+                console.log('Payload avant soumission :', payload);
+
+                this.operationService.postProcess(`${environment.API_MP}/action`, payload)
+                  .subscribe({
+                    next: res => {
+                      console.log('Réponse du serveur :', res);
+                      this.showToast('Action corrective envoyée avec succès !', 'success');
+
+                      // ✅ Réinitialiser les champs après succès
+                      processForm.resetForm();
+                      this.selectedUserEmail = '';
+                      this.selectedUserDisplay = '';
+                    },
+                    error: async (error) => {
+                      this.finalizing = false;
+                      await this.showToast('Erreur lors de l\'envoi d\'une action corrective.', 'danger');
+                    }
+                  });
+              }
+            }
+          ]
+        });
+
+        await alert.present();
+      }
+
+      
+      
+          async showSuccessPopup() {
+            const alert = await this.alertController.create({
+              header: 'Opération créée',
+              message: '✅ Cette opération a été créée avec succès.',
+              buttons: ['OK']
+            });
+            await alert.present();
+            alert.onDidDismiss().then(() => {
+              this.router.navigateByUrl('process');
+            });
+          }
+
 
 }

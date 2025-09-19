@@ -148,12 +148,35 @@ export class ProcessService extends ResApiService<Process> {
     );
   }
 
+  public getOneAction(id: string) {
+    return this.http.get(
+      `${environment.API_MP}/action/${id}`
+    );
+  }
+
+  public getAction() {
+    return this.http.get(`${environment.API_MP}/action`, {
+    });
+  }
+
 
    public deleteressource(idprocess: number){
     return this.http.delete(`${environment.API_MP}/oto/process/` + idprocess );
     }
 
+    public deleteAction(idAction: number){
+    return this.http.delete(`${environment.API_MP}/action/` + idAction );
+    }
+
     public postProcess(url: string, payload: any){ 
+      return this.http.post(url, payload, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+    }
+
+    public postAction(url: string, payload: any){ 
       return this.http.post(url, payload, {
         headers: {
           'Content-Type': 'application/json'

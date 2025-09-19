@@ -33,6 +33,7 @@ export class AddProcessComponent implements OnInit {
   equipes: Equipe[] = [];
   currentUser: User | null = this.authService.getUser();
   siteSearchText: string = '';
+  selectedUserDisplay: string = '';
   
 
   constructor(
@@ -120,7 +121,6 @@ export class AddProcessComponent implements OnInit {
   }
 
   selectSite(site: Site): void {
-  // On force la sélection d’un seul site
   this.selectedSites = [site];
 
   this.siteSearchText = '';
@@ -140,17 +140,16 @@ removeSite(index: number): void {
 
 
   selectUser(user: any): void {
-    this.selectedUser = user;
-    this.selectedUserEmail = user.email;
-    this.filteredUsers = [];
+  this.selectedUser = user;
 
-    const input = document.getElementById('user') as HTMLInputElement;
-    if (input) {
-      input.value = user.prenom + ' ' + user.nom;
-    }
-    
-    console.log('user sélectionné:', user);
-  }
+  this.selectedUserEmail = user.email;
+
+  this.selectedUserDisplay = user.prenom + ' ' + user.nom;
+
+  this.filteredUsers = [];
+
+  console.log('user sélectionné:', user);
+}
 
     async onSubmit(data: any) {
       const user = this.authService.getUser();

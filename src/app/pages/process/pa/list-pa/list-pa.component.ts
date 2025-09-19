@@ -1,5 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { AlertController } from '@ionic/angular';
+import { Action } from 'src/app/_models/action';
+import { ProcessService } from 'src/app/services/process.service';
 
 @Component({
   selector: 'app-list-pa',
@@ -8,7 +11,9 @@ import { Router } from '@angular/router';
 })
 export class ListPaComponent  implements OnInit {
 
-  constructor(private router:Router) { }
+  actions: Action[] = [];
+
+  constructor(private router:Router, private operationService: ProcessService, private alertController: AlertController) { }
 
    activePAId: number | null = null;
    paList: any[] = [
@@ -66,6 +71,7 @@ export class ListPaComponent  implements OnInit {
         (item as HTMLElement).style.animationDelay = `${0.1 * index}s`;
       });
     }, 100);
+    this.getActions();
   }
 
   toggleDetails(paId: number): void {
@@ -79,12 +85,24 @@ export class ListPaComponent  implements OnInit {
 
   getStatusText(status: string): string {
     switch(status) {
-      case 'planned': return 'Planifié';
-      case 'in-progress': return 'En Cours';
-      case 'completed': return 'Terminé';
+      case 'en-attente': return 'en attente';
+      case 'en-cours': return 'en cours';
+      case 'Termine': return 'Terminé';
       case 'delayed': return 'Retardé';
       default: return 'Inconnu';
     }
+  }
+
+  getActions(): void {
+    this.operationService.getAction().subscribe(
+      (res: any) => {
+        this.actions = res.data;
+        console.log('Actions récupérées :', this.actions);
+      },
+      error => {
+        console.error('Erreur lors de la récupération des Actions :', error);
+      }
+    );
   }
 
   goBack() {
@@ -93,6 +111,42 @@ export class ListPaComponent  implements OnInit {
 
   goPa() {
      this.router.navigateByUrl(`/add-pa`);
+  }
+
+   async onDeleteProcess(idAction: number) {
+      const alert = await this.alertController.create({
+      header: '⚠️ Supprimer Une action corrective ?',
+      message: 'Êtes-vous sûr de vouloir supprimer cette action corrective ? Vous ne pourrez plus la modifier par la suite.',
+      buttons: [
+        {
+          text: 'Annuler',
+          role: 'cancel',
+        },
+        {
+          text: 'Oui, supprimer',
+          handler: () => {
+            this.operationService.deleteAction(idAction).subscribe({
+              next: () => {
+                this.showSuccessPopup();
+                this.getActions();
+              },
+              error: (err) => console.error(err),
+            });
+          }
+        }
+      ]
+    });
+
+    await alert.present();
+  }
+
+  async showSuccessPopup() {
+    const alert = await this.alertController.create({
+      header: 'Opération supprimée',
+      message: '✅ Opération supprimée avec succès !',
+      buttons: ['OK'],
+    });
+    await alert.present();
   }
 
 
