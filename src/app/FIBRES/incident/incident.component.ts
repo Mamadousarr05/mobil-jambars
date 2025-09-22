@@ -11,6 +11,8 @@ export class IncidentComponent implements OnInit {
   isMapReady = false;
   loading = false;
 
+  kpis: any = {};
+
   plaquesincidents: Incident[] = []; // toujours un tableau
 
   constructor(private carteService: StatistiquedashboardService) {}
@@ -24,7 +26,22 @@ export class IncidentComponent implements OnInit {
     const lon = 14.4974;
     const lat = -14.4524;
     this.loadPlaquesIncident(lat, lon);
+    this.kpiIncident();
   }
+
+   kpiIncident() {
+    this.carteService.getAllKpiIncident().subscribe({
+      next: (res: any) => {
+        this.kpis = res;
+        console.log('Données KPI Incident reçues:', res);
+      },
+      error: (err:any) => {
+        console.error('Erreur lors de la récupération des KPI Incident:', err);
+      },
+    });
+  }
+
+
 
   get incidentsNonResolus() {
     return this.plaquesincidents.filter(
