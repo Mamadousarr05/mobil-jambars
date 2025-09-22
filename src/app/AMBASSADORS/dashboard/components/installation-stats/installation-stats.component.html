@@ -1,0 +1,146 @@
+<div class="stats-container">
+  <div class="stats-header">
+    <h2>Statistiques d'Installations</h2>
+    
+    <!-- Period Selector -->
+    <div class="period-selector">
+      <mat-button-toggle-group [(value)]="selectedPeriod" (change)="onPeriodChange($event.value)">
+        <mat-button-toggle value="day">Jour</mat-button-toggle>
+        <mat-button-toggle value="week">Semaine</mat-button-toggle>
+        <mat-button-toggle value="month">Mois</mat-button-toggle>
+        <mat-button-toggle value="year">Année</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    <!-- Date Picker -->
+    <div class="date-picker">
+      <mat-form-field appearance="outline">
+        <mat-label>Date de référence</mat-label>
+        <input matInput [matDatepicker]="picker" [(ngModel)]="selectedDate" (dateChange)="onDateChange($event.value)">
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <!-- KPI Summary -->
+  <div class="kpi-summary">
+    <mat-card class="kpi-card">
+      <mat-card-content>
+        <div class="kpi-content">
+          <div class="kpi-main">
+            <span class="kpi-value">{{ totalInstallationsCount }}</span>
+            <span class="kpi-label">Installations Éligibles</span>
+          </div>
+          <div class="kpi-growth" [class.positive]="installationsGrowth >= 0" [class.negative]="installationsGrowth < 0">
+            <mat-icon>{{ installationsGrowth >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+            <span>{{ installationsGrowth > 0 ? '+' : '' }}{{ installationsGrowth }}%</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="kpi-card">
+      <mat-card-content>
+        <div class="kpi-content">
+          <div class="kpi-main">
+            <span class="kpi-value">{{ totalInstallationsCountPrevious }}</span>
+            <span class="kpi-label">Période Précédente</span>
+          </div>
+          <div class="kpi-comparison">
+            <mat-icon>history</mat-icon>
+            <span>Comparaison</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Chart Section -->
+  <div class="chart-section">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>
+          Évolution des Installations - 
+          <span class="period-label">
+            {{ selectedPeriod === 'day' ? 'Par Heure' : 
+               selectedPeriod === 'week' ? 'Par Jour de la Semaine' :
+               selectedPeriod === 'month' ? 'Par Jour du Mois' : 'Par Mois' }}
+          </span>
+        </mat-card-title>
+        <mat-card-subtitle>
+          Comparaison avec la période précédente
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="chart-container">
+          <apx-chart
+            *ngIf="currentChartOptions && currentChartOptions.series"
+            [series]="currentChartOptions.series!"
+            [chart]="currentChartOptions.chart!"
+            [xaxis]="currentChartOptions.xaxis!"
+            [yaxis]="currentChartOptions.yaxis!"
+            [dataLabels]="currentChartOptions.dataLabels!"
+            [grid]="currentChartOptions.grid!"
+            [stroke]="currentChartOptions.stroke!"
+            [tooltip]="currentChartOptions.tooltip!"
+            [fill]="currentChartOptions.fill!"
+            [markers]="currentChartOptions.markers!"
+            [colors]="currentChartOptions.colors || []">
+          </apx-chart>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Period Details -->
+  <div class="period-details">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Détails de la Période</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="details-grid">
+          <div class="detail-item">
+            <span class="detail-label">Période sélectionnée:</span>
+            <span class="detail-value">
+              {{ selectedPeriod === 'day' ? 'Journée du ' + selectedDate.toLocaleDateString() :
+                 selectedPeriod === 'week' ? 'Semaine du ' + selectedDate.toLocaleDateString() :
+                 selectedPeriod === 'month' ? 'Mois de ' + selectedDate.toLocaleDateString('fr-FR', {month: 'long', year: 'numeric'}) :
+                 'Année ' + selectedDate.getFullYear() }}
+            </span>
+          </div>
+          
+          <div class="detail-item">
+            <span class="detail-label">Total installations éligibles:</span>
+            <span class="detail-value eligible">{{ totalInstallationsCount }}</span>
+          </div>
+          
+          <div class="detail-item">
+            <span class="detail-label">Période précédente:</span>
+            <span class="detail-value">{{ totalInstallationsCountPrevious }}</span>
+          </div>
+          
+          <div class="detail-item">
+            <span class="detail-label">Évolution:</span>
+            <span class="detail-value" [class.positive]="installationsGrowth >= 0" [class.negative]="installationsGrowth < 0">
+              {{ installationsGrowth > 0 ? '+' : '' }}{{ installationsGrowth }}%
+            </span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Export Actions -->
+  <div class="export-actions">
+    <button mat-raised-button color="primary">
+      <mat-icon>download</mat-icon>
+      Exporter PNG
+    </button>
+    <button mat-raised-button color="accent">
+      <mat-icon>picture_as_pdf</mat-icon>
+      Exporter PDF
+    </button>
+  </div>
+</div>

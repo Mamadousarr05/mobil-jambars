@@ -5,7 +5,18 @@ import { AmbassadorsComponent } from './ambassadors.component';
 const routes: Routes = [
   {
     path: '',
-    component: AmbassadorsComponent
+    component: AmbassadorsComponent,
+    children: [
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      },
+      {
+        path: 'dashboard',
+        loadChildren: () => import('./dashboard/dashboard.module').then(m => m.DashboardModule)
+      }
+    ]
   }
 ];
 

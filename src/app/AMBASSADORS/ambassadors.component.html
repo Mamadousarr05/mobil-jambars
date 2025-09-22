@@ -1,5 +1,15 @@
 <div class="ambassadors-container">
   <div class="header">
     <h1>QoS Ambassadors</h1>
+    <nav class="navigation">
+      <button mat-raised-button color="primary" routerLink="/ambassadors/dashboard">
+        <mat-icon>dashboard</mat-icon>
+        Tableau de Bord
+      </button>
+    </nav>
+  </div>
+  
+  <div class="content">
+    <router-outlet></router-outlet>
   </div>
 </div>
