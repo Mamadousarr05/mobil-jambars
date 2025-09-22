@@ -172,6 +172,7 @@ sendQuestion(question: string, isFromAudio: boolean = false): void {
     user: this.currentUser.email,
     application: this.application?.trim() || ''
   };
+console.log('chatraquest',chatRequest);
 
   this.chatService.sendQuestionStreamed(chatRequest)
     .then(reader => {
