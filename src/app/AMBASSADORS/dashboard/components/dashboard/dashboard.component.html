@@ -418,17 +418,63 @@
           </div>
         </div>
 
-        <!-- Insights Minimalistes -->
-        <div class="insights-flat" *ngIf="!showSkeletons" [@slideInUp]>
-          <div class="insight-flat">
-            <mat-icon>speed</mat-icon>
-            <span class="insight-value">{{ avgDaily | number:'1.1-1' }}</span>
-            <span class="insight-label">Moyenne quotidienne</span>
-          </div>
-          <div class="insight-flat">
-            <mat-icon>trending_up</mat-icon>
-            <span class="insight-value">{{ maxPeak | number }}</span>
-            <span class="insight-label">Record journalier</span>
+        <!-- Section Métriques sous le graphique ApexCharts -->
+        <div class="chart-metrics-section" *ngIf="!showSkeletons" [@slideInUp]>
+          <!-- Métriques KPIs en bas -->
+          <div class="quick-metrics">
+            <!-- Métrique 1: Nombre Total d'Interventions -->
+            <div class="metric-card total">
+              <div class="metric-icon">
+                <mat-icon>engineering</mat-icon>
+              </div>
+              <div class="metric-content">
+                <span class="metric-value">{{ totalInstallationsCount | number }}</span>
+                <span class="metric-label">Nombre d'Interventions</span>
+                <span class="metric-period">{{ getPeriodLabel() }}</span>
+              </div>
+              <div class="metric-trend" [class.up]="totalTrend >= 0" [class.down]="totalTrend < 0">
+                <mat-icon>{{ totalTrend >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+                <span>{{ totalTrend >= 0 ? '+' : '' }}{{ totalTrend | number:'1.0-0' }}%</span>
+              </div>
+            </div>
+
+            <!-- Métrique 2: Installations Éligibles -->
+            <div class="metric-card eligible">
+              <div class="metric-icon">
+                <mat-icon>check_circle</mat-icon>
+              </div>
+              <div class="metric-content">
+                <span class="metric-value">{{ eligibleInstallationsCount | number }}</span>
+                <span class="metric-label">Installations Éligibles</span>
+                <span class="metric-percentage">{{ getEligiblePercentage() | number:'1.1-1' }}%</span>
+              </div>
+              <div class="metric-progress">
+                <mat-progress-bar 
+                  mode="determinate" 
+                  [value]="getEligiblePercentage()"
+                  color="primary">
+                </mat-progress-bar>
+              </div>
+            </div>
+
+            <!-- Métrique 3: Installations Non Éligibles -->
+            <div class="metric-card non-eligible">
+              <div class="metric-icon">
+                <mat-icon>cancel</mat-icon>
+              </div>
+              <div class="metric-content">
+                <span class="metric-value">{{ nonEligibleInstallationsCount | number }}</span>
+                <span class="metric-label">Installations Non Éligibles</span>
+                <span class="metric-percentage">{{ getNonEligiblePercentage() | number:'1.1-1' }}%</span>
+              </div>
+              <div class="metric-progress">
+                <mat-progress-bar 
+                  mode="determinate" 
+                  [value]="getNonEligiblePercentage()"
+                  color="warn">
+                </mat-progress-bar>
+              </div>
+            </div>
           </div>
         </div>
       </div>

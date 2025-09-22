@@ -138,13 +138,118 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   yearlyChartOptions: Partial<ChartOptions> = this.getDefaultChartOptions();
   private isFirstLoad = true;
 
-  // Métriques calculées en temps réel
+  // Métriques calculées en temps réel selon la période sélectionnée
   get totalInstallationsCount(): number {
-    return this.installations.length;
+    if (!this.installations.length) return 0;
+
+    const today = new Date();
+    let filteredByPeriod: Installation5G[] = [];
+
+    switch (this.selectedPeriod) {
+      case 'day':
+        const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0);
+        const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59);
+        filteredByPeriod = this.installations.filter(installation => {
+          const installationDate = new Date(installation.dateInstallation);
+          return installationDate >= startOfDay && installationDate <= endOfDay;
+        });
+        break;
+
+      case 'week':
+        const startOfWeek = new Date(today);
+        startOfWeek.setDate(today.getDate() - today.getDay());
+        startOfWeek.setHours(0, 0, 0, 0);
+        const endOfWeek = new Date(startOfWeek);
+        endOfWeek.setDate(startOfWeek.getDate() + 6);
+        endOfWeek.setHours(23, 59, 59, 999);
+        filteredByPeriod = this.installations.filter(installation => {
+          const installationDate = new Date(installation.dateInstallation);
+          return installationDate >= startOfWeek && installationDate <= endOfWeek;
+        });
+        break;
+
+      case 'month':
+        const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59);
+        filteredByPeriod = this.installations.filter(installation => {
+          const installationDate = new Date(installation.dateInstallation);
+          return installationDate >= startOfMonth && installationDate <= endOfMonth;
+        });
+        break;
+
+      case 'year':
+        const startOfYear = new Date(today.getFullYear(), 0, 1);
+        const endOfYear = new Date(today.getFullYear(), 11, 31, 23, 59, 59);
+        filteredByPeriod = this.installations.filter(installation => {
+          const installationDate = new Date(installation.dateInstallation);
+          return installationDate >= startOfYear && installationDate <= endOfYear;
+        });
+        break;
+
+      default:
+        filteredByPeriod = this.installations;
+    }
+
+    return filteredByPeriod.length;
   }
 
   get eligibleInstallationsCount(): number {
-    return this.filteredInstallations.length;
+    if (!this.installations.length) return 0;
+
+    const today = new Date();
+    let eligibleInstallations: Installation5G[] = [];
+
+    const baseEligibleInstallations = this.installations.filter(installation =>
+      installation.eligibilite?.toLowerCase().includes('éligible') &&
+      !installation.eligibilite?.toLowerCase().includes('non')
+    );
+
+    switch (this.selectedPeriod) {
+      case 'day':
+        const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0);
+        const endOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59);
+        eligibleInstallations = baseEligibleInstallations.filter(installation => {
+          const installationDate = new Date(installation.dateInstallation);
+          return installationDate >= startOfDay && installationDate <= endOfDay;
+        });
+        break;
+
+      case 'week':
+        const startOfWeek = new Date(today);
+        startOfWeek.setDate(today.getDate() - today.getDay());
+        startOfWeek.setHours(0, 0, 0, 0);
+        const endOfWeek = new Date(startOfWeek);
+        endOfWeek.setDate(startOfWeek.getDate() + 6);
+        endOfWeek.setHours(23, 59, 59, 999);
+        eligibleInstallations = baseEligibleInstallations.filter(installation => {
+          const installationDate = new Date(installation.dateInstallation);
+          return installationDate >= startOfWeek && installationDate <= endOfWeek;
+        });
+        break;
+
+      case 'month':
+        const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59);
+        eligibleInstallations = baseEligibleInstallations.filter(installation => {
+          const installationDate = new Date(installation.dateInstallation);
+          return installationDate >= startOfMonth && installationDate <= endOfMonth;
+        });
+        break;
+
+      case 'year':
+        const startOfYear = new Date(today.getFullYear(), 0, 1);
+        const endOfYear = new Date(today.getFullYear(), 11, 31, 23, 59, 59);
+        eligibleInstallations = baseEligibleInstallations.filter(installation => {
+          const installationDate = new Date(installation.dateInstallation);
+          return installationDate >= startOfYear && installationDate <= endOfYear;
+        });
+        break;
+
+      default:
+        eligibleInstallations = baseEligibleInstallations;
+    }
+
+    return eligibleInstallations.length;
   }
 
   get nonEligibleInstallationsCount(): number {
@@ -165,6 +270,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   avgDaily: number = 0;
   maxPeak: number = 0;
   growth: number = 0;
+
+  // Propriétés pour les tendances des métriques
+  totalTrend: number = 0;
+  eligibleTrend: number = 0;
+  nonEligibleTrend: number = 0;
 
   private getDefaultChartOptions(): Partial<ChartOptions> {
     return {
@@ -998,6 +1108,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         
         setTimeout(() => {
           this.updateCharts();
+          this.updateMetrics();
         }, 200);
         
         this.isDataLoaded.installations = true;
@@ -1313,6 +1424,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     
     setTimeout(() => {
       this.calculateAnalysisMetrics();
+      this.updateMetrics();
       this.isLoading = false;
     }, 1000);
   }
@@ -1330,5 +1442,133 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       installations: false
     };
     this.loadInitialData();
+  }
+
+  // Calculs de pourcentages
+  getEligiblePercentage(): number {
+    if (this.totalInstallationsCount === 0) return 0;
+    return (this.eligibleInstallationsCount / this.totalInstallationsCount) * 100;
+  }
+
+  getNonEligiblePercentage(): number {
+    if (this.totalInstallationsCount === 0) return 0;
+    return (this.nonEligibleInstallationsCount / this.totalInstallationsCount) * 100;
+  }
+
+  // Libellés dynamiques selon la période
+  getPeriodLabel(): string {
+    const today = new Date();
+
+    switch (this.selectedPeriod) {
+      case 'day':
+        return `Aujourd'hui (${today.toLocaleDateString('fr-FR')})`;
+      
+      case 'week':
+        const startOfWeek = new Date(today);
+        startOfWeek.setDate(today.getDate() - today.getDay());
+        const endOfWeek = new Date(startOfWeek);
+        endOfWeek.setDate(startOfWeek.getDate() + 6);
+        return `Cette semaine (${startOfWeek.toLocaleDateString('fr-FR')} - ${endOfWeek.toLocaleDateString('fr-FR')})`;
+      
+      case 'month':
+        return `Ce mois (${today.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })})`;
+      
+      case 'year':
+        return `Cette année (${today.getFullYear()})`;
+      
+      default:
+        return 'Période sélectionnée';
+    }
+  }
+
+  // Calcul des tendances par rapport à la période précédente
+  private calculateTrends(): void {
+    const previousPeriodData = this.getPreviousPeriodData();
+
+    // Calculer la tendance du total
+    if (previousPeriodData.total > 0) {
+      this.totalTrend = ((this.totalInstallationsCount - previousPeriodData.total) / previousPeriodData.total) * 100;
+    } else {
+      this.totalTrend = this.totalInstallationsCount > 0 ? 100 : 0;
+    }
+
+    // Calculer la tendance des éligibles
+    if (previousPeriodData.eligible > 0) {
+      this.eligibleTrend = ((this.eligibleInstallationsCount - previousPeriodData.eligible) / previousPeriodData.eligible) * 100;
+    } else {
+      this.eligibleTrend = this.eligibleInstallationsCount > 0 ? 100 : 0;
+    }
+
+    // Calculer la tendance des non éligibles
+    if (previousPeriodData.nonEligible > 0) {
+      this.nonEligibleTrend = ((this.nonEligibleInstallationsCount - previousPeriodData.nonEligible) / previousPeriodData.nonEligible) * 100;
+    } else {
+      this.nonEligibleTrend = this.nonEligibleInstallationsCount > 0 ? 100 : 0;
+    }
+  }
+
+  // Récupération des données de la période précédente
+  private getPreviousPeriodData(): {total: number, eligible: number, nonEligible: number} {
+    const today = new Date();
+    let startDate: Date;
+    let endDate: Date;
+
+    switch (this.selectedPeriod) {
+      case 'day':
+        // Jour précédent
+        startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 0, 0, 0);
+        endDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1, 23, 59, 59);
+        break;
+
+      case 'week':
+        // Semaine précédente
+        const startOfWeek = new Date(today);
+        startOfWeek.setDate(today.getDate() - today.getDay() - 7);
+        startOfWeek.setHours(0, 0, 0, 0);
+        startDate = startOfWeek;
+
+        const endOfWeek = new Date(startOfWeek);
+        endOfWeek.setDate(startOfWeek.getDate() + 6);
+        endOfWeek.setHours(23, 59, 59, 999);
+        endDate = endOfWeek;
+        break;
+
+      case 'month':
+        // Mois précédent
+        startDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+        endDate = new Date(today.getFullYear(), today.getMonth(), 0, 23, 59, 59);
+        break;
+
+      case 'year':
+        // Année précédente
+        startDate = new Date(today.getFullYear() - 1, 0, 1);
+        endDate = new Date(today.getFullYear() - 1, 11, 31, 23, 59, 59);
+        break;
+
+      default:
+        return {total: 0, eligible: 0, nonEligible: 0};
+    }
+
+    // Filtrer les installations de la période précédente
+    const previousInstallations = this.installations.filter(installation => {
+      const installationDate = new Date(installation.dateInstallation);
+      return installationDate >= startDate && installationDate <= endDate;
+    });
+
+    const previousEligible = previousInstallations.filter(installation =>
+      installation.eligibilite?.toLowerCase().includes('éligible') &&
+      !installation.eligibilite?.toLowerCase().includes('non')
+    );
+
+    return {
+      total: previousInstallations.length,
+      eligible: previousEligible.length,
+      nonEligible: previousInstallations.length - previousEligible.length
+    };
+  }
+
+  // Mise à jour des métriques
+  private updateMetrics(): void {
+    this.calculateTrends();
   }
 }

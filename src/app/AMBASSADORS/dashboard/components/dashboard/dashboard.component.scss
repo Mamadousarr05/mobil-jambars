@@ -2359,7 +2359,156 @@ $breakpoint-2xl: 1536px;
     }
   }
 
-  // Insights minimalistes
+  // ========================================
+  // 📊 MÉTRIQUES KPIs SOUS LES GRAPHIQUES
+  // ========================================
+  .chart-metrics-section {
+    margin-top: $space-8;
+    
+    .quick-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: $space-4;
+      
+      .metric-card {
+        background: $white;
+        border-radius: $border-radius-lg;
+        padding: $space-5;
+        box-shadow: $shadow-sm;
+        transition: all $transition-normal;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid $gray-200;
+        
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: $shadow-md;
+        }
+        
+        &.total {
+          border-left: 4px solid #2196f3;
+          
+          .metric-icon mat-icon {
+            color: #2196f3;
+          }
+        }
+        
+        &.eligible {
+          border-left: 4px solid $success;
+          
+          .metric-icon mat-icon {
+            color: $success;
+          }
+        }
+        
+        &.non-eligible {
+          border-left: 4px solid $error;
+          
+          .metric-icon mat-icon {
+            color: $error;
+          }
+        }
+        
+        .metric-icon {
+          position: absolute;
+          top: $space-4;
+          right: $space-4;
+          opacity: 0.3;
+          
+          mat-icon {
+            font-size: 32px;
+            width: 32px;
+            height: 32px;
+          }
+        }
+        
+        .metric-content {
+          .metric-value {
+            display: block;
+            font-size: 32px;
+            font-weight: $font-weight-bold;
+            color: $gray-800;
+            line-height: $line-height-tight;
+            margin-bottom: $space-2;
+          }
+          
+          .metric-label {
+            display: block;
+            font-size: $font-size-sm;
+            color: $gray-600;
+            font-weight: $font-weight-medium;
+            margin-bottom: $space-1;
+          }
+          
+          .metric-period {
+            display: block;
+            font-size: $font-size-xs;
+            color: $gray-500;
+            font-style: italic;
+          }
+          
+          .metric-percentage {
+            display: block;
+            font-size: $font-size-base;
+            font-weight: $font-weight-semibold;
+            margin-top: $space-1;
+            
+            .eligible & { 
+              color: $success; 
+            }
+            
+            .non-eligible & { 
+              color: $error; 
+            }
+          }
+        }
+        
+        .metric-trend {
+          display: flex;
+          align-items: center;
+          margin-top: $space-3;
+          font-size: $font-size-xs;
+          font-weight: $font-weight-semibold;
+          
+          &.up {
+            color: $success;
+          }
+          
+          &.down {
+            color: $error;
+          }
+          
+          mat-icon {
+            font-size: 16px;
+            margin-right: $space-1;
+          }
+        }
+        
+        .metric-progress {
+          margin-top: $space-3;
+          
+          ::ng-deep mat-progress-bar {
+            height: 6px;
+            border-radius: 3px;
+            
+            .mat-mdc-progress-bar-buffer {
+              background-color: $gray-200;
+            }
+            
+            &[color="primary"] .mat-mdc-progress-bar-fill {
+              background-color: $success;
+            }
+            
+            &[color="warn"] .mat-mdc-progress-bar-fill {
+              background-color: $error;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Insights minimalistes (fallback pour l'ancienne structure)
   .insights-flat {
     display: flex;
     justify-content: center;
@@ -2466,6 +2615,21 @@ $breakpoint-2xl: 1536px;
 
           .chart-content-flat {
             padding: $space-3;
+          }
+        }
+      }
+    }
+
+    .chart-metrics-section {
+      .quick-metrics {
+        grid-template-columns: 1fr;
+        gap: $space-3;
+
+        .metric-card {
+          .metric-content {
+            .metric-value {
+              font-size: 28px;
+            }
           }
         }
       }
