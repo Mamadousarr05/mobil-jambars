@@ -52,7 +52,10 @@ export class StatistiquedashboardService {
     public getAllDrvByTaux() {
       return this.fibreService.get(`/drv_taux`);
     }
-
+    
+    public getAllKpiIncident() {
+      return this.fibreService.get(`/incidents/kpi`);
+    }
 
     public getAllCartes() {
       return this.fibreService.get(`/cartes`);
