@@ -71,3 +71,6 @@ Thumbs.db
 
 proxy-local.conf.json
 package-lock.json
+
+.vscode/
+.firebase/
