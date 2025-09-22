@@ -23,6 +23,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialogModule } from '@angular/material/dialog';
+import { MatBadgeModule } from '@angular/material/badge';
 
 // ApexCharts
 import { NgApexchartsModule } from 'ng-apexcharts';
@@ -77,6 +78,7 @@ import { NotificationService } from './services/notification.service';
     MatTooltipModule,
     MatSnackBarModule,
     MatDialogModule,
+    MatBadgeModule,
     
     // ApexCharts
     NgApexchartsModule
