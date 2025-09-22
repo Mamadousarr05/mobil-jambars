@@ -143,92 +143,73 @@
       </ng-template>
       
       <div class="tab-content ranking-tab" [@fadeIn]>
-        <!-- Podium -->
-        <div class="podium-section" *ngIf="!showSkeletons && topTechnicians.length > 0; else rankingLoader">
-          <h2 class="section-title">
-            <mat-icon>workspace_premium</mat-icon>
-            Top 3 Techniciens
-          </h2>
+        <!-- Top Performers - Design Flat et Épuré -->
+        <div class="top-performers-flat" *ngIf="!showSkeletons && topTechnicians.length > 0; else rankingLoader">
+          <div class="section-header-flat">
+            <h2>Top Performers</h2>
+            <span class="section-subtitle">Meilleurs techniciens du mois</span>
+          </div>
 
-          <div class="podium-container" [@slideInUp]>
-            <!-- 2ème Place -->
-            <div class="podium-position second" *ngIf="topTechnicians[1]">
-              <div class="position-number">2</div>
-              <div class="technician-avatar">
-                <mat-icon>person</mat-icon>
+          <div class="performers-grid" [@slideInUp]>
+            <!-- 1ère Place -->
+            <div class="performer-card champion" *ngIf="topTechnicians[0]">
+              <div class="rank-badge first">1</div>
+              <div class="performer-info">
+                <div class="performer-avatar">
+                  <mat-icon>person</mat-icon>
+                </div>
+                <div class="performer-details">
+                  <h3 class="performer-name">{{ topTechnicians[0].ambassadorName }}</h3>
+                  <p class="performer-dept">{{ topTechnicians[0].department }}</p>
+                  <div class="performance-stats">
+                    <span class="installations-count">{{ topTechnicians[0].installationsCount }}</span>
+                    <span class="installations-label">installations</span>
+                  </div>
+                </div>
               </div>
-              <div class="technician-info">
-                <div class="technician-name">{{ topTechnicians[1].ambassadorName }}</div>
-                <div class="technician-dept">{{ topTechnicians[1].department }}</div>
-                <div class="installations-count">{{ topTechnicians[1].installationsCount }} installations</div>
-              </div>
-              <div class="medal silver">
-                <mat-icon>workspace_premium</mat-icon>
+              <div class="champion-indicator">
+                <mat-icon>star</mat-icon>
               </div>
             </div>
 
-            <!-- 1ère Place -->
-            <div class="podium-position first" *ngIf="topTechnicians[0]">
-              <div class="position-number">1</div>
-              <div class="technician-avatar winner">
-                <mat-icon>person</mat-icon>
+            <!-- 2ème Place -->
+            <div class="performer-card runner-up" *ngIf="topTechnicians[1]">
+              <div class="rank-badge second">2</div>
+              <div class="performer-info">
+                <div class="performer-avatar">
+                  <mat-icon>person</mat-icon>
+                </div>
+                <div class="performer-details">
+                  <h3 class="performer-name">{{ topTechnicians[1].ambassadorName }}</h3>
+                  <p class="performer-dept">{{ topTechnicians[1].department }}</p>
+                  <div class="performance-stats">
+                    <span class="installations-count">{{ topTechnicians[1].installationsCount }}</span>
+                    <span class="installations-label">installations</span>
+                  </div>
+                </div>
               </div>
-              <div class="technician-info">
-                <div class="technician-name">{{ topTechnicians[0].ambassadorName }}</div>
-                <div class="technician-dept">{{ topTechnicians[0].department }}</div>
-                <div class="installations-count">{{ topTechnicians[0].installationsCount }} installations</div>
-              </div>
-              <div class="medal gold">
-                <mat-icon>workspace_premium</mat-icon>
-              </div>
-              <div class="winner-crown">👑</div>
             </div>
 
             <!-- 3ème Place -->
-            <div class="podium-position third" *ngIf="topTechnicians[2]">
-              <div class="position-number">3</div>
-              <div class="technician-avatar">
-                <mat-icon>person</mat-icon>
-              </div>
-              <div class="technician-info">
-                <div class="technician-name">{{ topTechnicians[2].ambassadorName }}</div>
-                <div class="technician-dept">{{ topTechnicians[2].department }}</div>
-                <div class="installations-count">{{ topTechnicians[2].installationsCount }} installations</div>
-              </div>
-              <div class="medal bronze">
-                <mat-icon>workspace_premium</mat-icon>
+            <div class="performer-card third-place" *ngIf="topTechnicians[2]">
+              <div class="rank-badge third">3</div>
+              <div class="performer-info">
+                <div class="performer-avatar">
+                  <mat-icon>person</mat-icon>
+                </div>
+                <div class="performer-details">
+                  <h3 class="performer-name">{{ topTechnicians[2].ambassadorName }}</h3>
+                  <p class="performer-dept">{{ topTechnicians[2].department }}</p>
+                  <div class="performance-stats">
+                    <span class="installations-count">{{ topTechnicians[2].installationsCount }}</span>
+                    <span class="installations-label">installations</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Performance Metrics -->
-        <mat-card class="performance-card" [@slideInUp]>
-          <mat-card-header>
-            <mat-card-title>
-              <mat-icon>trending_up</mat-icon>
-              Métriques de Performance
-            </mat-card-title>
-          </mat-card-header>
-          <mat-card-content>
-            <div class="performance-metrics" *ngIf="!showSkeletons">
-              <div class="perf-metric">
-                <span class="perf-label">Moyenne par technicien</span>
-                <span class="perf-value">{{ avgDaily | number:'1.1-1' }} / jour</span>
-              </div>
-              <div class="perf-metric">
-                <span class="perf-label">Meilleur score du mois</span>
-                <span class="perf-value">{{ maxPeak | number }} installations</span>
-              </div>
-              <div class="perf-metric">
-                <span class="perf-label">Croissance équipe</span>
-                <span class="perf-value" [class.positive]="growth >= 0" [class.negative]="growth < 0">
-                  {{ growth >= 0 ? '+' : '' }}{{ growth | number:'1.1-1' }}%
-                </span>
-              </div>
-            </div>
-          </mat-card-content>
-        </mat-card>
 
         <!-- Actions Ranking -->
         <div class="ranking-actions" *ngIf="!showSkeletons" [@slideInUp]>
@@ -270,30 +251,6 @@
           </div>
         </div>
 
-        <!-- Métriques Clés en Mode Flat -->
-        <div class="flat-metrics" *ngIf="!showSkeletons" [@slideInUp]>
-          <div class="metric-flat primary">
-            <div class="metric-icon">
-              <mat-icon>trending_up</mat-icon>
-            </div>
-            <div class="metric-data">
-              <span class="metric-number">{{ eligibleInstallationsCount | number }}</span>
-              <span class="metric-label">Installations Éligibles</span>
-              <span class="metric-period">{{ selectedPeriod === 'day' ? 'Aujourd\'hui' : selectedPeriod === 'week' ? 'Cette semaine' : selectedPeriod === 'month' ? 'Ce mois' : 'Cette année' }}</span>
-            </div>
-          </div>
-          
-          <div class="metric-flat secondary">
-            <div class="metric-icon">
-              <mat-icon>compare_arrows</mat-icon>
-            </div>
-            <div class="metric-data">
-              <span class="metric-number">{{ growth | number:'1.1-1' }}%</span>
-              <span class="metric-label">Évolution</span>
-              <span class="metric-period">vs période précédente</span>
-            </div>
-          </div>
-        </div>
 
         <!-- Container Principal des Graphiques -->
         <div class="charts-container-flat" [@slideInUp]>

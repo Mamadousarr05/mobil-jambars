@@ -2562,6 +2562,308 @@ $breakpoint-2xl: 1536px;
   }
 }
 
+// ========================================
+// 🏆 TOP PERFORMERS - DESIGN FLAT & ÉPURÉ 
+// ========================================
+
+.ranking-tab {
+  .top-performers-flat {
+    .section-header-flat {
+      text-align: center;
+      margin-bottom: $space-8;
+      
+      h2 {
+        font-size: $font-size-3xl;
+        font-weight: $font-weight-bold;
+        color: $gray-800;
+        margin: 0 0 $space-2 0;
+        letter-spacing: -0.02em;
+      }
+      
+      .section-subtitle {
+        font-size: $font-size-base;
+        color: $gray-600;
+        font-weight: $font-weight-medium;
+      }
+    }
+    
+    .performers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: $space-6;
+      max-width: 1000px;
+      margin: 0 auto;
+      
+      .performer-card {
+        background: $white;
+        border-radius: $border-radius-xl;
+        padding: $space-6;
+        border: 1px solid $gray-200;
+        transition: all $transition-normal;
+        position: relative;
+        overflow: hidden;
+        
+        &:hover {
+          transform: translateY(-4px);
+          box-shadow: $shadow-lg;
+          border-color: $primary-200;
+        }
+        
+        .rank-badge {
+          position: absolute;
+          top: $space-4;
+          right: $space-4;
+          width: 32px;
+          height: 32px;
+          border-radius: $border-radius-full;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: $font-size-sm;
+          font-weight: $font-weight-bold;
+          color: $white;
+          
+          &.first {
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+          }
+          
+          &.second {
+            background: linear-gradient(135deg, #c0c0c0, #a8a8a8);
+            box-shadow: 0 4px 12px rgba(192, 192, 192, 0.3);
+          }
+          
+          &.third {
+            background: linear-gradient(135deg, #cd7f32, #b8860b);
+            box-shadow: 0 4px 12px rgba(205, 127, 50, 0.3);
+          }
+        }
+        
+        .performer-info {
+          display: flex;
+          align-items: flex-start;
+          gap: $space-4;
+          
+          .performer-avatar {
+            width: 56px;
+            height: 56px;
+            background: $gray-100;
+            border-radius: $border-radius-full;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            
+            mat-icon {
+              font-size: 28px;
+              color: $gray-500;
+            }
+          }
+          
+          .performer-details {
+            flex: 1;
+            min-width: 0;
+            
+            .performer-name {
+              font-size: $font-size-lg;
+              font-weight: $font-weight-semibold;
+              color: $gray-800;
+              margin: 0 0 $space-1 0;
+              line-height: $line-height-tight;
+            }
+            
+            .performer-dept {
+              font-size: $font-size-sm;
+              color: $gray-600;
+              margin: 0 0 $space-3 0;
+              font-weight: $font-weight-medium;
+            }
+            
+            .performance-stats {
+              display: flex;
+              align-items: baseline;
+              gap: $space-1;
+              
+              .installations-count {
+                font-size: $font-size-2xl;
+                font-weight: $font-weight-bold;
+                color: $primary;
+                line-height: $line-height-tight;
+              }
+              
+              .installations-label {
+                font-size: $font-size-sm;
+                color: $gray-600;
+                font-weight: $font-weight-medium;
+              }
+            }
+          }
+        }
+        
+        .champion-indicator {
+          position: absolute;
+          top: -8px;
+          left: $space-4;
+          background: linear-gradient(135deg, $primary, $primary-light);
+          width: 40px;
+          height: 40px;
+          border-radius: $border-radius-full;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: $shadow-md;
+          
+          mat-icon {
+            font-size: 20px;
+            color: $white;
+          }
+        }
+        
+        &.champion {
+          border-color: $primary-200;
+          background: linear-gradient(135deg, rgba(255, 107, 53, 0.02), rgba(255, 107, 53, 0.05));
+          
+          .performer-info {
+            .performer-avatar {
+              background: $primary-50;
+              border: 2px solid $primary-200;
+              
+              mat-icon {
+                color: $primary;
+              }
+            }
+          }
+        }
+        
+        &.runner-up {
+          .performer-info {
+            .performer-avatar {
+              background: $gray-100;
+              border: 2px solid $gray-300;
+            }
+          }
+        }
+        
+        &.third-place {
+          .performer-info {
+            .performer-avatar {
+              background: #fef3c7;
+              border: 2px solid #fbbf24;
+              
+              mat-icon {
+                color: #d97706;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Responsive pour Top Performers
+@media (max-width: 768px) {
+  .ranking-tab {
+    .top-performers-flat {
+      .section-header-flat {
+        margin-bottom: $space-6;
+        
+        h2 {
+          font-size: $font-size-2xl;
+        }
+      }
+      
+      .performers-grid {
+        grid-template-columns: 1fr;
+        gap: $space-4;
+        
+        .performer-card {
+          padding: $space-5;
+          
+          .performer-info {
+            gap: $space-3;
+            
+            .performer-avatar {
+              width: 48px;
+              height: 48px;
+              
+              mat-icon {
+                font-size: 24px;
+              }
+            }
+            
+            .performer-details {
+              .performer-name {
+                font-size: $font-size-base;
+              }
+              
+              .performance-stats {
+                .installations-count {
+                  font-size: $font-size-xl;
+                }
+              }
+            }
+          }
+          
+          .rank-badge {
+            width: 28px;
+            height: 28px;
+            font-size: $font-size-xs;
+          }
+          
+          &.champion {
+            .champion-indicator {
+              width: 36px;
+              height: 36px;
+              
+              mat-icon {
+                font-size: 18px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .ranking-tab {
+    .top-performers-flat {
+      .performers-grid {
+        .performer-card {
+          padding: $space-4;
+          
+          .performer-info {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: $space-3;
+            
+            .performer-details {
+              .performance-stats {
+                justify-content: center;
+              }
+            }
+          }
+          
+          .rank-badge {
+            position: static;
+            margin-bottom: $space-2;
+          }
+          
+          &.champion {
+            .champion-indicator {
+              position: static;
+              margin-bottom: $space-2;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
 // Styles responsive pour la section analyse
 @media (max-width: 768px) {
   .analysis-tab {
