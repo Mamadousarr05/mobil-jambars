@@ -386,6 +386,11 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     // Initialiser les graphiques avec des configurations vides
     this.initializeChartOptions();
     
+    // Désactiver les skeletons plus rapidement pour mobile
+    setTimeout(() => {
+      this.showSkeletons = false;
+    }, 500);
+    
     // Charger les données
     setTimeout(() => {
       this.loadInitialData();
@@ -1235,6 +1240,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       this.initializeMap();
     }
     this.getUserLocation();
+    
+    // Force l'affichage des éléments après le rendu initial
+    setTimeout(() => {
+      this.showSkeletons = false;
+      this.isLoading = false;
+    }, 100);
   }
 
   ngOnDestroy(): void {

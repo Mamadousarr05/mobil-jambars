@@ -3619,16 +3619,48 @@ $breakpoint-2xl: 1536px;
       margin-bottom: $space-6;
 
       .period-selector-modern {
-        gap: 0;
-        padding: 2px;
+        gap: 2px;
+        padding: 4px;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        flex-wrap: wrap;
 
         .period-btn {
-          padding: $space-2;
-          min-height: 40px;
-          font-size: $font-size-xs;
+          padding: $space-2 $space-3;
+          min-height: 44px;
+          font-size: $font-size-sm;
+          min-width: 70px;
+          flex: 1;
+          max-width: 80px;
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: center !important;
+          justify-content: center !important;
 
           mat-icon {
-            font-size: 16px;
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+          }
+          
+          span {
+            font-size: $font-size-xs;
+            margin-top: 2px;
+          }
+          
+          &.active {
+            background: linear-gradient(135deg, $primary, $primary-light) !important;
+            color: $white !important;
+            font-weight: $font-weight-semibold !important;
+            
+            mat-icon {
+              color: $white !important;
+            }
+          }
+          
+          &:hover {
+            background: $gray-100 !important;
           }
         }
       }
@@ -3711,6 +3743,209 @@ $breakpoint-2xl: 1536px;
       break-inside: avoid;
       box-shadow: none;
       border: 1px solid #ddd;
+    }
+  }
+}
+
+// Fix pour le scroll vertical en mobile
+@media (max-width: 768px) {
+  .pwa-dashboard {
+    ::ng-deep .mat-mdc-tab-group {
+      .mat-mdc-tab-body-wrapper {
+        height: auto !important;
+        overflow: visible !important;
+        
+        .mat-mdc-tab-body {
+          height: auto !important;
+          overflow: visible !important;
+          
+          .mat-mdc-tab-body-content {
+            height: auto !important;
+            overflow: visible !important;
+            overflow-y: visible !important;
+            min-height: auto !important;
+            
+            // Force le contenu à être scrollable
+            > * {
+              height: auto !important;
+              min-height: auto !important;
+            }
+          }
+        }
+      }
+    }
+    
+    .tab-content {
+      height: auto !important;
+      min-height: auto !important;
+      overflow-y: visible !important;
+      
+      // Assurer que tous les enfants permettent le scroll
+      * {
+        overflow-y: visible !important;
+      }
+    }
+    
+    // Fix spécifique pour l'onglet Evolution en mobile
+    .analysis-tab {
+      display: block !important;
+      visibility: visible !important;
+      
+      .analysis-header {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        
+        .period-selector-modern {
+          display: flex !important;
+          visibility: visible !important;
+          
+          .period-btn {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+          }
+        }
+      }
+      
+      .charts-container-flat {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        
+        .chart-wrapper-flat {
+          display: block !important;
+          visibility: visible !important;
+          
+          .chart-flat-container {
+            display: block !important;
+            visibility: visible !important;
+            
+            .chart-header-flat {
+              display: flex !important;
+              visibility: visible !important;
+              
+              h3 {
+                display: block !important;
+                visibility: visible !important;
+              }
+              
+              .chart-legend-flat {
+                display: flex !important;
+                visibility: visible !important;
+                
+                .legend-item-flat {
+                  display: flex !important;
+                  visibility: visible !important;
+                }
+              }
+            }
+            
+            .chart-content-flat {
+              display: block !important;
+              visibility: visible !important;
+            }
+          }
+        }
+        
+        .chart-metrics-section {
+          display: block !important;
+          visibility: visible !important;
+          
+          .quick-metrics {
+            display: grid !important;
+            visibility: visible !important;
+            
+            .metric-card {
+              display: flex !important;
+              visibility: visible !important;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// 📱 FIX ULTIME POUR TRÈS PETITS ÉCRANS MOBILES
+@media (max-width: 400px) {
+  .pwa-dashboard .analysis-tab .analysis-header .period-selector-modern {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 6px !important;
+    gap: 3px !important;
+    background: $white !important;
+    border: 1px solid $gray-200 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    margin: 0 auto 16px !important;
+    
+    .period-btn {
+      width: 100% !important;
+      min-width: auto !important;
+      max-width: none !important;
+      padding: 8px 4px !important;
+      min-height: 52px !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 8px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 3px !important;
+      color: #4b5563 !important;
+      font-size: 10px !important;
+      font-weight: 500 !important;
+      cursor: pointer !important;
+      transition: all 0.2s ease !important;
+      text-align: center !important;
+      
+      mat-icon {
+        font-size: 16px !important;
+        width: 16px !important;
+        height: 16px !important;
+        color: #6b7280 !important;
+        margin: 0 !important;
+        line-height: 1 !important;
+      }
+      
+      span {
+        font-size: 9px !important;
+        line-height: 1.2 !important;
+        text-align: center !important;
+        margin: 0 !important;
+        font-weight: 500 !important;
+        white-space: nowrap !important;
+      }
+      
+      &.active {
+        background: linear-gradient(135deg, #ff6b35, #ff8f65) !important;
+        color: white !important;
+        font-weight: 600 !important;
+        transform: scale(1.02) !important;
+        box-shadow: 0 2px 6px rgba(255, 107, 53, 0.3) !important;
+        
+        mat-icon {
+          color: white !important;
+        }
+        
+        span {
+          color: white !important;
+          font-weight: 600 !important;
+        }
+      }
+      
+      &:hover:not(.active) {
+        background: #f9fafb !important;
+        transform: scale(1.01) !important;
+      }
+      
+      &:active {
+        transform: scale(0.98) !important;
+      }
     }
   }
 }
