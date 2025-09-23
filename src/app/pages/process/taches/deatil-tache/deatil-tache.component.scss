@@ -388,3 +388,56 @@
   height: 18px;
   fill: currentColor;
 }
+
+.taches-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tache-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: #f5f5f5;
+  border-radius: 6px;
+  border-left: 4px solid #007bff;
+}
+
+.tache-objet {
+  font-weight: 500;
+  color: #333;
+}
+
+.tache-statut {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.statut-cloture {
+  background: #d4edda;
+  color: #155724;
+}
+
+.statut-rejete {
+  background: #f4c5cb;
+  color: #be0202;
+}
+
+.statut-en-cours {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.statut-en-attente {
+  background: #f7d6bf;
+  color: #ff8113;
+}
+
+.statut-inconnu {
+  background: #f8d7da;
+  color: #721c24;
+}

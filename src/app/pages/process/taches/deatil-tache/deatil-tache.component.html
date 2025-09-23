@@ -109,30 +109,33 @@
     <div class="progress-section">
       <div class="progress-header">
         <h2>Avancement</h2>
-        <span>100%</span>
+        <span>{{currentProcess.statut === 'en cours' ? '50%' : '100%'}}</span>
       </div>
       <div class="progress-container">
         <div class="progress-bar">
-          <div class="progress-fill" style="width: 100%"></div>
+          <div class="progress-fill" style="width: {{currentProcess.statut === 'en cours' ? '50%' : '100%'}}"></div>
         </div>
       </div>
     </div>
 
     <!-- Résultats -->
-    <div class="results-section">
-      <h2>
-        <svg viewBox="0 0 24 24">
-          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
-        </svg>
-        Résultats
-      </h2>
-      <ul class="results-list">
-        <li>Équipements vérifiés</li>
-        <li>Sécurité opérationnelle</li>
-        <li>3 problèmes résolus</li>
-        <li>Documentation à jour</li>
-      </ul>
+  <div class="results-section">
+    <h2>
+      <svg viewBox="0 0 24 24">
+        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+      </svg>
+      Tâches
+    </h2>
+  
+  <div class="taches-list">
+      <div *ngFor="let tache of currentProcess.taches" class="tache-item">
+        <span class="tache-objet">{{tache.objet || 'Non spécifié'}}</span>
+        <span class="tache-statut" [class]="'statut-' + (tache.statut || 'inconnu')">
+          {{tache.statut || 'Non défini'}}
+        </span>
+      </div>
     </div>
+  </div>
 
     <!-- Bouton d'action -->
     <button class="action-button">

@@ -123,14 +123,24 @@
         <div class="pa-actions bg-white p-4 border-t border-orange-200 flex justify-end space-x-3">
           
           <!-- Bouton Validation -->
-            <button 
+           <button 
               class="btn btn-action border border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white transition-colors duration-300" 
-              *ngIf="action.statut !== 'valide'"
+              *ngIf="action.statut !== 'valide' && action.statut !== 'termine'"
               (click)="onValidateAction(action.idAction!)">
               <svg class="icon" viewBox="0 0 24 24">
                 <path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"/>
               </svg>
               Validation
+            </button>
+
+            <button 
+              class="btn btn-action border border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white transition-colors duration-300" 
+              *ngIf="action.statut === 'valide'"
+              (click)="onTraiterAction(action.idAction!)">
+              <svg class="icon" viewBox="0 0 24 24">
+                <path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"/>
+              </svg>
+              Traiter
             </button>
 
 

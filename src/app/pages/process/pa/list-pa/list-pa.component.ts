@@ -106,11 +106,38 @@ export class ListPaComponent  implements OnInit {
           role: 'cancel',
         },
         {
-          text: 'Oui, supprimer',
+          text: 'Oui, Validé',
           handler: () => {
             this.operationService.getValiderAction(id.toString()).subscribe({
               next: () => {
                 this.showSuccessPopups();
+                this.refreshActions();
+              },
+              error: (err) => console.error(err),
+            });
+          }
+        }
+      ]
+    });
+
+    await alert.present();
+  }
+
+  async onTraiterAction(id: number) {
+      const alert = await this.alertController.create({
+      header: '⚠️ Traiter Une action corrective ?',
+      message: 'Êtes-vous sûr de vouloir traiter cette action corrective ? Vous ne pourrez plus la modifier par la suite.',
+      buttons: [
+        {
+          text: 'Annuler',
+          role: 'cancel',
+        },
+        {
+          text: 'Oui, Traité',
+          handler: () => {
+            this.operationService.getTraiterAction(id.toString()).subscribe({
+              next: () => {
+                this.showSuccessPopupsTaiter();
                 this.refreshActions();
               },
               error: (err) => console.error(err),
@@ -141,6 +168,16 @@ export class ListPaComponent  implements OnInit {
     });
     await alert.present();
   }
+
+  async showSuccessPopupsTaiter() {
+    const alert = await this.alertController.create({
+      header: 'Action corrective Traité',
+      message: '✅ Action Corrective Traité avec succès !',
+      buttons: ['OK'],
+    });
+    await alert.present();
+  }
+
   refreshActions() {
     const processId = this.activatedRoute.snapshot.params['processId'];
 

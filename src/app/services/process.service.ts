@@ -161,6 +161,13 @@ export class ProcessService extends ResApiService<Process> {
     );
   }
 
+  public getTraiterAction(id: string) {
+    return this.http.post(
+      `${environment.API_MP}/action/${id}/traiter`,
+      null
+    );
+  }
+
   public getOneProcessAction(processId: string) {
     return this.http.get(
       `${environment.API_MP}/action/process/${processId}/action`
