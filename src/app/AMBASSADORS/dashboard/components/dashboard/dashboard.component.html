@@ -1,39 +1,19 @@
 <!-- PWA Dashboard avec Navigation par Tabs -->
 <div class="pwa-dashboard">
-  <!-- Header PWA -->
-  <div class="pwa-header" [@slideDown]>
-    <div class="header-content">
-      <div class="header-title">
-        <mat-icon class="app-icon">dashboard</mat-icon>
-        <div class="title-text">
-          <h1>QoS Ambassadors</h1>
-          <span class="subtitle">Dashboard 5G</span>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button mat-icon-button (click)="refreshData()" [disabled]="showSkeletons" class="refresh-btn">
-          <mat-icon [class.spinning]="showSkeletons">refresh</mat-icon>
-        </button>
-        <button mat-icon-button class="notifications-btn">
-          <mat-icon matBadge="3" matBadgeColor="warn" matBadgeSize="small">notifications</mat-icon>
-        </button>
-      </div>
-    </div>
-  </div>
 
-  <!-- Tabs Navigation -->
+  <!-- Tabs Navigation Modernisée -->
   <mat-tab-group 
     [(selectedIndex)]="selectedTabIndex" 
-    class="pwa-tabs"
+    class="modern-tabs"
     mat-stretch-tabs="false"
-    animationDuration="300ms"
+    animationDuration="200ms"
     (selectedTabChange)="onTabChange($event.index)">
     
-    <!-- Tab 1: Vue d'ensemble (Statistiques) -->
+    <!-- Tab 1: Dashboard -->
     <mat-tab>
       <ng-template mat-tab-label>
-        <mat-icon>analytics</mat-icon>
-        <span class="tab-label">Vue d'ensemble</span>
+        <mat-icon>dashboard</mat-icon>
+        <span class="tab-label">Dashboard</span>
       </ng-template>
       
       <div class="tab-content overview-tab" [@fadeIn]>
@@ -135,11 +115,11 @@
       </div>
     </mat-tab>
 
-    <!-- Tab 2: Classement -->
+    <!-- Tab 2: Top Performers -->
     <mat-tab>
       <ng-template mat-tab-label>
-        <mat-icon>emoji_events</mat-icon>
-        <span class="tab-label">Top Performers</span>
+        <mat-icon>leaderboard</mat-icon>
+        <span class="tab-label">Performances</span>
       </ng-template>
       
       <div class="tab-content ranking-tab" [@fadeIn]>
@@ -229,11 +209,11 @@
       </div>
     </mat-tab>
 
-    <!-- Tab 3: Analyse -->
+    <!-- Tab 3: Analytics -->
     <mat-tab>
       <ng-template mat-tab-label>
-        <mat-icon>insights</mat-icon>
-        <span class="tab-label">Analyse</span>
+        <mat-icon>show_chart</mat-icon>
+        <span class="tab-label">Evolution</span>
       </ng-template>
       
       <div class="tab-content analysis-tab" [@fadeIn]>
@@ -280,6 +260,7 @@
               </div>
               <div class="chart-content-flat">
                 <apx-chart
+                  id="dailyChart"
                   [series]="dailyChartOptions.series!"
                   [chart]="dailyChartOptions.chart!"
                   [xaxis]="dailyChartOptions.xaxis!"
@@ -310,6 +291,7 @@
               </div>
               <div class="chart-content-flat">
                 <apx-chart
+                  id="weeklyChart"
                   [series]="weeklyChartOptions.series!"
                   [chart]="weeklyChartOptions.chart!"
                   [xaxis]="weeklyChartOptions.xaxis!"
@@ -338,6 +320,7 @@
               </div>
               <div class="chart-content-flat">
                 <apx-chart
+                  id="monthlyChart"
                   [series]="monthlyChartOptions.series!"
                   [chart]="monthlyChartOptions.chart!"
                   [xaxis]="monthlyChartOptions.xaxis!"
@@ -362,6 +345,7 @@
               </div>
               <div class="chart-content-flat">
                 <apx-chart
+                  id="yearlyChart"
                   [series]="yearlyChartOptions.series!"
                   [chart]="yearlyChartOptions.chart!"
                   [plotOptions]="yearlyChartOptions.plotOptions!"
@@ -437,11 +421,11 @@
       </div>
     </mat-tab>
 
-    <!-- Tab 4: Carte -->
+    <!-- Tab 4: Map -->
     <mat-tab>
       <ng-template mat-tab-label>
         <mat-icon>map</mat-icon>
-        <span class="tab-label">Localisation</span>
+        <span class="tab-label">Carte</span>
       </ng-template>
       
       <div class="tab-content map-tab" [@fadeIn]>
@@ -468,11 +452,12 @@
           <mat-form-field appearance="outline" class="filter-field">
             <mat-label>Filtrer par statut</mat-label>
             <mat-select [(value)]="selectedMapFilter" (selectionChange)="onMapFilterChange($event.value)">
-              <mat-option value="all">Toutes les installations</mat-option>
               <mat-option value="eligible">Éligibles seulement</mat-option>
               <mat-option value="non-eligible">Non éligibles seulement</mat-option>
+              <mat-option value="all">Toutes les installations</mat-option>
             </mat-select>
           </mat-form-field>
+
         </div>
 
         <!-- Conteneur de Carte -->
@@ -504,10 +489,6 @@
                 <div class="legend-marker non-eligible"></div>
                 <span>Non éligibles ({{ nonEligibleCount }})</span>
               </div>
-              <div class="legend-item">
-                <div class="legend-marker cell"></div>
-                <span>Cellules 5G</span>
-              </div>
             </div>
           </div>
         </div>
@@ -517,10 +498,6 @@
           <div class="stat-chip">
             <mat-icon>place</mat-icon>
             <span>{{ totalMarkers }} installations</span>
-          </div>
-          <div class="stat-chip">
-            <mat-icon>cell_tower</mat-icon>
-            <span>{{ cells5G.length }} cellules</span>
           </div>
           <div class="stat-chip">
             <mat-icon>zoom_in</mat-icon>
