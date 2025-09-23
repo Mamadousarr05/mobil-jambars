@@ -6,12 +6,14 @@ export const environment = {
   production: false,
   serviceWorker: true,
   API_URL: '/base',
-  //API_QOS: '/api/qosuniverse/',
+  API_QOS: '/api/qosuniverse/',
+  API_QOS_AMBASSADORS: '/qosamb',
   API_NUR: '/nurb/',
   API_PROPHET:'/prophet/',
   API_CHAT: '/chat/',
   API_FIBRE:'/fibre/',
   API_ENABLER:'/enabler-api/',
-  API_MP:'/ping/'
+  API_MP:'/ping/',
+  mapboxToken: 'pk.eyJ1IjoibWNpc3MiLCJhIjoiY2w5ZnR4ZjVvMGp6dTNucnFwaW51dW1veSJ9.QKLe5EHtREISWKRHYd6zIw'
 
 };
