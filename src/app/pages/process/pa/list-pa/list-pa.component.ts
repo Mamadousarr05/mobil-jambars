@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { Action } from 'src/app/_models/action';
+import { User } from 'src/app/_models/user';
+import { AuthenticationService } from 'src/app/services/_auth/authentication.services';
 import { ProcessService } from 'src/app/services/process.service';
 
 @Component({
@@ -12,8 +14,9 @@ import { ProcessService } from 'src/app/services/process.service';
 export class ListPaComponent  implements OnInit {
 
   actions: Action[] = [];
+  currentUser!: User;
 
-  constructor(private router:Router, private operationService: ProcessService, private alertController: AlertController, private activatedRoute:ActivatedRoute) { }
+  constructor(private router:Router, private operationService: ProcessService, private alertController: AlertController, private activatedRoute:ActivatedRoute, private authService:AuthenticationService) { }
 
    activePAId: number | null = null;
    
@@ -27,6 +30,10 @@ export class ListPaComponent  implements OnInit {
       }, 100);
        
       this.refreshActions();
+
+      this.currentUser = this.authService.getUser(); 
+
+      console.log("user connecté", this.currentUser)
       
     }
 
