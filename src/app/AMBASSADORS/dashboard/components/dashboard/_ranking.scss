@@ -1,0 +1,512 @@
+// ========================================
+// RANKING ET TOP PERFORMERS - DESIGN MODERNE
+// ========================================
+
+@import 'variables';
+
+// ========================================
+// 🏆 TAB RANKING - DESIGN MODERNE
+// ========================================
+.ranking-tab {
+  .podium-section {
+    margin-bottom: $space-8;
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: $space-2;
+      font-size: $font-size-xl;
+      font-weight: $font-weight-bold;
+      color: $gray-800;
+      margin-bottom: $space-6;
+      text-align: center;
+      justify-content: center;
+
+      mat-icon {
+        color: $primary;
+        font-size: 28px;
+      }
+    }
+
+  .podium-container {
+    display: flex;
+    align-items: end;
+    justify-content: center;
+      gap: $space-2;
+      margin: $space-8 0;
+      min-height: 300px;
+
+      @media (max-width: 768px) {
+      flex-direction: column;
+        align-items: center;
+        min-height: auto;
+        gap: $space-4;
+  }
+
+  .podium-position {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+        background: $white;
+        border-radius: $border-radius-lg;
+        padding: $space-6;
+        box-shadow: $shadow-md;
+        transition: $transition-normal;
+    position: relative;
+        min-width: 180px;
+
+        @media (max-width: 768px) {
+          width: 100%;
+          max-width: 300px;
+        }
+
+    &:hover {
+          transform: translateY(-8px);
+          box-shadow: $shadow-lg;
+        }
+
+        .position-number {
+          position: absolute;
+          top: -15px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 30px;
+          height: 30px;
+          background: linear-gradient(135deg, $primary, $primary-light);
+          color: $white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+          font-weight: 700;
+          font-size: 0.875rem;
+          box-shadow: $shadow-sm;
+        }
+
+        .technician-avatar {
+          width: 80px;
+          height: 80px;
+          border-radius: 50%;
+          background: $primary-50;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: $space-4;
+          position: relative;
+          overflow: hidden;
+
+          &::before {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, $primary, $primary-light);
+            opacity: 0.1;
+          }
+
+      mat-icon {
+            font-size: 36px;
+        color: $primary;
+            z-index: 1;
+      }
+
+      &.winner {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+
+            &::before {
+              background: linear-gradient(135deg, #ffd700, #ffed4e);
+              opacity: 0.3;
+            }
+
+        mat-icon {
+              color: #b8860b;
+            }
+          }
+        }
+
+        .technician-info {
+          .technician-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: $gray-800;
+            margin-bottom: $space-1;
+          }
+
+          .technician-dept {
+            font-size: 0.75rem;
+            color: $gray-600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: $space-2;
+          }
+
+          .installations-count {
+            font-size: 1.5rem;
+            font-weight: 800;
+        color: $primary;
+      }
+    }
+
+        .medal {
+      position: absolute;
+          bottom: -10px;
+          right: -10px;
+          width: 40px;
+          height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+          box-shadow: $shadow-sm;
+
+          mat-icon {
+        font-size: 24px;
+          }
+
+        &.gold {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            mat-icon {
+              color: #b8860b;
+            }
+        }
+
+        &.silver {
+            background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
+            mat-icon {
+              color: #808080;
+            }
+        }
+
+        &.bronze {
+            background: linear-gradient(135deg, #cd7f32, #d4a574);
+            mat-icon {
+              color: #8b4513;
+            }
+        }
+      }
+
+        .winner-crown {
+        position: absolute;
+          top: -25px;
+          right: -10px;
+          font-size: 1.5rem;
+          animation: bounce 2s infinite;
+    }
+
+    &.first {
+          transform: scale(1.1);
+          background: linear-gradient(135deg, $white, rgba(255, 215, 0, 0.05));
+          border: 2px solid rgba(255, 215, 0, 0.3);
+
+          @media (max-width: 768px) {
+            transform: scale(1);
+          }
+    }
+
+    &.second {
+          background: linear-gradient(135deg, $white, rgba(192, 192, 192, 0.05));
+          border: 2px solid rgba(192, 192, 192, 0.3);
+    }
+
+    &.third {
+          background: linear-gradient(135deg, $white, rgba(205, 127, 50, 0.05));
+          border: 2px solid rgba(205, 127, 50, 0.3);
+        }
+      }
+    }
+  }
+
+  // Métriques de performance
+  .performance-card {
+    background: $white;
+    border-radius: $border-radius-lg;
+    box-shadow: $shadow-sm;
+    border: none;
+    margin-bottom: $space-6;
+
+    ::ng-deep .mat-mdc-card-header {
+      padding: $space-6 $space-6 $space-4;
+
+      .mat-mdc-card-title {
+    display: flex;
+    align-items: center;
+        gap: $space-2;
+        color: $gray-800;
+        font-size: 1.125rem;
+        font-weight: 600;
+
+        mat-icon {
+          color: $primary;
+          font-size: 24px;
+        }
+      }
+    }
+
+    ::ng-deep .mat-mdc-card-content {
+      padding: 0 $space-6 $space-6;
+
+      .performance-metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: $space-6;
+
+        .perf-metric {
+    display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: $space-4;
+          background: $primary-50;
+          border-radius: $border-radius-md;
+
+          .perf-label {
+            font-size: 0.875rem;
+            color: $gray-600;
+        font-weight: 500;
+      }
+
+          .perf-value {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: $primary;
+
+            &.positive {
+              color: $success;
+            }
+
+            &.negative {
+              color: $error;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Actions du ranking
+  .ranking-actions {
+    text-align: center;
+
+    .full-width-btn {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(135deg, $primary, $primary-light);
+      color: $white;
+      border: none;
+      border-radius: $border-radius-md;
+      padding: $space-4 $space-6;
+      font-weight: 600;
+      box-shadow: $shadow-sm;
+      transition: $transition-normal;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: $shadow-md;
+      }
+
+      mat-icon {
+        margin-right: $space-2;
+      }
+    }
+  }
+}
+
+// ========================================
+// 🏆 TOP PERFORMERS - DESIGN FLAT & ÉPURÉ 
+// ========================================
+
+.ranking-tab {
+  .top-performers-flat {
+    .section-header-flat {
+      text-align: center;
+      margin-bottom: $space-8;
+      
+      h2 {
+        font-size: $font-size-3xl;
+        font-weight: $font-weight-bold;
+        color: $gray-800;
+        margin: 0 0 $space-2 0;
+        letter-spacing: -0.02em;
+      }
+      
+      .section-subtitle {
+        font-size: $font-size-base;
+        color: $gray-600;
+        font-weight: $font-weight-medium;
+      }
+    }
+    
+    .performers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: $space-6;
+      max-width: 1000px;
+      margin: 0 auto;
+      
+      .performer-card {
+        background: $white;
+        border-radius: $border-radius-xl;
+        padding: $space-6;
+        border: 1px solid $gray-200;
+        transition: all $transition-normal;
+        position: relative;
+        overflow: hidden;
+        
+        &:hover {
+          transform: translateY(-4px);
+          box-shadow: $shadow-lg;
+          border-color: $primary-200;
+        }
+        
+        .rank-badge {
+          position: absolute;
+          top: $space-4;
+          right: $space-4;
+          width: 32px;
+          height: 32px;
+          border-radius: $border-radius-full;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: $font-size-sm;
+          font-weight: $font-weight-bold;
+          color: $white;
+          
+          &.first {
+            background: linear-gradient(135deg, #ffd700, #ffb347);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+          }
+          
+          &.second {
+            background: linear-gradient(135deg, #c0c0c0, #a8a8a8);
+            box-shadow: 0 4px 12px rgba(192, 192, 192, 0.3);
+          }
+          
+          &.third {
+            background: linear-gradient(135deg, #cd7f32, #b8860b);
+            box-shadow: 0 4px 12px rgba(205, 127, 50, 0.3);
+          }
+        }
+        
+        .performer-info {
+          display: flex;
+          align-items: flex-start;
+          gap: $space-4;
+          
+          .performer-avatar {
+            width: 56px;
+            height: 56px;
+            background: $gray-100;
+            border-radius: $border-radius-full;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            
+            mat-icon {
+              font-size: 28px;
+              color: $gray-500;
+            }
+          }
+          
+          .performer-details {
+            flex: 1;
+            min-width: 0;
+            
+            .performer-name {
+              font-size: $font-size-lg;
+              font-weight: $font-weight-semibold;
+              color: $gray-800;
+              margin: 0 0 $space-1 0;
+              line-height: $line-height-tight;
+            }
+            
+            .performer-dept {
+              font-size: $font-size-sm;
+              color: $gray-600;
+              margin: 0 0 $space-3 0;
+              font-weight: $font-weight-medium;
+            }
+            
+            .performance-stats {
+              display: flex;
+              align-items: baseline;
+              gap: $space-1;
+              
+              .installations-count {
+                font-size: $font-size-2xl;
+                font-weight: $font-weight-bold;
+                color: $primary;
+                line-height: $line-height-tight;
+              }
+              
+              .installations-label {
+                font-size: $font-size-sm;
+                color: $gray-600;
+                font-weight: $font-weight-medium;
+              }
+            }
+          }
+        }
+        
+        .champion-indicator {
+          position: absolute;
+          top: -8px;
+          left: $space-4;
+          background: linear-gradient(135deg, $primary, $primary-light);
+          width: 40px;
+          height: 40px;
+          border-radius: $border-radius-full;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: $shadow-md;
+          
+          mat-icon {
+            font-size: 20px;
+            color: $white;
+          }
+        }
+        
+        &.champion {
+          border-color: $primary-200;
+          background: linear-gradient(135deg, rgba(255, 107, 53, 0.02), rgba(255, 107, 53, 0.05));
+          
+          .performer-info {
+            .performer-avatar {
+              background: $primary-50;
+              border: 2px solid $primary-200;
+              
+              mat-icon {
+                color: $primary;
+              }
+            }
+          }
+        }
+        
+        &.runner-up {
+          .performer-info {
+            .performer-avatar {
+              background: $gray-100;
+              border: 2px solid $gray-300;
+            }
+          }
+        }
+        
+        &.third-place {
+          .performer-info {
+            .performer-avatar {
+              background: #fef3c7;
+              border: 2px solid #fbbf24;
+              
+              mat-icon {
+                color: #d97706;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
