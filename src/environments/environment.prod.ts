@@ -11,4 +11,5 @@ export const environment = {
   API_FIBRE:'/fibre/',
   API_ENABLER:'/enabler-api/',
   API_MP: '/ping/',
+  mapboxToken: 'pk.eyJ1IjoibWNpc3MiLCJhIjoiY2w5ZnR4ZjVvMGp6dTNucnFwaW51dW1veSJ9.QKLe5EHtREISWKRHYd6zIw'
 };
