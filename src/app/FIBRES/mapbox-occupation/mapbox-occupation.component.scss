@@ -1,10 +1,20 @@
 .button-group {
   display: flex;
-  justify-content: center;
+  flex-wrap: nowrap;
   gap: 10px;
   margin-bottom: 20px;
-  justify-content: flex-start; 
 }
+
+.flex {
+  &.overflow-x-auto {
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+}
+
 
 button {
   background-color: #D3D3D3;
@@ -50,10 +60,10 @@ button.active {
 
 
 .nav-tabs-container {
+  display: flex;
   overflow-x: auto;
-  white-space: nowrap;
-  justify-content: center;
-  -webkit-overflow-scrolling: touch;
+  -webkit-overflow-scrolling: touch; /* fluide sur mobile */
+  scroll-behavior: smooth; /* défilement doux */
 }
 
 .nav-tabs {
