@@ -694,7 +694,7 @@ onMapMoveOrZoom(): void {
         <p><strong>Programme :</strong> ${carte.programme || 'N/A'}</p>
         <p><strong>Statut PBO :</strong> ${carte.statutpbo || 'N/A'}</p>
         <p><strong>BRIN occupés :</strong> ${carte.occupation_pbo?.nb_BRIN_OCC || '0'}/${carte.occupation_pbo?.total_BRIN || '0'}</p>
-        <p><strong>Taux d'occupation :</strong> ${carte.occupation_pbo?.taux_OCCUP__ || 'N/A'}%</p>
+        <p><strong>Taux d'occupation :</strong> ${carte.occupation_pbo?.taux_OCCUP__}%</p>
         <p><strong>Commune :</strong> ${carte.occupation_pbo?.commune || 'N/A'}</p>
         <p><strong>Quartier :</strong> ${carte.occupation_pbo?.quartier || 'N/A'}</p>
         <p>
@@ -1315,17 +1315,15 @@ onMapMoveOrZoom(): void {
   
   this.statistiqueEql.getPlaquesNearby(lon, lat).subscribe(
     (plaques: Carte[] | null) => {
-      console.log('Plaques reçues:', plaques); // DEBUG
-      
-      // CORRECTION : Gérer le cas où plaques est null
+      console.log('Plaques reçues:', plaques); 
       if (!plaques) {
         console.warn('Aucune plaque reçue (null)');
-        plaques = []; // Convertir null en tableau vide
+        plaques = []; 
       }
       
       const plaquesVides = plaques.filter(p => {
         const taux_OCCUP = p.occupation_pbo?.taux_OCCUP__;
-        console.log('PBO:', p.occupation_pbo?.commune, 'Taux:', taux_OCCUP); // DEBUG
+        console.log('PBO:', p.occupation_pbo?.commune, 'Taux:', taux_OCCUP); 
         return taux_OCCUP === 0;
       });
       
