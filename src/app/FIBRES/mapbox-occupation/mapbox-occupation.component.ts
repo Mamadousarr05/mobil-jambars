@@ -46,50 +46,98 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
   }
 
       setActiveTab(tab: string) {
-      if (this.activeTab === tab) {
-        this.activeTab = null;
+        if (this.activeTab === tab) {
+          this.activeTab = null;
+          this.clearMapLayers();
+          return;
+        }
+        this.activeTab = tab;
         this.clearMapLayers();
-        return;
-      }
-      this.activeTab = tab;
-      this.clearMapLayers();
-      
-      if (!this.mapLoaded) {
-        this.map.once('load', () => {
+        
+        if (!this.mapLoaded) {
+          this.map.once('load', () => {
+            this.displayCurrentTab();
+          });
+        } else {
           this.displayCurrentTab();
-        });
-      } else {
-        this.displayCurrentTab();
+        }
       }
-    }
   
     private displayCurrentTab() {
-    if (!this.activeTab) return;
+      if (!this.activeTab) return;
 
-    switch (this.activeTab) {
-      case 'region':
-        if (this.regionsData) {
-          this.displayRegionsData();
-        } else {
-          this.fetchRegionsData();
-        }
-        break;
-      case 'departement':
-        if (this.departementsData) {
-          this.displayDepartementsData();
-        } else {
-          this.fetchDepartementsData();
-        }
-        break;
-      case 'commune':
-        if (this.communesData) {
-          this.displayCommunesData();
-        } else {
-          this.fetchCommunesData();
-        }
-        break;
+      switch (this.activeTab) {
+        case 'region':
+          if (this.regionsData) {
+            this.displayRegionsData();
+          } else {
+            this.fetchRegionsData();
+          }
+          break;
+        case 'departement':
+          if (this.departementsData) {
+            this.displayDepartementsData();
+          } else {
+            this.fetchDepartementsData();
+          }
+          break;
+        case 'commune':
+          if (this.communesData) {
+            this.displayCommunesData();
+          } else {
+            this.fetchCommunesData();
+          }
+          break;
+        case 'vides':
+          if (this.cartes && this.cartes.length > 0) {
+            this.displayCommunesPboVides();
+          } else {
+            this.loadPboData().then(() => {
+              if (this.communesData) {
+                this.displayCommunesPboVides();
+
+                if (this.map && this.map.getZoom() > 12) {
+                  const center = this.map.getCenter();
+                  this.loadPboVides(center.lng, center.lat);
+                }
+
+              } else {
+                this.fetchCommunesForPboVides();
+              }
+            });
+          }
+          break;
+      }
     }
-  }
+
+
+    fetchCommunesForPboVides(): void {
+      this.http.get('assets/Communes_GeoJSON.json').subscribe(
+        (data: any) => {
+          this.communesData = data;
+          if (this.mapLoaded && this.activeTab === 'vides') {
+            this.displayCommunesPboVides();
+          }
+          this.loading = false;
+        },
+        (error) => {
+          console.error('Erreur lors du chargement des communes:', error);
+          this.loading = false;
+        }
+      );
+    }
+
+    private async loadPboData(): Promise<void> {
+      return new Promise((resolve) => {
+        if (this.cartes && this.cartes.length > 0) {
+          resolve();
+          return;
+        }
+        setTimeout(() => {
+          resolve();
+        }, 100);
+      });
+    }
 
   ngAfterViewInit(): void {
     this.initializeMap();
@@ -97,24 +145,41 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
 
 
   checkZoomAndLoadPlaques(): void {
-    const currentZoom = this.map.getZoom();
-    
-    if (currentZoom > 12) { 
-    
-      this.removeOccupationOverlays();
-    
-      const center = this.map.getCenter();
-      this.loadPlaquesNearby(center.lng, center.lat);
+  const currentZoom = this.map.getZoom();
+  
+  if (currentZoom > 12) { 
+    this.removeOccupationOverlays();
+    const center = this.map.getCenter();
 
+    if (this.activeTab === 'vides') {
+      const center = this.map.getCenter();
+      this.loadPboVides(center.lng, center.lat);
     } else {
-     
-      this.clearMarkers();
-   
-      if (this.activeTab) {
-        this.displayCurrentTab();
-      }
+      this.loadPlaquesNearby(center.lng, center.lat); 
+    }
+
+  } else {
+    this.clearMarkers();
+    if (this.activeTab) {
+      this.displayCurrentTab(); // Afficher les clusters
     }
   }
+}
+
+onMapMoveOrZoom(): void {
+  if (this.map.getZoom() > 12) {
+    const center = this.map.getCenter();
+    
+    // CHARGEMENT DIFFÉRENCIÉ SELON L'ONGLET ACTIF
+    if (this.activeTab === 'vides') {
+      const center = this.map.getCenter();
+      this.loadPboVides(center.lng, center.lat); // Recharger les PBO vides lors du déplacement
+    } else {
+      this.loadPlaquesNearby(center.lng, center.lat);
+    }
+  }
+}
+
 
     private removeOccupationOverlays(): void {
       if (!this.map || !this.map.getStyle()) return;
@@ -147,33 +212,35 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
       this.map = new mapboxgl.Map({
         container: 'map',
         style: 'mapbox://styles/mapbox/streets-v11',
-        center: [-14.4524, 14.4974],
+        center: [-14.4524, 14.4974], 
         zoom: 6,
       });
-    
+
       this.addMapControls();
-     // this.addLegendControl();
-    
+
       this.map.on('load', () => {
         this.map.resize();
         this.mapLoaded = true;
         this.setupPopupCloseBehavior();
         this.showExamplePopup();
-    
-      
-        
 
         this.displayCurrentTab();
-    
+
+        // Charger les PBO vides après un délai pour laisser la carte s'initialiser
+        setTimeout(() => {
+          const center = this.map.getCenter();
+          this.loadPboVides(center.lng, center.lat);
+        }, 1000);
+
         this.map.on('zoomend', () => {
           this.checkZoomAndLoadPlaques();
         });
-    
+
         this.map.on('moveend', () => {
           this.checkZoomAndLoadPlaques();
         });
       });
-    
+
       this.map.on('error', (error: any) => {
         console.error('Error on the map:', error);
       });
@@ -627,7 +694,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         <p><strong>Programme :</strong> ${carte.programme || 'N/A'}</p>
         <p><strong>Statut PBO :</strong> ${carte.statutpbo || 'N/A'}</p>
         <p><strong>BRIN occupés :</strong> ${carte.occupation_pbo?.nb_BRIN_OCC || '0'}/${carte.occupation_pbo?.total_BRIN || '0'}</p>
-        <p><strong>Taux d'occupation :</strong> ${carte.occupation_pbo?.taux_OCCUP__ || 'N/A'}%</p>
+        <p><strong>Taux d'occupation :</strong> ${carte.occupation_pbo?.taux_OCCUP__}%</p>
         <p><strong>Commune :</strong> ${carte.occupation_pbo?.commune || 'N/A'}</p>
         <p><strong>Quartier :</strong> ${carte.occupation_pbo?.quartier || 'N/A'}</p>
         <p>
@@ -885,11 +952,29 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     );
   }
 
+  
+
   fetchCommunesData(): void {
     this.http.get('assets/Communes_GeoJSON.json').subscribe(
       (data: any) => {
         this.communesData = data;
         if (this.mapLoaded && this.activeTab === 'commune') {
+         this.displayCommunesData();
+        }
+        this.loading = false;
+      },
+      (error) => {
+        console.error('Erreur lors du chargement des communes:', error);
+        this.loading = false;
+      }
+    );
+  }
+
+  fetchCommunesPbovides(): void {
+    this.http.get('assets/Communes_GeoJSON.json').subscribe(
+      (data: any) => {
+        this.communesData = data;
+        if (this.mapLoaded && this.activeTab === 'vides') {
          this.displayCommunesData();
         }
         this.loading = false;
@@ -1225,6 +1310,82 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     );
   }
 
+ loadPboVides(lon: number , lat: number): void {
+  this.loading = true;
+  
+  this.statistiqueEql.getPlaquesNearby(lon, lat).subscribe(
+    (plaques: Carte[] | null) => {
+      console.log('Plaques reçues:', plaques); 
+      if (!plaques) {
+        console.warn('Aucune plaque reçue (null)');
+        plaques = []; 
+      }
+      
+      const plaquesVides = plaques.filter(p => {
+        const taux_OCCUP = p.occupation_pbo?.taux_OCCUP__;
+        console.log('PBO:', p.occupation_pbo?.commune, 'Taux:', taux_OCCUP); 
+        return taux_OCCUP === 0;
+      });
+      
+      console.log('Plaques vides filtrées:', plaquesVides); // DEBUG
+      
+      // Vérifier les doublons
+      const existingCoords = this.markers.map(m => {
+        const lngLat = m.getLngLat();
+        return `${lngLat.lng},${lngLat.lat}`;
+      });
+      
+      const newPlaquesVides = plaquesVides.filter(p => {
+        const coordStr = `${p.location?.lon},${p.location?.lat}`;
+        return !existingCoords.includes(coordStr);
+      });
+      
+      console.log('Nouvelles plaques vides à ajouter:', newPlaquesVides); // DEBUG
+      
+      // Ajouter les nouveaux marqueurs
+      this.addMarkersToMap(newPlaquesVides);
+      
+      // Mettre à jour les clusters après chargement des PBO
+      this.updatePboVidesClusters();
+      
+      this.loading = false;
+    },
+    (error) => {
+      console.error('Erreur lors de la récupération des plaques:', error);
+      this.loading = false;
+    }
+  );
+}
+
+// Nouvelle méthode pour mettre à jour les clusters
+private updatePboVidesClusters(): void {
+  if (!this.communesData) return;
+  
+  const pboVidesParCommune = this.compterPboVidesParCommune();
+  
+  this.communesData.features.forEach((feature: any) => {
+    const properties = feature.properties || {};
+    const name = properties.nom_commune;
+    
+    if (!name) return;
+    
+    const nbPboVides = pboVidesParCommune.get(this.normalizeRegionName(String(name))) || 0;
+    const sourceId = `commune-${name.replace(/\s+/g, '-')}`;
+    
+    if (this.map.getSource(sourceId)) {
+      // Mettre à jour les données avec le nouveau compte
+      (this.map.getSource(sourceId) as mapboxgl.GeoJSONSource).setData({
+        type: 'Feature',
+        geometry: feature.geometry,
+        properties: {
+          name: name,
+          nb_pbo_vides: nbPboVides,
+          commune: name
+        }
+      });
+    }
+  });
+}
 
     handleUserLocation(lon: number, lat: number): void {
       this.markers = this.markers.filter(marker => {
@@ -1320,80 +1481,98 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
   } */
 
   displayCommunesData(): void {
-    if (!this.map || !this.map.loaded() || !this.communesData || !this.kpiCommunes.length) return;
-  
+  if (!this.map || !this.map.loaded() || !this.communesData || !this.kpiCommunes.length) return;
 
-    if (this.communesData.type !== "FeatureCollection" || !Array.isArray(this.communesData.features)) {
-      console.error("Format de données communes invalide");
-      return;
+  if (this.communesData.type !== "FeatureCollection" || !Array.isArray(this.communesData.features)) {
+    console.error("Format de données communes invalide");
+    return;
+  }
+
+  console.log('🗺️ Affichage optimisé des communes');
+  
+  const sourceId = 'communes-optimisees';
+
+  const features = this.communesData.features.map((feature: any) => {
+    const properties = feature.properties || {};
+    const name = properties.nom_commune;
+    
+    const stat = this.kpiCommunes.find(k => 
+      k.commune && this.normalizeRegionName(String(k.commune)) === this.normalizeRegionName(String(name))
+    );
+    
+    const tauxPenetration = stat ? stat.taux_penetration : 0;
+    const fillColor = this.getColorWithOpacity(tauxPenetration ?? 0);
+    
+    return {
+      type: 'Feature',
+      geometry: feature.geometry,
+      properties: {
+        name: name,
+        taux: tauxPenetration,
+        total_eql: stat?.total_eql,
+        brin_occupe: stat?.brin_occupe,
+        menage: stat?.menage,
+        fill_color: fillColor
+      }
+    };
+  });
+
+  if (this.map.getSource(sourceId)) {
+    this.map.removeSource(sourceId);
+  }
+
+  this.map.addSource(sourceId, {
+    type: 'geojson',
+    data: {
+      type: 'FeatureCollection',
+      features: features
     }
+  });
 
-    this.communesData.features.forEach((feature: any) => {
-      const properties = feature.properties || {};
-      const geometry = feature.geometry;
-      const name = properties.nom_commune;
-  
-      if (!geometry || !geometry.coordinates || !name) return;
-  
-      const stat = this.kpiCommunes.find(k => 
-        k.commune && this.normalizeRegionName(String(k.commune)) === this.normalizeRegionName(String(name))
-      );
-  
-      const tauxPenetration = stat ? stat.taux_penetration : 0;
-      const fillColor = this.getColorWithOpacity(tauxPenetration ?? 0);
-      const sourceId = `commune-${name.replace(/\s+/g, '-')}`;
-  
-      try {
-        if (this.map.getSource(sourceId)) return;
-  
-        this.map.addSource(sourceId, {
-          type: 'geojson',
-          data: {
-            type: 'Feature',
-            geometry: geometry,
-            properties: {
-              name: name,
-              taux: tauxPenetration,
-              total_eql: stat?.total_eql,
-              brin_occupe: stat?.brin_occupe,
-              menage: stat?.menage,
-            }
-          }
-        });
-  
-        this.map.addLayer({
-          id: sourceId,
-          type: 'fill',
-          source: sourceId,
-          paint: {
-            'fill-color': fillColor,
-            'fill-opacity': 0.7
-          }
-        });
-  
-        this.map.addLayer({
-          id: `${sourceId}-border`,
-          type: 'line',
-          source: sourceId,
-          paint: {
-            'line-color': '#000',
-            'line-width': 1
-          }
-        });
-  
-        // Labels des communes
-        this.map.addLayer({
-          id: `${sourceId}-label`,
-          type: 'symbol',
-          source: sourceId,
-          layout: {
-            'text-field': ['get', 'name'],
-            'text-size': 10,
-            'text-offset': [0, 1]
-          }
-        });
-  
-        // Popup avec les statistiques
+  if (!this.map.getLayer(sourceId)) {
+    this.map.addLayer({
+      id: sourceId,
+      type: 'fill',
+      source: sourceId,
+      paint: {
+        'fill-color': ['get', 'fill_color'],
+        'fill-opacity': 0.7
+      }
+    });
+  }
+
+  if (!this.map.getLayer(`${sourceId}-border`)) {
+    this.map.addLayer({
+      id: `${sourceId}-border`,
+      type: 'line',
+      source: sourceId,
+      paint: {
+        'line-color': '#000',
+        'line-width': 1
+      }
+    });
+  }
+
+  if (!this.map.getLayer(`${sourceId}-label`)) {
+    this.map.addLayer({
+      id: `${sourceId}-label`,
+      type: 'symbol',
+      source: sourceId,
+      layout: {
+        'text-field': ['get', 'name'],
+        'text-size': 10,
+        'text-offset': [0, 1],
+        'text-allow-overlap': false
+      },
+      paint: {
+        'text-color': '#000',
+        'text-halo-color': '#fff',
+        'text-halo-width': 2
+      }
+    });
+  }
+
+    // Popup avec les statistiques
         this.map.on('click', sourceId, (e: any) => {
           const feature = e.features[0];
           const communeName = feature.properties.name;
@@ -1427,27 +1606,227 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
             .addTo(this.map);
         });
   
-      } catch (error) {
-        console.error(`Erreur avec la commune ${name}:`, error);
+      
+
+  console.log('✅ Communes affichées de manière optimisée');
+}
+
+    displayCommunesPboVides(): void {
+  if (!this.map || !this.map.loaded() || !this.communesData) return;
+
+  if (this.communesData.type !== "FeatureCollection" || !Array.isArray(this.communesData.features)) {
+    console.error("Format de données communes invalide");
+    return;
+  }
+
+  console.log('🗺️ Affichage optimisé des PBO vides');
+  
+  const center = this.map.getCenter();
+  this.loadPboVides(center.lng, center.lat);
+
+  const pboVidesParCommune = this.compterPboVidesParCommune();
+  console.log('PBO vides comptés:', pboVidesParCommune);
+
+  const sourceId = 'communes-pbo-vides-optimise';
+  
+  const features = this.communesData.features.map((feature: any) => {
+    const properties = feature.properties || {};
+    const name = properties.nom_commune;
+    const nbPboVides = pboVidesParCommune.get(this.normalizeRegionName(String(name))) || 0;
+    const fillColor = this.getColorForPboVides(nbPboVides);
+    
+    return {
+      type: 'Feature',
+      geometry: feature.geometry,
+      properties: {
+        name: name,
+      //  nb_pbo_vides: nbPboVides,
+        commune: name,
+        fill_color: fillColor
+      }
+    };
+  });
+
+  if (this.map.getSource(sourceId)) {
+    this.map.removeSource(sourceId);
+  }
+
+  this.map.addSource(sourceId, {
+    type: 'geojson',
+    data: {
+      type: 'FeatureCollection',
+      features: features
+    }
+  });
+
+  if (!this.map.getLayer(sourceId)) {
+    this.map.addLayer({
+      id: sourceId,
+      type: 'fill',
+      source: sourceId,
+      paint: {
+        'fill-color': ['get', 'fill_color'],
+        'fill-opacity': 0.6
       }
     });
+  }
 
+  if (!this.map.getLayer(`${sourceId}-border`)) {
+    this.map.addLayer({
+      id: `${sourceId}-border`,
+      type: 'line',
+      source: sourceId,
+      paint: {
+        'line-color': '#000',
+        'line-width': 1
+      }
+    });
+  }
+
+  if (!this.map.getLayer(`${sourceId}-label`)) {
+    this.map.addLayer({
+      id: `${sourceId}-label`,
+      type: 'symbol',
+      source: sourceId,
+      layout: {
+        'text-field': ['concat', ['get', 'name'], '\n', ['get', 'nb_pbo_vides'], ' PBO vides'],
+        'text-size': 10,
+        'text-offset': [0, 1],
+        'text-allow-overlap': false
+      },
+      paint: {
+        'text-color': '#000',
+        'text-halo-color': '#fff',
+        'text-halo-width': 2
+      }
+    });
+  }
+
+  this.setupCommuneEvents(sourceId, 'pbo-vides');
+
+}
+
+    private setupCommuneEvents(sourceId: string, communeName: string): void {
+      this.map.on('click', sourceId, (e: any) => {
+        const feature = e.features[0];
+        const communeName = feature.properties.name;
+        const nbPboVides = feature.properties.nb_pbo_vides || 0;
+        
+        new mapboxgl.Popup()
+          .setLngLat(e.lngLat)
+          .setHTML(`<div class="popup-content">
+              <h3 style="color: #cf1804;"><strong>${communeName}</strong></h3>
+              <div class="popup-row">
+                <span class="popup-label"><strong>Nombre de PBO vides:</strong></span>
+                <span class="popup-value">Zoom requis</span>
+              </div>
+              <div class="popup-row">
+                <span class="popup-label"><strong>Statut:</strong></span>
+                <span class="popup-value">Zoomez la commune ${communeName}</span>
+              </div>
+            </div>`)
+          .addTo(this.map);
+      });
+
+      this.map.on('mouseenter', sourceId, () => {
+        this.map.getCanvas().style.cursor = 'pointer';
+      });
+
+      this.map.on('mouseleave', sourceId, () => {
+        this.map.getCanvas().style.cursor = '';
+      });
+    }
+
+    private setupZoomBehaviorForPboVides(): void {
       this.map.on('zoom', () => {
         if (this.map.getZoom() > 12) { 
-          if (this.cartes.length === 0) {
-            const center = this.map.getCenter();
-            this.loadPlaquesNearby(center.lng, center.lat);
-          }
+          this.cacherCouchesCommunes();
+ 
+          const center = this.map.getCenter();
+          this.loadPboVides(center.lng, center.lat);
         } else {
+          this.afficherCouchesCommunes();
           this.clearMarkers();
         }
       });
 
       if (this.map.getZoom() > 12) {
         const center = this.map.getCenter();
-            this.loadPlaquesNearby(center.lng, center.lat);
+        this.loadPboVides(center.lng, center.lat);
       }
+    }
+
+  private compterPboVidesParCommune(): Map<string, number> {
+  const compteur = new Map<string, number>();
+  
+  if (!this.cartes || !Array.isArray(this.cartes)) {
+    console.warn('Données PBO non disponibles');
+    return compteur;
   }
+  
+  this.cartes.forEach(carte => {
+    if (!carte || !carte.occupation_pbo) return;
+    
+    const taux_OCCUP = carte.occupation_pbo.taux_OCCUP__;
+    if (taux_OCCUP === 0) {
+      const commune = carte.occupation_pbo.commune;
+      if (commune) {
+        const communeNormalisee = this.normalizeRegionName(String(commune));
+        const count = compteur.get(communeNormalisee) || 0;
+        compteur.set(communeNormalisee, count + 1);
+      }
+    }
+  });
+  
+  return compteur;
+}
+
+
+  private getColorForPboVides(nbPboVides: number): string {
+    if (nbPboVides === 0) return '#FFA07A';
+    if (nbPboVides <= 5) return '#f1b65dff'; 
+    if (nbPboVides <= 10) return '#ff9800';
+    if (nbPboVides <= 20) return '#f44336'; 
+    return '#d32f2f'; 
+  }
+
+  private getStatutPboVides(nbPboVides: number): string {
+    if (nbPboVides === 0) return 'Aucun PBO vide';
+    if (nbPboVides <= 5) return 'Faible concentration';
+    if (nbPboVides <= 10) return 'Concentration moyenne';
+    if (nbPboVides <= 20) return 'Forte concentration';
+    return 'Très forte concentration';
+  }
+
+  private cacherCouchesCommunes(): void {
+    this.communesData.features.forEach((feature: any) => {
+      const name = feature.properties?.nom_commune;
+      if (name) {
+        const sourceId = `commune-${name.replace(/\s+/g, '-')}`;
+        ['', '-border', '-label'].forEach(suffix => {
+          if (this.map.getLayer(sourceId + suffix)) {
+            this.map.setLayoutProperty(sourceId + suffix, 'visibility', 'none');
+          }
+        });
+      }
+    });
+  }
+
+  private afficherCouchesCommunes(): void {
+    this.communesData.features.forEach((feature: any) => {
+      const name = feature.properties?.nom_commune;
+      if (name) {
+        const sourceId = `commune-${name.replace(/\s+/g, '-')}`;
+        ['', '-border', '-label'].forEach(suffix => {
+          if (this.map.getLayer(sourceId + suffix)) {
+            this.map.setLayoutProperty(sourceId + suffix, 'visibility', 'visible');
+          }
+        });
+      }
+    });
+  }
+
+  
 
   clearMapLayers(): void {
     if (!this.map || !this.map.getStyle()) return;
