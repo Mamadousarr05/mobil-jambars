@@ -5,6 +5,7 @@ export const environment = {
   API_URL: '/api/base',
   //API_QOS: '/api/qosuniverse/',
   API_NUR: '/nurb/',
+  API_QOS_AMBASSADORS: '/qosamb',
   API_PROPHET:'/prophet/',
   API_CHAT: '/xai/',
   API_FIBRE:'/fibre/',
