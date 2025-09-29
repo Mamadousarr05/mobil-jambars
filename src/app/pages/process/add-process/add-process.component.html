@@ -24,7 +24,9 @@
   <div class="process-card">
    
 
-    <form  class="process-form" (ngSubmit)="onSubmit(processForm.value)" #processForm="ngForm">
+    <form class="process-form" 
+      (ngSubmit)="onSubmit(processForm.value, processForm)" 
+      #processForm="ngForm">
 
       <div class="form-group">
         <label for="processType"><i class="fas fa-project-diagram"></i> Type de Processus *</label>
@@ -118,6 +120,8 @@
           <option value="HEBDOMADAIRE">Hebdomadaire</option>
           <option value="MENSUELLE">Mensuelle</option>
           <option value="ANNUELLE">Annuelle</option>
+          <option value="TRIMESTRIELLE">Trimestrielle</option>
+          <option value="SEMESTRIELLE">Semestrielle</option>
         </select>
         <i class="fas fa-chevron-down select-arrow"></i>
       </div>
@@ -150,7 +154,7 @@
       </div>
 
       <div class="form-group">
-        <label for="description"><i class="fas fa-align-left"></i> Description</label>
+        <label for="description"><i class="fas fa-align-left"></i> Nom MP</label>
         <textarea id="description" class="form-control stylish-textarea" rows="4" 
                   placeholder="Décrivez le process en détail..." name="description" ngModel></textarea>
       </div>

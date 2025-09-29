@@ -630,3 +630,102 @@
     justify-content: center;
   }
 }
+
+.process-container {
+  max-height: 80vh;
+  overflow-y: scroll;
+  padding: 10px;
+
+  scrollbar-width: none; 
+  -ms-overflow-style: none; 
+}
+
+.process-container::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+  background: transparent;
+}
+
+.loading-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  color: #666;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin: 10px 0;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-right: 10px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.end-of-list, .empty-list {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+  font-style: italic;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin: 10px 0;
+}
+
+.end-of-list {
+  color: #28a745;
+  font-weight: 500;
+}
+
+.empty-list {
+  color: #6c757d;
+}
+
+.date-badge {
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: bold;
+  margin-left: 5px;
+}
+
+.today-badge {
+  background-color: #4CAF50;
+  color: white;
+}
+
+.past-badge {
+  background-color: #ff9800;
+  color: white;
+}
+
+.date-indicator {
+  font-size: 12px;
+  color: #666;
+  margin-left: 5px;
+  font-style: italic;
+}
+
+.today-date {
+  font-weight: bold;
+  color: #4CAF50;
+}
+
+.past-date {
+  color: #ff9800;
+}
+
+.process-item.today {
+  border-left: 3px solid #4CAF50;
+}

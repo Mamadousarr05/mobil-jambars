@@ -123,7 +123,7 @@ export class AddProcessComponent implements OnInit {
   selectSite(site: Site): void {
   this.selectedSites = [site];
 
-  this.siteSearchText = '';
+  this.siteSearchText = "";
   this.filteredSites = [];
 
   console.log('Site sélectionné:', this.selectedSites[0]);
@@ -151,60 +151,68 @@ removeSite(index: number): void {
   console.log('user sélectionné:', user);
 }
 
-    async onSubmit(data: any) {
-      const user = this.authService.getUser();
-      if (!user || !user.email) {
-        console.error('Aucun utilisateur connecté ou email introuvable');
-        return;
+    async onSubmit(data: any, processForm: any) {
+  const user = this.authService.getUser();
+  if (!user || !user.email) {
+    console.error('Aucun utilisateur connecté ou email introuvable');
+    return;
+  }
+
+  if (this.selectedSites.length === 0) {
+    console.error('Veuillez sélectionner au moins un site');
+    return;
+  }
+
+  console.log('Formulaire soumis :', data);
+
+  const siteIds = this.selectedSites.map(site => site.idSite);
+
+  const alert = await this.alertController.create({
+    header: '⚠️ Soumettre une opération ?',
+    message: "Êtes-vous sûr de vouloir soumettre cette opération ? Vous ne pourrez plus le modifier par la suite.",
+    buttons: [
+      { text: 'Annuler', role: 'cancel' },
+      { 
+        text: 'Oui, soumettre',
+        handler: () => {
+          const payload = {
+            debut: new Date(data.debut).toISOString(),
+            fin: new Date(data.fin).toISOString(),
+            description: data.description,
+            id_site: siteIds,
+            type_id: parseInt(data.type_id),
+            demandeur_email: user.email,
+            priorite: parseInt(data.priorite),
+            periodicite: data.periodicite,
+            porteur_email: this.selectedUserEmail,
+            projet_idprojet: 1267
+          };
+
+
+          console.log('Payload avant soumission :', payload);
+
+          this.operationService.postProcess(`${environment.API_MP}/oto/operations`, payload)
+            .subscribe({
+              next: res => {
+                console.log('Réponse du serveur :', res);
+                this.showSuccessPopup();
+
+                processForm.resetForm();
+                this.selectedSites = [];
+                this.siteSearchText = '';
+                this.selectedUserEmail = '';
+                this.selectedUserDisplay = '';
+              },
+              error: err => console.error('Erreur lors de la création de l\'agent :', err)
+            });
+        }
       }
+    ]
+  });
 
-      if (this.selectedSites.length === 0) {
-        console.error('Veuillez sélectionner au moins un site');
-        return;
-      }
+  await alert.present();
+}
 
-      console.log('Formulaire soumis :', data);
-
-      const siteIds = this.selectedSites.map(site => site.idSite);
-
-      const alert = await this.alertController.create({
-        header: '⚠️ Soumettre une opération ?',
-        message: "Êtes-vous sûr de vouloir soumettre cette opération ? Vous ne pourrez plus le modifier par la suite.",
-        buttons: [
-          { text: 'Annuler', role: 'cancel' },
-          { 
-            text: 'Oui, soumettre',
-            handler: () => {
-              const payload = {
-                debut: data.debut,
-                fin: data.fin,
-                description: data.description,
-                id_site: siteIds,
-                type_id: data.type_id,
-                demandeur_email: user.email,
-                priorite: parseInt(data.priorite),
-                periodicite: data.periodicite,
-                porteur_email: this.selectedUserEmail ,
-               // id_equipe: parseInt(data.id_equipe),
-              };
-
-              console.log('Payload avant soumission :', payload);
-
-              this.operationService.postProcess(`${environment.API_MP}/oto/operations`, payload)
-                .subscribe({
-                  next: res => {
-                    console.log('Réponse du serveur :', res);
-                    this.showSuccessPopup();
-                  },
-                  error: err => console.error('Erreur lors de la création de l\'agent :', err)
-                });
-            }
-          }
-        ]
-      });
-
-      await alert.present();
-    }
 
 
     async showSuccessPopup() {
