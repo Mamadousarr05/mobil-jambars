@@ -214,6 +214,8 @@ def customDeploy() {
     }
     def PROFILE = ENV_CLUSTER['env']
     def IMAGE_INT = "${REGISTRY_INT}/${env.TEAM}_${APPLICATION_NAME}_${PROFILE}"
+    def HUB_DOCKER = "registry-1.docker.io"
+    def REMOTE_IMAGE = "${HUB_DOCKER}/sonatelsn/${env.TEAM}_${APP_NAME}_${PROFILE}"
     def DEPLOYMENT_FILE_NAME = ENV_CLUSTER['deploymentFileName']
     def DEST_ENV = ENV_CLUSTER['namespace']
     def openshiftUrl, openshiftToken
@@ -241,7 +243,7 @@ def customDeploy() {
                     openshift.withProject("openshift") {
                         def models =  openshift.process("openshift//${OPENSHIFT_GENERIC_TEMPLATE_NAME}",
                         "--param=APPLICATION_NAME=${APPLICATION_NAME}",
-                        "--param=IMAGE_DOCKER_NAME=${IMAGE_INT}",
+                        "--param=IMAGE_DOCKER_NAME=${REMOTE_IMAGE}",
                         "--param=IMAGE_DOCKER_TAG=${VERSION}",
                         "--param=PORT_APPLICATION_NUMBER=${env.PORT}"
                         )
@@ -271,7 +273,7 @@ def customDeploy() {
                         openshift.withProject("drpsjambars-dev") {
                             def models =  openshift.process("drpsjambars-dev//${OPENSHIFT_TEMPLATE_NAME}",
                             "--param=APPLICATION_NAME=${APPLICATION_NAME}",
-                            "--param=IMAGE_DOCKER_NAME=${IMAGE_INT}",
+                            "--param=IMAGE_DOCKER_NAME=${REMOTE_IMAGE}",
                             "--param=IMAGE_DOCKER_TAG=${VERSION}",
                             "--param=PORT_APPLICATION_NUMBER=${env.PORT}"
                             )

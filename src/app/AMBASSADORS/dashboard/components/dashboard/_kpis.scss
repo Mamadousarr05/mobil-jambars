@@ -1,0 +1,714 @@
+// ========================================
+// KPIs ET MÉTRIQUES - DESIGN MODERNE
+// ========================================
+
+@import 'variables';
+
+// ========================================
+// 📊 OVERVIEW TAB - DESIGN MODERNE
+// ========================================
+
+.overview-tab {
+  .main-kpis {
+    margin-bottom: $space-8;
+
+    // 🎯 KPI PRINCIPAL - DESIGN PREMIUM
+    .kpi-card-large {
+      background: $white;
+      border-radius: $border-radius-xl;
+      padding: $space-8;
+      margin-bottom: $space-6;
+      border: 1px solid $gray-200;
+      box-shadow: $shadow-sm;
+      position: relative;
+      overflow: hidden;
+      transition: all $transition-normal;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, $primary, $primary-light);
+      }
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: $shadow-lg;
+        border-color: $primary-200;
+      }
+
+      .kpi-header {
+        display: flex;
+        align-items: center;
+        gap: $space-3;
+        margin-bottom: $space-6;
+
+        mat-icon {
+          width: 48px;
+          height: 48px;
+          background: $primary-50;
+          border-radius: $border-radius-lg;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 24px;
+          color: $primary;
+        }
+
+        .kpi-title {
+          font-size: $font-size-lg;
+          font-weight: $font-weight-semibold;
+          color: $gray-700;
+          letter-spacing: -0.025em;
+        }
+      }
+
+      .kpi-value-large {
+        font-size: $font-size-6xl;
+        font-weight: $font-weight-extrabold;
+        line-height: $line-height-tight;
+        margin-bottom: $space-4;
+        color: $primary;
+        font-family: 'Inter', sans-serif;
+        letter-spacing: -0.05em;
+
+        @media (max-width: $breakpoint-sm) {
+          font-size: $font-size-5xl;
+        }
+      }
+
+      .kpi-trend {
+        display: flex;
+        align-items: center;
+        gap: $space-2;
+        font-size: $font-size-sm;
+        font-weight: $font-weight-medium;
+        color: $gray-600;
+
+        &.positive {
+          color: $success;
+        }
+
+        mat-icon {
+          font-size: 18px;
+        }
+      }
+    }
+
+    // 📈 KPI ROW - DESIGN MODERNE
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: $space-6;
+
+      @media (max-width: $breakpoint-sm) {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-card {
+        background: $white;
+        border-radius: $border-radius-lg;
+        padding: $space-6;
+        border: 1px solid $gray-200;
+        box-shadow: $shadow-sm;
+        transition: all $transition-normal;
+        position: relative;
+        overflow: hidden;
+
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 3px;
+          background: $gray-200;
+          transition: background $transition-fast;
+        }
+
+        &:hover {
+          transform: translateY(-4px);
+          box-shadow: $shadow-lg;
+          border-color: $primary-200;
+
+          &::before {
+            background: linear-gradient(90deg, $primary, $primary-light);
+          }
+        }
+
+        mat-icon {
+          position: absolute;
+          top: $space-4;
+          right: $space-4;
+          width: 32px;
+          height: 32px;
+          background: $gray-50;
+          border-radius: $border-radius-md;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 18px;
+          color: $gray-500;
+          transition: all $transition-fast;
+        }
+
+        &:hover mat-icon {
+          background: $primary-50;
+          color: $primary;
+        }
+
+        .kpi-content {
+          .kpi-value {
+            font-size: $font-size-4xl;
+            font-weight: $font-weight-bold;
+            line-height: $line-height-tight;
+            margin-bottom: $space-2;
+            font-family: 'Inter', sans-serif;
+            color: $gray-800;
+            letter-spacing: -0.025em;
+          }
+
+          .kpi-label {
+            font-size: $font-size-sm;
+            color: $gray-600;
+            font-weight: $font-weight-medium;
+            margin-bottom: $space-1;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+          }
+
+          .kpi-percentage {
+            font-size: $font-size-xs;
+            color: $gray-500;
+            font-weight: $font-weight-medium;
+          }
+        }
+
+        &.success {
+          &::before {
+            background: $success;
+          }
+          
+          mat-icon {
+            color: $success;
+            background: rgba(16, 185, 129, 0.1);
+          }
+          
+          .kpi-value {
+            color: $success;
+          }
+        }
+
+        &.error {
+          &::before {
+            background: $error;
+          }
+          
+          mat-icon {
+            color: $error;
+            background: rgba(239, 68, 68, 0.1);
+          }
+          
+          .kpi-value {
+            color: $error;
+          }
+        }
+      }
+    }
+  }
+
+  // ⏰ MÉTRIQUES TEMPORELLES - DESIGN MODERNE
+  .time-metrics-card {
+    background: $white;
+    border-radius: $border-radius-xl;
+    border: 1px solid $gray-200;
+    margin-bottom: $space-6;
+    box-shadow: $shadow-sm;
+    overflow: hidden;
+
+    ::ng-deep .mat-mdc-card-header {
+      padding: $space-6 $space-6 $space-4;
+      border-bottom: 1px solid $gray-200;
+      background: $gray-50;
+
+      .mat-mdc-card-title {
+        display: flex;
+        align-items: center;
+        gap: $space-2;
+        color: $gray-700;
+        font-size: $font-size-lg;
+        font-weight: $font-weight-semibold;
+        letter-spacing: -0.025em;
+
+        mat-icon {
+          color: $primary;
+          font-size: 24px;
+        }
+      }
+    }
+
+    ::ng-deep .mat-mdc-card-content {
+      padding: $space-6;
+
+      .time-metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: $space-6;
+
+        .metric-item {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          padding: $space-6;
+          background: $gray-50;
+          border: 1px solid $gray-200;
+          border-radius: $border-radius-lg;
+          transition: all $transition-normal;
+          position: relative;
+          overflow: hidden;
+
+          &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: $gray-200;
+            transition: background $transition-fast;
+          }
+
+          &:hover {
+            transform: translateY(-2px);
+            box-shadow: $shadow-md;
+            border-color: $primary-200;
+            background: $white;
+
+            &::before {
+              background: linear-gradient(90deg, $primary, $primary-light);
+            }
+          }
+
+          .metric-icon {
+            width: 48px;
+            height: 48px;
+            background: $white;
+            border: 2px solid $gray-200;
+            border-radius: $border-radius-full;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: $space-4;
+            transition: all $transition-fast;
+
+            mat-icon {
+              color: $gray-600;
+              font-size: 24px;
+            }
+          }
+
+          &:hover .metric-icon {
+            border-color: $primary;
+            background: $primary-50;
+
+            mat-icon {
+              color: $primary;
+            }
+          }
+
+          .metric-info {
+            .metric-value {
+              font-size: $font-size-3xl;
+              font-weight: $font-weight-bold;
+              color: $gray-800;
+              line-height: $line-height-tight;
+              margin-bottom: $space-2;
+              font-family: 'Inter', sans-serif;
+              letter-spacing: -0.025em;
+            }
+
+            .metric-label {
+              font-size: $font-size-sm;
+              color: $gray-600;
+              font-weight: $font-weight-medium;
+              text-transform: uppercase;
+              letter-spacing: 0.05em;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Espacement final pour un design moderne
+  .overview-tab {
+    padding-bottom: $space-8;
+  }
+}
+
+// ========================================
+// 📊 SECTION ANALYSE - DESIGN FLAT & ÉPURÉ
+// ========================================
+
+.analysis-tab {
+  // Header épuré avec sélection de période
+  .analysis-header {
+    margin-bottom: $space-8;
+    
+    .period-selector-modern {
+      display: flex;
+      justify-content: center;
+      gap: $space-1;
+      background: $white;
+      padding: $space-1;
+      border-radius: $border-radius-xl;
+      box-shadow: $shadow-sm;
+      border: 1px solid $gray-200;
+      max-width: 500px;
+      margin: 0 auto;
+
+      .period-btn {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: $space-2;
+        padding: $space-3 $space-4;
+        border: none;
+        background: transparent;
+        border-radius: $border-radius-lg;
+        font-size: $font-size-sm;
+        font-weight: $font-weight-medium;
+        color: $gray-600;
+        transition: all $transition-fast;
+        cursor: pointer;
+        min-height: 44px;
+
+        &:hover {
+          background: $gray-50;
+          color: $gray-700;
+        }
+
+        &.active {
+          background: linear-gradient(135deg, $primary, $primary-light);
+          color: $white;
+          box-shadow: $shadow-sm;
+          transform: scale(1.02);
+
+          mat-icon {
+            color: $white;
+          }
+        }
+
+        mat-icon {
+          font-size: 18px;
+          color: $gray-500;
+          transition: color $transition-fast;
+        }
+
+        span {
+          font-weight: $font-weight-medium;
+          
+          @media (max-width: 480px) {
+            display: none;
+          }
+        }
+      }
+    }
+  }
+
+  // Métriques flat design
+  .flat-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: $space-4;
+    margin-bottom: $space-8;
+
+    .metric-flat {
+      display: flex;
+      align-items: center;
+      gap: $space-4;
+      background: $white;
+      padding: $space-6;
+      border-radius: $border-radius-lg;
+      border: 1px solid $gray-200;
+      transition: all $transition-normal;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: $shadow-md;
+        border-color: $primary-200;
+      }
+
+      .metric-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: $border-radius-lg;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        mat-icon {
+          font-size: 24px;
+        }
+      }
+
+      .metric-data {
+        flex: 1;
+        min-width: 0;
+
+        .metric-number {
+          display: block;
+          font-size: $font-size-3xl;
+          font-weight: $font-weight-bold;
+          line-height: $line-height-tight;
+          margin-bottom: $space-1;
+          color: $gray-800;
+        }
+
+        .metric-label {
+          display: block;
+          font-size: $font-size-sm;
+          font-weight: $font-weight-semibold;
+          color: $gray-700;
+          margin-bottom: 2px;
+        }
+
+        .metric-period {
+          display: block;
+          font-size: $font-size-xs;
+          color: $gray-500;
+          font-weight: $font-weight-medium;
+        }
+      }
+
+      &.primary {
+        .metric-icon {
+          background: $primary-50;
+          mat-icon {
+            color: $primary;
+          }
+        }
+        .metric-number {
+          color: $primary;
+        }
+      }
+
+      &.secondary {
+        .metric-icon {
+          background: $gray-100;
+          mat-icon {
+            color: $gray-600;
+          }
+        }
+      }
+    }
+  }
+
+  // ========================================
+  // 📊 MÉTRIQUES KPIs SOUS LES GRAPHIQUES
+  // ========================================
+  .chart-metrics-section {
+    margin-top: $space-8;
+    
+    .quick-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: $space-4;
+      
+      .metric-card {
+        background: $white;
+        border-radius: $border-radius-lg;
+        padding: $space-5;
+        box-shadow: $shadow-sm;
+        transition: all $transition-normal;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid $gray-200;
+        
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: $shadow-md;
+        }
+        
+        &.total {
+          border-left: 4px solid #2196f3;
+          
+          .metric-icon mat-icon {
+            color: #2196f3;
+          }
+        }
+        
+        &.eligible {
+          border-left: 4px solid $success;
+          
+          .metric-icon mat-icon {
+            color: $success;
+          }
+        }
+        
+        &.non-eligible {
+          border-left: 4px solid $error;
+          
+          .metric-icon mat-icon {
+            color: $error;
+          }
+        }
+        
+        .metric-icon {
+          position: absolute;
+          top: $space-4;
+          right: $space-4;
+          opacity: 0.3;
+          
+          mat-icon {
+            font-size: 32px;
+            width: 32px;
+            height: 32px;
+          }
+        }
+        
+        .metric-content {
+          .metric-value {
+            display: block;
+            font-size: 32px;
+            font-weight: $font-weight-bold;
+            color: $gray-800;
+            line-height: $line-height-tight;
+            margin-bottom: $space-2;
+          }
+          
+          .metric-label {
+            display: block;
+            font-size: $font-size-sm;
+            color: $gray-600;
+            font-weight: $font-weight-medium;
+            margin-bottom: $space-1;
+          }
+          
+          .metric-period {
+            display: block;
+            font-size: $font-size-xs;
+            color: $gray-500;
+            font-style: italic;
+          }
+          
+          .metric-percentage {
+            display: block;
+            font-size: $font-size-base;
+            font-weight: $font-weight-semibold;
+            margin-top: $space-1;
+            
+            .eligible & { 
+              color: $success; 
+            }
+            
+            .non-eligible & { 
+              color: $error; 
+            }
+          }
+        }
+        
+        .metric-trend {
+          display: flex;
+          align-items: center;
+          margin-top: $space-3;
+          font-size: $font-size-xs;
+          font-weight: $font-weight-semibold;
+          
+          &.up {
+            color: $success;
+          }
+          
+          &.down {
+            color: $error;
+          }
+          
+          mat-icon {
+            font-size: 16px;
+            margin-right: $space-1;
+          }
+        }
+        
+        .metric-progress {
+          margin-top: $space-3;
+          
+          ::ng-deep mat-progress-bar {
+            height: 6px;
+            border-radius: 3px;
+            
+            .mat-mdc-progress-bar-buffer {
+              background-color: $gray-200;
+            }
+            
+            &[color="primary"] .mat-mdc-progress-bar-fill {
+              background-color: $success;
+            }
+            
+            &[color="warn"] .mat-mdc-progress-bar-fill {
+              background-color: $error;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Insights minimalistes (fallback pour l'ancienne structure)
+  .insights-flat {
+    display: flex;
+    justify-content: center;
+    gap: $space-8;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      gap: $space-4;
+    }
+
+    .insight-flat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: $space-6;
+      background: $white;
+      border-radius: $border-radius-lg;
+      border: 1px solid $gray-200;
+      transition: all $transition-normal;
+      min-width: 180px;
+
+      &:hover {
+        transform: translateY(-4px);
+        box-shadow: $shadow-md;
+        border-color: $primary-200;
+      }
+
+      mat-icon {
+        font-size: 32px;
+        color: $primary;
+        margin-bottom: $space-3;
+      }
+
+      .insight-value {
+        font-size: $font-size-2xl;
+        font-weight: $font-weight-bold;
+        color: $gray-800;
+        margin-bottom: $space-1;
+        line-height: $line-height-tight;
+      }
+
+      .insight-label {
+        font-size: $font-size-xs;
+        color: $gray-600;
+        font-weight: $font-weight-medium;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+    }
+  }
+}

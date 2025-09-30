@@ -1,5 +1,6 @@
 import { NgModule , CUSTOM_ELEMENTS_SCHEMA} from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouteReuseStrategy } from '@angular/router';
 import { HttpClientModule, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { IonicModule, IonicRouteStrategy } from '@ionic/angular';
@@ -10,6 +11,9 @@ import { ServiceWorkerModule } from '@angular/service-worker';
 import localeFr from '@angular/common/locales/fr'; // Importation des données locales françaises
 
 import {DatePipe, registerLocaleData} from '@angular/common';
+
+// Angular Material Core
+import { MatIconModule } from '@angular/material/icon';
 
 
 import { AppComponent } from './app.component';
@@ -82,6 +86,7 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
   imports: [
 
     BrowserModule,
+    BrowserAnimationsModule, // Nécessaire pour Angular Material
     IonicModule.forRoot(),
     AppRoutingModule,
     HttpClientModule,
@@ -90,8 +95,11 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     IonicStorageModule.forRoot(),
     FormsModule,             // << obligatoire pour ngModel
     ReactiveFormsModule ,     // << obligatoire pour reactive forms
-NgApexchartsModule,
+    NgApexchartsModule,
     AutoCompleteModule,
+    
+    // Angular Material
+    MatIconModule,
 
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: environment.production,

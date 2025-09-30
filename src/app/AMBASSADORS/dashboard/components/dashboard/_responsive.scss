@@ -1,0 +1,785 @@
+// ========================================
+// STYLES RESPONSIVE - DESIGN MODERNE
+// ========================================
+
+@import 'variables';
+
+// Responsive Design amélioré
+@media (max-width: $breakpoint-sm) {
+  .pwa-dashboard {
+    min-height: auto;
+    overflow-y: visible;
+    
+    .pwa-header .header-content {
+      padding: $space-3 $space-4;
+    }
+
+    .modern-tabs {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
+      
+      ::ng-deep .mat-mdc-tab-group {
+        .mat-mdc-tab-header {
+          padding: $space-2;
+
+          .mat-mdc-tab-label-container {
+            .mat-mdc-tab-list {
+              gap: 2px;
+              padding: 2px;
+              margin: $space-1 0;
+              background: $gray-100;
+              border-radius: $border-radius-xl;
+
+              .mat-mdc-tab {
+                .mat-mdc-tab-label {
+                  padding: $space-2;
+                  min-height: 52px;
+                  gap: 2px;
+
+                  mat-icon {
+                    font-size: 18px;
+                    width: 18px;
+                    height: 18px;
+                  }
+
+                  .tab-label {
+                    font-size: 10px;
+                    line-height: 1.1;
+                  }
+                }
+
+                &:hover .mat-mdc-tab-label {
+                  transform: translateY(-0.5px);
+                  box-shadow: 0 2px 8px rgba(255, 107, 53, 0.12);
+                }
+
+                &.mdc-tab--active .mat-mdc-tab-label {
+                  background: $primary !important;
+                  color: $white !important;
+                  transform: translateY(-1px);
+                  box-shadow: 0 3px 12px rgba(255, 107, 53, 0.25),
+                              0 1px 4px rgba(255, 107, 53, 0.15);
+                  border: 2px solid $primary !important;
+                  
+                  mat-icon {
+                    color: $white !important;
+                  }
+                  
+                  .tab-label {
+                    color: $white !important;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .tab-content {
+      padding: $space-4;
+      min-height: auto;
+      overflow-y: visible;
+    }
+
+    .overview-tab {
+      .main-kpis {
+        .kpi-card-large {
+          padding: $space-6;
+        }
+
+        .kpi-row {
+          gap: $space-4;
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: $breakpoint-md) {
+  .overview-tab {
+    .main-kpis {
+      .kpi-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .time-metrics-card {
+      ::ng-deep .mat-mdc-card-content {
+        .time-metrics {
+          grid-template-columns: 1fr;
+        }
+      }
+    }
+  }
+}
+
+// Responsive pour Top Performers
+@media (max-width: 768px) {
+  .ranking-tab {
+    .top-performers-flat {
+      .section-header-flat {
+        margin-bottom: $space-6;
+        
+        h2 {
+          font-size: $font-size-2xl;
+        }
+      }
+      
+      .performers-grid {
+        grid-template-columns: 1fr;
+        gap: $space-4;
+        
+        .performer-card {
+          padding: $space-5;
+          
+          .performer-info {
+            gap: $space-3;
+            
+            .performer-avatar {
+              width: 48px;
+              height: 48px;
+              
+              mat-icon {
+                font-size: 24px;
+              }
+            }
+            
+            .performer-details {
+              .performer-name {
+                font-size: $font-size-base;
+              }
+              
+              .performance-stats {
+                .installations-count {
+                  font-size: $font-size-xl;
+                }
+              }
+            }
+          }
+          
+          .rank-badge {
+            width: 28px;
+            height: 28px;
+            font-size: $font-size-xs;
+          }
+          
+          &.champion {
+            .champion-indicator {
+              width: 36px;
+              height: 36px;
+              
+              mat-icon {
+                font-size: 18px;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .ranking-tab {
+    .top-performers-flat {
+      .performers-grid {
+        .performer-card {
+          padding: $space-4;
+          
+          .performer-info {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: $space-3;
+            
+            .performer-details {
+              .performance-stats {
+                justify-content: center;
+              }
+            }
+          }
+          
+          .rank-badge {
+            position: static;
+            margin-bottom: $space-2;
+          }
+          
+          &.champion {
+            .champion-indicator {
+              position: static;
+              margin-bottom: $space-2;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Styles responsive pour la section analyse
+@media (max-width: 768px) {
+  .analysis-tab {
+    .analysis-header {
+      .period-selector-modern {
+        .period-btn {
+          padding: $space-3;
+          gap: $space-1;
+        }
+      }
+    }
+
+    .flat-metrics {
+      grid-template-columns: 1fr;
+      gap: $space-3;
+
+      .metric-flat {
+        padding: $space-4;
+        gap: $space-3;
+
+        .metric-icon {
+          width: 40px;
+          height: 40px;
+
+          mat-icon {
+            font-size: 20px;
+          }
+        }
+
+        .metric-data {
+          .metric-number {
+            font-size: $font-size-2xl;
+          }
+        }
+      }
+    }
+
+    .charts-container-flat {
+      .chart-wrapper-flat {
+        .chart-flat-container {
+          .chart-header-flat {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: $space-3;
+            padding: $space-4;
+
+            .chart-legend-flat {
+              gap: $space-4;
+            }
+          }
+
+          .chart-content-flat {
+            padding: $space-3;
+          }
+        }
+      }
+    }
+
+    .chart-metrics-section {
+      .quick-metrics {
+        grid-template-columns: 1fr;
+        gap: $space-3;
+
+        .metric-card {
+          .metric-content {
+            .metric-value {
+              font-size: 28px;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .analysis-tab {
+    .analysis-header {
+      margin-bottom: $space-6;
+
+      .period-selector-modern {
+        gap: 2px;
+        padding: 4px;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        flex-wrap: wrap;
+
+        .period-btn {
+          padding: $space-2 $space-3;
+          min-height: 44px;
+          font-size: $font-size-sm;
+          min-width: 70px;
+          flex: 1;
+          max-width: 80px;
+          display: flex !important;
+          flex-direction: column !important;
+          align-items: center !important;
+          justify-content: center !important;
+
+          mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+          }
+          
+          span {
+            font-size: $font-size-xs;
+            margin-top: 2px;
+          }
+          
+          &.active {
+            background: linear-gradient(135deg, $primary, $primary-light) !important;
+            color: $white !important;
+            font-weight: $font-weight-semibold !important;
+            
+            mat-icon {
+              color: $white !important;
+            }
+          }
+          
+          &:hover {
+            background: $gray-100 !important;
+          }
+        }
+      }
+    }
+
+    .flat-metrics {
+      .metric-flat {
+        flex-direction: column;
+        text-align: center;
+        gap: $space-2;
+
+        .metric-data {
+          .metric-number {
+            font-size: $font-size-xl;
+          }
+        }
+      }
+    }
+
+    .charts-container-flat {
+      border-radius: $border-radius-lg;
+
+      .chart-wrapper-flat {
+        .chart-flat-container {
+          .chart-header-flat {
+            padding: $space-3;
+
+            h3 {
+              font-size: $font-size-base;
+            }
+
+            .chart-legend-flat {
+              .legend-item-flat {
+                font-size: $font-size-xs;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .insights-flat {
+      gap: $space-3;
+
+      .insight-flat {
+        padding: $space-4;
+        min-width: auto;
+
+        mat-icon {
+          font-size: 24px;
+        }
+
+        .insight-value {
+          font-size: $font-size-lg;
+        }
+      }
+    }
+  }
+}
+
+// Responsive breakpoints
+@media (max-width: 1024px) {
+  .pwa-dashboard {
+    .tab-content {
+      padding: $space-4;
+    }
+
+    .overview-tab {
+      .main-kpis {
+        .kpi-card-large {
+          .kpi-value-large {
+            font-size: 2.5rem;
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .pwa-dashboard {
+    .pwa-header {
+      padding: $space-4;
+
+      .header-content {
+        .header-title {
+          .title-text h1 {
+            font-size: 1.25rem;
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .pwa-dashboard {
+    .modern-tabs {
+      ::ng-deep .mat-mdc-tab-group {
+        .mat-mdc-tab-header {
+          padding: $space-1;
+
+          .mat-mdc-tab-label-container {
+            .mat-mdc-tab-list {
+              gap: 1px;
+              padding: 1px;
+              margin: 2px 0;
+              background: $gray-100;
+              border-radius: $border-radius-lg;
+
+              .mat-mdc-tab {
+                .mat-mdc-tab-label {
+                  padding: $space-1;
+                  min-height: 48px;
+                  gap: 1px;
+                  border-radius: $border-radius-md;
+
+                  mat-icon {
+                    font-size: 16px;
+                    width: 16px;
+                    height: 16px;
+                  }
+
+                  .tab-label {
+                    font-size: 9px;
+                    line-height: 1;
+                    font-weight: $font-weight-semibold;
+                  }
+                }
+
+                &:hover .mat-mdc-tab-label {
+                  transform: none;
+                  box-shadow: 0 1px 4px rgba(255, 107, 53, 0.1);
+                }
+
+                &.mdc-tab--active .mat-mdc-tab-label {
+                  background: $primary !important;
+                  color: $white !important;
+                  transform: translateY(-0.5px);
+                  box-shadow: 0 2px 8px rgba(255, 107, 53, 0.2),
+                              0 1px 3px rgba(255, 107, 53, 0.1);
+                  border: 2px solid $primary !important;
+                  
+                  mat-icon {
+                    color: $white !important;
+                  }
+                  
+                  .tab-label {
+                    color: $white !important;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .tab-content {
+      padding: $space-2;
+    }
+
+    .overview-tab {
+      .main-kpis {
+        .kpi-card-large {
+          padding: $space-4;
+
+          .kpi-value-large {
+            font-size: 2rem;
+          }
+        }
+
+        .kpi-row {
+          .kpi-card {
+            padding: $space-4;
+
+            .kpi-content {
+              .kpi-value {
+                font-size: 1.5rem;
+              }
+            }
+          }
+        }
+      }
+
+      .time-metrics-card {
+        ::ng-deep .mat-mdc-card-content {
+          .time-metrics {
+            grid-template-columns: 1fr;
+          }
+        }
+      }
+    }
+
+    .ranking-tab {
+      .podium-container {
+        .podium-position {
+          padding: $space-4;
+
+          .technician-avatar {
+            width: 60px;
+            height: 60px;
+
+            mat-icon {
+              font-size: 28px;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Fix pour le scroll vertical en mobile
+@media (max-width: 768px) {
+  .pwa-dashboard {
+    ::ng-deep .mat-mdc-tab-group {
+      .mat-mdc-tab-body-wrapper {
+        height: auto !important;
+        overflow: visible !important;
+        
+        .mat-mdc-tab-body {
+          height: auto !important;
+          overflow: visible !important;
+          
+          .mat-mdc-tab-body-content {
+            height: auto !important;
+            overflow: visible !important;
+            overflow-y: visible !important;
+            min-height: auto !important;
+            
+            // Force le contenu à être scrollable
+            > * {
+              height: auto !important;
+              min-height: auto !important;
+            }
+          }
+        }
+      }
+    }
+    
+    .tab-content {
+      height: auto !important;
+      min-height: auto !important;
+      overflow-y: visible !important;
+      
+      // Assurer que tous les enfants permettent le scroll
+      * {
+        overflow-y: visible !important;
+      }
+    }
+    
+    // Fix spécifique pour l'onglet Evolution en mobile
+    .analysis-tab {
+      display: block !important;
+      visibility: visible !important;
+      
+      .analysis-header {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        
+        .period-selector-modern {
+          display: flex !important;
+          visibility: visible !important;
+          
+          .period-btn {
+            display: flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+          }
+        }
+      }
+      
+      .charts-container-flat {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        
+        .chart-wrapper-flat {
+          display: block !important;
+          visibility: visible !important;
+          
+          .chart-flat-container {
+            display: block !important;
+            visibility: visible !important;
+            
+            .chart-header-flat {
+              display: flex !important;
+              visibility: visible !important;
+              
+              h3 {
+                display: block !important;
+                visibility: visible !important;
+              }
+              
+              .chart-legend-flat {
+                display: flex !important;
+                visibility: visible !important;
+                
+                .legend-item-flat {
+                  display: flex !important;
+                  visibility: visible !important;
+                }
+              }
+            }
+            
+            .chart-content-flat {
+              display: block !important;
+              visibility: visible !important;
+            }
+          }
+        }
+        
+        .chart-metrics-section {
+          display: block !important;
+          visibility: visible !important;
+          
+          .quick-metrics {
+            display: grid !important;
+            visibility: visible !important;
+            
+            .metric-card {
+              display: flex !important;
+              visibility: visible !important;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// 📱 FIX ULTIME POUR TRÈS PETITS ÉCRANS MOBILES
+@media (max-width: 400px) {
+  .pwa-dashboard .analysis-tab .analysis-header .period-selector-modern {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 6px !important;
+    gap: 3px !important;
+    background: $white !important;
+    border: 1px solid $gray-200 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    margin: 0 auto 16px !important;
+    
+    .period-btn {
+      width: 100% !important;
+      min-width: auto !important;
+      max-width: none !important;
+      padding: 8px 4px !important;
+      min-height: 52px !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 8px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 3px !important;
+      color: #4b5563 !important;
+      font-size: 10px !important;
+      font-weight: 500 !important;
+      cursor: pointer !important;
+      transition: all 0.2s ease !important;
+      text-align: center !important;
+      
+      mat-icon {
+        font-size: 16px !important;
+        width: 16px !important;
+        height: 16px !important;
+        color: #6b7280 !important;
+        margin: 0 !important;
+        line-height: 1 !important;
+      }
+      
+      span {
+        font-size: 9px !important;
+        line-height: 1.2 !important;
+        text-align: center !important;
+        margin: 0 !important;
+        font-weight: 500 !important;
+        white-space: nowrap !important;
+      }
+      
+      &.active {
+        background: linear-gradient(135deg, #ff6b35, #ff8f65) !important;
+        color: white !important;
+        font-weight: 600 !important;
+        transform: scale(1.02) !important;
+        box-shadow: 0 2px 6px rgba(255, 107, 53, 0.3) !important;
+        
+        mat-icon {
+          color: white !important;
+        }
+        
+        span {
+          color: white !important;
+          font-weight: 600 !important;
+        }
+      }
+      
+      &:hover:not(.active) {
+        background: #f9fafb !important;
+        transform: scale(1.01) !important;
+      }
+      
+      &:active {
+        transform: scale(0.98) !important;
+      }
+    }
+  }
+}
+
+// Print styles (pour les rapports)
+@media print {
+  .pwa-dashboard {
+    .pwa-header,
+    .pwa-tabs,
+    .header-actions,
+    .quick-actions,
+    .ranking-actions {
+      display: none;
+    }
+
+    .tab-content {
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .kpi-card,
+    .time-metrics-card,
+    .performance-card {
+      break-inside: avoid;
+      box-shadow: none;
+      border: 1px solid #ddd;
+    }
+  }
+}

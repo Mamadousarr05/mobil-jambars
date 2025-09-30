@@ -131,6 +131,11 @@ const routes: Routes = [
     // data: { roles: ['ROLE_ADMIN','ROLE_NUR','ROLE_NUR_ADMIN'] }
   },
   {
+    path: 'ambassadors',
+    loadChildren: () => import('./AMBASSADORS/ambassadors.module').then(m => m.AmbassadorsModule),
+    // data: { roles: ['ROLE_ADMIN','ROLE_QOS_AMBASSADOR'] }
+  },
+  {
     path: 'candidats/:siteId',
     component: CandidatsComponent,
     canActivate: [authGuard],
