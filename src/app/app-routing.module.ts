@@ -18,6 +18,7 @@ import { AddProcessComponent } from './pages/process/add-process/add-process.com
 import { AddTacheJourComponent } from './pages/process/taches/add-tache-jour/add-tache-jour.component';
 import { DeatilTacheComponent } from './pages/process/taches/deatil-tache/deatil-tache.component';
 import { DashboardTabsComponent } from './pages/dashboard-tabs/dashboard-tabs.component';
+import { DashboardComponent } from './pages/dashboard/dashboard';
 
 const routes: Routes = [
   {
@@ -34,7 +35,7 @@ const routes: Routes = [
   },
 
   
-    { path: 'dashboard', component: DashboardTabsComponent },
+    { path: 'dashboard', component: DashboardComponent },
 
   {
     path: 'welcome',

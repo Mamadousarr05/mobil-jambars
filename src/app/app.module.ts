@@ -41,6 +41,7 @@ import { DeatilTacheComponent } from './pages/process/taches/deatil-tache/deatil
 import { AutoCompleteModule } from 'primeng/autocomplete';
 
 import { DashboardTabsComponent } from './pages/dashboard-tabs/dashboard-tabs.component';
+import { DashboardComponent } from './pages/dashboard/dashboard';
 // import { SwiperModule } from 'swiper/angular';
 // import { GoogleMap } from '@capacitor/google-maps';
 
@@ -60,7 +61,7 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     ModalInspectionComponent,
     InspectionDetailComponent,
     TachesSiteComponent,
-   
+   DashboardComponent,
     DetailTacheComponent,
     CandidatsComponent,
     DetailsCandidatsComponent,
