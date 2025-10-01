@@ -229,12 +229,12 @@
   border-top: 2px solid #ff6b35;
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
   z-index: 9999;
-  padding: 8px 12px;
+  padding: 12px 12px 20px 12px; /* Augmenté le padding bottom */
   display: flex;
   justify-content: space-around;
   align-items: center;
-  height: 80px;
-  max-height: 80px;
+  height: 100px; /* Augmenté de 80px à 100px */
+  max-height: 100px; /* Augmenté de 80px à 100px */
   width: 100%;
   flex-shrink: 0;
 
