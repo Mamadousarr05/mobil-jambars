@@ -14,7 +14,7 @@
             </div>
             <div class="stat-content">
               <div class="stat-value">{{ totalInstallations | number }}</div>
-              <div class="stat-label">Installations Totales</div>
+              <div class="stat-label">Interventions Totales</div>
             </div>
           </div>
 
@@ -91,80 +91,72 @@
 
   <!-- Section Performances -->
   <div class="tab-content ranking-tab" *ngIf="selectedTabIndex === 1">
-        <!-- Top Performers - Design Flat et Épuré -->
-        <div class="top-performers-flat" *ngIf="!showSkeletons && topTechnicians.length > 0; else rankingLoader">
-          <div class="section-header-flat">
-            <h2>Top Performers</h2>
-            <span class="section-subtitle">Meilleurs techniciens du mois</span>
-          </div>
+        <!-- Top Performers - Design Épuré Mobile -->
+        <div class="performances-section" *ngIf="!showSkeletons && topTechnicians.length > 0; else rankingLoader">
 
-          <div class="performers-grid" [@slideInUp]>
+          <h3 class="section-title">Top des Techniciens</h3>
+
+          <!-- Podium -->
+          <div class="podium-list" [@slideInUp]>
+
             <!-- 1ère Place -->
-            <div class="performer-card champion" *ngIf="topTechnicians[0]">
-              <div class="rank-badge first">1</div>
-              <div class="performer-info">
-                <div class="performer-avatar">
-                  <mat-icon>person</mat-icon>
-                </div>
-                <div class="performer-details">
-                  <h3 class="performer-name">{{ topTechnicians[0].ambassadorName }}</h3>
-                  <p class="performer-dept">{{ topTechnicians[0].department }}</p>
-                  <div class="performance-stats">
-                    <span class="installations-count">{{ topTechnicians[0].installationsCount }}</span>
-                    <span class="installations-label">installations</span>
-                  </div>
-                </div>
+            <div class="podium-card rank-1" *ngIf="topTechnicians[0]">
+              <div class="rank-medal">
+                <mat-icon>emoji_events</mat-icon>
               </div>
-              <div class="champion-indicator">
-                <mat-icon>star</mat-icon>
+              <div class="podium-avatar">
+                <mat-icon>person</mat-icon>
+              </div>
+              <div class="podium-info">
+                <div class="podium-name">{{ topTechnicians[0].ambassadorName }}</div>
+                <div class="podium-dept">{{ topTechnicians[0].department }}</div>
+              </div>
+              <div class="podium-score">
+                <div class="score-value">{{ topTechnicians[0].installationsCount }}</div>
+                <div class="score-label">installations</div>
               </div>
             </div>
 
             <!-- 2ème Place -->
-            <div class="performer-card runner-up" *ngIf="topTechnicians[1]">
-              <div class="rank-badge second">2</div>
-              <div class="performer-info">
-                <div class="performer-avatar">
-                  <mat-icon>person</mat-icon>
-                </div>
-                <div class="performer-details">
-                  <h3 class="performer-name">{{ topTechnicians[1].ambassadorName }}</h3>
-                  <p class="performer-dept">{{ topTechnicians[1].department }}</p>
-                  <div class="performance-stats">
-                    <span class="installations-count">{{ topTechnicians[1].installationsCount }}</span>
-                    <span class="installations-label">installations</span>
-                  </div>
-                </div>
+            <div class="podium-card rank-2" *ngIf="topTechnicians[1]">
+              <div class="rank-medal">
+                <span class="rank-number">2</span>
+              </div>
+              <div class="podium-avatar">
+                <mat-icon>person</mat-icon>
+              </div>
+              <div class="podium-info">
+                <div class="podium-name">{{ topTechnicians[1].ambassadorName }}</div>
+                <div class="podium-dept">{{ topTechnicians[1].department }}</div>
+              </div>
+              <div class="podium-score">
+                <div class="score-value">{{ topTechnicians[1].installationsCount }}</div>
+                <div class="score-label">installations</div>
               </div>
             </div>
 
             <!-- 3ème Place -->
-            <div class="performer-card third-place" *ngIf="topTechnicians[2]">
-              <div class="rank-badge third">3</div>
-              <div class="performer-info">
-                <div class="performer-avatar">
-                  <mat-icon>person</mat-icon>
-                </div>
-                <div class="performer-details">
-                  <h3 class="performer-name">{{ topTechnicians[2].ambassadorName }}</h3>
-                  <p class="performer-dept">{{ topTechnicians[2].department }}</p>
-                  <div class="performance-stats">
-                    <span class="installations-count">{{ topTechnicians[2].installationsCount }}</span>
-                    <span class="installations-label">installations</span>
-                  </div>
-                </div>
+            <div class="podium-card rank-3" *ngIf="topTechnicians[2]">
+              <div class="rank-medal">
+                <span class="rank-number">3</span>
+              </div>
+              <div class="podium-avatar">
+                <mat-icon>person</mat-icon>
+              </div>
+              <div class="podium-info">
+                <div class="podium-name">{{ topTechnicians[2].ambassadorName }}</div>
+                <div class="podium-dept">{{ topTechnicians[2].department }}</div>
+              </div>
+              <div class="podium-score">
+                <div class="score-value">{{ topTechnicians[2].installationsCount }}</div>
+                <div class="score-label">installations</div>
               </div>
             </div>
+
           </div>
-        </div>
 
+       
 
-        <!-- Actions Ranking -->
-        <div class="ranking-actions" *ngIf="!showSkeletons" [@slideInUp]>
-          <button mat-raised-button color="primary" class="full-width-btn" (click)="viewFullRanking()">
-            <mat-icon>leaderboard</mat-icon>
-            Voir le Classement Complet
-          </button>
         </div>
 
         <ng-template #rankingLoader>
