@@ -4,78 +4,72 @@
 
     <!-- Section Dashboard -->
     <div class="tab-content overview-tab" *ngIf="selectedTabIndex === 0">
-        <!-- KPIs Principales -->
-        <div class="main-kpis" *ngIf="!showSkeletons; else mainKpisLoader">
-          <div class="kpi-card-large primary" [@slideInUp]>
-            <div class="kpi-header">
+        <!-- KPIs Principales - Design Épuré Mobile -->
+        <div class="dashboard-stats" *ngIf="!showSkeletons; else mainKpisLoader">
+
+          <!-- Stat Principale -->
+          <div class="stat-hero" [@slideInUp]>
+            <div class="stat-icon">
               <mat-icon>cell_tower</mat-icon>
-              <span class="kpi-title">Installations Totales</span>
             </div>
-            <div class="kpi-value-large">{{ totalInstallations | number }}</div>
+            <div class="stat-content">
+              <div class="stat-value">{{ totalInstallations | number }}</div>
+              <div class="stat-label">Installations Totales</div>
+            </div>
           </div>
 
-          <div class="kpi-row">
-            <div class="kpi-card success" [@slideInUp]>
+          <!-- Stats Secondaires -->
+          <div class="stats-grid">
+            <div class="stat-card stat-success" [@slideInUp]>
               <mat-icon>check_circle</mat-icon>
-              <div class="kpi-content">
-                <div class="kpi-value">{{ eligibleInstallations | number }}</div>
-                <div class="kpi-label">Éligibles 5G</div>
-              </div>
+              <div class="stat-number">{{ eligibleInstallations | number }}</div>
+              <div class="stat-title">Éligibles 5G</div>
             </div>
 
-            <div class="kpi-card error" [@slideInUp]>
+            <div class="stat-card stat-error" [@slideInUp]>
               <mat-icon>cancel</mat-icon>
-              <div class="kpi-content">
-                <div class="kpi-value">{{ nonEligibleInstallations | number }}</div>
-                <div class="kpi-label">Non Éligibles</div>
+              <div class="stat-number">{{ nonEligibleInstallations | number }}</div>
+              <div class="stat-title">Non Éligibles</div>
+            </div>
+          </div>
+
+          <!-- Activité Récente -->
+          <div class="activity-section" [@slideInUp]>
+            <h3 class="section-title">Activité Récente</h3>
+
+            <div class="activity-list">
+              <div class="activity-item">
+                <div class="activity-icon">
+                  <mat-icon>today</mat-icon>
+                </div>
+                <div class="activity-info">
+                  <div class="activity-value">{{ installationsToday | number }}</div>
+                  <div class="activity-label">Aujourd'hui</div>
+                </div>
+              </div>
+
+              <div class="activity-item">
+                <div class="activity-icon">
+                  <mat-icon>date_range</mat-icon>
+                </div>
+                <div class="activity-info">
+                  <div class="activity-value">{{ installationsThisWeek | number }}</div>
+                  <div class="activity-label">Cette Semaine</div>
+                </div>
+              </div>
+
+              <div class="activity-item">
+                <div class="activity-icon">
+                  <mat-icon>calendar_month</mat-icon>
+                </div>
+                <div class="activity-info">
+                  <div class="activity-value">{{ installationsThisMonth | number }}</div>
+                  <div class="activity-label">Ce Mois</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Métriques Temporelles -->
-        <mat-card class="time-metrics-card" [@slideInUp]>
-          <mat-card-header>
-            <mat-card-title>
-              <mat-icon>schedule</mat-icon>
-              Activité Récente
-            </mat-card-title>
-          </mat-card-header>
-          <mat-card-content>
-            <div class="time-metrics" *ngIf="!showSkeletons; else timeMetricsLoader">
-              <div class="metric-item today">
-                <div class="metric-icon">
-                  <mat-icon>today</mat-icon>
-                </div>
-                <div class="metric-info">
-                  <div class="metric-value">{{ installationsToday | number }}</div>
-                  <div class="metric-label">Aujourd'hui</div>
-                </div>
-              </div>
-
-              <div class="metric-item week">
-                <div class="metric-icon">
-                  <mat-icon>date_range</mat-icon>
-                </div>
-                <div class="metric-info">
-                  <div class="metric-value">{{ installationsThisWeek | number }}</div>
-                  <div class="metric-label">Cette Semaine</div>
-                </div>
-              </div>
-
-              <div class="metric-item month">
-                <div class="metric-icon">
-                  <mat-icon>calendar_month</mat-icon>
-                </div>
-                <div class="metric-info">
-                  <div class="metric-value">{{ installationsThisMonth | number }}</div>
-                  <div class="metric-label">Ce Mois</div>
-                </div>
-              </div>
-            </div>
-          </mat-card-content>
-        </mat-card>
-
 
         <!-- Templates de Loading -->
         <ng-template #mainKpisLoader>

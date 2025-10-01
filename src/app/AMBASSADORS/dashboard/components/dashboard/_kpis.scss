@@ -1,352 +1,197 @@
 // ========================================
-// KPIs ET MÉTRIQUES - DESIGN MODERNE
+// KPIs ET MÉTRIQUES - DESIGN ÉPURÉ MOBILE
 // ========================================
 
 @import 'variables';
 
 // ========================================
-// 📊 OVERVIEW TAB - DESIGN MODERNE
+// 📊 OVERVIEW TAB - DESIGN MINIMALISTE
 // ========================================
 
 .overview-tab {
-  .main-kpis {
-    margin-bottom: $space-8;
+  padding: 16px;
 
-    // 🎯 KPI PRINCIPAL - DESIGN PREMIUM
-    .kpi-card-large {
-      background: $white;
-      border-radius: $border-radius-xl;
-      padding: $space-8;
-      margin-bottom: $space-6;
-      border: 1px solid $gray-200;
-      box-shadow: $shadow-sm;
-      position: relative;
-      overflow: hidden;
-      transition: all $transition-normal;
+  .dashboard-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 
-      &::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: linear-gradient(90deg, $primary, $primary-light);
-      }
+    // 🎯 STAT HERO - Carte principale
+    .stat-hero {
+      background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+      border-radius: 20px;
+      padding: 32px 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 8px 24px rgba(255, 107, 53, 0.2);
 
-      &:hover {
-        transform: translateY(-2px);
-        box-shadow: $shadow-lg;
-        border-color: $primary-200;
-      }
-
-      .kpi-header {
+      .stat-icon {
+        width: 64px;
+        height: 64px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
         display: flex;
         align-items: center;
-        gap: $space-3;
-        margin-bottom: $space-6;
+        justify-content: center;
+        flex-shrink: 0;
 
         mat-icon {
-          width: 48px;
-          height: 48px;
-          background: $primary-50;
-          border-radius: $border-radius-lg;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 24px;
-          color: $primary;
-        }
-
-        .kpi-title {
-          font-size: $font-size-lg;
-          font-weight: $font-weight-semibold;
-          color: $gray-700;
-          letter-spacing: -0.025em;
-        }
-      }
-
-      .kpi-value-large {
-        font-size: $font-size-6xl;
-        font-weight: $font-weight-extrabold;
-        line-height: $line-height-tight;
-        margin-bottom: $space-4;
-        color: $primary;
-        font-family: 'Inter', sans-serif;
-        letter-spacing: -0.05em;
-
-        @media (max-width: $breakpoint-sm) {
-          font-size: $font-size-5xl;
-        }
-      }
-
-      .kpi-trend {
-        display: flex;
-        align-items: center;
-        gap: $space-2;
-        font-size: $font-size-sm;
-        font-weight: $font-weight-medium;
-        color: $gray-600;
-
-        &.positive {
-          color: $success;
-        }
-
-        mat-icon {
-          font-size: 18px;
-        }
-      }
-    }
-
-    // 📈 KPI ROW - DESIGN MODERNE
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: $space-6;
-
-      @media (max-width: $breakpoint-sm) {
-        grid-template-columns: 1fr;
-      }
-
-      .kpi-card {
-        background: $white;
-        border-radius: $border-radius-lg;
-        padding: $space-6;
-        border: 1px solid $gray-200;
-        box-shadow: $shadow-sm;
-        transition: all $transition-normal;
-        position: relative;
-        overflow: hidden;
-
-        &::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          height: 3px;
-          background: $gray-200;
-          transition: background $transition-fast;
-        }
-
-        &:hover {
-          transform: translateY(-4px);
-          box-shadow: $shadow-lg;
-          border-color: $primary-200;
-
-          &::before {
-            background: linear-gradient(90deg, $primary, $primary-light);
-          }
-        }
-
-        mat-icon {
-          position: absolute;
-          top: $space-4;
-          right: $space-4;
+          font-size: 32px;
           width: 32px;
           height: 32px;
-          background: $gray-50;
-          border-radius: $border-radius-md;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 18px;
-          color: $gray-500;
-          transition: all $transition-fast;
+          color: white;
+        }
+      }
+
+      .stat-content {
+        flex: 1;
+
+        .stat-value {
+          font-size: 48px;
+          font-weight: 700;
+          color: white;
+          line-height: 1;
+          margin-bottom: 8px;
+          letter-spacing: -0.02em;
         }
 
-        &:hover mat-icon {
-          background: $primary-50;
-          color: $primary;
-        }
-
-        .kpi-content {
-          .kpi-value {
-            font-size: $font-size-4xl;
-            font-weight: $font-weight-bold;
-            line-height: $line-height-tight;
-            margin-bottom: $space-2;
-            font-family: 'Inter', sans-serif;
-            color: $gray-800;
-            letter-spacing: -0.025em;
-          }
-
-          .kpi-label {
-            font-size: $font-size-sm;
-            color: $gray-600;
-            font-weight: $font-weight-medium;
-            margin-bottom: $space-1;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-          }
-
-          .kpi-percentage {
-            font-size: $font-size-xs;
-            color: $gray-500;
-            font-weight: $font-weight-medium;
-          }
-        }
-
-        &.success {
-          &::before {
-            background: $success;
-          }
-          
-          mat-icon {
-            color: $success;
-            background: rgba(16, 185, 129, 0.1);
-          }
-          
-          .kpi-value {
-            color: $success;
-          }
-        }
-
-        &.error {
-          &::before {
-            background: $error;
-          }
-          
-          mat-icon {
-            color: $error;
-            background: rgba(239, 68, 68, 0.1);
-          }
-          
-          .kpi-value {
-            color: $error;
-          }
+        .stat-label {
+          font-size: 14px;
+          color: rgba(255, 255, 255, 0.9);
+          font-weight: 500;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
         }
       }
     }
-  }
 
-  // ⏰ MÉTRIQUES TEMPORELLES - DESIGN MODERNE
-  .time-metrics-card {
-    background: $white;
-    border-radius: $border-radius-xl;
-    border: 1px solid $gray-200;
-    margin-bottom: $space-6;
-    box-shadow: $shadow-sm;
-    overflow: hidden;
+    // 📊 STATS GRID - Cartes secondaires
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
 
-    ::ng-deep .mat-mdc-card-header {
-      padding: $space-6 $space-6 $space-4;
-      border-bottom: 1px solid $gray-200;
-      background: $gray-50;
-
-      .mat-mdc-card-title {
-        display: flex;
-        align-items: center;
-        gap: $space-2;
-        color: $gray-700;
-        font-size: $font-size-lg;
-        font-weight: $font-weight-semibold;
-        letter-spacing: -0.025em;
+      .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        border: 1px solid #f0f0f0;
 
         mat-icon {
-          color: $primary;
-          font-size: 24px;
+          font-size: 32px;
+          width: 32px;
+          height: 32px;
+          margin-bottom: 12px;
+        }
+
+        .stat-number {
+          font-size: 32px;
+          font-weight: 700;
+          line-height: 1;
+          margin-bottom: 8px;
+        }
+
+        .stat-title {
+          font-size: 12px;
+          color: #666;
+          font-weight: 500;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        &.stat-success {
+          mat-icon {
+            color: #10b981;
+          }
+          .stat-number {
+            color: #10b981;
+          }
+        }
+
+        &.stat-error {
+          mat-icon {
+            color: #ef4444;
+          }
+          .stat-number {
+            color: #ef4444;
+          }
         }
       }
     }
 
-    ::ng-deep .mat-mdc-card-content {
-      padding: $space-6;
+    // 📅 ACTIVITY SECTION - Activité récente
+    .activity-section {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      border: 1px solid #f0f0f0;
 
-      .time-metrics {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: $space-6;
+      .section-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin: 0 0 16px 0;
+      }
 
-        .metric-item {
+      .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+
+        .activity-item {
           display: flex;
-          flex-direction: column;
           align-items: center;
-          text-align: center;
-          padding: $space-6;
-          background: $gray-50;
-          border: 1px solid $gray-200;
-          border-radius: $border-radius-lg;
-          transition: all $transition-normal;
-          position: relative;
-          overflow: hidden;
+          gap: 16px;
+          padding: 16px;
+          background: #f9fafb;
+          border-radius: 12px;
+          border: 1px solid #f0f0f0;
 
-          &::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: $gray-200;
-            transition: background $transition-fast;
-          }
-
-          &:hover {
-            transform: translateY(-2px);
-            box-shadow: $shadow-md;
-            border-color: $primary-200;
-            background: $white;
-
-            &::before {
-              background: linear-gradient(90deg, $primary, $primary-light);
-            }
-          }
-
-          .metric-icon {
+          .activity-icon {
             width: 48px;
             height: 48px;
-            background: $white;
-            border: 2px solid $gray-200;
-            border-radius: $border-radius-full;
+            background: white;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: $space-4;
-            transition: all $transition-fast;
+            flex-shrink: 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 
             mat-icon {
-              color: $gray-600;
               font-size: 24px;
+              width: 24px;
+              height: 24px;
+              color: #ff6b35;
             }
           }
 
-          &:hover .metric-icon {
-            border-color: $primary;
-            background: $primary-50;
+          .activity-info {
+            flex: 1;
 
-            mat-icon {
-              color: $primary;
-            }
-          }
-
-          .metric-info {
-            .metric-value {
-              font-size: $font-size-3xl;
-              font-weight: $font-weight-bold;
-              color: $gray-800;
-              line-height: $line-height-tight;
-              margin-bottom: $space-2;
-              font-family: 'Inter', sans-serif;
-              letter-spacing: -0.025em;
+            .activity-value {
+              font-size: 24px;
+              font-weight: 700;
+              color: #333;
+              line-height: 1;
+              margin-bottom: 4px;
             }
 
-            .metric-label {
-              font-size: $font-size-sm;
-              color: $gray-600;
-              font-weight: $font-weight-medium;
-              text-transform: uppercase;
-              letter-spacing: 0.05em;
+            .activity-label {
+              font-size: 12px;
+              color: #666;
+              font-weight: 500;
             }
           }
         }
       }
     }
-  }
-
-  // Espacement final pour un design moderne
-  .overview-tab {
-    padding-bottom: $space-8;
   }
 }
 
