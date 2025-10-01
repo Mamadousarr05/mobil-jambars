@@ -186,10 +186,10 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Définition des périodes disponibles
   periodOptions: Array<{value: 'day' | 'week' | 'month' | 'year', label: string, icon: string}> = [
-    {value: 'day', label: 'Jour', icon: 'today'}, 
-    {value: 'week', label: 'Semaine', icon: 'date_range'}, 
+    {value: 'day', label: 'Jour', icon: 'today'},
+    {value: 'week', label: 'Semaine', icon: 'date_range'},
     {value: 'month', label: 'Mois', icon: 'calendar_month'},
-    {value: 'year', label: 'Année', icon: 'calendar_view_year'}
+    {value: 'year', label: 'Année', icon: 'event'}
   ];
 
   // Configuration des graphiques ApexCharts
@@ -383,14 +383,16 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    console.log('Dashboard ngOnInit - selectedTabIndex:', this.selectedTabIndex);
+
     // Initialiser les graphiques avec des configurations vides
     this.initializeChartOptions();
-    
+
     // Désactiver les skeletons plus rapidement pour mobile
     setTimeout(() => {
       this.showSkeletons = false;
     }, 500);
-    
+
     // Charger les données
     setTimeout(() => {
       this.loadInitialData();
@@ -2297,8 +2299,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onTabChange(index: number): void {
+    console.log('Tab changed to:', index);
     this.selectedTabIndex = index;
-    
+
     // Initialiser la carte quand l'onglet carte est sélectionné (index 3)
     if (index === 3 && !this.map) {
       setTimeout(() => {
@@ -2309,7 +2312,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       }, 100);
     }
-    
+
     // Redimensionner les graphiques quand l'onglet évolution est sélectionné (index 2)
     if (index === 2) {
       setTimeout(() => {
@@ -2373,12 +2376,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   // Calculs de pourcentages
   getEligiblePercentage(): number {
     if (this.totalInstallationsCount === 0) return 0;
-    return (this.eligibleInstallationsCount / this.totalInstallationsCount) * 100;
+    return Math.round((this.eligibleInstallationsCount / this.totalInstallationsCount) * 100);
   }
 
   getNonEligiblePercentage(): number {
     if (this.totalInstallationsCount === 0) return 0;
-    return (this.nonEligibleInstallationsCount / this.totalInstallationsCount) * 100;
+    return Math.round((this.nonEligibleInstallationsCount / this.totalInstallationsCount) * 100);
   }
 
   // Libellés dynamiques selon la période
