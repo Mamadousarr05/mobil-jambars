@@ -186,10 +186,10 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Définition des périodes disponibles
   periodOptions: Array<{value: 'day' | 'week' | 'month' | 'year', label: string, icon: string}> = [
-    {value: 'day', label: 'Jour', icon: 'today'}, 
-    {value: 'week', label: 'Semaine', icon: 'date_range'}, 
+    {value: 'day', label: 'Jour', icon: 'today'},
+    {value: 'week', label: 'Semaine', icon: 'date_range'},
     {value: 'month', label: 'Mois', icon: 'calendar_month'},
-    {value: 'year', label: 'Année', icon: 'calendar_view_year'}
+    {value: 'year', label: 'Année', icon: 'event'}
   ];
 
   // Configuration des graphiques ApexCharts

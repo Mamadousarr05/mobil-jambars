@@ -170,48 +170,47 @@
 
   <!-- Section Evolution -->
   <div class="tab-content analysis-tab" *ngIf="selectedTabIndex === 2">
-        <!-- Header Épuré avec Sélection de Période -->
-        <div class="analysis-header" *ngIf="!showSkeletons" [@slideInUp]>
-          <div class="period-selector-modern">
-            <button 
+        <!-- Sélecteur de Période Épuré -->
+        <div class="evolution-section" *ngIf="!showSkeletons" [@slideInUp]>
+
+          <div class="period-selector">
+            <button
               *ngFor="let period of periodOptions"
-              class="period-btn"
+              class="period-chip"
               [class.active]="selectedPeriod === period.value"
               (click)="onPeriodChange(period.value)">
               <mat-icon>{{ period.icon }}</mat-icon>
-              <span>{{ period.label }}</span>
+              <span class="period-label">{{ period.label }}</span>
             </button>
           </div>
-        </div>
 
-
-        <!-- Container Principal des Graphiques -->
-        <div class="charts-container-flat" [@slideInUp]>
-          <!-- Loading State -->
-          <div *ngIf="isLoading || showSkeletons" class="chart-loading-flat">
-            <mat-spinner diameter="32" color="primary"></mat-spinner>
-            <span>Génération des courbes...</span>
+          <!-- Stats Résumé -->
+          <div class="summary-stats">
+            <div class="summary-card">
+              <div class="summary-value">{{ totalInstallationsCount | number }}</div>
+              <div class="summary-label">Interventions</div>
+              <div class="summary-period">{{ getPeriodLabel() }}</div>
+            </div>
+            <div class="summary-card success">
+              <div class="summary-value">{{ eligibleInstallationsCount | number }}</div>
+              <div class="summary-label">Éligibles</div>
+            </div>
+            <div class="summary-card error">
+              <div class="summary-value">{{ nonEligibleInstallationsCount | number }}</div>
+              <div class="summary-label">Non Éligibles</div>
+            </div>
           </div>
 
-          <!-- Graphique selon la période sélectionnée -->
-          <div *ngIf="!isLoading && !showSkeletons" class="chart-wrapper-flat">
-            
-            <!-- Graphique Jour (Heure par Heure) -->
-            <div *ngIf="selectedPeriod === 'day'" class="chart-flat-container">
-              <div class="chart-header-flat">
-                <h3>Évolution Horaire</h3>
-                <div class="chart-legend-flat">
-                  <div class="legend-item-flat current">
-                    <div class="legend-dot"></div>
-                    <span>Aujourd'hui</span>
-                  </div>
-                  <div class="legend-item-flat previous">
-                    <div class="legend-dot"></div>
-                    <span>Hier</span>
-                  </div>
-                </div>
-              </div>
-              <div class="chart-content-flat">
+          <!-- Graphique -->
+          <div class="chart-container">
+            <div *ngIf="isLoading" class="chart-loading">
+              <mat-spinner diameter="32" color="primary"></mat-spinner>
+            </div>
+
+            <div *ngIf="!isLoading" class="chart-wrapper">
+
+              <!-- Graphique Jour -->
+              <div *ngIf="selectedPeriod === 'day'" class="chart-box">
                 <apx-chart
                   id="dailyChart"
                   [series]="dailyChartOptions.series!"
@@ -225,24 +224,9 @@
                   [tooltip]="dailyChartOptions.tooltip!">
                 </apx-chart>
               </div>
-            </div>
 
-            <!-- Graphique Semaine (Jour par Jour) -->
-            <div *ngIf="selectedPeriod === 'week'" class="chart-flat-container">
-              <div class="chart-header-flat">
-                <h3>Évolution Hebdomadaire</h3>
-                <div class="chart-legend-flat">
-                  <div class="legend-item-flat current">
-                    <div class="legend-dot"></div>
-                    <span>Semaine actuelle</span>
-                  </div>
-                  <div class="legend-item-flat previous">
-                    <div class="legend-dot"></div>
-                    <span>Semaine précédente</span>
-                  </div>
-                </div>
-              </div>
-              <div class="chart-content-flat">
+              <!-- Graphique Semaine -->
+              <div *ngIf="selectedPeriod === 'week'" class="chart-box">
                 <apx-chart
                   id="weeklyChart"
                   [series]="weeklyChartOptions.series!"
@@ -254,24 +238,9 @@
                   [fill]="weeklyChartOptions.fill!">
                 </apx-chart>
               </div>
-            </div>
 
-            <!-- Graphique Mois (Jour du Mois) -->
-            <div *ngIf="selectedPeriod === 'month'" class="chart-flat-container">
-              <div class="chart-header-flat">
-                <h3>Évolution Mensuelle</h3>
-                <div class="chart-legend-flat">
-                  <div class="legend-item-flat current">
-                    <div class="legend-dot"></div>
-                    <span>Mois actuel</span>
-                  </div>
-                  <div class="legend-item-flat previous">
-                    <div class="legend-dot"></div>
-                    <span>Mois précédent</span>
-                  </div>
-                </div>
-              </div>
-              <div class="chart-content-flat">
+              <!-- Graphique Mois -->
+              <div *ngIf="selectedPeriod === 'month'" class="chart-box">
                 <apx-chart
                   id="monthlyChart"
                   [series]="monthlyChartOptions.series!"
@@ -283,20 +252,9 @@
                   [fill]="monthlyChartOptions.fill!">
                 </apx-chart>
               </div>
-            </div>
 
-            <!-- Graphique Année (Mois par Mois) -->
-            <div *ngIf="selectedPeriod === 'year'" class="chart-flat-container">
-              <div class="chart-header-flat">
-                <h3>Évolution Annuelle</h3>
-                <div class="chart-legend-flat">
-                  <div class="legend-item-flat current">
-                    <div class="legend-dot"></div>
-                    <span>Cette année</span>
-                  </div>
-                </div>
-              </div>
-              <div class="chart-content-flat">
+              <!-- Graphique Année -->
+              <div *ngIf="selectedPeriod === 'year'" class="chart-box">
                 <apx-chart
                   id="yearlyChart"
                   [series]="yearlyChartOptions.series!"
@@ -307,63 +265,10 @@
                   [colors]="yearlyChartOptions.colors!">
                 </apx-chart>
               </div>
-            </div>
 
-          </div>
-        </div>
-
-        <!-- Section Métriques sous le graphique ApexCharts -->
-        <div class="chart-metrics-section" *ngIf="!showSkeletons" [@slideInUp]>
-          <!-- Métriques KPIs en bas -->
-          <div class="quick-metrics">
-            <!-- Métrique 1: Nombre Total d'Interventions -->
-            <div class="metric-card total">
-              <div class="metric-icon">
-                <mat-icon>engineering</mat-icon>
-              </div>
-              <div class="metric-content">
-                <span class="metric-value">{{ totalInstallationsCount | number }}</span>
-                <span class="metric-label">Nombre d'Interventions</span>
-                <span class="metric-period">{{ getPeriodLabel() }}</span>
-              </div>
-            </div>
-
-            <!-- Métrique 2: Installations Éligibles -->
-            <div class="metric-card eligible">
-              <div class="metric-icon">
-                <mat-icon>check_circle</mat-icon>
-              </div>
-              <div class="metric-content">
-                <span class="metric-value">{{ eligibleInstallationsCount | number }}</span>
-                <span class="metric-label">Installations Éligibles</span>
-              </div>
-              <div class="metric-progress">
-                <mat-progress-bar
-                  mode="determinate"
-                  [value]="getEligiblePercentage()"
-                  color="primary">
-                </mat-progress-bar>
-              </div>
-            </div>
-
-            <!-- Métrique 3: Installations Non Éligibles -->
-            <div class="metric-card non-eligible">
-              <div class="metric-icon">
-                <mat-icon>cancel</mat-icon>
-              </div>
-              <div class="metric-content">
-                <span class="metric-value">{{ nonEligibleInstallationsCount | number }}</span>
-                <span class="metric-label">Installations Non Éligibles</span>
-              </div>
-              <div class="metric-progress">
-                <mat-progress-bar
-                  mode="determinate"
-                  [value]="getNonEligiblePercentage()"
-                  color="warn">
-                </mat-progress-bar>
-              </div>
             </div>
           </div>
+
         </div>
   </div>
 
