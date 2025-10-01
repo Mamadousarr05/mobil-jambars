@@ -243,7 +243,7 @@ def customDeploy() {
                     openshift.withProject("openshift") {
                         def models =  openshift.process("openshift//${OPENSHIFT_GENERIC_TEMPLATE_NAME}",
                         "--param=APPLICATION_NAME=${APPLICATION_NAME}",
-                        "--param=IMAGE_DOCKER_NAME=${REMOTE_IMAGE}",
+                        "--param=IMAGE_DOCKER_NAME=${IMAGE_INT}",
                         "--param=IMAGE_DOCKER_TAG=${VERSION}",
                         "--param=PORT_APPLICATION_NUMBER=${env.PORT}"
                         )
@@ -273,7 +273,7 @@ def customDeploy() {
                         openshift.withProject("drpsjambars-dev") {
                             def models =  openshift.process("drpsjambars-dev//${OPENSHIFT_TEMPLATE_NAME}",
                             "--param=APPLICATION_NAME=${APPLICATION_NAME}",
-                            "--param=IMAGE_DOCKER_NAME=${REMOTE_IMAGE}",
+                            "--param=IMAGE_DOCKER_NAME=${IMAGE_INT}",
                             "--param=IMAGE_DOCKER_TAG=${VERSION}",
                             "--param=PORT_APPLICATION_NUMBER=${env.PORT}"
                             )
