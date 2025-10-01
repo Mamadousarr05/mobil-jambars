@@ -12,10 +12,6 @@
               <span class="kpi-title">Installations Totales</span>
             </div>
             <div class="kpi-value-large">{{ totalInstallations | number }}</div>
-            <div class="kpi-trend positive">
-              <mat-icon>trending_up</mat-icon>
-              <span>+12% ce mois</span>
-            </div>
           </div>
 
           <div class="kpi-row">
@@ -24,7 +20,6 @@
               <div class="kpi-content">
                 <div class="kpi-value">{{ eligibleInstallations | number }}</div>
                 <div class="kpi-label">Éligibles 5G</div>
-                <div class="kpi-percentage">{{ totalInstallations > 0 ? (eligibleInstallations/totalInstallations*100) : 0 | number:'1.0-0' }}%</div>
               </div>
             </div>
 
@@ -33,7 +28,6 @@
               <div class="kpi-content">
                 <div class="kpi-value">{{ nonEligibleInstallations | number }}</div>
                 <div class="kpi-label">Non Éligibles</div>
-                <div class="kpi-percentage">{{ totalInstallations > 0 ? (nonEligibleInstallations/totalInstallations*100) : 0 | number:'1.0-0' }}%</div>
               </div>
             </div>
           </div>
@@ -346,10 +340,6 @@
                 <span class="metric-label">Nombre d'Interventions</span>
                 <span class="metric-period">{{ getPeriodLabel() }}</span>
               </div>
-              <div class="metric-trend" [class.up]="totalTrend >= 0" [class.down]="totalTrend < 0">
-                <mat-icon>{{ totalTrend >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
-                <span>{{ totalTrend >= 0 ? '+' : '' }}{{ totalTrend | number:'1.0-0' }}%</span>
-              </div>
             </div>
 
             <!-- Métrique 2: Installations Éligibles -->
@@ -360,11 +350,10 @@
               <div class="metric-content">
                 <span class="metric-value">{{ eligibleInstallationsCount | number }}</span>
                 <span class="metric-label">Installations Éligibles</span>
-                <span class="metric-percentage">{{ getEligiblePercentage() | number:'1.1-1' }}%</span>
               </div>
               <div class="metric-progress">
-                <mat-progress-bar 
-                  mode="determinate" 
+                <mat-progress-bar
+                  mode="determinate"
                   [value]="getEligiblePercentage()"
                   color="primary">
                 </mat-progress-bar>
@@ -379,11 +368,10 @@
               <div class="metric-content">
                 <span class="metric-value">{{ nonEligibleInstallationsCount | number }}</span>
                 <span class="metric-label">Installations Non Éligibles</span>
-                <span class="metric-percentage">{{ getNonEligiblePercentage() | number:'1.1-1' }}%</span>
               </div>
               <div class="metric-progress">
-                <mat-progress-bar 
-                  mode="determinate" 
+                <mat-progress-bar
+                  mode="determinate"
                   [value]="getNonEligiblePercentage()"
                   color="warn">
                 </mat-progress-bar>

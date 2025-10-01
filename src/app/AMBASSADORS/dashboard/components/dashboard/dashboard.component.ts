@@ -2376,12 +2376,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   // Calculs de pourcentages
   getEligiblePercentage(): number {
     if (this.totalInstallationsCount === 0) return 0;
-    return (this.eligibleInstallationsCount / this.totalInstallationsCount) * 100;
+    return Math.round((this.eligibleInstallationsCount / this.totalInstallationsCount) * 100);
   }
 
   getNonEligiblePercentage(): number {
     if (this.totalInstallationsCount === 0) return 0;
-    return (this.nonEligibleInstallationsCount / this.totalInstallationsCount) * 100;
+    return Math.round((this.nonEligibleInstallationsCount / this.totalInstallationsCount) * 100);
   }
 
   // Libellés dynamiques selon la période
