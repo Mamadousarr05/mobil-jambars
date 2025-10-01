@@ -35,17 +35,17 @@ export class ProcessService extends ResApiService<Process> {
       );
   }
   
-  loadProcessDashboard( email: string,params?:any) {
-    // Email temporairement statique en attendant la solution côté backend
-    email = 'cheikhaldiey.sow@orange-sonatel.com';
-    return this.http.get<ApiResponse<any[]>>(`${this.url}/dashboard/user/${email}`, {params}).pipe(
-      map((data) => {
-        this.fetching = false;
-        return data;
-      }),
-      catchError(this.handleError)
-    );
-  }
+  // loadProcessDashboard( email: string,params?:any) {
+  //   // Email temporairement statique en attendant la solution côté backend
+  //   email = 'cheikhaldiey.sow@orange-sonatel.com';
+  //   return this.http.get<ApiResponse<any[]>>(`${this.url}/dashboard/user/${email}`, {params}).pipe(
+  //     map((data) => {
+  //       this.fetching = false;
+  //       return data;
+  //     }),
+  //     catchError(this.handleError)
+  //   );
+  // }
   abandonner(id: number, data: any): Observable<Process> {
     const httpOptions = {
       headers: new HttpHeaders({
@@ -194,7 +194,16 @@ export class ProcessService extends ResApiService<Process> {
   public cloturerProcess(idprocess: number){
     return this.http.put(`${environment.API_MP}/oto/process/cloturer/` + idprocess, null );
   }
-
+loadProcessDashboard( email: string,type:Number,params?:any,) {
+    return this.http.get<ApiResponse<any[]>>(`${this.url}/dashboard/type/${type}/user/${email}`, {params}).pipe(
+      map((data) => {
+        this.fetching = false;
+        return data;
+      }),
+      catchError(this.handleError)
+    );
+  }
+  
 
 
 

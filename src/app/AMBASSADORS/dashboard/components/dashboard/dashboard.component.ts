@@ -186,10 +186,10 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   
   // Définition des périodes disponibles
   periodOptions: Array<{value: 'day' | 'week' | 'month' | 'year', label: string, icon: string}> = [
-    {value: 'day', label: 'Jour', icon: 'today'}, 
-    {value: 'week', label: 'Semaine', icon: 'date_range'}, 
+    {value: 'day', label: 'Jour', icon: 'today'},
+    {value: 'week', label: 'Semaine', icon: 'date_range'},
     {value: 'month', label: 'Mois', icon: 'calendar_month'},
-    {value: 'year', label: 'Année', icon: 'calendar_view_year'}
+    {value: 'year', label: 'Année', icon: 'event'}
   ];
 
   // Configuration des graphiques ApexCharts
@@ -383,14 +383,16 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    console.log('Dashboard ngOnInit - selectedTabIndex:', this.selectedTabIndex);
+
     // Initialiser les graphiques avec des configurations vides
     this.initializeChartOptions();
-    
+
     // Désactiver les skeletons plus rapidement pour mobile
     setTimeout(() => {
       this.showSkeletons = false;
     }, 500);
-    
+
     // Charger les données
     setTimeout(() => {
       this.loadInitialData();
@@ -2297,8 +2299,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onTabChange(index: number): void {
+    console.log('Tab changed to:', index);
     this.selectedTabIndex = index;
-    
+
     // Initialiser la carte quand l'onglet carte est sélectionné (index 3)
     if (index === 3 && !this.map) {
       setTimeout(() => {
@@ -2309,7 +2312,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       }, 100);
     }
-    
+
     // Redimensionner les graphiques quand l'onglet évolution est sélectionné (index 2)
     if (index === 2) {
       setTimeout(() => {
@@ -2373,12 +2376,12 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   // Calculs de pourcentages
   getEligiblePercentage(): number {
     if (this.totalInstallationsCount === 0) return 0;
-    return (this.eligibleInstallationsCount / this.totalInstallationsCount) * 100;
+    return Math.round((this.eligibleInstallationsCount / this.totalInstallationsCount) * 100);
   }
 
   getNonEligiblePercentage(): number {
     if (this.totalInstallationsCount === 0) return 0;
-    return (this.nonEligibleInstallationsCount / this.totalInstallationsCount) * 100;
+    return Math.round((this.nonEligibleInstallationsCount / this.totalInstallationsCount) * 100);
   }
 
   // Libellés dynamiques selon la période
@@ -2496,5 +2499,88 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   // Mise à jour des métriques
   private updateMetrics(): void {
     this.calculateTrends();
+  }
+
+  // Redirection vers l'application QoS Ambassadors
+  openQosAmbassadors(): void {
+    const packageName = 'com.orange.qosambassadors';
+    const downloadUrl = 'https://drive.google.com/file/d/1pSpkJe9_JYbJISS9JEjay7jhaCYgzc2F/view?usp=sharing';
+    
+    // Détecter si nous sommes sur mobile ou desktop
+    const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    
+    if (isMobile) {
+      // Sur mobile, essayer d'ouvrir l'app avec un custom scheme
+      this.tryOpenMobileApp(packageName, downloadUrl);
+    } else {
+      // Sur desktop, rediriger directement vers le téléchargement
+      console.log('Plateforme desktop détectée, redirection vers le téléchargement');
+      window.open(downloadUrl, '_blank');
+    }
+  }
+
+  private tryOpenMobileApp(packageName: string, downloadUrl: string): void {
+    const appUrl = `${packageName}://`;
+    let appOpened = false;
+    let timeoutId: any;
+    
+    // Fonction de fallback
+    const fallback = () => {
+      if (!appOpened) {
+        console.log('Application non installée, redirection vers le téléchargement');
+        window.open(downloadUrl, '_blank');
+      }
+    };
+    
+    // Écouter le blur de la fenêtre (indique que l'app s'est ouverte)
+    const handleBlur = () => {
+      appOpened = true;
+      clearTimeout(timeoutId);
+      window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('focus', handleFocus);
+    };
+    
+    // Écouter le focus de la fenêtre (retour à l'app web)
+    const handleFocus = () => {
+      if (appOpened) {
+        window.removeEventListener('focus', handleFocus);
+        window.removeEventListener('blur', handleBlur);
+        clearTimeout(timeoutId);
+      }
+    };
+    
+    // Ajouter les event listeners
+    window.addEventListener('blur', handleBlur);
+    window.addEventListener('focus', handleFocus);
+    
+    // Timeout de sécurité (2 secondes)
+    timeoutId = setTimeout(fallback, 2000);
+    
+    // Essayer d'ouvrir l'app directement depuis l'événement utilisateur
+    try {
+      // Créer un lien temporaire et le cliquer immédiatement
+      const link = document.createElement('a');
+      link.href = appUrl;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      
+      // Cliquer immédiatement pour respecter le "user gesture"
+      link.click();
+      
+      // Nettoyer immédiatement
+      setTimeout(() => {
+        if (link.parentNode) {
+          link.parentNode.removeChild(link);
+        }
+      }, 100);
+      
+    } catch (error) {
+      console.log('Erreur lors de l\'ouverture de l\'app:', error);
+      // En cas d'erreur, rediriger immédiatement
+      clearTimeout(timeoutId);
+      window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('focus', handleFocus);
+      window.open(downloadUrl, '_blank');
+    }
   }
 }
