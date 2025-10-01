@@ -2500,4 +2500,87 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   private updateMetrics(): void {
     this.calculateTrends();
   }
+
+  // Redirection vers l'application QoS Ambassadors
+  openQosAmbassadors(): void {
+    const packageName = 'com.orange.qosambassadors';
+    const downloadUrl = 'https://drive.google.com/file/d/1pSpkJe9_JYbJISS9JEjay7jhaCYgzc2F/view?usp=sharing';
+    
+    // Détecter si nous sommes sur mobile ou desktop
+    const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    
+    if (isMobile) {
+      // Sur mobile, essayer d'ouvrir l'app avec un custom scheme
+      this.tryOpenMobileApp(packageName, downloadUrl);
+    } else {
+      // Sur desktop, rediriger directement vers le téléchargement
+      console.log('Plateforme desktop détectée, redirection vers le téléchargement');
+      window.open(downloadUrl, '_blank');
+    }
+  }
+
+  private tryOpenMobileApp(packageName: string, downloadUrl: string): void {
+    const appUrl = `${packageName}://`;
+    let appOpened = false;
+    let timeoutId: any;
+    
+    // Fonction de fallback
+    const fallback = () => {
+      if (!appOpened) {
+        console.log('Application non installée, redirection vers le téléchargement');
+        window.open(downloadUrl, '_blank');
+      }
+    };
+    
+    // Écouter le blur de la fenêtre (indique que l'app s'est ouverte)
+    const handleBlur = () => {
+      appOpened = true;
+      clearTimeout(timeoutId);
+      window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('focus', handleFocus);
+    };
+    
+    // Écouter le focus de la fenêtre (retour à l'app web)
+    const handleFocus = () => {
+      if (appOpened) {
+        window.removeEventListener('focus', handleFocus);
+        window.removeEventListener('blur', handleBlur);
+        clearTimeout(timeoutId);
+      }
+    };
+    
+    // Ajouter les event listeners
+    window.addEventListener('blur', handleBlur);
+    window.addEventListener('focus', handleFocus);
+    
+    // Timeout de sécurité (2 secondes)
+    timeoutId = setTimeout(fallback, 2000);
+    
+    // Essayer d'ouvrir l'app directement depuis l'événement utilisateur
+    try {
+      // Créer un lien temporaire et le cliquer immédiatement
+      const link = document.createElement('a');
+      link.href = appUrl;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      
+      // Cliquer immédiatement pour respecter le "user gesture"
+      link.click();
+      
+      // Nettoyer immédiatement
+      setTimeout(() => {
+        if (link.parentNode) {
+          link.parentNode.removeChild(link);
+        }
+      }, 100);
+      
+    } catch (error) {
+      console.log('Erreur lors de l\'ouverture de l\'app:', error);
+      // En cas d'erreur, rediriger immédiatement
+      clearTimeout(timeoutId);
+      window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('focus', handleFocus);
+      window.open(downloadUrl, '_blank');
+    }
+  }
 }
