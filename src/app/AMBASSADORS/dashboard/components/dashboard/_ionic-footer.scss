@@ -1,0 +1,229 @@
+// ========================================
+// IONIC FOOTER BOTTOM NAVIGATION
+// ========================================
+
+@import 'variables';
+
+// 🎨 WRAPPER PRINCIPAL
+.dashboard-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 100px);
+  height: 100%;
+  overflow: hidden;
+}
+
+// 🎨 CONTENT PRINCIPAL
+ion-content.dashboard-container {
+  --background: #{$gray-50};
+  flex: 1;
+  height: 100%;
+  min-height: 500px;
+
+  // Force le contenu interne à s'afficher
+  .scroll-content {
+    overflow-y: auto !important;
+  }
+}
+
+// 🧭 FOOTER AVEC TOOLBAR
+ion-footer {
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+
+  ion-toolbar.custom-tab-bar {
+    --background: #ffffff;
+    --border-width: 0;
+    --padding-top: 8px;
+    --padding-bottom: 8px;
+    --padding-start: 12px;
+    --padding-end: 12px;
+    --min-height: 80px;
+
+    border-top: 2px solid $primary;
+    padding: 0;
+  }
+}
+
+// 🎯 CONTAINER DES BOUTONS
+.tab-buttons-container {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  width: 100%;
+}
+
+// 🎯 BOUTONS DE NAVIGATION
+.tab-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  min-width: 60px;
+  flex: 1;
+  user-select: none;
+  background: transparent;
+  border: 2px solid transparent;
+
+  ion-icon {
+    font-size: 24px;
+    color: $gray-600;
+    transition: all 0.25s ease;
+  }
+
+  ion-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: $gray-600;
+    letter-spacing: 0.02em;
+    transition: all 0.25s ease;
+  }
+
+  // Effet hover
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba($primary, 0.05), rgba($primary, 0.08));
+    border-radius: 16px;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba($primary, 0.15);
+
+    &::before {
+      opacity: 1;
+    }
+
+    ion-icon {
+      transform: scale(1.1);
+      color: $primary;
+    }
+
+    ion-label {
+      color: $primary;
+      font-weight: 600;
+    }
+  }
+
+  // État actif/sélectionné
+  &.tab-selected {
+    background: $primary;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba($primary, 0.4);
+    border: 2px solid $primary;
+
+    &::before {
+      opacity: 0;
+    }
+
+    ion-icon {
+      color: #ffffff !important;
+      transform: scale(1.15);
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+    }
+
+    ion-label {
+      color: #ffffff !important;
+      font-weight: 600;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+  }
+
+  // Animation d'entrée séquentielle
+  &:nth-child(1) {
+    animation: tabButtonSlideIn 0.4s ease-out 0.1s both;
+  }
+  &:nth-child(2) {
+    animation: tabButtonSlideIn 0.4s ease-out 0.2s both;
+  }
+  &:nth-child(3) {
+    animation: tabButtonSlideIn 0.4s ease-out 0.3s both;
+  }
+  &:nth-child(4) {
+    animation: tabButtonSlideIn 0.4s ease-out 0.4s both;
+  }
+}
+
+// 📱 ANIMATIONS
+@keyframes tabButtonSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// 📐 RESPONSIVE
+@media (min-width: 768px) {
+  ion-footer ion-toolbar.custom-tab-bar {
+    --min-height: 70px;
+  }
+
+  .tab-button {
+    ion-icon {
+      font-size: 28px;
+    }
+
+    ion-label {
+      font-size: 13px;
+    }
+  }
+}
+
+// ♿ ACCESSIBILITÉ
+@media (prefers-reduced-motion: reduce) {
+  .tab-button,
+  ion-footer {
+    animation: none;
+    transition: color 0.1s ease;
+  }
+}
+
+// 📱 CONTENU DES TABS
+.tab-content {
+  padding: 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+  animation: fadeInContent 0.3s ease-out;
+  min-height: 400px;
+  background: white;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+
+  @media (min-width: 768px) {
+    padding: 32px;
+  }
+
+  @media (min-width: 1024px) {
+    padding: 40px;
+  }
+}
+
+@keyframes fadeInContent {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

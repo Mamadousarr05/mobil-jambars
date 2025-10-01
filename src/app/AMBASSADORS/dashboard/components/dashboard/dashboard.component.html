@@ -1,22 +1,9 @@
-<!-- PWA Dashboard avec Navigation par Tabs -->
-<div class="pwa-dashboard">
+<!-- PWA Dashboard avec Navigation Ionic -->
+<div class="dashboard-wrapper">
+  <ion-content class="dashboard-container">
 
-  <!-- Tabs Navigation Modernisée -->
-  <mat-tab-group 
-    [(selectedIndex)]="selectedTabIndex" 
-    class="modern-tabs"
-    mat-stretch-tabs="false"
-    animationDuration="200ms"
-    (selectedTabChange)="onTabChange($event.index)">
-    
-    <!-- Tab 1: Dashboard -->
-    <mat-tab>
-      <ng-template mat-tab-label>
-        <mat-icon>dashboard</mat-icon>
-        <span class="tab-label">Dashboard</span>
-      </ng-template>
-      
-      <div class="tab-content overview-tab" [@fadeIn]>
+    <!-- Section Dashboard -->
+    <div class="tab-content overview-tab" *ngIf="selectedTabIndex === 0">
         <!-- KPIs Principales -->
         <div class="main-kpis" *ngIf="!showSkeletons; else mainKpisLoader">
           <div class="kpi-card-large primary" [@slideInUp]>
@@ -112,17 +99,10 @@
             <div class="skeleton-metric" *ngFor="let item of [1,2,3]"></div>
           </div>
         </ng-template>
-      </div>
-    </mat-tab>
+  </div>
 
-    <!-- Tab 2: Top Performers -->
-    <mat-tab>
-      <ng-template mat-tab-label>
-        <mat-icon>leaderboard</mat-icon>
-        <span class="tab-label">Performances</span>
-      </ng-template>
-      
-      <div class="tab-content ranking-tab" [@fadeIn]>
+  <!-- Section Performances -->
+  <div class="tab-content ranking-tab" *ngIf="selectedTabIndex === 1">
         <!-- Top Performers - Design Flat et Épuré -->
         <div class="top-performers-flat" *ngIf="!showSkeletons && topTechnicians.length > 0; else rankingLoader">
           <div class="section-header-flat">
@@ -206,17 +186,10 @@
             </div>
           </div>
         </ng-template>
-      </div>
-    </mat-tab>
+  </div>
 
-    <!-- Tab 3: Analytics -->
-    <mat-tab>
-      <ng-template mat-tab-label>
-        <mat-icon>show_chart</mat-icon>
-        <span class="tab-label">Evolution</span>
-      </ng-template>
-      
-      <div class="tab-content analysis-tab" [@fadeIn]>
+  <!-- Section Evolution -->
+  <div class="tab-content analysis-tab" *ngIf="selectedTabIndex === 2">
         <!-- Header Épuré avec Sélection de Période -->
         <div class="analysis-header" *ngIf="!showSkeletons" [@slideInUp]>
           <div class="period-selector-modern">
@@ -418,17 +391,10 @@
             </div>
           </div>
         </div>
-      </div>
-    </mat-tab>
+  </div>
 
-    <!-- Tab 4: Map -->
-    <mat-tab>
-      <ng-template mat-tab-label>
-        <mat-icon>map</mat-icon>
-        <span class="tab-label">Carte</span>
-      </ng-template>
-      
-      <div class="tab-content map-tab" [@fadeIn]>
+  <!-- Section Carte -->
+  <div class="tab-content map-tab" *ngIf="selectedTabIndex === 3">
         <!-- Contrôles de Carte -->
         <div class="map-controls-mobile" *ngIf="!showSkeletons" [@slideInUp]>
           <div class="control-row">
@@ -504,14 +470,42 @@
             <span>Zoom {{ currentZoom | number:'1.1-1' }}</span>
           </div>
         </div>
-      </div>
-    </mat-tab>
-  </mat-tab-group>
-
-  <!-- PWA Bottom Actions (si nécessaire) -->
-  <div class="pwa-bottom-actions" *ngIf="false">
-    <button mat-fab color="primary" class="main-fab">
-      <mat-icon>add</mat-icon>
-    </button>
   </div>
+
+  </ion-content>
+
+  <!-- Bottom Navigation Bar Ionic -->
+  <ion-footer class="ion-no-border">
+    <ion-toolbar class="custom-tab-bar">
+      <div class="tab-buttons-container">
+        <div class="tab-button"
+             [class.tab-selected]="selectedTabIndex === 0"
+             (click)="onTabChange(0)">
+          <ion-icon name="grid-outline"></ion-icon>
+          <ion-label>Dashboard</ion-label>
+        </div>
+
+        <div class="tab-button"
+             [class.tab-selected]="selectedTabIndex === 1"
+             (click)="onTabChange(1)">
+          <ion-icon name="trophy-outline"></ion-icon>
+          <ion-label>Performances</ion-label>
+        </div>
+
+        <div class="tab-button"
+             [class.tab-selected]="selectedTabIndex === 2"
+             (click)="onTabChange(2)">
+          <ion-icon name="trending-up-outline"></ion-icon>
+          <ion-label>Evolution</ion-label>
+        </div>
+
+        <div class="tab-button"
+             [class.tab-selected]="selectedTabIndex === 3"
+             (click)="onTabChange(3)">
+          <ion-icon name="map-outline"></ion-icon>
+          <ion-label>Carte</ion-label>
+        </div>
+      </div>
+    </ion-toolbar>
+  </ion-footer>
 </div>

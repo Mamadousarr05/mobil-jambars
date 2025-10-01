@@ -383,14 +383,16 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    console.log('Dashboard ngOnInit - selectedTabIndex:', this.selectedTabIndex);
+
     // Initialiser les graphiques avec des configurations vides
     this.initializeChartOptions();
-    
+
     // Désactiver les skeletons plus rapidement pour mobile
     setTimeout(() => {
       this.showSkeletons = false;
     }, 500);
-    
+
     // Charger les données
     setTimeout(() => {
       this.loadInitialData();
@@ -2297,8 +2299,9 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onTabChange(index: number): void {
+    console.log('Tab changed to:', index);
     this.selectedTabIndex = index;
-    
+
     // Initialiser la carte quand l'onglet carte est sélectionné (index 3)
     if (index === 3 && !this.map) {
       setTimeout(() => {
@@ -2309,7 +2312,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       }, 100);
     }
-    
+
     // Redimensionner les graphiques quand l'onglet évolution est sélectionné (index 2)
     if (index === 2) {
       setTimeout(() => {
