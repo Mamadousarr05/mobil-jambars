@@ -8,7 +8,7 @@
 .dashboard-wrapper {
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 100px);
+  min-height: calc(100vh - 120px); /* Ajusté pour la nouvelle hauteur de navbar */
   height: 100%;
   overflow: hidden;
 }
@@ -33,11 +33,11 @@ ion-footer {
   ion-toolbar.custom-tab-bar {
     --background: #ffffff;
     --border-width: 0;
-    --padding-top: 8px;
-    --padding-bottom: 8px;
+    --padding-top: 12px;
+    --padding-bottom: 20px; /* Augmenté pour éviter le conflit avec les boutons de pagination */
     --padding-start: 12px;
     --padding-end: 12px;
-    --min-height: 80px;
+    --min-height: 100px; /* Augmenté de 80px à 100px */
 
     border-top: 2px solid $primary;
     padding: 0;
@@ -50,7 +50,7 @@ ion-footer {
   justify-content: space-around;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 12px 12px 20px 12px; /* Augmenté le padding bottom pour plus d'espace */
   width: 100%;
 }
 
