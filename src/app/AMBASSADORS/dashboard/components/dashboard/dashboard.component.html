@@ -274,80 +274,75 @@
 
   <!-- Section Carte -->
   <div class="tab-content map-tab" *ngIf="selectedTabIndex === 3">
-        <!-- Contrôles de Carte -->
-        <div class="map-controls-mobile" *ngIf="!showSkeletons" [@slideInUp]>
-          <div class="control-row">
-            <mat-button-toggle-group [(value)]="mapViewType" (change)="onMapViewTypeChange($event.value)" class="view-toggle">
-              <mat-button-toggle value="markers">
+        <div class="map-section" *ngIf="!showSkeletons" [@slideInUp]>
+
+          <!-- Contrôles Compacts -->
+          <div class="map-controls">
+
+            <!-- Toggle Vue + Filtre -->
+            <div class="controls-row">
+              <div class="view-toggle">
+                <button
+                  class="toggle-btn"
+                  [class.active]="mapViewType === 'markers'"
+                  (click)="onMapViewTypeChange('markers')">
+                  <mat-icon>place</mat-icon>
+                </button>
+                <button
+                  class="toggle-btn"
+                  [class.active]="mapViewType === 'heatmap'"
+                  (click)="onMapViewTypeChange('heatmap')">
+                  <mat-icon>gradient</mat-icon>
+                </button>
+              </div>
+
+              <div class="filter-select">
+                <mat-icon class="filter-icon">filter_list</mat-icon>
+                <select [(ngModel)]="selectedMapFilter" (change)="onMapFilterChange(selectedMapFilter)" class="custom-select">
+                  <option value="all">Toutes</option>
+                  <option value="eligible">Éligibles</option>
+                  <option value="non-eligible">Non éligibles</option>
+                </select>
+              </div>
+
+              <button class="locate-btn" (click)="getUserLocation()" [disabled]="isLocating">
+                <mat-icon *ngIf="!isLocating">my_location</mat-icon>
+                <mat-spinner *ngIf="isLocating" diameter="20"></mat-spinner>
+              </button>
+            </div>
+
+            <!-- Stats Inline -->
+            <div class="map-stats">
+              <div class="stat-badge">
                 <mat-icon>place</mat-icon>
-                Marqueurs
-              </mat-button-toggle>
-              <mat-button-toggle value="heatmap">
-                <mat-icon>gradient</mat-icon>
-                Densité
-              </mat-button-toggle>
-            </mat-button-toggle-group>
-
-            <button mat-fab color="primary" mini (click)="getUserLocation()" [disabled]="isLocating" class="locate-fab">
-              <mat-icon *ngIf="!isLocating">my_location</mat-icon>
-              <mat-spinner *ngIf="isLocating" diameter="20"></mat-spinner>
-            </button>
-          </div>
-
-          <mat-form-field appearance="outline" class="filter-field">
-            <mat-label>Filtrer par statut</mat-label>
-            <mat-select [(value)]="selectedMapFilter" (selectionChange)="onMapFilterChange($event.value)">
-              <mat-option value="eligible">Éligibles seulement</mat-option>
-              <mat-option value="non-eligible">Non éligibles seulement</mat-option>
-              <mat-option value="all">Toutes les installations</mat-option>
-            </mat-select>
-          </mat-form-field>
-
-        </div>
-
-        <!-- Conteneur de Carte -->
-        <div class="map-container-mobile">
-          <div id="map" class="mapbox-map" *ngIf="!showSkeletons"></div>
-
-          <div *ngIf="showSkeletons" class="map-skeleton">
-            <div class="skeleton-map"></div>
-          </div>
-
-          <!-- Overlay de chargement -->
-          <div class="map-loading-overlay" *ngIf="isLoadingMap">
-            <mat-spinner diameter="50"></mat-spinner>
-            <span>Chargement de la carte...</span>
-          </div>
-
-          <!-- Légende flottante -->
-          <div class="floating-legend" [class.expanded]="legendExpanded" *ngIf="!showSkeletons">
-            <div class="legend-toggle" (click)="legendExpanded = !legendExpanded">
-              <mat-icon>{{ legendExpanded ? 'expand_less' : 'expand_more' }}</mat-icon>
-              <span>Légende</span>
-            </div>
-            <div class="legend-items" *ngIf="legendExpanded">
-              <div class="legend-item">
-                <div class="legend-marker eligible"></div>
-                <span>Éligibles ({{ eligibleCount }})</span>
+                <span>{{ totalMarkers }}</span>
               </div>
-              <div class="legend-item">
-                <div class="legend-marker non-eligible"></div>
-                <span>Non éligibles ({{ nonEligibleCount }})</span>
+              <div class="stat-badge success">
+                <div class="dot"></div>
+                <span>{{ eligibleCount }}</span>
+              </div>
+              <div class="stat-badge error">
+                <div class="dot"></div>
+                <span>{{ nonEligibleCount }}</span>
               </div>
             </div>
           </div>
+
+          <!-- Conteneur Carte -->
+          <div class="map-wrapper">
+            <div id="map" class="map-container"></div>
+
+            <div *ngIf="isLoadingMap" class="map-loading">
+              <mat-spinner diameter="40" color="primary"></mat-spinner>
+            </div>
+          </div>
+
         </div>
 
-        <!-- Stats de Carte -->
-        <div class="map-stats-mobile" *ngIf="!showSkeletons" [@slideInUp]>
-          <div class="stat-chip">
-            <mat-icon>place</mat-icon>
-            <span>{{ totalMarkers }} installations</span>
-          </div>
-          <div class="stat-chip">
-            <mat-icon>zoom_in</mat-icon>
-            <span>Zoom {{ currentZoom | number:'1.1-1' }}</span>
-          </div>
+        <!-- Skeleton -->
+        <div *ngIf="showSkeletons" class="map-skeleton">
+          <div class="skeleton-controls"></div>
+          <div class="skeleton-map"></div>
         </div>
   </div>
 

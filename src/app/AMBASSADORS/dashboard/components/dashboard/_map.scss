@@ -1,11 +1,269 @@
 // ========================================
-// CARTES ET INTERFACE MAPBOX - DESIGN MODERNE
+// CARTES ET INTERFACE MAPBOX - DESIGN ÉPURÉ MOBILE
 // ========================================
 
 @import 'variables';
 
-// Tab Carte - Interface mobile optimisée
+// ========================================
+// 🗺️ TAB CARTE - DESIGN MINIMALISTE
+// ========================================
+
 .map-tab {
+  padding: 16px;
+
+  .map-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    // Contrôles Compacts
+    .map-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+
+      .controls-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+
+        // Toggle Vue (Marqueurs/Heatmap)
+        .view-toggle {
+          display: flex;
+          gap: 4px;
+          background: white;
+          border-radius: 12px;
+          padding: 4px;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+          border: 1px solid #f0f0f0;
+
+          .toggle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+
+            mat-icon {
+              font-size: 22px;
+              width: 22px;
+              height: 22px;
+              color: #9ca3af;
+            }
+
+            &.active {
+              background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+              box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
+
+              mat-icon {
+                color: white;
+              }
+            }
+
+            &:active {
+              transform: scale(0.95);
+            }
+          }
+        }
+
+        // Filtre Select Custom
+        .filter-select {
+          flex: 1;
+          position: relative;
+          background: white;
+          border-radius: 12px;
+          padding: 0 12px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+          border: 1px solid #f0f0f0;
+          height: 52px;
+
+          .filter-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+            color: #ff6b35;
+            flex-shrink: 0;
+          }
+
+          .custom-select {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            outline: none;
+            appearance: none;
+            cursor: pointer;
+            padding-right: 20px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right center;
+
+            option {
+              font-weight: 500;
+            }
+          }
+        }
+
+        // Bouton Localisation
+        .locate-btn {
+          width: 52px;
+          height: 52px;
+          border-radius: 12px;
+          border: none;
+          background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+          box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          flex-shrink: 0;
+
+          mat-icon {
+            font-size: 24px;
+            width: 24px;
+            height: 24px;
+            color: white;
+          }
+
+          &:active {
+            transform: scale(0.95);
+          }
+
+          &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+          }
+        }
+      }
+
+      // Stats Inline
+      .map-stats {
+        display: flex;
+        gap: 8px;
+
+        .stat-badge {
+          flex: 1;
+          background: white;
+          border-radius: 12px;
+          padding: 10px 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+          border: 1px solid #f0f0f0;
+
+          mat-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+            color: #ff6b35;
+          }
+
+          .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+          }
+
+          span {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+          }
+
+          &.success {
+            .dot {
+              background: #10b981;
+            }
+            span {
+              color: #10b981;
+            }
+          }
+
+          &.error {
+            .dot {
+              background: #ef4444;
+            }
+            span {
+              color: #ef4444;
+            }
+          }
+        }
+      }
+    }
+
+    // Conteneur Carte
+    .map-wrapper {
+      position: relative;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      border: 1px solid #f0f0f0;
+      height: calc(100vh - 350px);
+      min-height: 400px;
+
+      .map-container {
+        width: 100%;
+        height: 100%;
+        border-radius: 16px;
+      }
+
+      .map-loading {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+    }
+  }
+
+  // Skeleton Loading
+  .map-skeleton {
+    .skeleton-controls {
+      background: #f3f4f6;
+      border-radius: 12px;
+      height: 120px;
+      margin-bottom: 12px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .skeleton-map {
+      background: #f3f4f6;
+      border-radius: 16px;
+      height: 400px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+  }
+}
+
+// Ancien code (à supprimer si nécessaire)
+.map-tab-old {
   .map-controls-mobile {
     margin-bottom: $space-4;
 
