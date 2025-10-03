@@ -173,7 +173,7 @@ export class AddTacheJourComponent implements OnInit {
           console.log('Processus terminé avec succès:', response);
           this.finalizing = false;
           await this.showToast('Processus terminé avec succès !', 'success');
-          this.router.navigateByUrl('/process');
+        //  this.router.navigateByUrl('/process');
         },
         error: async (error) => {
           console.error('Erreur lors de la finalisation du processus:', error);

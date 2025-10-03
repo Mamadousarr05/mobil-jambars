@@ -38,6 +38,7 @@ import { AutoCompleteModule } from 'primeng/autocomplete';
 import { ListPaComponent } from './pages/process/pa/list-pa/list-pa.component';
 import { AddPaComponent } from './pages/process/pa/add-pa/add-pa.component';
 import { EditProcessComponent } from './pages/process/edit-process/edit-process.component';
+import { ModalTraitementComponent } from './pages/process/pa/modal-traitement/modal-traitement.component';
 // import { SwiperModule } from 'swiper/angular';
 // import { GoogleMap } from '@capacitor/google-maps';
 
@@ -68,7 +69,8 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     DeatilTacheComponent,
     ListPaComponent,
     AddPaComponent,
-    EditProcessComponent
+    EditProcessComponent,
+    ModalTraitementComponent
     
 
   ],

@@ -2,8 +2,14 @@ import { Injectable } from '@angular/core';
 import { Process } from '../_models/process';
 import { ApiResponse, ResApiService } from './rest-api.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { Observable, catchError, forkJoin, from, map, of, switchMap, throwError } from 'rxjs';
 import { environment } from 'src/environments/environment';
+
+interface FichierBase64 {
+  nom: string;
+  typeMime: string;
+  contenuBase64: string;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -154,20 +160,82 @@ export class ProcessService extends ResApiService<Process> {
     );
   }
 
-  public getValiderAction(id: string) {
-    return this.http.post(
-      `${environment.API_MP}/action/${id}/valider`,
-      null
-    );
+  public getValiderAction(id: string, dateDebut?: string, dateFin?: string) {
+  let requestBody = null;
+
+  if (dateDebut && dateFin) {
+    requestBody = {
+      dateDebutTraitement: dateDebut + 'T00:00:00',
+      dateFinTraitement: dateFin + 'T00:00:00'
+    };
+  }
+  
+  return this.http.post(
+    `${environment.API_MP}/action/${id}/valider`,
+    requestBody
+  );
+}
+
+    getTraiterAction(id: string, commentaire?: string, fichiers?: File[]): Observable<any> {
+    const requestBody: any = {};
+    
+    if (commentaire) {
+      requestBody.commentaire = commentaire;
+    }
+    
+    if (fichiers && fichiers.length > 0) {
+      const totalSize = fichiers.reduce((total, file) => total + file.size, 0);
+      const maxSize = 10 * 1024 * 1024; // 10MB
+      
+      if (totalSize > maxSize) {
+        return throwError(() => new Error(`Taille totale des fichiers trop importante (${(totalSize / 1024 / 1024).toFixed(2)}MB). Maximum: 10MB`));
+      }
+      
+      return from(this.traiterActionConversionFichiers(fichiers)).pipe(
+        switchMap((traiterActionFichiersBase64: FichierBase64[]) => {
+          requestBody.fichiers = traiterActionFichiersBase64;
+          return this.http.post(
+            `${environment.API_MP}/action/${id}/traiter`,
+            requestBody
+          );
+        }),
+        catchError(error => {
+          console.error('Erreur conversion Base64:', error);
+          return throwError(() => new Error('Erreur lors de la conversion des fichiers'));
+        })
+      );
+    } else {
+      console.log('Envoi des données sans fichiers:', requestBody);
+      return this.http.post(
+        `${environment.API_MP}/action/${id}/traiter`,
+        requestBody
+      );
+    }
   }
 
-  public getTraiterAction(id: string) {
-    return this.http.post(
-      `${environment.API_MP}/action/${id}/traiter`,
-      null
-    );
+  private traiterActionConversionFichiers(files: File[]): Promise<FichierBase64[]> {
+    const conversions = files.map(file => {
+      return new Promise<FichierBase64>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string') {
+            const base64 = reader.result.split(',')[1];
+            resolve({
+              nom: file.name,
+              typeMime: file.type || 'application/octet-stream',
+              contenuBase64: base64
+            });
+          } else {
+            reject(new Error('Erreur de lecture du fichier'));
+          }
+        };
+        reader.onerror = error => reject(error);
+        reader.readAsDataURL(file);
+      });
+    });
+    
+    return Promise.all(conversions);
   }
-
   public getOneProcessAction(processId: string) {
     return this.http.get(
       `${environment.API_MP}/action/process/${processId}/action`

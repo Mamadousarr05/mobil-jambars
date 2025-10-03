@@ -43,3 +43,17 @@ ion-toolbar {
   background-color: var(--ion-toolbar-background);
   color: var(--ion-toolbar-text-color);
 }
+
+.no-background-modal {
+  --background: transparent;
+  --box-shadow: none;
+  
+  &::part(content) {
+    background: transparent;
+    box-shadow: none;
+  }
+  
+  &::part(backdrop) {
+    display: none;
+  }
+}

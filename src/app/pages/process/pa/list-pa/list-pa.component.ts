@@ -1,41 +1,38 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AlertController } from '@ionic/angular';
+import { AlertController, ModalController } from '@ionic/angular';
 import { Action } from 'src/app/_models/action';
 import { User } from 'src/app/_models/user';
 import { AuthenticationService } from 'src/app/services/_auth/authentication.services';
 import { ProcessService } from 'src/app/services/process.service';
+import { ModalTraitementComponent } from '../modal-traitement/modal-traitement.component';
 
 @Component({
   selector: 'app-list-pa',
   templateUrl: './list-pa.component.html',
   styleUrls: ['./list-pa.component.scss'],
 })
-export class ListPaComponent  implements OnInit {
+export class ListPaComponent implements OnInit {
 
   actions: Action[] = [];
   currentUser!: User;
+  activePAId: number | null = null;
+  isLoading: boolean = false;
 
-  constructor(private router:Router, private operationService: ProcessService, private alertController: AlertController, private activatedRoute:ActivatedRoute, private authService:AuthenticationService) { }
+  constructor(
+    private router: Router, 
+    private operationService: ProcessService, 
+    private alertController: AlertController,
+    private modalController: ModalController,
+    private activatedRoute: ActivatedRoute, 
+    private authService: AuthenticationService
+  ) { }
 
-   activePAId: number | null = null;
-   
-
-    ngOnInit(): void {
-      setTimeout(() => {
-        const paItems = document.querySelectorAll('.pa-item');
-        paItems.forEach((item, index) => {
-          (item as HTMLElement).style.animationDelay = `${0.1 * index}s`;
-        });
-      }, 100);
-       
-      this.refreshActions();
-
-      this.currentUser = this.authService.getUser(); 
-
-      console.log("user connecté", this.currentUser)
-      
-    }
+  ngOnInit(): void {
+    this.refreshActions();
+    this.currentUser = this.authService.getUser(); 
+    console.log("user connecté", this.currentUser);
+  }
 
   toggleDetails(paId: number): void {
     if (this.activePAId === paId) {
@@ -45,14 +42,23 @@ export class ListPaComponent  implements OnInit {
     }
   }
 
-
   getStatusText(status: string): string {
     switch(status) {
-      case 'en-attente': return 'en attente';
-      case 'en-cours': return 'en cours';
+      case 'en-attente': return 'En attente';
+      case 'en-cours': return 'En cours';
       case 'valide': return 'Validé';
       case 'termine': return 'Terminé';
-      default: return 'Inconnu';
+      default: return status;
+    }
+  }
+
+  getStatusColor(status: string): string {
+    switch(status) {
+      case 'en-attente': return 'warning';
+      case 'en-cours': return 'primary';
+      case 'valide': return 'success';
+      case 'termine': return 'medium';
+      default: return 'medium';
     }
   }
 
@@ -69,31 +75,38 @@ export class ListPaComponent  implements OnInit {
   }
 
   goBack() {
-     this.router.navigateByUrl(`/process`);
+    this.router.navigateByUrl(`/process`);
   }
 
   goPa() {
-     this.router.navigateByUrl(`/add-pa`);
+    this.router.navigateByUrl(`/add-pa`);
   }
 
-   async onDeleteProcess(idAction: number) {
-      const alert = await this.alertController.create({
-      header: '⚠️ Supprimer Une action corrective ?',
-      message: 'Êtes-vous sûr de vouloir supprimer cette action corrective ? Vous ne pourrez plus la modifier par la suite.',
+  async onDeleteProcess(idAction: number) {
+    const alert = await this.alertController.create({
+      header: 'Supprimer l\'action ?',
+      message: 'Cette action sera définitivement supprimée.',
       buttons: [
         {
           text: 'Annuler',
           role: 'cancel',
+          cssClass: 'secondary'
         },
         {
-          text: 'Oui, supprimer',
+          text: 'Supprimer',
+          cssClass: 'danger',
           handler: () => {
+            this.isLoading = true;
             this.operationService.deleteAction(idAction).subscribe({
               next: () => {
-                this.showSuccessPopup();
+                this.showSuccessPopup('Action supprimée avec succès !');
                 this.refreshActions();
               },
-              error: (err) => console.error(err),
+              error: (err) => {
+                console.error(err);
+                this.showErrorPopup('Erreur lors de la suppression');
+                this.isLoading = false;
+              },
             });
           }
         }
@@ -103,25 +116,61 @@ export class ListPaComponent  implements OnInit {
     await alert.present();
   }
 
-   async onValidateAction(id: number) {
-      const alert = await this.alertController.create({
-      header: '⚠️ Valider Une action corrective ?',
-      message: 'Êtes-vous sûr de vouloir valider cette action corrective ? Vous ne pourrez plus la modifier par la suite.',
+  async onValidateAction(id: number) {
+    const alert = await this.alertController.create({
+      header: 'Valider l\'action',
+      subHeader: 'Définir les dates de traitement',
+      inputs: [
+        {
+          name: 'dateDebut',
+          type: 'date',
+          placeholder: 'Date de début',
+          min: new Date().toISOString().split('T')[0],
+          value: new Date().toISOString().split('T')[0]
+        },
+        {
+          name: 'dateFin',
+          type: 'date',
+          placeholder: 'Date de fin',
+          min: new Date().toISOString().split('T')[0],
+          value: this.getDefaultEndDate()
+        }
+      ],
       buttons: [
         {
           text: 'Annuler',
           role: 'cancel',
         },
         {
-          text: 'Oui, Validé',
-          handler: () => {
-            this.operationService.getValiderAction(id.toString()).subscribe({
-              next: () => {
-                this.showSuccessPopups();
-                this.refreshActions();
-              },
-              error: (err) => console.error(err),
-            });
+          text: 'Valider',
+          handler: (data) => {
+            if (data.dateDebut && data.dateFin) {
+              const dateDebutObj = new Date(data.dateDebut);
+              const dateFinObj = new Date(data.dateFin);
+              
+              if (dateDebutObj > dateFinObj) {
+                this.showErrorPopup('La date de fin doit être après la date de début');
+                return false;
+              }
+              
+              this.isLoading = true;
+              this.operationService.getValiderAction(id.toString(), data.dateDebut, data.dateFin).subscribe({
+                next: () => {
+                  this.showSuccessPopup('Action validée avec succès !');
+                  this.refreshActions();
+                },
+                error: (err) => {
+                  console.error(err);
+                  this.showErrorPopup('Erreur lors de la validation: ' + (err.error?.message || err.message));
+                  this.isLoading = false;
+                },
+              });
+              
+              return true;
+            } else {
+              this.showErrorPopup('Veuillez saisir les deux dates');
+              return false;
+            }
           }
         }
       ]
@@ -130,66 +179,69 @@ export class ListPaComponent  implements OnInit {
     await alert.present();
   }
 
-  async onTraiterAction(id: number) {
-      const alert = await this.alertController.create({
-      header: '⚠️ Traiter Une action corrective ?',
-      message: 'Êtes-vous sûr de vouloir traiter cette action corrective ? Vous ne pourrez plus la modifier par la suite.',
-      buttons: [
-        {
-          text: 'Annuler',
-          role: 'cancel',
-        },
-        {
-          text: 'Oui, Traité',
-          handler: () => {
-            this.operationService.getTraiterAction(id.toString()).subscribe({
-              next: () => {
-                this.showSuccessPopupsTaiter();
-                this.refreshActions();
-              },
-              error: (err) => console.error(err),
-            });
-          }
-        }
-      ]
-    });
-
-    await alert.present();
+  private getDefaultEndDate(): string {
+    const date = new Date();
+    date.setDate(date.getDate() + 30);
+    return date.toISOString().split('T')[0];
   }
 
+async onTraiterAction(id: number) {
+  const modal = await this.modalController.create({
+    component: ModalTraitementComponent,
+    cssClass: 'no-background-modal',
+    backdropDismiss: true,
+    showBackdrop: false
+  });
 
-  async showSuccessPopup() {
+  await modal.present();
+
+  const { data } = await modal.onWillDismiss();
+  
+  if (data) {
+    this.processTraitement(id, data.commentaire, data.fichiers);
+  }
+}
+  private processTraitement(id: number, commentaire: string, fichiers: File[]) {
+    this.isLoading = true;
+    this.operationService.getTraiterAction(id.toString(), commentaire, fichiers).subscribe({
+      next: () => {
+        this.showSuccessPopup('Action traitée avec succès !');
+        this.refreshActions();
+      },
+      error: (err) => {
+        console.error('Erreur traitement:', err);
+        this.showErrorPopup('Erreur lors du traitement: ' + (err.error?.message || err.message));
+        this.isLoading = false;
+      },
+    });
+  }
+
+  // MÉTHODES D'AFFICHAGE DES MESSAGES
+  async showErrorPopup(message: string) {
     const alert = await this.alertController.create({
-      header: 'Action corrective supprimée',
-      message: '✅ Action Corrective supprimée avec succès !',
+      header: 'Erreur',
+      message: message,
       buttons: ['OK'],
     });
     await alert.present();
   }
 
-  async showSuccessPopups() {
+  async showSuccessPopup(message: string) {
     const alert = await this.alertController.create({
-      header: 'Action corrective Validé',
-      message: '✅ Action Corrective Validé avec succès !',
-      buttons: ['OK'],
-    });
-    await alert.present();
-  }
-
-  async showSuccessPopupsTaiter() {
-    const alert = await this.alertController.create({
-      header: 'Action corrective Traité',
-      message: '✅ Action Corrective Traité avec succès !',
+      header: 'Succès',
+      message: message,
       buttons: ['OK'],
     });
     await alert.present();
   }
 
   refreshActions() {
+    this.isLoading = true;
     const processId = this.activatedRoute.snapshot.params['processId'];
 
     this.operationService.getOneProcessAction(processId).subscribe(
       (data: any) => {
+        this.isLoading = false;
         if (data.data && data.data.length > 0) {
           this.actions = data.data;
           console.log('Actions Correctives récupérées :', this.actions);
@@ -199,11 +251,23 @@ export class ListPaComponent  implements OnInit {
         }
       },
       (err) => {
+        this.isLoading = false;
         console.error('Erreur lors de la récupération des actions correctives', err);
         this.actions = [];
       }
-  );
-}
+    );
+  }
 
+  // Méthode pour formater la date
+  formatDate(dateString: string): string {
+    if (!dateString) return 'Non définie';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('fr-FR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+  }
 
+ 
 }
