@@ -1,6 +1,17 @@
+<ion-header class="bg-gradient-to-r from-blue-500 to-purple-600 shadow-lg text-white">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button class="text-white"></ion-menu-button>
+    </ion-buttons>
+    <ion-title class="text-lg font-bold tracking-wide text-center">
+      Bienvenue sur JAMBARS
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
 <ion-content>
   <!-- Grille d'applications -->
-  <div class="apps-grid">
+  <div class="grid grid-cols-2 gap-6 p-4 text-center">
     <div
       *ngFor="let app of appCards"
       [ngClass]="{
@@ -8,12 +19,12 @@
         'opacity-40 grayscale cursor-not-allowed': !hasAccess(app.key)
       }"
       (click)="hasAccess(app.key) && selectApplication(app.key)"
-      class="app-card group rounded-2xl shadow-lg p-4 flex flex-col justify-center items-center text-white transform hover:scale-105 transition-all duration-300"
+      class="group rounded-2xl shadow-lg p-4 h-48 flex flex-col justify-center items-center text-white transform hover:scale-105 transition-all duration-300"
       [ngStyle]="{ background: app.gradient }"
     >
-      <ion-icon [name]="app.icon" class="app-icon"></ion-icon>
-      <h3 class="app-title font-bold text-center">{{ app.title }}</h3>
-      <p class="app-description mt-1 opacity-90 text-center">{{ app.description }}</p>
+      <ion-icon [name]="app.icon" class="text-5xl mb-2"></ion-icon>
+      <h3 class="text-lg font-bold text-center">{{ app.title }}</h3>
+      <p class="text-xs mt-1 opacity-90 text-center">{{ app.description }}</p>
     </div>
   </div>
   
