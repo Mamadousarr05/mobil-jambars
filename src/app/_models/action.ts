@@ -9,4 +9,10 @@ export interface Action {
   demandeur_action: User;
   porteur_action: User;
   process: Process;
+  dateDebutTraitement?: Date;
+  dateFinTraitement?: Date;
+  commentaire?: string;
+  fichiers?: string[]; 
+  date_validation?: Date;
+  date_cloture?: Date;
 }

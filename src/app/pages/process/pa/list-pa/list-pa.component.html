@@ -116,6 +116,45 @@
               <span class="detail-label text-orange-700 font-medium">Date de création:</span>
               <span class="detail-value text-gray-800">{{ action.date_creation | date:'dd/MM/yyyy HH:mm' }}</span>
             </div>
+             <div class="detail-item">
+              <span class="detail-label text-orange-700 font-medium">Date Validation Pa:</span>
+              <span class="detail-value text-gray-800">{{ action.date_validation | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+             <div class="detail-item">
+              <span class="detail-label text-orange-700 font-medium">Date début Pa:</span>
+              <span class="detail-value text-gray-800">{{ action.dateDebutTraitement | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label text-orange-700 font-medium">Date fin Pa:</span>
+              <span class="detail-value text-gray-800">{{ action.dateFinTraitement | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label text-orange-700 font-medium">Commentaire:</span>
+              <p class="detail-value text-gray-800 whitespace-pre-wrap">Ceci est une description</p>
+              </div>
+
+               <div class="detail-item">
+              <span class="detail-label text-orange-700 font-medium">Date cloture Pa:</span>
+              <span class="detail-value text-gray-800">{{ action.date_cloture | date:'dd/MM/yyyy' }}</span>
+            </div>
+            
+            <div class="detail-item">
+              <span class="detail-label text-orange-700 font-medium">Fichiers attachés:</span>
+              <!-- <div class="files-list  mt-2">
+                <ng-container *ngIf="action.fichiers && action.fichiers.length > 0; else noFiles">
+                  <div *ngFor="let file of action.fichiers" class="file-item flex items-center mb-2">
+                    <svg class="icon text-orange-500 mr-2" viewBox="0 0 24 24">
+                      <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+                    </svg>
+                    <a [href]="file" target="_blank" class="text-blue-600 hover:underline">{{ getFileName(file) }}</a>
+                  </div>
+                </ng-container>
+                <ng-template #noFiles>
+                  <p class="text-gray-500">Aucun fichier attaché.</p>
+                </ng-template>
+          </div> -->
+          </div>
+         
           </div>
         </div>
 

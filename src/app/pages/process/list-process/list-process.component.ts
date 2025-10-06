@@ -18,7 +18,7 @@ export class ListProcessComponent implements OnInit {
   users: User[] = [];
   
   currentPage = 0;
-  pageSize = 20;
+  pageSize = 7;
   totalElements = 0;
   totalPages = 0;
   isLoading = false;
@@ -39,16 +39,15 @@ export class ListProcessComponent implements OnInit {
     this.loadAllProcesses();
   }
 
-  // Méthode pour filtrer les processus avec date passée ou aujourd'hui
   filterPastAndCurrentProcesses(processes: Process[]): Process[] {
     const today = new Date();
-    today.setHours(0, 0, 0, 0); // Réinitialiser l'heure pour comparer seulement les dates
+    today.setHours(0, 0, 0, 0); 
     
     return processes.filter(process => {
       if (!process.debut) return false;
       
       const processDate = new Date(process.debut);
-      processDate.setHours(0, 0, 0, 0); // Réinitialiser l'heure pour comparer seulement les dates
+      processDate.setHours(0, 0, 0, 0); 
       
       return processDate <= today;
     });
@@ -105,10 +104,10 @@ export class ListProcessComponent implements OnInit {
         if (res.data && res.data.content) {
           let processedData = res.data.content;
           
-          // Filtrer pour garder seulement les dates passées et aujourd'hui
+          
           processedData = this.filterPastAndCurrentProcesses(processedData);
           
-          // Trier par date de début
+         
           processedData = this.sortProcessesByStartDate(processedData);
 
           if (append) {

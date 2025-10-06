@@ -63,16 +63,27 @@ export class ListPaComponent implements OnInit {
   }
 
   getActions(): void {
-    this.operationService.getAction().subscribe(
-      (res: any) => {
-        this.actions = res.data;
-        console.log('Actions récupérées :', this.actions);
-      },
-      error => {
-        console.error('Erreur lors de la récupération des Actions :', error);
+  this.operationService.getAction().subscribe(
+    (res: any) => {
+      if (res && res.data) {
+        this.actions = res.data.sort((a: any, b: any) => {
+          const dateA = new Date(a.date_creation).getTime();
+          const dateB = new Date(b.date_creation).getTime();
+          return dateB - dateA;
+        });
+
+        console.log('Actions triées (du plus récent au plus ancien) :', this.actions);
+      } else {
+        console.warn('Aucune donnée reçue depuis le backend.');
       }
-    );
-  }
+    },
+    error => {
+      console.error('Erreur lors de la récupération des Actions :', error);
+    }
+  );
+}
+
+
 
   goBack() {
     this.router.navigateByUrl(`/process`);
@@ -216,7 +227,6 @@ async onTraiterAction(id: number) {
     });
   }
 
-  // MÉTHODES D'AFFICHAGE DES MESSAGES
   async showErrorPopup(message: string) {
     const alert = await this.alertController.create({
       header: 'Erreur',
@@ -236,29 +246,35 @@ async onTraiterAction(id: number) {
   }
 
   refreshActions() {
-    this.isLoading = true;
-    const processId = this.activatedRoute.snapshot.params['processId'];
+  this.isLoading = true;
+  const processId = this.activatedRoute.snapshot.params['processId'];
 
-    this.operationService.getOneProcessAction(processId).subscribe(
-      (data: any) => {
-        this.isLoading = false;
-        if (data.data && data.data.length > 0) {
-          this.actions = data.data;
-          console.log('Actions Correctives récupérées :', this.actions);
-        } else {
-          console.warn('Aucune action corrective trouvée pour ce process.');
-          this.actions = [];
-        }
-      },
-      (err) => {
-        this.isLoading = false;
-        console.error('Erreur lors de la récupération des actions correctives', err);
+  this.operationService.getOneProcessAction(processId).subscribe(
+    (data: any) => {
+      this.isLoading = false;
+
+      if (data.data && data.data.length > 0) {
+        this.actions = data.data.sort((a: any, b: any) => {
+          const dateA = new Date(a.date_creation).getTime();
+          const dateB = new Date(b.date_creation).getTime();
+          return dateB - dateA;
+        });
+
+        console.log('Actions Correctives triées par date (plus récentes d\'abord) :', this.actions);
+      } else {
+        console.warn('Aucune action corrective trouvée pour ce process.');
         this.actions = [];
       }
-    );
-  }
+    },
+    (err) => {
+      this.isLoading = false;
+      console.error('Erreur lors de la récupération des actions correctives', err);
+      this.actions = [];
+    }
+  );
+}
 
-  // Méthode pour formater la date
+
   formatDate(dateString: string): string {
     if (!dateString) return 'Non définie';
     const date = new Date(dateString);
