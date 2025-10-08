@@ -8,13 +8,9 @@
 // DASHBOARD MODERNE - DESIGN SYSTEM
 // ========================================
 
-.pwa-dashboard {
-  background: $gray-50;
-  min-height: 100vh;
+// Styles globaux pour l'application
+:host {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
   color: $gray-800;
   line-height: $line-height-normal;
 
@@ -134,19 +130,98 @@
 
   // 📱 CONTENU DES TABS MODERNE
   .tab-content {
-    padding: $space-6;
     max-width: 1280px;
     margin: 0 auto;
-    min-height: calc(100vh - 140px);
-    overflow-y: visible;
-    -webkit-overflow-scrolling: touch;
+  }
 
-    @media (min-width: $breakpoint-md) {
-      padding: $space-8;
+  // 🚀 BOUTON QOS AMBASSADORS - DESIGN PREMIUM
+  .qos-ambassadors-header {
+    background: linear-gradient(135deg, $primary, $primary-light);
+    padding: $space-4 $space-6;
+    margin-bottom: $space-4;
+    border-radius: 0 0 $border-radius-lg $border-radius-lg;
+    box-shadow: $shadow-md;
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%, rgba(255, 255, 255, 0.1) 100%);
+      animation: shimmer 3s ease-in-out infinite;
     }
 
-    @media (min-width: $breakpoint-lg) {
-      padding: $space-10;
+    .qos-ambassadors-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.15);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: $border-radius-lg;
+      padding: $space-4 $space-6;
+      color: $white;
+      font-size: $font-size-lg;
+      font-weight: $font-weight-semibold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: $space-3;
+      cursor: pointer;
+      transition: all $transition-normal;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      position: relative;
+      z-index: 1;
+      text-transform: none;
+      letter-spacing: 0.5px;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.25);
+        border-color: rgba(255, 255, 255, 0.5);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      }
+
+      &:active {
+        transform: translateY(0);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      mat-icon {
+        font-size: 24px;
+        width: 24px;
+        height: 24px;
+        transition: transform $transition-fast;
+
+        &.arrow-icon {
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+          margin-left: auto;
+        }
+      }
+
+      span {
+        font-size: $font-size-lg;
+        font-weight: $font-weight-semibold;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      }
+
+      &:hover mat-icon.arrow-icon {
+        transform: translateX(4px);
+      }
+    }
+  }
+
+  // Animation shimmer pour l'effet premium
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
     }
   }
 }
@@ -219,16 +294,12 @@
 }
 
 // Styles pour améliorer l'accessibilité et l'UX
-.pwa-dashboard {
+:host {
   // Focus states pour l'accessibilité
-  button:focus,
-  .mat-mdc-tab:focus {
+  button:focus {
     outline: 2px solid $primary;
     outline-offset: 2px;
   }
-
-  // Smooth scrolling
-  scroll-behavior: smooth;
 
   // Amélioration du contraste
   .kpi-percentage,
@@ -254,7 +325,7 @@
 
 // Optimisations pour les écrans haute densité
 @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
-  .pwa-dashboard {
+  :host {
     .kpi-value-large,
     .kpi-value,
     .metric-value {
@@ -264,28 +335,8 @@
   }
 }
 
-// Mode sombre (préparation future)
-@media (prefers-color-scheme: dark) {
-  .pwa-dashboard {
-    // Variables pour le mode sombre
-    --bg-primary: #1a1a1a;
-    --bg-secondary: #2d2d2d;
-    --text-primary: #ffffff;
-    --text-secondary: #b3b3b3;
-    --border-color: #404040;
-    
-    // Application conditionnelle (désactivée par défaut)
-    // background: var(--bg-primary);
-    // color: var(--text-primary);
-  }
-}
-
-// Préchargement des images et optimisations
-.pwa-dashboard {
-  // Optimisation du rendu
-  will-change: transform;
-  
-  // Préparation GPU pour les animations
+// Préparation GPU pour les animations
+:host {
   .kpi-card,
   .podium-position,
   .insight-card {

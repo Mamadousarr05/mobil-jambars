@@ -22,12 +22,14 @@ export class MapSitesComponent implements OnInit, OnDestroy {
     (mapboxgl as any).accessToken = 'pk.eyJ1IjoibWNpc3MiLCJhIjoiY2w5ZnR4ZjVvMGp6dTNucnFwaW51dW1veSJ9.QKLe5EHtREISWKRHYd6zIw';
     await this.getCurrentLocation();
     this.initMap();
-    if (!(window as any)['__mapboxDirectionEventRegistered']) {
+ if (!(window as any)['__mapboxDirectionEventRegistered']) {
   window.addEventListener('site-directions', (event: any) => {
-    this.handleDirections(event.detail);
+    const site = this.decodeDetail(event.detail);
+    if (site) this.handleDirections(site);
   });
   (window as any)['__mapboxDirectionEventRegistered'] = true;
 }
+
 
   }
  handleDirections(site: any) {
@@ -106,7 +108,8 @@ export class MapSitesComponent implements OnInit, OnDestroy {
 
   addSiteMarkers(sites: any[]) {
     sites.forEach(site => {
-     const popupContent = `
+  const encoded = this.encodeDetail(site);
+const popupContent = `
   <div style="font-family: 'Poppins', sans-serif; max-width: 230px;">
     <strong style="color: #ff8000; font-size: 15px;">${site.nomSite}</strong><br/>
     <small><strong>Localité :</strong> ${site.localite?.nom || 'Non défini'}</small><br/>
@@ -118,12 +121,13 @@ export class MapSitesComponent implements OnInit, OnDestroy {
       Voir détails
     </button>
 
-    <button onclick="window.dispatchEvent(new CustomEvent('site-directions', { detail: ${JSON.stringify(site)} }))"
+    <button onclick="window.dispatchEvent(new CustomEvent('site-directions', { detail: '${encoded}' }))"
             style="background:#007bff;color:white;border:none;padding:6px 10px;border-radius:5px;cursor:pointer;width:100%;">
       🧭 Itinéraire
     </button>
   </div>
 `;
+
 
 
       new mapboxgl.Marker({ color: 'orange' })
@@ -149,22 +153,24 @@ export class MapSitesComponent implements OnInit, OnDestroy {
     return currDist < prevDist ? curr : prev;
   });
 
-  const popupHTML = `
-    <div style="font-family:'Poppins',sans-serif;max-width:230px;">
-      <div style="font-weight:bold;color:#ff8000;font-size:15px;margin-bottom:5px;">
-        📍 Site le plus proche :
-        <div>${nearest.nomSite}</div>
-      </div>
-      <button onclick="window.dispatchEvent(new CustomEvent('site-detail', { detail: '${nearest.idSite}' }))"
-        style="background-color:#ff8000;color:white;border:none;padding:6px 10px;border-radius:6px;margin-bottom:5px;width:100%;cursor:pointer;">
-        Voir détails
-      </button>
-<button onclick="window.dispatchEvent(new CustomEvent('site-directions', { detail: ${JSON.stringify(nearest)} }))"
-        style="background-color:#333;color:white;border:none;padding:6px 10px;border-radius:6px;width:100%;cursor:pointer;">
-        🔀 Itinéraire
-      </button>
+ const encodedNearest = this.encodeDetail(nearest);
+const popupHTML = `
+  <div style="font-family:'Poppins',sans-serif;max-width:230px;">
+    <div style="font-weight:bold;color:#ff8000;font-size:15px;margin-bottom:5px;">
+      📍 Site le plus proche :
+      <div>${nearest.nomSite}</div>
     </div>
-  `;
+    <button onclick="window.dispatchEvent(new CustomEvent('site-detail', { detail: '${nearest.idSite}' }))"
+      style="background-color:#ff8000;color:white;border:none;padding:6px 10px;border-radius:6px;margin-bottom:5px;width:100%;cursor:pointer;">
+      Voir détails
+    </button>
+    <button onclick="window.dispatchEvent(new CustomEvent('site-directions', { detail: '${encodedNearest}' }))"
+      style="background-color:#333;color:white;border:none;padding:6px 10px;border-radius:6px;width:100%;cursor:pointer;">
+      🔀 Itinéraire
+    </button>
+  </div>
+`;
+
 
   new mapboxgl.Marker({ color: 'red' })
     .setLngLat([nearest.longitude, nearest.latitude])
@@ -201,4 +207,21 @@ export class MapSitesComponent implements OnInit, OnDestroy {
   goToSiteDetail(siteId: string) {
     this.router.navigate(['/site-detail', siteId]);
   }
+
+  private encodeDetail(obj: any): string {
+  // On ne garde que les champs utiles pour éviter un JSON énorme
+  const slim = {
+    idSite: obj.idSite,
+    nomSite: obj.nomSite ?? '',
+    latitude: obj.latitude,
+    longitude: obj.longitude,
+  };
+  return encodeURIComponent(JSON.stringify(slim));
+}
+
+private decodeDetail(detail: string): any {
+  try { return JSON.parse(decodeURIComponent(detail)); }
+  catch { return null; }
+}
+
 }

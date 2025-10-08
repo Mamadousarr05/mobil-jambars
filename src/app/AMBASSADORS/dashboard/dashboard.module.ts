@@ -1,7 +1,10 @@
-import { NgModule } from '@angular/core';
+import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
+
+// Ionic
+import { IonicModule } from '@ionic/angular';
 
 // Angular Material
 import { MatCardModule } from '@angular/material/card';
@@ -58,7 +61,10 @@ import { NotificationService } from './services/notification.service';
     ReactiveFormsModule,
     HttpClientModule,
     DashboardRoutingModule,
-    
+
+    // Ionic
+    IonicModule,
+
     // Angular Material
     MatCardModule,
     MatButtonModule,
@@ -91,6 +97,7 @@ import { NotificationService } from './services/notification.service';
     AmbassadeurService,
     GeoService,
     NotificationService
-  ]
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class DashboardModule { }

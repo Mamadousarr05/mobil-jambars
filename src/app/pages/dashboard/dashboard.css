@@ -1,0 +1,72 @@
+/* src/app/pages/dashboard/dashboard.css */
+
+/* p-chart plein conteneur */
+:host ::ng-deep .h-full canvas { height: 100% !important; }
+
+/* Ion items en clair */
+ion-item {
+  --background: white;
+  --color: #0f172a;           /* slate-900 */
+  --border-color: #e5e7eb;    /* slate-200 */
+  border-radius: 0.75rem;
+}
+/* IMPORTANT: ne force pas 100vh quand tu es dans ion-content */
+.page { height: 100%; }  /* ou supprime cette règle si inutile */
+
+/* Optionnel: scrollbar fine */
+ion-content::-webkit-scrollbar { width: 8px; }
+ion-content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+ion-content::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* p-chart plein conteneur si tu en as */
+:host ::ng-deep .h-full canvas { height: 100% !important; }
+
+/* src/app/pages/dashboard/dashboard.css */
+.page { /* s'assure que le composant prend tout l'écran pour le scroll */
+  height: 100dvh; /* iOS/Android friendly */
+}
+.kpi-card { min-height: 110px; }
+.auto-rows-fr { grid-auto-rows: 1fr; }
+
+/* p-chart hauteur plein conteneur */
+:host ::ng-deep .h-full canvas { height: 100% !important; }
+
+/* input natif stylé Tailwind */
+/* Hauteur unifiée (36px) */
+.tw-ctrl { height: 2.25rem; }
+
+/* Input natif compact */
+.tw-input {
+  /* tailwind: rounded-md border border-slate-300 bg-white px-2 text-sm text-slate-900 */
+  border-radius: .375rem; border: 1px solid #cbd5e1; background:#fff;
+  padding: 0 .5rem; font-size: .875rem; color: #0f172a; outline: none;
+}
+.tw-input:focus { box-shadow: 0 0 0 2px #cbd5e1; }
+
+/* AutoComplete PrimeNG compact */
+:host ::ng-deep .tw-ac .p-autocomplete {
+  width: 100%;
+}
+:host ::ng-deep .tw-ac .p-inputtext {
+  height: 2.25rem; line-height: 2.25rem; padding: 0 .5rem;
+  border: 1px solid #cbd5e1; border-radius: .375rem; font-size: .875rem;
+}
+:host ::ng-deep .tw-ac .p-autocomplete-dropdown {
+  height: 2.25rem; width: 2.25rem; border-top-left-radius: 0; border-bottom-left-radius: 0;
+}
+
+/* DatePicker icône seule (cache l'input texte) */
+:host ::ng-deep .tw-date .p-inputtext {
+  width: 0 !important; padding: 0 !important; border: 0 !important;
+}
+:host ::ng-deep .tw-date .p-datepicker-trigger {
+  height: 2.25rem; width: 2.25rem; border-radius: .375rem;
+}
+
+/* Empêche l'autocomplete de pousser la toolbar : texte tronqué */
+:host ::ng-deep .tw-ac .p-inputtext { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+
+/* WebKit (Chrome/Edge) */
+::-webkit-scrollbar { height: 8px; width: 8px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }

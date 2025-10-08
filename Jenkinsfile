@@ -214,6 +214,8 @@ def customDeploy() {
     }
     def PROFILE = ENV_CLUSTER['env']
     def IMAGE_INT = "${REGISTRY_INT}/${env.TEAM}_${APPLICATION_NAME}_${PROFILE}"
+    def HUB_DOCKER = "registry-1.docker.io"
+    def REMOTE_IMAGE = "${HUB_DOCKER}/sonatelsn/${env.TEAM}_${APP_NAME}_${PROFILE}"
     def DEPLOYMENT_FILE_NAME = ENV_CLUSTER['deploymentFileName']
     def DEST_ENV = ENV_CLUSTER['namespace']
     def openshiftUrl, openshiftToken
