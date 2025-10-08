@@ -448,42 +448,62 @@ onMapMoveOrZoom(): void {
     }
   }
 
-  openSearchCoordPopup(): void {
-      const popupContent = `
-        <div style="font-size: 13px;">
-          <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par coordonnées</p>
-          <label style="margin-top:8px; font-weight: bold;">Latitude:</label>
-          <input id="lat-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: 14.69"><br/><br/>
-          <label style="margin-top: 4px; font-weight: bold;">Longitude:</label>
-          <input id="lng-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: -17.44"><br/><br/>
-          <button id="search-coord-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
-        </div>
-      `;
-  
-      const popup = new mapboxgl.Popup({ closeOnClick: true })
-        .setLngLat(this.map.getCenter())
-        .setHTML(popupContent)
-        .addTo(this.map);
-  
-      setTimeout(() => {
-        const latInput = document.getElementById('lat-input') as HTMLInputElement;
-        const lngInput = document.getElementById('lng-input') as HTMLInputElement;
-        const searchBtn = document.getElementById('search-coord-btn');
-  
-        if (searchBtn) {
-          searchBtn.addEventListener('click', () => {
-            const lat = parseFloat(latInput.value);
-            const lng = parseFloat(lngInput.value);
-            if (!isNaN(lat) && !isNaN(lng)) {
-              this.map.flyTo({ center: [lng, lat], zoom: 20, essential: true });
-              popup.remove();
-            } else {
-              alert('Veuillez saisir des coordonnées valides.');
-            }
-          });
-        }
-      }, 0);
-    }
+   openSearchCoordPopup(): void {
+    const popupContent = `
+      <div style="font-size: 13px;">
+        <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par coordonnées</p>
+        <label style="margin-top:8px; font-weight: bold;">Latitude:</label>
+        <input id="lat-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: 14.738015 ou 14°44'16"N"><br/><br/>
+        <label style="margin-top: 4px; font-weight: bold;">Longitude:</label>
+        <input id="lng-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: -17.462748 ou 17°27'45"W"><br/><br/>
+        <button id="search-coord-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
+      </div>
+    `;
+
+    const popup = new mapboxgl.Popup({ closeOnClick: true })
+      .setLngLat(this.map.getCenter())
+      .setHTML(popupContent)
+      .addTo(this.map);
+
+    setTimeout(() => {
+      const latInput = document.getElementById('lat-input') as HTMLInputElement;
+      const lngInput = document.getElementById('lng-input') as HTMLInputElement;
+      const searchBtn = document.getElementById('search-coord-btn');
+
+      const dmsToDecimal = (dms: string): number | null => {
+        dms = dms.trim();
+        if (!isNaN(Number(dms))) return Number(dms);
+
+        const regex = /(\d+)[°:\s]+(\d+)?[':\s]*(\d+(?:\.\d+)?)?"?\s*([NSEW])?/i;
+        const match = dms.match(regex);
+        if (!match) return null;
+
+        const degrees = parseFloat(match[1]) || 0;
+        const minutes = parseFloat(match[2]) || 0;
+        const seconds = parseFloat(match[3]) || 0;
+        const direction = match[4] ? match[4].toUpperCase() : '';
+
+        let decimal = degrees + minutes / 60 + seconds / 3600;
+        if (direction === 'S' || direction === 'W') decimal *= -1;
+
+        return decimal;
+      };
+
+      if (searchBtn) {
+        searchBtn.addEventListener('click', () => {
+          const lat = dmsToDecimal(latInput.value);
+          const lng = dmsToDecimal(lngInput.value);
+
+          if (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng)) {
+            this.map.flyTo({ center: [lng, lat], zoom: 20, essential: true });
+            popup.remove();
+          } else {
+            alert('⚠️ Veuillez saisir des coordonnées valides (format décimal ou degrés).');
+          }
+        });
+      }
+    }, 0);
+  }
 
   
 
@@ -694,7 +714,7 @@ onMapMoveOrZoom(): void {
         <p><strong>Programme :</strong> ${carte.programme || 'N/A'}</p>
         <p><strong>Statut PBO :</strong> ${carte.statutpbo || 'N/A'}</p>
         <p><strong>BRIN occupés :</strong> ${carte.occupation_pbo?.nb_BRIN_OCC || '0'}/${carte.occupation_pbo?.total_BRIN || '0'}</p>
-        <p><strong>Taux d'occupation :</strong> ${carte.occupation_pbo?.taux_OCCUP__}%</p>
+        <p><strong>Taux d'occupation :</strong> ${carte.occupation_pbo?.taux_OCCUP__ === 0 ? 0  : (carte.occupation_pbo?.taux_OCCUP__ ? carte.occupation_pbo.taux_OCCUP__ : 'N/A')}% </p>
         <p><strong>Commune :</strong> ${carte.occupation_pbo?.commune || 'N/A'}</p>
         <p><strong>Quartier :</strong> ${carte.occupation_pbo?.quartier || 'N/A'}</p>
         <p>

@@ -3,6 +3,7 @@ export declare class SdkAssetsLoaderService {
     private platformId;
     private loaded;
     constructor(platformId: Object);
+    private isBrowser;
     loadAssets(): void;
     unloadAssets(): void;
     private removeCss;

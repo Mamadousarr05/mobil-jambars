@@ -11,7 +11,9 @@ import { RemonteeType } from 'enabler-sdk-angular/lib/model/event-update-options
 export class InspectionComponent  implements OnInit {
 
   TypesRemontee : RemonteeType[] = [
-    { label: 'PLAINTE', requiredFields: ['type', 'subject', 'description', 'location'] },
+    { label: 'Plainte', requiredFields: ['type', 'subject', 'description', 'location'] },
+    { label: 'Remontées DV', requiredFields: ['type', 'subject', 'description', 'location'] },
+    { label: 'Fiabilisation', requiredFields: ['type', 'subject', 'description', 'location'] },
   ];
 
   libelle!: string;
