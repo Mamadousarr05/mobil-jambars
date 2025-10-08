@@ -847,7 +847,7 @@ onMapMoveOrZoom(): void {
    
         existingMarker.getPopup().addTo(this.map);
     } else {
-        const color = this.getColorForOrderType(String(equipement.ordertype || ''));
+        const color = this.getColorForOrderType(String(equipement.ordertype || ''), equipement.occupation_pbo?.taux_OCCUP__);
         const popupContent = this.createPopupContent(equipement);
 
         const el = document.createElement('div');
@@ -1910,37 +1910,82 @@ private updatePboVidesClusters(): void {
   
 
       openSearchLocalitePopup(): void {
-      const popupContent = `
-        <div style="font-size: 13px;">
-          <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche de localité</p>
-          <label style="margin-top:8px; font-weight: bold;">Nom de la localité:</label>
-          <input id="localite-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: Ouakam"><br/><br/>
-          <button id="search-localite-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
-        </div>
-      `;
+        const popupContent = `
+          <div style="font-size: 13px;">
+            <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche de localité</p>
+            <label style="margin-top:8px; font-weight: bold;">Nom de la localité :</label>
+            <input id="localite-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: Ouakam">
+            <ul id="suggestions-list" style="list-style:none; padding:0; margin-top:5px; max-height:120px; overflow-y:auto; border:1px solid #ccc; border-radius:4px; display:none;"></ul>
+            <br/>
+            
+          </div>
+        `;
 
-      const popup = new mapboxgl.Popup({ closeOnClick: true })
-        .setLngLat(this.map.getCenter())
-        .setHTML(popupContent)
-        .addTo(this.map);
+        const popup = new mapboxgl.Popup({ closeOnClick: true })
+          .setLngLat(this.map.getCenter())
+          .setHTML(popupContent)
+          .addTo(this.map);
 
-      setTimeout(() => {
-        const localiteInput = document.getElementById('localite-input') as HTMLInputElement;
-        const searchBtn = document.getElementById('search-localite-btn');
+        setTimeout(() => {
+          const localiteInput = document.getElementById('localite-input') as HTMLInputElement;
+          const searchBtn = document.getElementById('search-localite-btn');
+          const suggestionList = document.getElementById('suggestions-list') as HTMLUListElement;
 
-        if (searchBtn) {
-          searchBtn.addEventListener('click', () => {
-            const localiteName = localiteInput.value.trim();
-            if (localiteName) {
-              this.searchAndZoomToLocalite(localiteName);
-              popup.remove();
-            } else {
-              alert('Veuillez saisir un nom de localité, quartier ou route.');
+          // 🧠 Fonction pour afficher les suggestions
+          const updateSuggestions = async (query: string) => {
+            if (query.length < 2) {
+              suggestionList.style.display = 'none';
+              return;
             }
+
+            try {
+              const response = await fetch(
+                `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?` +
+                `access_token=${(mapboxgl as any).accessToken}` +
+                `&country=SN` +
+                `&types=region,postcode,district,place,locality,neighborhood,address,poi` +
+                `&limit=5`
+              );
+
+              const data = await response.json();
+              suggestionList.innerHTML = '';
+
+              if (data.features.length === 0) {
+                suggestionList.style.display = 'none';
+                return;
+              }
+
+              suggestionList.style.display = 'block';
+              data.features.forEach((feature: any) => {
+                const li = document.createElement('li');
+                li.style.padding = '6px';
+                li.style.cursor = 'pointer';
+                li.style.borderBottom = '1px solid #eee';
+                li.textContent = feature.place_name;
+                
+                li.addEventListener('click', () => {
+                  localiteInput.value = feature.text;
+                  suggestionList.style.display = 'none';
+                  popup.remove();
+                  this.zoomToSelectedFeature(feature);
+                });
+
+                suggestionList.appendChild(li);
+              });
+            } catch (err) {
+              console.error('Erreur suggestions:', err);
+            }
+          };
+
+          // 🔍 Saisie dynamique pour autocomplétion
+          localiteInput.addEventListener('input', (e) => {
+            const query = (e.target as HTMLInputElement).value.trim();
+            updateSuggestions(query);
           });
 
-          localiteInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
+          // 🔍 Recherche manuelle via bouton
+          if (searchBtn) {
+            searchBtn.addEventListener('click', () => {
               const localiteName = localiteInput.value.trim();
               if (localiteName) {
                 this.searchAndZoomToLocalite(localiteName);
@@ -1948,93 +1993,96 @@ private updatePboVidesClusters(): void {
               } else {
                 alert('Veuillez saisir un nom de localité, quartier ou route.');
               }
-            }
-          });
-        }
-      }, 0);
+            });
+
+            localiteInput.addEventListener('keypress', (e) => {
+              if (e.key === 'Enter') {
+                const localiteName = localiteInput.value.trim();
+                if (localiteName) {
+                  this.searchAndZoomToLocalite(localiteName);
+                  popup.remove();
+                } else {
+                  alert('Veuillez saisir un nom de localité, quartier ou route.');
+                }
+              }
+            });
+          }
+        }, 0);
       }
 
       async searchAndZoomToLocalite(localiteName: string): Promise<void> {
-          try {
-              const response = await fetch(
-                  `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(localiteName)}.json?` +
-                  `access_token=${(mapboxgl as any).accessToken}` +
-                  `&country=SN` +
-                  `&types=region,postcode,district,place,locality,neighborhood,address,poi` +
-                  `&limit=5`
-              );
-              
-              if (!response.ok) {
-                  throw new Error('Erreur lors de la recherche de la localité');
-              }
+        try {
+          const response = await fetch(
+            `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(localiteName)}.json?` +
+            `access_token=${(mapboxgl as any).accessToken}` +
+            `&country=SN` +
+            `&types=region,postcode,district,place,locality,neighborhood,address,poi` +
+            `&limit=5`
+          );
 
-              const data = await response.json();
-              
-              if (data.features.length === 0) {
-                  alert(`Aucun résultat trouvé pour "${localiteName}" au Sénégal`);
-                  return;
-              }
+          if (!response.ok) throw new Error('Erreur lors de la recherche de la localité');
+          const data = await response.json();
 
-              const feature = data.features[0];
-              const [lon, lat] = feature.center;
-
-              if (!this.isWithinSenegalBounds([lon, lat])) {
-                  alert(`Le résultat trouvé n'est pas dans les limites du Sénégal`);
-                  return;
-              }
-
-              let zoomLevel = 16;
-              if (feature.place_type.includes('region')) {
-                  zoomLevel = 16;
-              } else if (feature.place_type.includes('district') || feature.place_type.includes('locality')) {
-                  zoomLevel = 16;
-              } else if (feature.place_type.includes('neighborhood')) {
-                  zoomLevel = 16;
-              }
-
-              this.map.flyTo({
-                  center: [lon, lat],
-                  zoom: zoomLevel,
-                  essential: true
-              });
-
-              
-              if (this.currentMarker) {
-                  this.currentMarker.remove();
-              }
-
-              this.currentMarker = new mapboxgl.Marker()
-                  .setLngLat([lon, lat])
-                  .setPopup(new mapboxgl.Popup().setHTML(`
-                      <div style="font-size: 13px;">
-                          <b>${feature.text}</b><br/>
-                          <span style="color: #666;">${feature.place_name}</span><br/>
-                        
-                      </div>
-                  `))
-                  .addTo(this.map);
-              this.currentMarker.togglePopup();
-
-          } catch (error) {
-              console.error('Erreur:', error);
-              alert('Une erreur est survenue lors de la recherche');
+          if (data.features.length === 0) {
+            alert(`Aucun résultat trouvé pour "${localiteName}" au Sénégal`);
+            return;
           }
+
+          this.zoomToSelectedFeature(data.features[0]);
+        } catch (error) {
+          console.error('Erreur:', error);
+          alert('Une erreur est survenue lors de la recherche');
+        }
+      }
+
+      zoomToSelectedFeature(feature: any): void {
+        const [lon, lat] = feature.center;
+
+        if (!this.isWithinSenegalBounds([lon, lat])) {
+          alert(`Le résultat trouvé n'est pas dans les limites du Sénégal`);
+          return;
+        }
+
+        this.map.flyTo({
+          center: [lon, lat],
+          zoom: 16,
+          essential: true
+        });
+
+        if (this.currentMarker) {
+          this.currentMarker.remove();
+        }
+
+        this.currentMarker = new mapboxgl.Marker()
+          .setLngLat([lon, lat])
+          .setPopup(new mapboxgl.Popup().setHTML(`
+            <div style="font-size: 13px;">
+              <b>${feature.text}</b><br/>
+              <span style="color: #666;">${feature.place_name}</span>
+            </div>
+          `))
+          .addTo(this.map);
+
+        this.currentMarker.togglePopup();
       }
 
       isWithinSenegalBounds(coords: [number, number]): boolean {
-          const senegalBounds = {
-              minLon: -17.8,
-              maxLon: -11.0,
-              minLat: 12.0,
-              maxLat: 16.8
-          };
-          
-          const [lon, lat] = coords;
-          return lon >= senegalBounds.minLon && 
-                 lon <= senegalBounds.maxLon && 
-                 lat >= senegalBounds.minLat && 
-                 lat <= senegalBounds.maxLat;
-               }
+        const senegalBounds = {
+          minLon: -17.8,
+          maxLon: -11.0,
+          minLat: 12.0,
+          maxLat: 16.8
+        };
+
+        const [lon, lat] = coords;
+        return (
+          lon >= senegalBounds.minLon &&
+          lon <= senegalBounds.maxLon &&
+          lat >= senegalBounds.minLat &&
+          lat <= senegalBounds.maxLat
+        );
+      }
+
 
 
               openSearchLibellePopup(): void {
