@@ -49,10 +49,13 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         if (this.activeTab === tab) {
           this.activeTab = null;
           this.clearMapLayers();
+          this.clearMarkers();
           return;
         }
+        
         this.activeTab = tab;
         this.clearMapLayers();
+        this.clearMarkers();
         
         if (!this.mapLoaded) {
           this.map.once('load', () => {
@@ -66,10 +69,19 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
     private displayCurrentTab() {
       if (!this.activeTab) return;
 
+      /* this.clearMapLayers();
+      this.clearMarkers(); */
+
       switch (this.activeTab) {
         case 'region':
           if (this.regionsData) {
             this.displayRegionsData();
+            const center = this.map.getCenter();
+              if (this.map.getZoom() > 12) {
+                this.loadPlaquesNearby(center.lng, center.lat);
+              } else {
+                this.displayRegionsData();
+              }
           } else {
             this.fetchRegionsData();
           }
@@ -77,6 +89,12 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         case 'departement':
           if (this.departementsData) {
             this.displayDepartementsData();
+            const center = this.map.getCenter();
+              if (this.map.getZoom() > 12) {
+                this.loadPlaquesNearby(center.lng, center.lat);
+              } else {
+                this.displayDepartementsData();
+              }
           } else {
             this.fetchDepartementsData();
           }
@@ -84,29 +102,52 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
         case 'commune':
           if (this.communesData) {
             this.displayCommunesData();
+            const center = this.map.getCenter();
+              if (this.map.getZoom() > 12) {
+                this.loadPlaquesNearby(center.lng, center.lat);
+              } else {
+                this.displayCommunesData();
+              }
+
           } else {
             this.fetchCommunesData();
           }
           break;
         case 'vides':
-          if (this.cartes && this.cartes.length > 0) {
-            this.displayCommunesPboVides();
-          } else {
-            this.loadPboData().then(() => {
-              if (this.communesData) {
-                this.displayCommunesPboVides();
-
-                if (this.map && this.map.getZoom() > 12) {
-                  const center = this.map.getCenter();
-                  this.loadPboVides(center.lng, center.lat);
-                }
-
+          this.loadPboData().then(() => {
+            if (this.communesData) {
+              this.displayCommunesPboVides();
+           
+              const center = this.map.getCenter();
+              if (this.map.getZoom() > 12) {
+              
+                this.loadPboVides(center.lng, center.lat);
               } else {
-                this.fetchCommunesForPboVides();
+                
+                this.displayCommunesPboVides();
               }
-            });
-          }
+            } else {
+              this.fetchCommunesForPboVides();
+            }
+          });
           break;
+      }
+    }
+
+    private refreshPboVidesDisplay(): void {
+      if (this.activeTab !== 'vides') return;
+      
+      const currentZoom = this.map.getZoom();
+      const center = this.map.getCenter();
+ 
+      this.clearMarkers();
+      
+      if (currentZoom > 12) {
+
+        this.loadPboVides(center.lng, center.lat);
+      } else {
+        
+        this.displayCommunesPboVides();
       }
     }
 
@@ -161,7 +202,7 @@ export class MapboxOccupationComponent implements OnInit, AfterViewInit, OnDestr
   } else {
     this.clearMarkers();
     if (this.activeTab) {
-      this.displayCurrentTab(); // Afficher les clusters
+      this.displayCurrentTab();
     }
   }
 }
@@ -226,7 +267,6 @@ onMapMoveOrZoom(): void {
 
         this.displayCurrentTab();
 
-        // Charger les PBO vides après un délai pour laisser la carte s'initialiser
         setTimeout(() => {
           const center = this.map.getCenter();
           this.loadPboVides(center.lng, center.lat);
