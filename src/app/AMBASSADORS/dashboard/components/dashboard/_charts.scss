@@ -1,11 +1,219 @@
 // ========================================
-// CARTES ET GRAPHIQUES - DESIGN MODERNE
+// CARTES ET GRAPHIQUES - DESIGN ÉPURÉ MOBILE
 // ========================================
 
 @import 'variables';
 
-// Tab Analyse - Graphiques et métriques
+// ========================================
+// 📊 TAB ANALYSE - DESIGN MINIMALISTE
+// ========================================
+
 .analysis-tab {
+  padding: 16px;
+
+  .evolution-section {
+    // Sélecteur de Période - Design Amélioré avec Labels
+    .period-selector {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 0;
+
+      .period-chip {
+        background: white;
+        border-radius: 12px;
+        border: 2px solid #f0f0f0;
+        padding: 12px 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+        min-height: 60px;
+
+        // Animation au hover
+        &::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(135deg, rgba(255, 107, 53, 0.05) 0%, rgba(255, 140, 66, 0.05) 100%);
+          opacity: 0;
+          transition: opacity 0.2s ease;
+        }
+
+        &:hover::before {
+          opacity: 1;
+        }
+
+        mat-icon {
+          font-size: 24px;
+          width: 24px;
+          height: 24px;
+          color: #9ca3af;
+          transition: all 0.2s ease;
+          z-index: 1;
+        }
+
+        .period-label {
+          font-size: 11px;
+          font-weight: 600;
+          color: #6b7280;
+          text-transform: uppercase;
+          letter-spacing: 0.3px;
+          transition: all 0.2s ease;
+          z-index: 1;
+          white-space: nowrap;
+        }
+
+        // État actif
+        &.active {
+          background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+          border-color: #ff6b35;
+          box-shadow: 0 4px 16px rgba(255, 107, 53, 0.25);
+          transform: translateY(-2px);
+
+          &::before {
+            opacity: 0;
+          }
+
+          mat-icon {
+            color: white;
+            transform: scale(1.1);
+          }
+
+          .period-label {
+            color: white;
+            font-weight: 700;
+          }
+        }
+
+        // État actif au touch
+        &:active {
+          transform: scale(0.96);
+        }
+
+        &.active:active {
+          transform: translateY(-2px) scale(0.96);
+        }
+      }
+
+      // Responsive: 2 colonnes sur très petits écrans
+      @media (max-width: 350px) {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+
+        .period-chip {
+          padding: 14px 10px;
+
+          mat-icon {
+            font-size: 26px;
+            width: 26px;
+            height: 26px;
+          }
+
+          .period-label {
+            font-size: 12px;
+          }
+        }
+      }
+    }
+
+    // Stats Résumé - 3 cartes compactes
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+
+      .summary-card {
+        background: white;
+        border-radius: 12px;
+        padding: 12px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        border: 1px solid #f0f0f0;
+
+        .summary-value {
+          font-size: 20px;
+          font-weight: 700;
+          color: #333;
+          line-height: 1;
+          margin-bottom: 4px;
+        }
+
+        .summary-label {
+          font-size: 10px;
+          color: #666;
+          font-weight: 500;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .summary-period {
+          font-size: 9px;
+          color: #999;
+          margin-top: 2px;
+        }
+
+        &.success {
+          .summary-value {
+            color: #10b981;
+          }
+        }
+
+        &.error {
+          .summary-value {
+            color: #ef4444;
+          }
+        }
+      }
+    }
+
+    // Container Graphique
+    .chart-container {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      border: 1px solid #f0f0f0;
+
+      .chart-loading {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 250px;
+      }
+
+      .chart-wrapper {
+        .chart-box {
+          min-height: 250px;
+
+          ::ng-deep {
+            .apexcharts-toolbar {
+              display: none;
+            }
+
+            .apexcharts-svg {
+              background: transparent;
+            }
+
+            .apexcharts-legend {
+              padding: 8px 0 0 0;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Ancien code (commenté ou à supprimer si nécessaire)
+.analysis-tab-old {
   .analysis-controls {
     margin-bottom: $space-6;
     display: flex;
