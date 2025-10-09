@@ -222,6 +222,7 @@ console.log('chatraquest',chatRequest);
           if (typeof msg.answer === 'string' && msg.answer.trim()) {
             fullResponse = msg.answer;
           }
+console.log('msg',msg);
 
           // Remplacer le streaming par la version finale
           const lastBotMsg = this.chatHistory[this.chatHistory.length - 1];
@@ -234,7 +235,7 @@ console.log('chatraquest',chatRequest);
           }
 
           // Sauvegarde historique
-          this.historique.push({ role: 'assistant', content: fullResponse });
+          this.historique=msg.historique;
 
           // (optionnel) relance géoloc si besoin détecté seulement à la fin
           if (!this.localisationTriggered &&
@@ -347,6 +348,7 @@ private handleStreamingChunks(
         lastBotMsg.response = '';
         this.animateResponseDisplay(fullResponse);
       }
+      
       this.historique.push({ role: 'assistant', content: fullResponse });
     }
   } else {
