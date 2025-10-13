@@ -18,7 +18,7 @@ export class ListProcessComponent implements OnInit {
   users: User[] = [];
   
   currentPage = 0;
-  pageSize = 7;
+  pageSize = 20;
   totalElements = 0;
   totalPages = 0;
   isLoading = false;

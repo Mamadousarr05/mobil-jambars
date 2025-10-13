@@ -83,6 +83,26 @@ export class ListPaComponent implements OnInit {
   );
 }
 
+downloadFile(file: any): void {
+  const byteCharacters = atob(file.contenuBase64);
+  const byteNumbers = new Array(byteCharacters.length);
+
+  for (let i = 0; i < byteCharacters.length; i++) {
+    byteNumbers[i] = byteCharacters.charCodeAt(i);
+  }
+
+  const byteArray = new Uint8Array(byteNumbers);
+  const blob = new Blob([byteArray], { type: file.typeMime });
+
+  const link = document.createElement('a');
+  link.href = window.URL.createObjectURL(blob);
+  link.download = file.nom;
+  link.click();
+
+  window.URL.revokeObjectURL(link.href);
+}
+
+
 
 
   goBack() {

@@ -1,3 +1,4 @@
+import { FichierTraitement } from './fichier';
 import { Process } from './process';
 import { User } from './user';
 
@@ -15,4 +16,8 @@ export interface Action {
   fichiers?: string[]; 
   date_validation?: Date;
   date_cloture?: Date;
+  properties?:{
+    commentaireTraitement?:string;
+    fichiersTraitement?: FichierTraitement[];
+  }
 }

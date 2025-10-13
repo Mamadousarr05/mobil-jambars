@@ -80,7 +80,7 @@
 
   &:focus {
     outline: none;
-    border-color: #3880ff;
+    border-color: #fc8e11;
   }
 }
 
@@ -99,7 +99,7 @@
 }
 
 .add-btn {
-  background: #3880ff;
+  background: #fc8e11;
   color: white;
   border: none;
   padding: 6px 12px;
@@ -109,7 +109,7 @@
   font-weight: 500;
 
   &:hover {
-    background: #3171e0;
+    background: #fc8e11;
   }
 }
 
@@ -133,7 +133,7 @@
   border-radius: 20px;
   font-size: 12px;
   background: rgba(56, 128, 255, 0.1);
-  border-color: #3880ff;
+  border-color: #fc8e11;
 }
 
 .file-icon {
@@ -262,7 +262,7 @@
 
 .submit-btn {
   flex: 1;
-  background: #3880ff;
+  background: #fc8e11;
   color: white;
   border: none;
   padding: 12px;
@@ -271,7 +271,7 @@
   font-weight: 500;
 
   &:hover:not(.disabled) {
-    background: #3171e0;
+    background: #fc8e11;
   }
 
   &.disabled {

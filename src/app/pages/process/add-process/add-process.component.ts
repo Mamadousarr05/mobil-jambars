@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { Equipe } from 'src/app/_models/equipe';
@@ -151,67 +152,74 @@ removeSite(index: number): void {
   console.log('user sélectionné:', user);
 }
 
-    async onSubmit(data: any, processForm: any) {
-  const user = this.authService.getUser();
-  if (!user || !user.email) {
-    console.error('Aucun utilisateur connecté ou email introuvable');
-    return;
-  }
+    async onSubmit(data: any, processForm: NgForm) {
+      const user = this.authService.getUser();
 
-  if (this.selectedSites.length === 0) {
-    console.error('Veuillez sélectionner au moins un site');
-    return;
-  }
-
-  console.log('Formulaire soumis :', data);
-
-  const siteIds = this.selectedSites.map(site => site.idSite);
-
-  const alert = await this.alertController.create({
-    header: '⚠️ Soumettre une opération ?',
-    message: "Êtes-vous sûr de vouloir soumettre cette opération ? Vous ne pourrez plus le modifier par la suite.",
-    buttons: [
-      { text: 'Annuler', role: 'cancel' },
-      { 
-        text: 'Oui, soumettre',
-        handler: () => {
-          const payload = {
-            debut: new Date(data.debut).toISOString(),
-            fin: new Date(data.fin).toISOString(),
-            description: data.description,
-            id_site: siteIds,
-            type_id: parseInt(data.type_id),
-            demandeur_email: user.email,
-            priorite: parseInt(data.priorite),
-            periodicite: data.periodicite,
-            porteur_email: this.selectedUserEmail,
-            projet_idprojet: 1267
-          };
-
-
-          console.log('Payload avant soumission :', payload);
-
-          this.operationService.postProcess(`${environment.API_MP}/oto/operations`, payload)
-            .subscribe({
-              next: res => {
-                console.log('Réponse du serveur :', res);
-                this.showSuccessPopup();
-
-                processForm.resetForm();
-                this.selectedSites = [];
-                this.siteSearchText = '';
-                this.selectedUserEmail = '';
-                this.selectedUserDisplay = '';
-              },
-              error: err => console.error('Erreur lors de la création de l\'agent :', err)
-            });
-        }
+      if (!user || !user.email) {
+        console.error('Aucun utilisateur connecté ou email introuvable');
+        return;
       }
-    ]
-  });
 
-  await alert.present();
-}
+      if (this.selectedSites.length === 0) {
+        console.error('Veuillez sélectionner au moins un site');
+        return;
+      }
+
+      console.log('Formulaire soumis :', data);
+      const siteIds = this.selectedSites.map(site => site.idSite);
+
+      const alert = await this.alertController.create({
+        header: '⚠️ Soumettre une opération ?',
+        message: "Êtes-vous sûr de vouloir soumettre cette opération ?",
+        buttons: [
+          { text: 'Annuler', role: 'cancel' },
+          { 
+            text: 'Oui, soumettre',
+            handler: () => {
+              const payload = {
+                debut: new Date(data.debut).toISOString(),
+                fin: new Date(data.fin).toISOString(),
+                description: data.description,
+                id_site: siteIds,
+                type_id: parseInt(data.type_id),
+                demandeur_email: user.email,
+                priorite: parseInt(data.priorite),
+                periodicite: data.periodicite,
+                porteur_email: this.selectedUserEmail,
+                projet_idprojet: 1267
+              };
+
+              console.log('Payload envoyé :', payload);
+
+              // ✅ Réinitialisation immédiate AVANT l’appel API
+              this.resetProcessForm(processForm);
+
+              // Ensuite, tu peux quand même envoyer les données
+              this.operationService.postProcess(`${environment.API_MP}/oto/operations`, payload)
+                .subscribe({
+                  next: res => console.log('Réponse du serveur :', res),
+                  error: err => console.error('Erreur lors de la création de l\'opération :', err)
+                });
+            }
+          }
+        ]
+      });
+
+      await alert.present();
+    }
+
+
+    resetProcessForm(processForm: NgForm): void {
+      processForm.resetForm();
+      this.selectedSites = [];
+      this.siteSearchText = '';
+      this.filteredSites = [];
+      this.selectedUserEmail = '';
+      this.selectedUserDisplay = '';
+      this.filteredUsers = [];
+    }
+
+
 
 
 

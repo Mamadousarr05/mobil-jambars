@@ -130,7 +130,7 @@
             </div>
             <div class="detail-item">
               <span class="detail-label text-orange-700 font-medium">Commentaire:</span>
-              <p class="detail-value text-gray-800 whitespace-pre-wrap">Ceci est une description</p>
+              <p class="detail-value text-gray-800 whitespace-pre-wrap">{{action.properties?.commentaireTraitement}}</p>
               </div>
 
                <div class="detail-item">
@@ -139,41 +139,55 @@
             </div>
             
             <div class="detail-item">
-              <span class="detail-label text-orange-700 font-medium">Fichiers attachés:</span>
-              <!-- <div class="files-list  mt-2">
-                <ng-container *ngIf="action.fichiers && action.fichiers.length > 0; else noFiles">
-                  <div *ngFor="let file of action.fichiers" class="file-item flex items-center mb-2">
-                    <svg class="icon text-orange-500 mr-2" viewBox="0 0 24 24">
-                      <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+              <span class="detail-label text-orange-700 font-medium">Fichiers attachés :</span>
+
+              <div class="files-list mt-2">
+                <ng-container *ngIf="action.properties?.fichiersTraitement?.length; else noFiles">
+                 <div *ngFor="let file of action.properties?.fichiersTraitement || []" class="file-item flex items-center mb-2">
+                    <svg class="icon text-orange-500 mr-2 w-5 h-5" viewBox="0 0 24 24">
+                      <path
+                        d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
                     </svg>
-                    <a [href]="file" target="_blank" class="text-blue-600 hover:underline">{{ getFileName(file) }}</a>
+
+                    <button
+                      (click)="downloadFile(file)"
+                      class="text-blue-600 hover:underline focus:outline-none">
+                      {{ file.nom }}
+                    </button>
                   </div>
                 </ng-container>
+
                 <ng-template #noFiles>
                   <p class="text-gray-500">Aucun fichier attaché.</p>
                 </ng-template>
-          </div> -->
-          </div>
+              </div>
+            </div>
+
          
           </div>
         </div>
 
         <!-- Actions améliorées -->
-        <div class="pa-actions bg-white p-4 border-t border-orange-200 flex justify-end space-x-3" *ngIf="currentUser?.email?.toLowerCase() === action?.process?.type?.equipe?.responsable?.email?.toLowerCase()">
+        <div class="pa-actions bg-white p-4 border-t border-orange-200 flex justify-end space-x-3">
           <!-- Bouton Validation -->
-           <button 
-              class="btn btn-action border border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white transition-colors duration-300" 
-              *ngIf="action.statut !== 'valide' && action.statut !== 'termine'"
+           <button
+              class="btn btn-action border border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white transition-colors duration-300"
+              *ngIf="(action.statut !== 'valide' && action.statut !== 'termine') 
+                      && (currentUser?.email?.toLowerCase() === action?.process?.type?.equipe?.responsable?.email?.toLowerCase())"
               (click)="onValidateAction(action.idAction!)">
               <svg class="icon" viewBox="0 0 24 24">
-                <path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"/>
+                <path
+                  d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"
+                />
               </svg>
               Validation
             </button>
 
+
             <button 
               class="btn btn-action border border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white transition-colors duration-300" 
-              *ngIf="action.statut === 'valide'"
+              *ngIf="(action.statut === 'valide') 
+                      && (currentUser?.email?.toLowerCase() === action?.porteur_action?.email?.toLowerCase())" 
               (click)="onTraiterAction(action.idAction!)">
               <svg class="icon" viewBox="0 0 24 24">
                 <path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"/>
