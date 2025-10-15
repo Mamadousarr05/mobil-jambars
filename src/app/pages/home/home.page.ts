@@ -50,7 +50,7 @@ export class HomePage implements OnInit {
           this.router.navigate([`/fibres/home`]);  
           break;
         case "site":
-          this.router.navigate([`/mp-sites/home`]);  
+          this.router.navigate([`/process`]);  
           break;
         case "qos-universe":
           this.router.navigate([`/qos-universe/plaintes`]);  
