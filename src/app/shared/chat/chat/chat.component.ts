@@ -180,12 +180,14 @@ export class ChatComponent implements OnInit {
 
     this.chatService.sendQuestion(chatRequest).subscribe(
       (response) => {
-        console.log('response', response?.answer);
+        console.log('response', response?.message);
 
         let botResponse =
           typeof response?.answer === 'string'
             ? response.answer
             : response?.answer?.message || 'Pas de réponse';
+            console.log('botresponse',botResponse);
+            
 
         // Après avoir affiché la réponse du bot
         if (botResponse.includes('Veuillez activer votre localisation')) {
@@ -194,8 +196,10 @@ export class ChatComponent implements OnInit {
 
         botResponse = botResponse.replace(/\*/g, '').replace(/\/n/g, '<br>');
 
+
         this.historique.push({ role: 'user', content: question });
         this.historique.push({ role: 'assistant', content: botResponse });
+        // this.historique
 
         for (let i = this.chatHistory.length - 1; i >= 0; i--) {
           if (!this.chatHistory[i].response) {

@@ -81,13 +81,13 @@
         class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center shadow hover:scale-110 transition">
         <ion-icon name="send" class="text-white text-xl"></ion-icon>
       </button>
-
+                                                                                                                         
       <!-- ❌ Annuler -->
-      <button
-        (click)="cancelRecording()"
-        class="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center shadow hover:scale-110 transition">
-        <ion-icon name="close" class="text-white text-xl"></ion-icon>
-      </button>
+<button
+  (click)="cancelRecording()"
+  class="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center shadow hover:scale-110 transition">
+  <ion-icon name="close" class="text-white text-xl"></ion-icon>
+</button>
     </div>
   </div>
 </ng-container>
@@ -108,12 +108,12 @@
         class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center shadow hover:scale-110 transition">
         <ion-icon name="send" class="text-white text-xl"></ion-icon>
       </button>
-
- <button *ngIf="!userInput.trim()"
-  (click)="startRecording()"
-  class="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center hover:scale-110 transition shadow-lg">
-  <ion-icon name="mic" class="text-white text-xl"></ion-icon>
-</button>
+      
+      <button *ngIf="!userInput.trim()"
+      (click)="startRecording()"
+      class="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center hover:scale-110 transition shadow-lg">
+      <ion-icon name="mic" class="text-white text-xl"></ion-icon>
+      </button>
      
     </div>
   </ng-container>
