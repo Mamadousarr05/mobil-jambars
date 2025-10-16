@@ -43,9 +43,10 @@ import { AddProcessComponent } from './pages/process/add-process/add-process.com
 import { AddTacheJourComponent } from './pages/process/taches/add-tache-jour/add-tache-jour.component';
 import { DeatilTacheComponent } from './pages/process/taches/deatil-tache/deatil-tache.component';
 import { AutoCompleteModule } from 'primeng/autocomplete';
-
+import { SkeletonModule } from 'primeng/skeleton';
 import { DashboardTabsComponent } from './pages/dashboard-tabs/dashboard-tabs.component';
 import { DashboardComponent } from './pages/dashboard/dashboard';
+import { OverlayModule } from '@angular/cdk/overlay';
 // import { SwiperModule } from 'swiper/angular';
 // import { GoogleMap } from '@capacitor/google-maps';
 
@@ -97,10 +98,11 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     ReactiveFormsModule ,     // << obligatoire pour reactive forms
     NgApexchartsModule,
     AutoCompleteModule,
-    
+    NgApexchartsModule,
     // Angular Material
     MatIconModule,
-
+    SkeletonModule,
+ OverlayModule,
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: environment.production,
     }),
@@ -110,6 +112,7 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
         tokenGetter,
       },
     }),
+  
   ],
 
   providers: [

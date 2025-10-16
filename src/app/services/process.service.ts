@@ -204,6 +204,16 @@ loadProcessDashboard( email: string,type:Number,params?:any,) {
     );
   }
   
+  loadProjet( email: string,type:Number,params?:any,) {
+    return this.http.get<ApiResponse<any[]>>(`${this.url}/projet/type/${type}/user/${email}`, {params}).pipe(
+      map((data) => {
+        this.fetching = false;
+        return data;
+      }),
+      catchError(this.handleError)
+    );
+  }
+  
 
 
 

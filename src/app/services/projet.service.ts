@@ -61,4 +61,15 @@ export class ProjetService extends ResApiService<Projet> {
         )
       );
   }
+   getProjetByDateType(date: string,typeId:number): Observable<Projet[]> {
+    return this.http
+      .get<any>(`${this.url}/type/${typeId}/date/${date}`)
+      .pipe(
+        map((response) =>
+          response.data.map(
+            (projet: any) => new Projet(projet.idProjet, projet.nomProjet)
+          )
+        )
+      );
+  }
 }
