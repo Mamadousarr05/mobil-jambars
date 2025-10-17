@@ -49,6 +49,7 @@ export declare class EventUpdateComponent implements OnInit, OnDestroy {
     startRecording(): void;
     stopRecording(): void;
     changeDescriptionMode(): void;
+    closeError(): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<EventUpdateComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<EventUpdateComponent, "lib-enabler-event-update", never, { "subject": { "alias": "subject"; "required": false; }; "types": { "alias": "types"; "required": false; }; "selectedType": { "alias": "selectedType"; "required": false; }; "equipments": { "alias": "equipments"; "required": false; }; "sites": { "alias": "sites"; "required": false; }; "location": { "alias": "location"; "required": false; }; }, {}, never, never, false, never>;
 }
