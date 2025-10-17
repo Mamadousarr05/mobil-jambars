@@ -1,130 +1,121 @@
-<ion-header >
+<!-- dashboard.html -->
+<ion-header>
   <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-menu-button class="white-back-button"></ion-menu-button>
-    </ion-buttons>
+    <ion-buttons slot="start"><ion-menu-button></ion-menu-button></ion-buttons>
     <ion-title>Dashboard</ion-title>
-   
   </ion-toolbar>
+
+  <!-- FILTRES (2 rangées) -->
+ 
 </ion-header>
-<ion-content class="ion-padding">
 
-  <!-- Grille 1 col (mobile) / 2 cols (≥ md), avec espacement -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 pb-6">
+<ion-content [fullscreen]="true" class="ion-padding">
+   <ion-toolbar class="filters-toolbar">
+  <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="filters-form">
 
-    <!-- === RECHERCHE (skeleton + card) === -->
-    <ng-container *ngIf="loadingRecherche; else rechercheCard">
-      <div class="rounded-2xl p-4 bg-white shadow-sm ring-1 ring-slate-200">
-        <div class="flex items-start justify-between">
-          <p-skeleton width="120px" height="16px" borderRadius="8px"></p-skeleton>
-          <p-skeleton width="72px" height="36px" borderRadius="10px"></p-skeleton>
-        </div>
-
-        <hr class="my-3 border-slate-200">
-
-        <div class="space-y-4">
-          <div *ngFor="let _ of skeletonRows">
-            <div class="flex items-center">
-              <p-skeleton width="140px" height="14px" class="mr-auto"></p-skeleton>
-              <p-skeleton width="48px" height="14px"></p-skeleton>
-            </div>
-            <p-skeleton width="100%" height="12px" borderRadius="9999px" class="mt-2"></p-skeleton>
-          </div>
-        </div>
+    <!-- Rangée 1 : Année + Type + Actions -->
+    <div class="row-1">
+      <div class="pill">
+        <ion-icon name="calendar-clear-outline" class="pill-icon"></ion-icon>
+        <select class="pill-select" formControlName="projectYear">
+          <option  *ngFor="let y of years"  [ngValue]="y">{{ y }}</option>
+        </select>
       </div>
-    </ng-container>
 
-    <ng-template #rechercheCard>
-      <div class="rounded-2xl p-4 bg-white shadow-sm ring-1 ring-slate-200">
-        <div class="flex items-start justify-between">
-          <div class="text-[11px] tracking-wide text-slate-500">{{ (recherche?.type || '—') }}</div>
-          <div class="text-3xl font-extrabold text-slate-900">{{ getTotal(recherche) }}</div>
-        </div>
-
-        <hr class="my-3 border-slate-200">
-
-        <div class="space-y-4">
-          <div *ngFor="let it of sortedData(recherche)">
-            <div class="flex items-center text-[13px]">
-              <span class="text-slate-700">{{ it.statut }}</span>
-              <span class="ml-auto font-medium text-slate-700">{{ it.count }}</span>
-            </div>
-
-            <div class="mt-2 w-full h-3 bg-slate-200 rounded-full overflow-hidden relative">
-              <div class="h-3 rounded-full relative"
-                   [style.width]="barWidth(recherche, it.count)"
-                   [style.background]="colorFor(it.statut)">
-                <span *ngIf="!isTiny(recherche, it.count)"
-                      class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow">
-                  {{ percentOf(recherche, it.count) }}%
-                </span>
-              </div>
-              <span *ngIf="isTiny(recherche, it.count)"
-                    class="absolute left-2 -top-5 text-[10px] font-semibold text-slate-700">
-                {{ percentOf(recherche, it.count) }}%
-              </span>
-            </div>
-          </div>
-        </div>
+      <div class="pill">
+        <ion-icon name="git-branch-outline" class="pill-icon"></ion-icon>
+        <select class="pill-select" formControlName="typeId">
+          <option *ngFor="let t of  typesProcess"  [ngValue]="t.id">{{ t.nom }}</option>
+        </select>
       </div>
-    </ng-template>
 
-    <!-- === DEPLOIEMENT (skeleton + card) === -->
-    <ng-container *ngIf="loadingDeploiement; else deploiementCard">
-      <div class="rounded-2xl p-4 bg-white shadow-sm ring-1 ring-slate-200">
-        <div class="flex items-start justify-between">
-          <p-skeleton width="120px" height="16px" borderRadius="8px"></p-skeleton>
-          <p-skeleton width="72px" height="36px" borderRadius="10px"></p-skeleton>
-        </div>
+      <button type="submit" class="fab-apply" aria-label="Appliquer">
+        <ion-icon name="paper-plane-outline"></ion-icon>
+      </button>
 
-        <hr class="my-3 border-slate-200">
+      <button type="button" class="fab-reset" aria-label="Réinitialiser" (click)="clearFilters()">
+        <ion-icon name="filter-circle-outline"></ion-icon>
+      </button>
+    </div>
 
-        <div class="space-y-4">
-          <div *ngFor="let _ of skeletonRows">
-            <div class="flex items-center">
-              <p-skeleton width="160px" height="14px" class="mr-auto"></p-skeleton>
-              <p-skeleton width="48px" height="14px"></p-skeleton>
-            </div>
-            <p-skeleton width="100%" height="12px" borderRadius="9999px" class="mt-2"></p-skeleton>
-          </div>
-        </div>
-      </div>
-    </ng-container>
-
-    <ng-template #deploiementCard>
-      <div class="rounded-2xl p-4 bg-white shadow-sm ring-1 ring-slate-200">
-        <div class="flex items-start justify-between">
-          <div class="text-[11px] tracking-wide text-slate-500">{{ (deploiement?.type || '—') }}</div>
-          <div class="text-3xl font-extrabold text-slate-900">{{ getTotal(deploiement) }}</div>
-        </div>
-
-        <hr class="my-3 border-slate-200">
-
-        <div class="space-y-4">
-          <div *ngFor="let it of sortedData(deploiement)">
-            <div class="flex items-center text-[13px]">
-              <span class="text-slate-700">{{ it.statut }}</span>
-              <span class="ml-auto font-medium text-slate-700">{{ it.count }}</span>
-            </div>
-
-            <div class="mt-2 w-full h-3 bg-slate-200 rounded-full overflow-hidden relative">
-              <div class="h-3 rounded-full relative"
-                   [style.width]="barWidth(deploiement, it.count)"
-                   [style.background]="colorFor(it.statut)">
-                <span *ngIf="!isTiny(deploiement, it.count)"
-                      class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow">
-                  {{ percentOf(deploiement, it.count) }}%
-                </span>
-              </div>
-              <span *ngIf="isTiny(deploiement, it.count)"
-                    class="absolute left-2 -top-5 text-[10px] font-semibold text-slate-700">
-                {{ percentOf(deploiement, it.count) }}%
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </ng-template>
-
+    <!-- Rangée 2 : Projet -->
+ <!-- Rangée 2 (input projet avec autocomplete maison) -->
+<!-- Rangée 2 : Projet -->
+<div class="row-2">
+  <div class="pill">
+    <ion-icon name="folder-open-outline" class="pill-icon"></ion-icon>
+    <select class="pill-select" formControlName="projetNom">
+      <option [ngValue]="null">-- Sélectionner un projet --</option>
+      <option *ngFor="let p of projetsForSelect" [ngValue]="p.label">{{ p.label }}</option>
+    </select>
+    <ion-spinner *ngIf="loadingProjets" name="lines-small" class="ml-2"></ion-spinner>
   </div>
+</div>
+
+
+
+
+
+
+
+  </form>
+</ion-toolbar>
+
+
+  <!-- Skeleton -->
+  <ng-container *ngIf="loadingActive; else activeCard">
+    <div class="card">
+      <div class="card-head skeleton">
+        <p-skeleton width="120px" height="16px" borderRadius="8px"></p-skeleton>
+        <p-skeleton width="72px"  height="34px" borderRadius="10px"></p-skeleton>
+      </div>
+      <div class="skeleton-list">
+        <p-skeleton *ngFor="let _ of skeletonRows" width="100%" height="12px" borderRadius="8px"></p-skeleton>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Carte -->
+  <ng-template #activeCard>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">{{ (activeDash?.type || '—') }}</div>
+        <div class="card-total">{{ getTotalMerged() }}</div>
+      </div>
+
+      <div class="list">
+        <div *ngFor="let it of mergedSortedData" class="row">
+          <div class="row-head">
+            <span class="label">{{ it.statut }}</span>
+            <span class="value">{{ it.count }}</span>
+          </div>
+          <div class="bar">
+            <div class="bar-fill"
+                 [style.width]="barWidthFromArray(mergedSortedData, it.count)"
+                 [style.background]="colorFor(it.statut)">
+            </div>
+            <span *ngIf="isTinyFromArray(mergedSortedData, it.count)"
+                  class="bar-out-text">{{ percentOfFromArray(mergedSortedData, it.count) }}%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Donut Apex (moderne) -->
+  <div class="chart-wrap" *ngIf="donut && donut.series?.length && !loadingActive">
+    <apx-chart
+      [series]="donut.series"
+      [chart]="donut.chart"
+      [labels]="donut.labels"
+      [legend]="donut.legend"
+      [colors]="donut.colors"
+      [fill]="donut.fill"
+      [stroke]="donut.stroke"
+      [dataLabels]="donut.dataLabels"
+      [tooltip]="donut.tooltip"
+      [responsive]="donut.responsive">
+    </apx-chart>
+  </div>
+
 </ion-content>
