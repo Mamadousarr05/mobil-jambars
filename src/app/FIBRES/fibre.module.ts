@@ -34,7 +34,7 @@ import { EnablerSdkModule, SdkConfig } from 'enabler-sdk-angular';
 
 const fibreEnablerSdkConfig: SdkConfig = {
 APPLICATION_NAME: 'Fibre',
-APPLICATION_API_KEY: 'FWfBEKpo412LZnux8HT3LuKlYYjbjRScqzbcNA8LgK79uv-goV7U4fj9ajHml2WMRtlg3PEM8MdyE7ZoGq8LhQ',
+APPLICATION_API_KEY: 'dGd6foR3fnJqRtjePnmq1ZYjwDlSd-XZ4QVmOA9HxUmrxFm4b4x8Mc1tbArPeoskC4WJZ_9oVL9_fNIJErDelg',
 API_ENDPOINT: environment.API_ENABLER
 };
 
