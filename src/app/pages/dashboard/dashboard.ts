@@ -304,17 +304,17 @@ applyFilters() {
     .trim();
 
   if (s.includes('CLOTUR')) return 'CLOTURE';
-  if (s.includes('NEGOC')) return 'EN_NEGOCIATION';
-  if (s.includes('ATTENTE') || s.includes('PENDING')) return 'EN_ATTENTE';
+  if (s.includes('NEGOC')) return 'EN NEGOCIATION';
+  if (s.includes('ATTENTE') || s.includes('PENDING')) return 'EN ATTENTE';
   if (s.includes('ACQUIS')) return 'ACQUIS';
-  if (s.includes('EN COURS')) return 'EN_COURS';
-  if (s.includes('RECHERCHE')) return 'EN_RECHERCHE';
-  if (s.includes('DEPLOY')) return 'DEPLOY';
+  if (s.includes('EN COURS')) return 'EN COURS';
+  if (s.includes('RECHERCHE')) return 'EN RECHERCHE';
+  if (s.includes('DEPLOYE')) return 'DEPLOYE';
  
-  if (s.includes('EN CONSTRUCTION')) return 'EN_CONSTRUCTION';     // 👈 IMPORTANT: on garde ce libellé
-  if (s.includes('ACTIF') || s.includes('OK') || s.includes('DEPLOY')) return 'ACTIF';
+  if (s.includes('EN CONSTRUCTION')) return 'EN CONSTRUCTION';     // 👈 IMPORTANT: on garde ce libellé
+  if (s.includes('ACTIF') || s.includes('OK') || s.includes('DEPLOYE')) return 'ACTIF';
   if (s.includes('INACTIF')) return 'INACTIF';
-  if (s.includes('EN SERVICE')) return 'EN_SERVICE';
+  if (s.includes('EN SERVICE')) return 'EN SERVICE';
   if (s.includes('RETARD')) return 'RETARD';
   if (s.includes('ECHEC') || s.includes('FAILED')) return 'ECHEC';
   if (s.includes('PLANIF')) return 'PLANIFIE';
@@ -323,14 +323,14 @@ applyFilters() {
 
  private STATUS_COLORS: Record<string, string> = {
  
-  EN_NEGOCIATION: '#93969bff',
-  EN_ATTENTE:     '#60a5fa',
+  'EN NEGOCIATION': '#93969bff',
+  'EN ATTENTE':     '#60a5fa',
   ACQUIS:         '#16a34a',
-  EN_COURS:       '#b8ef20ff',
-  EN_RECHERCHE:   '#f59e0b',
- EN_CONSTRUCTION:'#f59e0b',
-  EN_SERVICE:     '#16a34a',   // 👈 même teinte qu’ACTIF/amber
- DEPLOY: '#16a34a',
+  'EN COURS':       '#b8ef20ff',
+  'EN RECHERCHE':   '#f59e0b',
+ 'EN CONSTRUCTION':'#f59e0b',
+  'EN SERVICE':     '#16a34a',   // 👈 même teinte qu’ACTIF/amber
+ DEPLOYE: '#16a34a',
   PLANIFIE:       '#e92d63ff',
 };
 colorFor(statut: string): string {
