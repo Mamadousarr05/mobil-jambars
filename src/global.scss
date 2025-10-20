@@ -90,3 +90,30 @@ ion-router-outlet {
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
 }
+
+/* 🔹 Corrige le centrage du header du SDK à l’intérieur d’ion-content */
+ion-content lib-enabler-event-update .feedback-header {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  width: 100%;
+}
+
+/* 🔹 Centre l’icône elle-même */
+ion-content lib-enabler-event-update .feedback-header .header-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 auto 12px auto !important;
+}
+
+/* 🔹 Assure une bonne taille et couleur */
+ion-content lib-enabler-event-update .feedback-header .header-icon svg {
+  width: 56px !important;
+  height: 56px !important;
+  fill: #ffffff !important;
+}
+
+
