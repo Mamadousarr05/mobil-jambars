@@ -1085,20 +1085,28 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     const cacheKey = 'nurYearWeek+'+this.formatDate(new Date(date),0);
     if (this.cacheService.has(cacheKey)) {
       const data:any = this.cacheService.get(cacheKey)?.value;
+      console.log('📦 [loadYearlyWeekData] Données depuis le cache:', data);
       this.buildYearlyWeekChart(data);
       this.isLoadingChart = false;
       return;
     }
+    console.log('🔍 [loadYearlyWeekData] Appel endpoint avec date:', date);
     this.cacheService.cachedRequest(
       cacheKey,
       this.weatherService.getEvolutionData(date, 'Annee-Week'),
       10
     ).subscribe(
       (response: any) => {
+        console.log('✅ [loadYearlyWeekData] Réponse de l\'endpoint:', response);
+        console.log('📊 [loadYearlyWeekData] Type de réponse:', typeof response);
+        console.log('📊 [loadYearlyWeekData] Structure de la réponse:', JSON.stringify(response, null, 2));
         this.buildYearlyWeekChart(response);
         this.isLoadingChart = false;
       },
       (error: HttpErrorResponse) => {
+        console.error('❌ [loadYearlyWeekData] Erreur de l\'endpoint:', error);
+        console.error('❌ [loadYearlyWeekData] Status:', error.status);
+        console.error('❌ [loadYearlyWeekData] Message:', error.message);
       }
     );
   }
@@ -1283,36 +1291,63 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     );
   }
   buildMonthlyChart(response: any): void {
+    console.log('📊 [buildMonthlyChart] Response complète:', response);
+    console.log('📊 [buildMonthlyChart] response.data:', response.data);
+    console.log('📊 [buildMonthlyChart] response.data.length:', response.data.length);
+    console.log('📊 [buildMonthlyChart] Dernier élément (index ' + (response.data.length - 1) + '):', response.data[response.data.length - 1]);
+    console.log('📊 [buildMonthlyChart] response.lastData:', response.lastData);
 
     const generateMonthDays = () => {
       const currentDate = new Date(response.data[0]?.date || this.currentDate);
       const year = currentDate.getFullYear();
       const month = currentDate.getMonth();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
+      console.log('📅 [generateMonthDays] Année:', year, 'Mois:', month + 1, 'Jours dans le mois:', daysInMonth);
       return Array.from({length: daysInMonth}, (_, i) => (i + 1).toString());
     };
 
     const mapMonthlyData = (days: string[], nurData: any[]) => {
       const nurMap: any = {};
-      
-      nurData.forEach((d: any) => {
-        const date = new Date(d.date);
-        const day = date.getDate().toString();
-        nurMap[day] = parseFloat(d.nur.toFixed(1));
+
+      nurData.forEach((d: any, index: number) => {
+        // Extraire le jour directement de la chaîne pour éviter les problèmes de timezone
+        const dateStr = d.date.split('T')[0]; // Format: YYYY-MM-DD
+        const day = dateStr.split('-')[2]; // Extraire le jour (DD)
+        const dayKey = parseInt(day, 10).toString();
+        const nurValue = parseFloat(d.nur.toFixed(1));
+
+        console.log(`📌 [mapMonthlyData] Index ${index}: date="${d.date}" → dateStr="${dateStr}" → day="${day}" → dayKey="${dayKey}" → nur=${nurValue}`);
+
+        // Gérer les doublons : garder la valeur la plus élevée
+        if (nurMap[dayKey] === undefined || nurValue > nurMap[dayKey]) {
+          nurMap[dayKey] = nurValue;
+          console.log(`   ✅ Valeur assignée pour le jour ${dayKey}: ${nurValue}`);
+        } else {
+          console.log(`   ⚠️ Doublon ignoré pour le jour ${dayKey}: ${nurValue} (actuel: ${nurMap[dayKey]})`);
+        }
       });
 
-      return days.map(day => {
+      console.log('🗺️ [mapMonthlyData] nurMap final:', nurMap);
+
+      const mappedData = days.map(day => {
         const value = nurMap[day] || 0;
+        console.log(`   📍 Jour ${day} → Valeur: ${value}`);
         return value;
       });
+
+      return mappedData;
     };
 
     const days = generateMonthDays();
+    console.log('📆 [buildMonthlyChart] Days array:', days);
 
     const currentMonthData = mapMonthlyData(days, response.data || []);
-    const previousMonthData = mapMonthlyData(days, response.lastData || []);
+    console.log('📈 [buildMonthlyChart] currentMonthData:', currentMonthData);
 
-    
+    const previousMonthData = mapMonthlyData(days, response.lastData || []);
+    console.log('📉 [buildMonthlyChart] previousMonthData:', previousMonthData);
+
+
 
     this.chartMonth = {
       title: 'Evolution NUR MOIS',
@@ -1324,7 +1359,9 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       nur2: previousMonthData,
       colors: ['#f39c12', '#3498db']
     };
-  
+
+    console.log('✅ [buildMonthlyChart] chartMonth final:', this.chartMonth);
+
     this.showChart = true;
   }
 
