@@ -5,6 +5,7 @@ import { PlaqueRetard } from '../models/plaqueRetard';
 import { PlaqueNonDeployee } from '../models/plaqueNonDeployee';
 import { PlaqueOuvertes } from '../models/plaqueOuvertes';
 import { ActivatedRoute } from '@angular/router';
+import { Densification } from '../models/densif';
 
 @Component({
   selector: 'app-fibredatatable',
@@ -17,12 +18,19 @@ export class FibredatatableComponent implements OnInit {
   plaqueRetards: PlaqueRetard[] = [];
   plaqueNonDeployees: PlaqueNonDeployee[] = [];
   plaqueOuvertes: PlaqueOuvertes[] = [];
+  plaqueDensifiees: Densification[] = [];
+  plaqueEnTravauxDensifs: Densification[] = [];
+  plaqueEnDesignDensifs: Densification[] = [];
 
   // Données filtrées
   filteredFIOO: GlobalFioo[] = [];
   filteredRetard: PlaqueRetard[] = [];
   filteredNonDeployee: PlaqueNonDeployee[] = [];
   filteredOuvertes: PlaqueOuvertes[] = [];
+  filteredDensifiees: Densification[] = [];
+  filteredTravauxDensif: Densification[] = [];
+  filteredDesignDensif: Densification[] = [];
+
 
   // Pagination
   currentPage = 1;
@@ -44,6 +52,9 @@ export class FibredatatableComponent implements OnInit {
     this.getPlaqueRetard();
     this.getPlaqueNonDeployee();
     this.getPlaqueOuvertes();
+    this.getPlaqueDensifiees();
+    this.getPlaqueEnTravauxDensifs();
+    this.getPlaqueEnDesignDensifs();
   }
 
   setActiveTab(tabId: string) {
@@ -103,6 +114,44 @@ export class FibredatatableComponent implements OnInit {
     );
   }
 
+  getPlaqueDensifiees(): void {
+    this.fibreData.getPlaqueDensifiees().subscribe(
+      (res: any) => {
+        this.plaqueDensifiees = res;
+        this.filteredDensifiees = [...this.plaqueDensifiees];
+      },
+      (error: any) => {
+        console.error('Erreur lors de la récupération des plaques ouvertes', error);
+      }
+    );
+  }
+
+  getPlaqueEnTravauxDensifs(): void {
+    this.fibreData.getPlaqueEnTravauxDensifs().subscribe(
+      (res: any) => {
+        this.plaqueEnTravauxDensifs = res;
+        this.filteredTravauxDensif = [...this.plaqueEnTravauxDensifs];
+      },
+      (error: any) => {
+        console.error('Erreur lors de la récupération des plaques ouvertes', error);
+      }
+    );
+  }
+
+  getPlaqueEnDesignDensifs(): void {
+    this.fibreData.getPlaqueEnDesignDensifs().subscribe(
+      (res: any) => {
+        this.plaqueEnDesignDensifs = res;
+        this.filteredDesignDensif = [...this.plaqueEnDesignDensifs];
+      },
+      (error: any) => {
+        console.error('Erreur lors de la récupération des plaques ouvertes', error);
+      }
+    );
+  }
+
+
+
  
   get paginatedFIOO(): GlobalFioo[] {
     const start = (this.currentPage - 1) * this.itemsPerPage;
@@ -124,12 +173,30 @@ export class FibredatatableComponent implements OnInit {
     return this.filteredOuvertes.slice(start, start + this.itemsPerPage);
   }
 
+  get paginatedDensifiees(): Densification[] {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredDensifiees.slice(start, start + this.itemsPerPage);
+  }
+
+  get paginatedEnTravauxDensif(): Densification[] {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredTravauxDensif.slice(start, start + this.itemsPerPage);
+  }
+
+  get paginatedEnDesignDensif(): Densification[] {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredDesignDensif.slice(start, start + this.itemsPerPage);
+  }
+
   get totalPages(): number {
     switch(this.activeTab) {
       case 'plaqueadeployee': return Math.ceil(this.filteredRetard.length / this.itemsPerPage);
       case 'plaqueNondeployee': return Math.ceil(this.filteredNonDeployee.length / this.itemsPerPage);
       case 'globalPlaquesOuvertes': return Math.ceil(this.filteredOuvertes.length / this.itemsPerPage);
       case 'globalPlaquesFIOO': return Math.ceil(this.filteredFIOO.length / this.itemsPerPage);
+      case 'plaqueDensifiees': return Math.ceil(this.filteredDensifiees.length / this.itemsPerPage);
+      case 'plaqueEnTravauxDensifs': return Math.ceil(this.filteredTravauxDensif.length / this.itemsPerPage);
+      case 'plaqueEnDesignDensifs': return Math.ceil(this.filteredDesignDensif.length / this.itemsPerPage);
       default: return 1;
     }
   }
@@ -174,6 +241,36 @@ export class FibredatatableComponent implements OnInit {
   applyFilterFIOO(event: Event) {
     const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
     this.filteredFIOO = this.globalFioos.filter(item => 
+      Object.values(item).some(val => 
+        val?.toString().toLowerCase().includes(filterValue)
+      )
+    );
+    this.currentPage = 1;
+  }
+
+  applyFilterDensifiees(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
+    this.filteredDensifiees = this.plaqueDensifiees.filter(item => 
+      Object.values(item).some(val => 
+        val?.toString().toLowerCase().includes(filterValue)
+      )
+    );
+    this.currentPage = 1;
+  }
+
+   applyFilterEnTravaux(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
+    this.filteredTravauxDensif = this.plaqueEnTravauxDensifs.filter(item => 
+      Object.values(item).some(val => 
+        val?.toString().toLowerCase().includes(filterValue)
+      )
+    );
+    this.currentPage = 1;
+  }
+
+   applyFilterEnDesign(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
+    this.filteredDesignDensif = this.plaqueEnDesignDensifs.filter(item => 
       Object.values(item).some(val => 
         val?.toString().toLowerCase().includes(filterValue)
       )

@@ -6,6 +6,7 @@ import { DataComponent } from './data/data.component';
 import { CarteComponent } from './carte/carte.component';
 import { InspectionComponent } from './inspection/inspection.component';
 import { IncidentComponent } from './incident/incident.component';
+import { SaturationComponent } from './saturation/saturation.component';
 
  
  
@@ -38,6 +39,11 @@ export const fibreRoutes: Routes = [
       {
         path: 'incident',
         component: IncidentComponent
+      },
+
+      {
+        path: 'saturation',
+        component: SaturationComponent
       },
     ]
   }

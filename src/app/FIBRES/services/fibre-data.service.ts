@@ -63,6 +63,18 @@ export class FibreDataService {
       );
     }
 
+    public getPlaqueDensifiees() {
+      return this.fibreService.get("/plaques_densifiees")
+    }
+
+    public getPlaqueEnTravauxDensifs() {
+      return this.fibreService.get("/plaques_en_travaux_densifs")
+    }
+
+    public getPlaqueEnDesignDensifs() {
+      return this.fibreService.get("/plaques_en_design_densifs")
+    }
+
 
     private mapPlaque(item: any): PlaqueRetard | PlaqueNonDeployee {
       return {

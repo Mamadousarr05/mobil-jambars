@@ -17,6 +17,17 @@
             <button class="nav-link" [class.active]="activeTab === 'globalPlaquesFIOO'" (click)="setActiveTab('globalPlaquesFIOO')">
                 Plaques FIOO ({{globalFioos.length}})
             </button>
+
+            <button class="nav-link" [class.active]="activeTab === 'plaqueDensifiees'" (click)="setActiveTab('plaqueDensifiees')">
+                Plaques Densifiées ({{plaqueDensifiees.length}})
+            </button>
+            <button class="nav-link" [class.active]="activeTab === 'plaqueEnTravauxDensifs'" (click)="setActiveTab('plaqueEnTravauxDensifs')">
+                Plaques en Travaux Densifs ({{plaqueEnTravauxDensifs.length}})
+            </button>
+
+            <button class="nav-link" [class.active]="activeTab === 'plaqueEnDesignDensifs'" (click)="setActiveTab('plaqueEnDesignDensifs')">
+                Plaques en Design Densifs ({{plaqueEnDesignDensifs.length}})
+            </button>
             </div>
         </div>
     
@@ -188,6 +199,133 @@
                 <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
             </div>
             </div>
+
+             <!-- Tableau 5 - Plaques Densifiees -->
+            <div *ngIf="activeTab === 'plaqueDensifiees'">
+            <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                📌 Plaques Densifiées ({{filteredDensifiees.length}})
+            </div>
+            
+            <div class="search-container">
+                <label>Rechercher :</label>
+                <input class="form-control" placeholder="Rechercher" 
+                    (keyup)="applyFilterDensifiees($event)">
+            </div>
+    
+            <div class="table-responsive">
+                <table class="data-table">
+                <thead>
+                    <tr>
+                    <th>Programmes</th>
+                    <th>Plaques</th>
+                    <th>Date Livraison</th>
+                    <th>Planning Init.</th>
+                    <th>Prestat. Dep.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of paginatedDensifiees">
+                    <td>{{item.programme}}</td>
+                    <td>{{item.nomplaque}}</td>
+                    <td>{{item.date_livraison_plaque}}</td>
+                    <td>{{item.planninginitial}}</td>
+                    <td>{{item.prestatairedeploiement}}</td>
+                    </tr>
+                </tbody>
+                </table>
+            </div>
+    
+            <div class="pagination-controls">
+                <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">Précédent</button>
+                <span>Page {{currentPage}}/{{totalPages}}</span>
+                <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
+            </div>
+            </div>
+
+                <!-- Tableau 6 - Plaques en Travaux Densifs -->     
+            <div *ngIf="activeTab === 'plaqueEnTravauxDensifs'">
+            <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                📌 Plaques en Travaux Densifs ({{filteredTravauxDensif.length}} )
+                </div>
+            
+            <div class="search-container">
+                <label>Rechercher :</label>
+                <input class="form-control" placeholder="Rechercher" 
+                    (keyup)="applyFilterEnTravaux($event)">
+            </div>
+    
+            <div class="table-responsive">
+                <table class="data-table">
+                <thead>
+                    <tr>
+                    <th>Programmes</th>
+                    <th>Plaques</th>
+                    <th>Date Livraison</th>
+                    <th>Planning Init.</th>
+                    <th>Prestat. Dep.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of paginatedEnTravauxDensif">
+                    <td>{{item.programme}}</td>
+                    <td>{{item.nomplaque}}</td>
+                    <td>{{item.date_livraison_plaque}}</td>
+                    <td>{{item.planninginitial}}</td>
+                    <td>{{item.prestatairedeploiement}}</td>
+                    </tr>
+                </tbody>
+                </table>
+            </div>
+    
+            <div class="pagination-controls">
+                <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">Précédent</button>
+                <span>Page {{currentPage}}/{{totalPages}}</span>
+                <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
+            </div>
+            </div>
+
+                <!-- Tableau 7 - Plaques en Design Densifs -->
+            <div *ngIf="activeTab === 'plaqueEnDesignDensifs'">
+            <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                📌 Plaques en Design Densifs ({{filteredDesignDensif.length}})
+                 </div>
+            
+            <div class="search-container">
+                <label>Rechercher :</label>
+                <input class="form-control" placeholder="Rechercher" 
+                    (keyup)="applyFilterEnDesign($event)">
+            </div>
+    
+            <div class="table-responsive">
+                <table class="data-table">
+                <thead>
+                    <tr>
+                    <th>Programmes</th>
+                    <th>Plaques</th>
+                    <th>Date Livraison</th>
+                    <th>Planning Init.</th>
+                    <th>Prestat. Dep.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of paginatedEnDesignDensif">
+                    <td>{{item.programme}}</td>
+                    <td>{{item.nomplaque}}</td>
+                    <td>{{item.date_livraison_plaque}}</td>
+                    <td>{{item.planninginitial}}</td>
+                    <td>{{item.prestatairedeploiement}}</td>
+                    </tr>
+                </tbody>
+                </table>
+            </div>
+    
+            <div class="pagination-controls">
+                <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">Précédent</button>
+                <span>Page {{currentPage}}/{{totalPages}}</span>
+                <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
+            </div>
+            </div>
+            
         </div>
         </div>
     </div>
