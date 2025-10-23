@@ -1,6 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import * as mapboxgl from 'mapbox-gl';
+import { Saturation } from '../models/saturation';
+import { SaturationService } from '../services/saturation.service';
 
 @Component({
   selector: 'app-mapbox-saturation',
@@ -9,21 +11,99 @@ import * as mapboxgl from 'mapbox-gl';
 })
 export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDestroy {
 
- map!: mapboxgl.Map;
+  map!: mapboxgl.Map;
   regionsData: any;
   loading = true;
   activeTab = 'touteslesclients';
+  communesData: any;
+  mapLoaded = false;
+  cartes: Saturation[] = [];
+  markers: mapboxgl.Marker[] = [];
+  currentMarker: mapboxgl.Marker | null = null;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private saturationService:SaturationService) {}
 
   ngOnInit(): void {
     (mapboxgl as any).accessToken =
       'pk.eyJ1IjoibWNpc3MiLCJhIjoiY2w5ZnR4ZjVvMGp6dTNucnFwaW51dW1veSJ9.QKLe5EHtREISWKRHYd6zIw';
   }
 
-  setActiveTab(tabId: string) {
-    this.activeTab = tabId;
-  }
+  private async loadPboData(): Promise<void> {
+      return new Promise((resolve) => {
+        if (this.cartes && this.cartes.length > 0) {
+          resolve();
+          return;
+        }
+        setTimeout(() => {
+          resolve();
+        }, 100);
+      });
+    }
+
+   setActiveTab(tab: string) {
+        if (this.activeTab === tab) {
+        //  this.activeTab = null;
+         // this.clearMapLayers();
+        //  this.clearMarkers();
+          return;
+        }
+        
+        this.activeTab = tab;
+      //  this.clearMapLayers();
+       // this.clearMarkers();
+        
+        if (!this.mapLoaded) {
+          this.map.once('load', () => {
+            this.displayCurrentTab();
+          });
+        } else {
+          this.displayCurrentTab();
+        }
+      }
+  
+    private displayCurrentTab() {
+      if (!this.activeTab) return;
+
+      /* this.clearMapLayers();
+      this.clearMarkers(); */
+
+      switch (this.activeTab) {
+        case 'touteslesclients':
+          this.loadPboData().then(() => {
+            if (this.communesData) {
+              this.displayCommunesSaturation();
+           
+              const center = this.map.getCenter();
+              if (this.map.getZoom() > 12) {
+                this.removeOccupationOverlays();
+               // this.loadPboVides(center.lng, center.lat);
+              } else {
+                
+                this.displayCommunesSaturation();
+              }
+            } else {
+              this.fetchCommunesForSaturation();
+            }
+          });
+          break;
+      }
+    }
+
+    fetchCommunesForSaturation(): void {
+      this.http.get('assets/Communes_GeoJSON.json').subscribe(
+        (data: any) => {
+          this.communesData = data;
+          
+            this.displayCommunesSaturation();
+          
+          this.loading = false;
+        },
+        (error) => {
+          console.error('Erreur lors du chargement des communes:', error);
+          this.loading = false;
+        }
+      );
+    }
 
   ngAfterViewInit(): void {
     this.map = new mapboxgl.Map({
@@ -33,7 +113,31 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
       zoom: 6,
     });
 
-    // ➕ Contrôles Mapbox
+      // Bouton de recherche de localité
+      const searchPlaqueButton = document.createElement('button');
+      searchPlaqueButton.className = 'mapboxgl-ctrl-icon';
+      searchPlaqueButton.type = 'button';
+      searchPlaqueButton.innerHTML = '🔍';
+      searchPlaqueButton.title = 'Recherche de Localité';
+      searchPlaqueButton.onclick = () => this.openSearchLocalitePopup();
+
+      // Bouton de recherche par coordonnées
+      const searchCoordButton = document.createElement('button');
+      searchCoordButton.className = 'mapboxgl-ctrl-icon';
+      searchCoordButton.type = 'button';
+      searchCoordButton.innerHTML = '📍';
+      searchCoordButton.title = 'Recherche par coordonnées';
+      searchCoordButton.onclick = () => this.openSearchCoordPopup();
+
+
+      const searchControlsContainer = document.createElement('div');
+      searchControlsContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+      searchControlsContainer.appendChild(searchPlaqueButton);
+
+      const searchPositionContainer = document.createElement('div');
+      searchPositionContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+      searchPositionContainer.appendChild(searchCoordButton);
+
     this.map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
     this.map.addControl(
       new mapboxgl.GeolocateControl({
@@ -51,13 +155,60 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
       'bottom-right'
     );
 
+    this.map.addControl({
+      onAdd: () => searchControlsContainer,
+      onRemove: () => {
+        searchControlsContainer.parentNode?.removeChild(searchControlsContainer);
+      },
+    }, 'top-left');
+
+    this.map.addControl({
+      onAdd: () => searchPositionContainer,
+      onRemove: () => {
+        searchPositionContainer.parentNode?.removeChild(searchPositionContainer);
+      },
+    }, 'top-left');
+
     this.map.on('load', () => {
-      this.fetchRegionsData();
+      this.fetchCommunesForSaturation();
     });
 
     this.map.on('error', (error: any) => {
       console.error('Error on the map:', error);
     });
+
+    this.map.on('zoomend', () => {
+     const zoom = this.map.getZoom();
+
+      if (zoom >= 12) {
+        this.removeOccupationOverlays();
+        const center = this.map.getCenter();
+          this.loadClientsNearby(center.lng, center.lat);
+          
+      } else {
+        this.clearMarkers();
+        this.displayCommunesSaturation();   
+      }
+        
+      
+    });
+
+    this.map.on('moveend', () => {
+  const zoom = this.map.getZoom();
+
+  if (zoom >= 12) {
+    this.removeOccupationOverlays();
+    const center = this.map.getCenter();
+
+    this.loadClientsNearby(center.lng, center.lat);
+  } else {
+    this.clearMarkers();
+    this.displayCommunesSaturation();   
+  }
+});
+
+    
+
   }
 
   fetchRegionsData(): void {
@@ -73,6 +224,17 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
       }
     );
   }
+
+   clearMarkers(): void {
+      this.markers = this.markers.filter(marker => {
+        const isUserMarker = marker.getElement().classList.contains('mapboxgl-user-location');
+        if (!isUserMarker) {
+          marker.remove();
+          return false;
+        }
+        return true;
+      });
+    }
 
   initializeMap(): void {
     if (!this.regionsData) {
@@ -90,6 +252,8 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
       center: [-14.4524, 14.4974],
       zoom: 6,
     });
+
+   
 
     // ➕ Contrôles Mapbox encore (au cas où)
     this.map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
@@ -110,9 +274,12 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
     );
 
     this.map.on('load', () => {
-      this.addRegionsBorders(this.regionsData);
-      this.addSenegalBorder(this.regionsData);
+      //this.addRegionsBorders(this.regionsData);
+      //this.addSenegalBorder(this.regionsData);
+     
     });
+
+    
 
     this.map.on('error', (error: any) => {
       console.error('Error on the map:', error);
@@ -179,6 +346,512 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
       },
     });
   }
+
+
+      displayCommunesSaturation(): void {
+      if (!this.map || !this.map.loaded() || !this.communesData) return;
+
+      if (this.communesData.type !== "FeatureCollection" || !Array.isArray(this.communesData.features)) {
+        console.error("Format de données communes invalide");
+        return;
+      }
+
+      console.log('🗺️ Affichage optimisé des PBO vides');
+      
+      const center = this.map.getCenter();
+    //  this.loadPboVides(center.lng, center.lat);
+
+    //  const pboVidesParCommune = this.compterPboVidesParCommune();
+    //  console.log('PBO vides comptés:', pboVidesParCommune);
+
+      const sourceId = 'communes-pbo-vides-optimise';
+      
+      const features = this.communesData.features.map((feature: any) => {
+        const properties = feature.properties || {};
+        const name = properties.nom_commune;
+     //   const nbPboVides = pboVidesParCommune.get(this.normalizeRegionName(String(name))) || 0;
+      //  const fillColor = this.getColorForPboVides(nbPboVides);
+        
+        return {
+          type: 'Feature',
+          geometry: feature.geometry,
+          properties: {
+            name: name,
+          //  nb_pbo_vides: nbPboVides,
+            commune: name,
+           fill_color: '#74D4FF'
+          }
+        };
+      });
+
+      if (this.map.getSource(sourceId)) {
+        this.map.removeSource(sourceId);
+      }
+
+      this.map.addSource(sourceId, {
+        type: 'geojson',
+        data: {
+          type: 'FeatureCollection',
+          features: features
+        }
+      });
+
+      if (!this.map.getLayer(sourceId)) {
+        this.map.addLayer({
+          id: sourceId,
+          type: 'fill',
+          source: sourceId,
+          paint: {
+            'fill-color': ['get', 'fill_color'],
+            'fill-opacity': 0.6
+          }
+        });
+      }
+
+      if (!this.map.getLayer(`${sourceId}-border`)) {
+        this.map.addLayer({
+          id: `${sourceId}-border`,
+          type: 'line',
+          source: sourceId,
+          paint: {
+            'line-color': '#000',
+            'line-width': 1
+          }
+        });
+      }
+
+      if (!this.map.getLayer(`${sourceId}-label`)) {
+        this.map.addLayer({
+          id: `${sourceId}-label`,
+          type: 'symbol',
+          source: sourceId,
+          layout: {
+            'text-field': ['concat', ['get', 'name'], '\n', ['get', 'nb_pbo_vides'], 'Clients/PBOs saturés'],
+            'text-size': 10,
+            'text-offset': [0, 1],
+            'text-allow-overlap': false
+          },
+          paint: {
+            'text-color': '#000',
+            'text-halo-color': '#fff',
+            'text-halo-width': 2
+          }
+        });
+      }
+
+      this.setupCommuneEvents(sourceId, 'saturation');
+
+    }
+
+    clearMapLayers(): void {
+    if (!this.map || !this.map.getStyle()) return;
+  
+    const layers = this.map.getStyle().layers;
+    if (!layers) return;
+  
+    for (let layer of layers) {
+      if (layer.id.includes('region') || layer.id.includes('touteslesclients') || layer.id.includes('commune') || layer.id.includes('saturation') ) {
+        try {
+          if (this.map.getLayer(layer.id)) {
+            this.map.removeLayer(layer.id);
+          }
+          const sourceId = layer.id.split('-border')[0].split('-label')[0];
+          if (this.map.getSource(sourceId)) {
+            this.map.removeSource(sourceId);
+          }
+        } catch (error) {
+          console.warn(`Erreur lors de la suppression de la couche ${layer.id}:`, error);
+        }
+      }
+    }
+  }
+
+
+private setupCommuneEvents(sourceId: string, communeName: string): void {
+  this.map.on('click', sourceId, (e: any) => {
+    const feature = e.features[0];
+    const communeName = feature.properties.name;
+    const nbPboVides = feature.properties.nb_pbo_vides || 0;
+    
+    new mapboxgl.Popup()
+      .setLngLat(e.lngLat)
+      .setHTML(`<div class="popup-content">
+          <h3 style="color: #cf1804;"><strong>${communeName}</strong></h3>
+          <div class="popup-row">
+            <span class="popup-label"><strong>Client et Pbo Saturée:</strong></span>
+            <span class="popup-value">Zoom requis</span>
+          </div>
+          <div class="popup-row">
+            <span class="popup-label"><strong>Statut:</strong></span>
+            <span class="popup-value">Zoomez la commune ${communeName}</span>
+          </div>
+        </div>`)
+      .addTo(this.map);
+  });
+
+  this.map.on('mouseenter', sourceId, () => {
+    this.map.getCanvas().style.cursor = 'pointer';
+  });
+
+  this.map.on('mouseleave', sourceId, () => {
+    this.map.getCanvas().style.cursor = '';
+  });
+}
+
+checkZoomAndLoadPlaques(): void {
+  const currentZoom = this.map.getZoom();
+  
+  if (currentZoom > 12) { 
+    this.removeOccupationOverlays();
+    const center = this.map.getCenter();
+
+    if (this.activeTab === 'touteslesclients') {
+      const center = this.map.getCenter();
+     this.loadClientsNearby(center.lng, center.lat);
+    } else {
+      this.loadClientsNearby(center.lng, center.lat); 
+    }
+
+  } else {
+    // this.clearMarkers();
+    if (this.activeTab) {
+      this.displayCurrentTab();
+    }
+  }
+}
+
+  private removeOccupationOverlays(): void {
+  if (!this.map || !this.map.getStyle()) return;
+
+  const layers = this.map.getStyle().layers;
+  if (!layers) return;
+
+  const keepLayers = ['background', 'road', 'water', 'building', 'marker'];
+
+  for (const layer of layers) {
+      if (layer.id.includes('commune') || 
+          layer.id.includes('touteslesclients') || 
+          layer.id.includes('saturation') ) {
+          try {
+              if (this.map.getLayer(layer.id)) {
+                  this.map.removeLayer(layer.id);
+              }
+              const sourceId = layer.id.split('-border')[0].split('-label')[0];
+              if (this.map.getSource(sourceId)) {
+                  this.map.removeSource(sourceId);
+              }
+          } catch (error) {
+              console.warn(`Erreur lors de la suppression de la couche ${layer.id}:`, error);
+          }
+      }
+  }
+}
+
+loadClientsNearby(lon: number, lat: number): void {
+    this.loading = true;
+    
+    this.saturationService.getClientNearby(lon, lat).subscribe(
+      (plaques: Saturation[]) => {
+        // Ne pas effacer les marqueurs existants, seulement ajouter les nouveaux
+        const existingCoords = this.markers.map(m => {
+          const lngLat = m.getLngLat();
+          return `${lngLat.lng},${lngLat.lat}`;
+        });
+        
+        const newPlaques = plaques.filter(p => {
+          const coordStr = `${p.location_client?.lon},${p.location_client?.lat}`;
+          return !existingCoords.includes(coordStr);
+        });
+        
+        this.addMarkersToMap(newPlaques);
+        this.loading = false;
+      },
+      (error) => {
+        console.error('Erreur lors de la récupération des plaques:', error);
+        this.loading = false;
+      }
+    );
+  }
+
+  addMarkersToMap(cartes: Saturation[]): void {
+  if (!this.map) return;
+
+  cartes.forEach((carte) => {
+    if (carte.location_client?.lon !== undefined && carte.location_client?.lat !== undefined) {
+      const popupContent = this.createPopupContent(carte);
+
+      const el = document.createElement('div');
+      el.className = 'custom-person-marker';
+
+      el.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="#3BB8DB" viewBox="0 0 24 24">
+          <circle cx="12" cy="5" r="3" />
+          <path d="M12 8c-3.31 0-6 2.69-6 6v5h12v-5c0-3.31-2.69-6-6-6z"/>
+        </svg>
+        <span class="pulse-ring"></span>
+      `;
+
+      const marker = new mapboxgl.Marker({ element: el, anchor: 'bottom' })
+        .setLngLat([carte.location_client.lon, carte.location_client.lat])
+        .setPopup(new mapboxgl.Popup({ offset: 25 }).setHTML(popupContent))
+        .addTo(this.map);
+
+      this.markers.push(marker);
+    }
+  });
+}
+
+
+createPopupContent(carte: Saturation): string {
+    return `
+      <div style="width: "350px">
+      <p><strong style="color: #cf1804;">Numéro Demande :</strong> ${carte.numero_DE_DEMANDE || 'N/A'}</p>
+      <p>
+        <span style="font-weight: 600;">Numero Client : </span>
+        <span>${carte.numero_DU_CLIENT || 'N/A'}</span>
+      </p>
+      <p style="margin: 4px 0; display: flex; justify-content: space-between; align-items: baseline;">
+        <span style="font-weight: 600; white-space: nowrap;">Coordonnée :</span>
+        <span style="margin-right: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%;">${carte.coordonnee_DUCLIENT || '-'}</span>
+      </p>
+      <p><strong>Plaque :</strong> ${carte.plaque || 'N/A'}</p>
+      <p><strong>Client :</strong> ${carte.nometprenonduclient || 'N/A'}</p>
+      <p><strong>Date Enreg :</strong> ${carte.date_ENR || 'N/A'}</p>
+      <p><strong>Agence :</strong> ${carte.agence || 'N/A'}</p>
+      <p><strong>Saturation :</strong> ${carte.saturation || 'N/A'}</p>
+      
+      </div>
+    `;
+  }
+
+  openSearchLocalitePopup(): void {
+    const popupContent = `
+      <div style="font-size: 13px;">
+        <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche de localité</p>
+        <label style="margin-top:8px; font-weight: bold;">Nom de la localité :</label>
+        <input id="localite-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: Ouakam">
+        <ul id="suggestions-list" style="list-style:none; padding:0; margin-top:5px; max-height:120px; overflow-y:auto; border:1px solid #ccc; border-radius:4px; display:none;"></ul>
+        <br/>
+        
+      </div>
+    `;
+
+    const popup = new mapboxgl.Popup({ closeOnClick: true })
+      .setLngLat(this.map.getCenter())
+      .setHTML(popupContent)
+      .addTo(this.map);
+
+    setTimeout(() => {
+      const localiteInput = document.getElementById('localite-input') as HTMLInputElement;
+      const searchBtn = document.getElementById('search-localite-btn');
+      const suggestionList = document.getElementById('suggestions-list') as HTMLUListElement;
+
+      const updateSuggestions = async (query: string) => {
+        if (query.length < 2) {
+          suggestionList.style.display = 'none';
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?` +
+            `access_token=${(mapboxgl as any).accessToken}` +
+            `&country=SN` +
+            `&types=region,postcode,district,place,locality,neighborhood,address,poi` +
+            `&limit=5`
+          );
+
+          const data = await response.json();
+          suggestionList.innerHTML = '';
+
+          if (data.features.length === 0) {
+            suggestionList.style.display = 'none';
+            return;
+          }
+
+          suggestionList.style.display = 'block';
+          data.features.forEach((feature: any) => {
+            const li = document.createElement('li');
+            li.style.padding = '6px';
+            li.style.cursor = 'pointer';
+            li.style.borderBottom = '1px solid #eee';
+            li.textContent = feature.place_name;
+            
+            li.addEventListener('click', () => {
+              localiteInput.value = feature.text;
+              suggestionList.style.display = 'none';
+              popup.remove();
+              this.zoomToSelectedFeature(feature);
+            });
+
+            suggestionList.appendChild(li);
+          });
+        } catch (err) {
+          console.error('Erreur suggestions:', err);
+        }
+      };
+
+      localiteInput.addEventListener('input', (e) => {
+        const query = (e.target as HTMLInputElement).value.trim();
+        updateSuggestions(query);
+      });
+
+
+      if (searchBtn) {
+        searchBtn.addEventListener('click', () => {
+          const localiteName = localiteInput.value.trim();
+          if (localiteName) {
+            this.searchAndZoomToLocalite(localiteName);
+            popup.remove();
+          } else {
+            alert('Veuillez saisir un nom de localité, quartier ou route.');
+          }
+        });
+
+        localiteInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            const localiteName = localiteInput.value.trim();
+            if (localiteName) {
+              this.searchAndZoomToLocalite(localiteName);
+              popup.remove();
+            } else {
+              alert('Veuillez saisir un nom de localité, quartier ou route.');
+            }
+          }
+        });
+      }
+    }, 0);
+  }
+          
+  async searchAndZoomToLocalite(localiteName: string): Promise<void> {
+    try {
+      const response = await fetch(
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(localiteName)}.json?` +
+        `access_token=${(mapboxgl as any).accessToken}` +
+        `&country=SN` +
+        `&types=region,postcode,district,place,locality,neighborhood,address,poi` +
+        `&limit=5`
+      );
+
+      if (!response.ok) throw new Error('Erreur lors de la recherche de la localité');
+      const data = await response.json();
+
+      if (data.features.length === 0) {
+        alert(`Aucun résultat trouvé pour "${localiteName}" au Sénégal`);
+        return;
+      }
+
+      this.zoomToSelectedFeature(data.features[0]);
+    } catch (error) {
+      console.error('Erreur:', error);
+      alert('Une erreur est survenue lors de la recherche');
+    }
+  }
+
+  zoomToSelectedFeature(feature: any): void {
+    const [lon, lat] = feature.center;
+
+    if (!this.isWithinSenegalBounds([lon, lat])) {
+      alert(`Le résultat trouvé n'est pas dans les limites du Sénégal`);
+      return;
+    }
+
+    this.map.flyTo({
+      center: [lon, lat],
+      zoom: 16,
+      essential: true
+    });
+
+    if (this.currentMarker) {
+      this.currentMarker.remove();
+    }
+
+    this.currentMarker = new mapboxgl.Marker()
+      .setLngLat([lon, lat])
+      .setPopup(new mapboxgl.Popup().setHTML(`
+        <div style="font-size: 13px;">
+          <b>${feature.text}</b><br/>
+          <span style="color: #666;">${feature.place_name}</span>
+        </div>
+      `))
+      .addTo(this.map);
+
+    this.currentMarker.togglePopup();
+  }
+
+  isWithinSenegalBounds(coords: [number, number]): boolean {
+    const senegalBounds = {
+      minLon: -17.8,
+      maxLon: -11.0,
+      minLat: 12.0,
+      maxLat: 16.8
+    };
+
+    const [lon, lat] = coords;
+    return (
+      lon >= senegalBounds.minLon &&
+      lon <= senegalBounds.maxLon &&
+      lat >= senegalBounds.minLat &&
+      lat <= senegalBounds.maxLat
+    );
+  }
+
+  openSearchCoordPopup(): void {
+      const popupContent = `
+        <div style="font-size: 13px;">
+          <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par coordonnées</p>
+          <label style="margin-top:8px; font-weight: bold;">Latitude:</label>
+          <input id="lat-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: 14.738015 ou 14°44'16"N"><br/><br/>
+          <label style="margin-top: 4px; font-weight: bold;">Longitude:</label>
+          <input id="lng-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" placeholder="Ex: -17.462748 ou 17°27'45"W"><br/><br/>
+          <button id="search-coord-btn" style="width: 100%; padding: 6px; background-color: #f39c12; color: white; border: none;">Rechercher</button>
+        </div>
+      `;
+  
+      const popup = new mapboxgl.Popup({ closeOnClick: true })
+        .setLngLat(this.map.getCenter())
+        .setHTML(popupContent)
+        .addTo(this.map);
+  
+      setTimeout(() => {
+        const latInput = document.getElementById('lat-input') as HTMLInputElement;
+        const lngInput = document.getElementById('lng-input') as HTMLInputElement;
+        const searchBtn = document.getElementById('search-coord-btn');
+  
+        const dmsToDecimal = (dms: string): number | null => {
+          dms = dms.trim();
+          if (!isNaN(Number(dms))) return Number(dms);
+  
+          const regex = /(\d+)[°:\s]+(\d+)?[':\s]*(\d+(?:\.\d+)?)?"?\s*([NSEW])?/i;
+          const match = dms.match(regex);
+          if (!match) return null;
+  
+          const degrees = parseFloat(match[1]) || 0;
+          const minutes = parseFloat(match[2]) || 0;
+          const seconds = parseFloat(match[3]) || 0;
+          const direction = match[4] ? match[4].toUpperCase() : '';
+  
+          let decimal = degrees + minutes / 60 + seconds / 3600;
+          if (direction === 'S' || direction === 'W') decimal *= -1;
+  
+          return decimal;
+        };
+  
+        if (searchBtn) {
+          searchBtn.addEventListener('click', () => {
+            const lat = dmsToDecimal(latInput.value);
+            const lng = dmsToDecimal(lngInput.value);
+  
+            if (lat !== null && lng !== null && !isNaN(lat) && !isNaN(lng)) {
+              this.map.flyTo({ center: [lng, lat], zoom: 20, essential: true });
+              popup.remove();
+            } else {
+              alert('⚠️ Veuillez saisir des coordonnées valides (format décimal ou degrés).');
+            }
+          });
+        }
+      }, 0);
+    }
 
   ngOnDestroy(): void {
     if (this.map) {
