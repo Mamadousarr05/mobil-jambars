@@ -76,7 +76,7 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
               const center = this.map.getCenter();
               if (this.map.getZoom() > 12) {
                 this.removeOccupationOverlays();
-               // this.loadPboVides(center.lng, center.lat);
+                this.loadClientsNearby(center.lng, center.lat);
               } else {
                 
                 this.displayCommunesSaturation();
@@ -129,6 +129,14 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
       searchCoordButton.title = 'Recherche par coordonnées';
       searchCoordButton.onclick = () => this.openSearchCoordPopup();
 
+      // Bouton de recherche par Numero de Demande
+      const searchNumDemandeButton = document.createElement('button');
+      searchNumDemandeButton.className = 'mapboxgl-ctrl-icon';
+      searchNumDemandeButton.type = 'button';
+      searchNumDemandeButton.innerHTML = '🧭';
+      searchNumDemandeButton.title = 'Recherche par Numéro de Demande';
+      searchNumDemandeButton.onclick = () => this.openSearchNumDemandePopup();
+
 
       const searchControlsContainer = document.createElement('div');
       searchControlsContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
@@ -137,6 +145,10 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
       const searchPositionContainer = document.createElement('div');
       searchPositionContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
       searchPositionContainer.appendChild(searchCoordButton);
+
+      const searchNumDemandeContainer = document.createElement('div');
+      searchNumDemandeContainer.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+      searchNumDemandeContainer.appendChild(searchNumDemandeButton);
 
     this.map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'top-right');
     this.map.addControl(
@@ -169,8 +181,16 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
       },
     }, 'top-left');
 
+    this.map.addControl({
+      onAdd: () => searchNumDemandeContainer,
+      onRemove: () => {
+        searchNumDemandeContainer.parentNode?.removeChild(searchNumDemandeContainer);
+      },
+    }, 'top-left');
+
     this.map.on('load', () => {
       this.fetchCommunesForSaturation();
+      this.displayCurrentTab();
     });
 
     this.map.on('error', (error: any) => {
@@ -178,34 +198,12 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
     });
 
     this.map.on('zoomend', () => {
-     const zoom = this.map.getZoom();
-
-      if (zoom >= 12) {
-        this.removeOccupationOverlays();
-        const center = this.map.getCenter();
-          this.loadClientsNearby(center.lng, center.lat);
-          
-      } else {
-        this.clearMarkers();
-        this.displayCommunesSaturation();   
-      }
-        
-      
+      this.checkZoomAndLoadPlaques();
     });
 
     this.map.on('moveend', () => {
-  const zoom = this.map.getZoom();
-
-  if (zoom >= 12) {
-    this.removeOccupationOverlays();
-    const center = this.map.getCenter();
-
-    this.loadClientsNearby(center.lng, center.lat);
-  } else {
-    this.clearMarkers();
-    this.displayCommunesSaturation();   
-  }
-});
+      this.checkZoomAndLoadPlaques();
+    });
 
     
 
@@ -513,7 +511,7 @@ checkZoomAndLoadPlaques(): void {
     }
 
   } else {
-    // this.clearMarkers();
+     this.clearMarkers();
     if (this.activeTab) {
       this.displayCurrentTab();
     }
@@ -851,6 +849,158 @@ createPopupContent(carte: Saturation): string {
           });
         }
       }, 0);
+    }
+
+    openSearchNumDemandePopup(): void {
+        const popupContent = `
+            <div style="font-size: 13px;">
+                <p style="margin-bottom: 8px; font-weight: bold; color: #cb4335;">Recherche par Libellé</p>
+                <label style="margin-top:8px; font-weight: bold;">Numéro Demande:</label>
+                <input id="libelle-input" type="text" style="width: 100%; padding: 4px; margin-top: 4px;" 
+                       placeholder="Ex: 18467604" autocomplete="off"/>
+                <ul id="suggestions" style="list-style: none; padding-left: 0; margin-top: 8px; max-height: 150px; overflow-y: auto;"></ul>
+                <div id="no-results" style="color: #999; margin-top: 8px; display: none;">Aucun résultat trouvé</div>
+            </div>
+        `;
+    
+        const popup = new mapboxgl.Popup({ closeOnClick: true })
+            .setLngLat(this.map.getCenter())
+            .setHTML(popupContent)
+            .addTo(this.map);
+    
+        setTimeout(() => {
+            const libelleInput = document.getElementById('libelle-input') as HTMLInputElement;
+            const suggestionsList = document.getElementById('suggestions');
+            const noResultsMessage = document.getElementById('no-results');
+    
+            libelleInput.addEventListener('input', () => {
+                const searchTerm = libelleInput.value.trim();
+    
+                if (searchTerm.length >= 3) {
+                    console.log('Recherche en cours pour :', searchTerm);
+    
+                    this.getNumeroDemande(searchTerm).subscribe({
+                        next: (results) => {
+                            console.log('Résultats API reçus :', results);
+    
+                            suggestionsList!.innerHTML = '';
+    
+                            const exactMatches = results.filter(equipement => {
+                                const libelle = (equipement.numero_DE_DEMANDE ?? '').toString().toUpperCase();
+                                return libelle.includes(searchTerm.toUpperCase());
+                            });
+    
+                            console.log('Correspondances trouvées :', exactMatches);
+    
+                            if (exactMatches.length > 0) {
+                                noResultsMessage!.style.display = 'none';
+                                exactMatches.forEach(equipement => {
+                                    const item = document.createElement('li');
+                                    item.style.cursor = 'pointer';
+                                    item.style.padding = '4px';
+                                    item.style.borderBottom = '1px solid #ccc';
+                                    item.textContent = (equipement.numero_DE_DEMANDE ?? '').toString();
+    
+                                    item.addEventListener('click', () => {
+                                        popup.remove();
+                                        if (equipement.location_client?.lat && equipement.location_client?.lon) {
+                                            this.zoomToNumDemandeLocation(equipement.location_client.lat, equipement.location_client.lon, equipement);
+                                        } else {
+                                            alert('Coordonnées non disponibles pour cet équipement.');
+                                        }
+                                    });
+    
+                                    suggestionsList!.appendChild(item);
+                                });
+                            } else {
+                                suggestionsList!.innerHTML = '';
+                                noResultsMessage!.style.display = 'block';
+                            }
+                        },
+                        error: (error) => {
+                            // Gestion propre de l’erreur
+                            console.warn('Aucun résultat (erreur ou 404)', error);
+                            suggestionsList!.innerHTML = '';
+                            noResultsMessage!.style.display = 'block';
+                        }
+                    });
+                } else {
+                    suggestionsList!.innerHTML = '';
+                    noResultsMessage!.style.display = 'none';
+                }
+            });
+    
+            libelleInput.focus();
+        }, 0);
+    }
+    
+
+    getNumeroDemande(NUMERO_DE_DEMANDE: string) {
+    return this.saturationService.getNumeroDemandeClient(NUMERO_DE_DEMANDE);
+    }
+
+
+    zoomToNumDemandeLocation(lat: number, lon: number, equipement: any): void {
+        const existingMarker = this.markers.find(marker => 
+            marker.getLngLat().lng === lon && 
+            marker.getLngLat().lat === lat
+        );
+    
+        if (existingMarker) {
+         
+            this.markers.forEach(m => m.getPopup().remove());
+            
+            
+            existingMarker.getPopup()
+                .setHTML(this.createPopupContent(equipement))
+                .addTo(this.map);
+            
+          
+           /*  existingMarker.getPopup().on('open', () => {
+                this.setupPopupEvents(existingMarker, equipement);
+            }); */
+       
+            existingMarker.getPopup().addTo(this.map);
+        } else {
+          // const color = this.getColorForOrderType(String(equipement.ordertype || ''), equipement.occupation_pbo?.taux_OCCUP__);
+            const popupContent = this.createPopupContent(equipement);
+    
+            const el = document.createElement('div');
+            el.className = 'custom-person-marker';
+
+              el.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="#3BB8DB" viewBox="0 0 24 24">
+                  <circle cx="12" cy="5" r="3" />
+                  <path d="M12 8c-3.31 0-6 2.69-6 6v5h12v-5c0-3.31-2.69-6-6-6z"/>
+                </svg>
+                <span class="pulse-ring"></span>
+              `;
+            
+            const popup = new mapboxgl.Popup({ 
+                offset: 25,
+                closeButton: true,
+                closeOnClick: false
+            }).setHTML(popupContent);
+    
+            const marker = new mapboxgl.Marker({ element: el })
+                .setLngLat([lon, lat])
+                .setPopup(popup)
+                .addTo(this.map);
+    
+       /* 
+            marker.getPopup().on('open', () => {
+                this.setupPopupEvents(marker, equipement);
+            }); */
+    
+            this.markers.push(marker);
+            marker.getPopup().addTo(this.map);
+        }
+    
+        this.map.flyTo({
+            center: [lon, lat],
+            zoom: 20, 
+            speed: 1.5
+        });
     }
 
   ngOnDestroy(): void {
