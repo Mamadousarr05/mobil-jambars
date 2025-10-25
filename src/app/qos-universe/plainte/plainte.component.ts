@@ -68,37 +68,51 @@ statutLabels = [
     }
   }
  
-  loadPlaintes(event?: any) {
-    if (this.isFetching || this.page >= this.totalPages) return;
-    this.isFetching = true;
- 
-    this.plainteService.getAllPlainteByUser(this.currentUser.email, this.page, this.pageSize).subscribe(
-      (res: any) => {
-        if (res?.data?.content) {
+ loadPlaintes(event?: any, reset: boolean = false) {
+  if (this.isFetching || (!reset && this.page >= this.totalPages)) return;
+  this.isFetching = true;
+  this.isLoading = true;
 
-          this.plaintes.push(...res.data.content);
-          this.totalPages = res.data.totalPages;
-          this.plaintesTotale = res.data.totalElements;
-          // console.log('plainte',this.plaintes);
-          
-        }
-        this.isFetching = false;
-        if (event) {
-          event.target.complete();
-        }
-      },
-      () => (this.isFetching = false)
-    );
+  // Si on reset (par exemple après le chatbot), on revient à la page 0
+  if (reset) {
+    this.page = 0;
+    this.plaintes = [];
   }
+
+  this.plainteService.getAllPlainteByUser(this.currentUser.email, this.page, this.pageSize).subscribe(
+    (res: any) => {
+      if (res?.data?.content) {
+        const existingIds = new Set(this.plaintes.map(p => p.id));
+        const newPlaintes = res.data.content.filter((p: any) => !existingIds.has(p.id));
+        this.plaintes.push(...newPlaintes);
+
+        this.totalPages = res.data.totalPages;
+        this.plaintesTotale = res.data.totalElements;
+      }
+
+      this.isLoading = false;
+      this.isFetching = false;
+      if (event) event.target.complete();
+    },
+    () => {
+      this.isFetching = false;
+      this.isLoading = false;
+    }
+  );
+}
+
  
   onIonInfinite(event: any) {
     this.page++;
     this.loadPlaintes(event);
   }
  
-  goToPlainteDetails(plainteId: string): void {
-    this.router.navigate(['qosUniverse/plainte', plainteId]);
-  }
+  goToPlainteDetails(idplainte: string) {
+  this.router.navigate(['qos-universe/plainte-details', idplainte], {
+    state: { fromList: true }
+  });
+}
+
  
   search(term: string) {
     term = term.toLowerCase();
@@ -133,6 +147,8 @@ getStatistiques() {
     }));
   });
 }
+
+
 }
  
 function Output(): (target: PlainteComponent, propertyKey: 'close') => void {

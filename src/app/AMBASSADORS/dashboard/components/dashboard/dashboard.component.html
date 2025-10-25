@@ -1,0 +1,394 @@
+<!-- PWA Dashboard avec Navigation Ionic -->
+<div class="dashboard-wrapper">
+  <!-- Bouton QoS Ambassadors -->
+  <div class="qos-ambassadors-header">
+    <button class="qos-ambassadors-btn" (click)="openQosAmbassadors()">
+      <mat-icon>phone_android</mat-icon>
+      <span>QoS Ambassadors</span>
+      <mat-icon class="arrow-icon">arrow_forward</mat-icon>
+    </button>
+  </div>
+
+  <ion-content class="dashboard-container">
+
+    <!-- Section Dashboard -->
+    <div class="tab-content overview-tab" *ngIf="selectedTabIndex === 0">
+        <!-- KPIs Principales - Design Épuré Mobile -->
+        <div class="dashboard-stats" *ngIf="!showSkeletons; else mainKpisLoader">
+
+          <!-- Stat Principale -->
+          <div class="stat-hero" [@slideInUp]>
+            <div class="stat-icon">
+              <mat-icon>cell_tower</mat-icon>
+            </div>
+            <div class="stat-content">
+              <div class="stat-value">{{ totalInstallations | number }}</div>
+              <div class="stat-label">Interventions Totales</div>
+            </div>
+          </div>
+
+          <!-- Stats Secondaires -->
+          <div class="stats-grid">
+            <div class="stat-card stat-success" [@slideInUp]>
+              <mat-icon>check_circle</mat-icon>
+              <div class="stat-number">{{ eligibleInstallations | number }}</div>
+              <div class="stat-title">Éligibles 5G</div>
+            </div>
+
+            <div class="stat-card stat-error" [@slideInUp]>
+              <mat-icon>cancel</mat-icon>
+              <div class="stat-number">{{ nonEligibleInstallations | number }}</div>
+              <div class="stat-title">Non Éligibles</div>
+            </div>
+          </div>
+
+          <!-- Activité Récente -->
+          <div class="activity-section" [@slideInUp]>
+            <h3 class="section-title">Activité Récente</h3>
+
+            <div class="activity-list">
+              <div class="activity-item">
+                <div class="activity-icon">
+                  <mat-icon>today</mat-icon>
+                </div>
+                <div class="activity-info">
+                  <div class="activity-value">{{ installationsToday | number }}</div>
+                  <div class="activity-label">Aujourd'hui</div>
+                </div>
+              </div>
+
+              <div class="activity-item">
+                <div class="activity-icon">
+                  <mat-icon>date_range</mat-icon>
+                </div>
+                <div class="activity-info">
+                  <div class="activity-value">{{ installationsThisWeek | number }}</div>
+                  <div class="activity-label">Cette Semaine</div>
+                </div>
+              </div>
+
+              <div class="activity-item">
+                <div class="activity-icon">
+                  <mat-icon>calendar_month</mat-icon>
+                </div>
+                <div class="activity-info">
+                  <div class="activity-value">{{ installationsThisMonth | number }}</div>
+                  <div class="activity-label">Ce Mois</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Templates de Loading -->
+        <ng-template #mainKpisLoader>
+          <div class="kpis-skeleton">
+            <div class="skeleton-card-large"></div>
+            <div class="skeleton-row">
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+            </div>
+          </div>
+        </ng-template>
+
+        <ng-template #timeMetricsLoader>
+          <div class="metrics-skeleton">
+            <div class="skeleton-metric" *ngFor="let item of [1,2,3]"></div>
+          </div>
+        </ng-template>
+  </div>
+
+  <!-- Section Performances -->
+  <div class="tab-content ranking-tab" *ngIf="selectedTabIndex === 1">
+        <!-- Top Performers - Design Épuré Mobile -->
+        <div class="performances-section" *ngIf="!showSkeletons && topTechnicians.length > 0; else rankingLoader">
+
+          <h3 class="section-title">Top des Techniciens</h3>
+
+          <!-- Podium -->
+          <div class="podium-list" [@slideInUp]>
+
+            <!-- 1ère Place -->
+            <div class="podium-card rank-1" *ngIf="topTechnicians[0]">
+              <div class="rank-medal">
+                <mat-icon>emoji_events</mat-icon>
+              </div>
+              <div class="podium-avatar">
+                <mat-icon>person</mat-icon>
+              </div>
+              <div class="podium-info">
+                <div class="podium-name">{{ topTechnicians[0].ambassadorName }}</div>
+                <div class="podium-dept">{{ topTechnicians[0].department }}</div>
+              </div>
+              <div class="podium-score">
+                <div class="score-value">{{ topTechnicians[0].installationsCount }}</div>
+                <div class="score-label">installations</div>
+              </div>
+            </div>
+
+            <!-- 2ème Place -->
+            <div class="podium-card rank-2" *ngIf="topTechnicians[1]">
+              <div class="rank-medal">
+                <span class="rank-number">2</span>
+              </div>
+              <div class="podium-avatar">
+                <mat-icon>person</mat-icon>
+              </div>
+              <div class="podium-info">
+                <div class="podium-name">{{ topTechnicians[1].ambassadorName }}</div>
+                <div class="podium-dept">{{ topTechnicians[1].department }}</div>
+              </div>
+              <div class="podium-score">
+                <div class="score-value">{{ topTechnicians[1].installationsCount }}</div>
+                <div class="score-label">installations</div>
+              </div>
+            </div>
+
+            <!-- 3ème Place -->
+            <div class="podium-card rank-3" *ngIf="topTechnicians[2]">
+              <div class="rank-medal">
+                <span class="rank-number">3</span>
+              </div>
+              <div class="podium-avatar">
+                <mat-icon>person</mat-icon>
+              </div>
+              <div class="podium-info">
+                <div class="podium-name">{{ topTechnicians[2].ambassadorName }}</div>
+                <div class="podium-dept">{{ topTechnicians[2].department }}</div>
+              </div>
+              <div class="podium-score">
+                <div class="score-value">{{ topTechnicians[2].installationsCount }}</div>
+                <div class="score-label">installations</div>
+              </div>
+            </div>
+
+          </div>
+
+       
+
+        </div>
+
+        <ng-template #rankingLoader>
+          <div class="ranking-skeleton">
+            <div class="skeleton-podium">
+              <div class="skeleton-position" *ngFor="let item of [1,2,3]"></div>
+            </div>
+          </div>
+        </ng-template>
+  </div>
+
+  <!-- Section Evolution -->
+  <div class="tab-content analysis-tab" *ngIf="selectedTabIndex === 2">
+        <!-- Sélecteur de Période Épuré -->
+        <div class="evolution-section" *ngIf="!showSkeletons" [@slideInUp]>
+
+          <div class="period-selector">
+            <button
+              *ngFor="let period of periodOptions"
+              class="period-chip"
+              [class.active]="selectedPeriod === period.value"
+              (click)="onPeriodChange(period.value)">
+              <mat-icon>{{ period.icon }}</mat-icon>
+              <span class="period-label">{{ period.label }}</span>
+            </button>
+          </div>
+
+          <!-- Stats Résumé -->
+          <div class="summary-stats">
+            <div class="summary-card">
+              <div class="summary-value">{{ totalInstallationsCount | number }}</div>
+              <div class="summary-label">Interventions</div>
+              <div class="summary-period">{{ getPeriodLabel() }}</div>
+            </div>
+            <div class="summary-card success">
+              <div class="summary-value">{{ eligibleInstallationsCount | number }}</div>
+              <div class="summary-label">Éligibles</div>
+            </div>
+            <div class="summary-card error">
+              <div class="summary-value">{{ nonEligibleInstallationsCount | number }}</div>
+              <div class="summary-label">Non Éligibles</div>
+            </div>
+          </div>
+
+          <!-- Graphique -->
+          <div class="chart-container">
+            <div *ngIf="isLoading" class="chart-loading">
+              <mat-spinner diameter="32" color="primary"></mat-spinner>
+            </div>
+
+            <div *ngIf="!isLoading" class="chart-wrapper">
+
+              <!-- Graphique Jour -->
+              <div *ngIf="selectedPeriod === 'day'" class="chart-box">
+                <apx-chart
+                  id="dailyChart"
+                  [series]="dailyChartOptions.series!"
+                  [chart]="dailyChartOptions.chart!"
+                  [xaxis]="dailyChartOptions.xaxis!"
+                  [yaxis]="dailyChartOptions.yaxis!"
+                  [stroke]="dailyChartOptions.stroke!"
+                  [colors]="dailyChartOptions.colors!"
+                  [grid]="dailyChartOptions.grid!"
+                  [legend]="dailyChartOptions.legend!"
+                  [tooltip]="dailyChartOptions.tooltip!">
+                </apx-chart>
+              </div>
+
+              <!-- Graphique Semaine -->
+              <div *ngIf="selectedPeriod === 'week'" class="chart-box">
+                <apx-chart
+                  id="weeklyChart"
+                  [series]="weeklyChartOptions.series!"
+                  [chart]="weeklyChartOptions.chart!"
+                  [xaxis]="weeklyChartOptions.xaxis!"
+                  [yaxis]="weeklyChartOptions.yaxis!"
+                  [stroke]="weeklyChartOptions.stroke!"
+                  [colors]="weeklyChartOptions.colors!"
+                  [fill]="weeklyChartOptions.fill!">
+                </apx-chart>
+              </div>
+
+              <!-- Graphique Mois -->
+              <div *ngIf="selectedPeriod === 'month'" class="chart-box">
+                <apx-chart
+                  id="monthlyChart"
+                  [series]="monthlyChartOptions.series!"
+                  [chart]="monthlyChartOptions.chart!"
+                  [xaxis]="monthlyChartOptions.xaxis!"
+                  [yaxis]="monthlyChartOptions.yaxis!"
+                  [stroke]="monthlyChartOptions.stroke!"
+                  [colors]="monthlyChartOptions.colors!"
+                  [fill]="monthlyChartOptions.fill!">
+                </apx-chart>
+              </div>
+
+              <!-- Graphique Année -->
+              <div *ngIf="selectedPeriod === 'year'" class="chart-box">
+                <apx-chart
+                  id="yearlyChart"
+                  [series]="yearlyChartOptions.series!"
+                  [chart]="yearlyChartOptions.chart!"
+                  [plotOptions]="yearlyChartOptions.plotOptions!"
+                  [xaxis]="yearlyChartOptions.xaxis!"
+                  [yaxis]="yearlyChartOptions.yaxis!"
+                  [colors]="yearlyChartOptions.colors!">
+                </apx-chart>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+  </div>
+
+  <!-- Section Carte -->
+  <div class="tab-content map-tab" *ngIf="selectedTabIndex === 3">
+        <div class="map-section" *ngIf="!showSkeletons" [@slideInUp]>
+
+          <!-- Contrôles Compacts -->
+          <div class="map-controls">
+
+            <!-- Toggle Vue + Filtre -->
+            <div class="controls-row">
+              <div class="view-toggle">
+                <button
+                  class="toggle-btn"
+                  [class.active]="mapViewType === 'markers'"
+                  (click)="onMapViewTypeChange('markers')">
+                  <mat-icon>place</mat-icon>
+                </button>
+                <button
+                  class="toggle-btn"
+                  [class.active]="mapViewType === 'heatmap'"
+                  (click)="onMapViewTypeChange('heatmap')">
+                  <mat-icon>gradient</mat-icon>
+                </button>
+              </div>
+
+              <div class="filter-select">
+                <mat-icon class="filter-icon">filter_list</mat-icon>
+                <select [(ngModel)]="selectedMapFilter" (change)="onMapFilterChange(selectedMapFilter)" class="custom-select">
+                  <option value="all">Toutes</option>
+                  <option value="eligible">Éligibles</option>
+                  <option value="non-eligible">Non éligibles</option>
+                </select>
+              </div>
+
+              <button class="locate-btn" (click)="getUserLocation()" [disabled]="isLocating">
+                <mat-icon *ngIf="!isLocating">my_location</mat-icon>
+                <mat-spinner *ngIf="isLocating" diameter="20"></mat-spinner>
+              </button>
+            </div>
+
+            <!-- Stats Inline -->
+            <div class="map-stats">
+              <div class="stat-badge">
+                <mat-icon>place</mat-icon>
+                <span>{{ totalMarkers }}</span>
+              </div>
+              <div class="stat-badge success">
+                <div class="dot"></div>
+                <span>{{ eligibleCount }}</span>
+              </div>
+              <div class="stat-badge error">
+                <div class="dot"></div>
+                <span>{{ nonEligibleCount }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conteneur Carte -->
+          <div class="map-wrapper">
+            <div id="map" class="map-container"></div>
+
+            <div *ngIf="isLoadingMap" class="map-loading">
+              <mat-spinner diameter="40" color="primary"></mat-spinner>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Skeleton -->
+        <div *ngIf="showSkeletons" class="map-skeleton">
+          <div class="skeleton-controls"></div>
+          <div class="skeleton-map"></div>
+        </div>
+  </div>
+
+  </ion-content>
+
+  <!-- Bottom Navigation Bar Ionic -->
+  <ion-footer class="ion-no-border">
+    <ion-toolbar class="custom-tab-bar">
+      <div class="tab-buttons-container">
+        <div class="tab-button"
+             [class.tab-selected]="selectedTabIndex === 0"
+             (click)="onTabChange(0)">
+          <ion-icon name="grid-outline"></ion-icon>
+          <ion-label>Dashboard</ion-label>
+        </div>
+
+        <div class="tab-button"
+             [class.tab-selected]="selectedTabIndex === 1"
+             (click)="onTabChange(1)">
+          <ion-icon name="trophy-outline"></ion-icon>
+          <ion-label>Performances</ion-label>
+        </div>
+
+        <div class="tab-button"
+             [class.tab-selected]="selectedTabIndex === 2"
+             (click)="onTabChange(2)">
+          <ion-icon name="trending-up-outline"></ion-icon>
+          <ion-label>Evolution</ion-label>
+        </div>
+
+        <div class="tab-button"
+             [class.tab-selected]="selectedTabIndex === 3"
+             (click)="onTabChange(3)">
+          <ion-icon name="map-outline"></ion-icon>
+          <ion-label>Carte</ion-label>
+        </div>
+      </div>
+    </ion-toolbar>
+  </ion-footer>
+</div>

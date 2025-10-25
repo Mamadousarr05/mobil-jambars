@@ -43,7 +43,11 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
 
   if (this.activeTab === 'touteslesplaques') {
     this.getAllPlaquesCombined();
-  } else {
+  } 
+  else if (this.activeTab === 'vides') {
+    this.getAllPboVides();
+  } 
+  else {
     let orderType = '';
     if (this.activeTab === 'densification') orderType = 'FTTH_DENSIFICATION_PLAQUES';
     if (this.activeTab === 'deploiement') orderType = 'FTTH_DÉPLOIEMENT_PLAQUES';
@@ -51,13 +55,13 @@ export class MapboxComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if (orderType) {
       this.getCartesByOrderType(orderType);
-      
-        const center = this.map.getCenter();
-        this.loadPlaquesNearby(center.lng, center.lat);
-      }
+      const center = this.map.getCenter();
+      this.loadPlaquesNearby(center.lng, center.lat);
     }
-  
+  }
 }
+
+   
 
   ngAfterViewInit(): void {
     if (!this.map?.loaded()) {
@@ -356,17 +360,33 @@ showPlaquePopups(plaques: Carte[]): void {
   
 
     loadPlaquesNearby(lon: number, lat: number): void {
+    if (this.map.getZoom() <= 12) return; // Ne charger que si zoom suffisant
+    
     this.loading = true;
     this.carteService.getPlaquesNearby(lon, lat).subscribe(
       (plaques: Carte[]) => {
-       console.log('Plaques reçues:', plaques);
+        console.log('Plaques reçues nearby:', plaques);
       
         let filteredPlaques = plaques;
-        if (this.activeTab !== 'touteslesplaques') {
+        
+        // Appliquer le filtre selon l'onglet actif
+        if (this.activeTab === 'vides') {
+          // Filtrer pour garder seulement les PBO vides (taux = 0)
+          filteredPlaques = plaques.filter(carte => {
+            const taux_OCCUP = carte.occupation_pbo?.taux_OCCUP__;
+            console.log('Filtrage PBO vide - Taux:', taux_OCCUP, 'Carte:', carte.libelleequipement);
+            return taux_OCCUP === 0 ;
+          });
+        } 
+        else if (this.activeTab !== 'touteslesplaques') {
+          // Filtrer par type de commande pour les autres onglets
           const orderType = this.getCurrentOrderType();
           filteredPlaques = plaques.filter(p => p.ordertype === orderType);
         }
 
+        console.log('Plaques filtrées nearby:', filteredPlaques.length);
+
+        // Vérifier les doublons
         const newPlaques = filteredPlaques.filter(newPlaque => {
           return !this.cartes.some(existingPlaque => 
             existingPlaque.location?.lon === newPlaque.location?.lon &&
@@ -374,18 +394,21 @@ showPlaquePopups(plaques: Carte[]): void {
           );
         });
 
+        // Ajouter les nouvelles plaques à la liste existante
         this.cartes = [...this.cartes, ...newPlaques];
 
+        // Ajouter les marqueurs sur la carte
         this.addMarkersToMap(newPlaques);
         this.loading = false;
+        
+        console.log(`Plaques ajoutées (${this.activeTab}):`, newPlaques.length);
       },
       (error) => {
         console.error('Erreur lors de la récupération des plaques:', error);
         this.loading = false;
       }
     );
-    }
-
+  }
    
     private getCurrentOrderType(): string {
       switch (this.activeTab) {
@@ -425,6 +448,48 @@ showPlaquePopups(plaques: Carte[]): void {
     );
   }
 
+ getAllPboVides(): void {
+    this.loading = true;
+    this.activeTab = 'vides'; 
+  
+    forkJoin([
+      this.carteService.getCartesByOrderType('FTTH_DÉPLOIEMENT_PLAQUES'),
+      this.carteService.getCartesByOrderType('FTTH_DENSIFICATION_PLAQUES'),
+      this.carteService.getCartesByOrderType('FTTH_EXTENSIONS_PLAQUES'),
+    ]).subscribe(
+      ([deploiement, densification, extensions]: any) => {
+        
+        // Combiner tous les tableaux
+        const allCartes = [
+          ...(Array.isArray(deploiement) ? deploiement : []),
+          ...(Array.isArray(densification) ? densification : []),
+          ...(Array.isArray(extensions) ? extensions : [])
+        ];
+        
+        console.log('Total cartes chargées:', allCartes.length);
+        
+        // Filtrer pour les PBO vides (taux = 0)
+        this.cartes = allCartes.filter(carte => {
+          const taux_OCCUP = carte.occupation_pbo?.taux_OCCUP__;
+          const isVide = taux_OCCUP === 0 || taux_OCCUP === '0';
+          if (isVide) {
+            console.log('PBO vide trouvé:', carte.libelleequipement, 'Taux:', taux_OCCUP);
+          }
+          return isVide;
+        });
+        
+        console.log('PBO vides trouvés:', this.cartes.length);
+        this.clearMarkers();
+        this.addMarkersToMap(this.cartes);
+        this.loading = false;
+      },
+      (error) => {
+        console.error('Error fetching plaques:', error);
+        this.loading = false;
+      }
+    );
+  }
+
   getCartesByOrderType(ordertype: string): void {
     this.loading = true;
     this.carteService.getCartesByOrderType(ordertype).subscribe(
@@ -441,50 +506,52 @@ showPlaquePopups(plaques: Carte[]): void {
     );
   }
 
-  addMarkersToMap(cartes: Carte[]): void {
-  if (!this.map) return;
-
-  let plaquesToShow = cartes;
-  if (this.activeTab !== 'touteslesplaques') {
-    const orderType = this.getCurrentOrderType();
-    plaquesToShow = cartes.filter(c => c.ordertype === orderType);
-  }
-
-  plaquesToShow.forEach((carte) => {
-    if (carte.location?.lon !== undefined && carte.location?.lat !== undefined && 
-        !isNaN(carte.location.lon) && !isNaN(carte.location.lat)) {
-      
-      const markerExists = this.markers.some(marker => {
-        const lngLat = marker.getLngLat();
-        return lngLat.lng === carte.location?.lon && lngLat.lat === carte.location?.lat;
-      });
-
-      if (!markerExists) {
-        const color = this.getColorForOrderType(String(carte.ordertype || ''));
-        const popupContent = this.createPopupContent(carte);
-
-        const el = document.createElement('div');
-        el.style.width = '12px';
-        el.style.height = '12px';
-        el.style.backgroundColor = color;
-        el.style.borderRadius = '50%';
-        el.style.cursor = 'pointer';
-
-        const popup = new mapboxgl.Popup({ 
-          offset: 25,
-          closeButton: true,
-          closeOnClick: false
-        }).setHTML(popupContent);
-
-        const marker = new mapboxgl.Marker({ element: el })
-          .setLngLat([carte.location.lon, carte.location.lat])
-          .setPopup(popup)
-          .addTo(this.map);
-
-        this.markers.push(marker);
-      }
+ addMarkersToMap(cartes: Carte[]): void {
+    if (!this.map) {
+      console.error('Map non initialisée');
+      return;
     }
-  });
+
+    console.log('Ajout de marqueurs:', cartes.length, 'Onglet:', this.activeTab);
+
+    cartes.forEach((carte) => {
+      if (carte.location?.lon !== undefined && carte.location?.lat !== undefined && 
+          !isNaN(carte.location.lon) && !isNaN(carte.location.lat)) {
+        
+        const markerExists = this.markers.some(marker => {
+          const lngLat = marker.getLngLat();
+          return lngLat.lng === carte.location?.lon && lngLat.lat === carte.location?.lat;
+        });
+
+        if (!markerExists) {
+          const color = this.getColorForOrderType(String(carte.ordertype || ''));
+          const popupContent = this.createPopupContent(carte);
+
+          const el = document.createElement('div');
+          el.style.width = '12px';
+          el.style.height = '12px';
+          el.style.backgroundColor = color;
+          el.style.borderRadius = '50%';
+          el.style.cursor = 'pointer';
+
+          const popup = new mapboxgl.Popup({ 
+            offset: 25,
+            closeButton: true,
+            closeOnClick: false
+          }).setHTML(popupContent);
+
+          const marker = new mapboxgl.Marker({ element: el })
+            .setLngLat([carte.location.lon, carte.location.lat])
+            .setPopup(popup)
+            .addTo(this.map);
+
+          this.markers.push(marker);
+          console.log('Marqueur ajouté pour:', carte.libelleequipement);
+        }
+      } else {
+        console.warn('Coordonnées invalides pour:', carte.libelleequipement);
+      }
+    });
   }
 
   showAllPlaquePopups(plaques: Carte[]): void {
@@ -527,7 +594,7 @@ showPlaquePopups(plaques: Carte[]): void {
         <p><strong>Statut PBO :</strong> ${carte.statutpbo || 'N/A'}</p>
         <p><strong>nb_BRIN_OCC :</strong> ${carte.occupation_pbo?.nb_BRIN_OCC || 'N/A'}</p>
         <p><strong>total_BRIN :</strong> ${carte.occupation_pbo?.total_BRIN || 'N/A'}</p>
-        <p><strong>taux_OCCUP :</strong> ${carte.occupation_pbo?.taux_OCCUP__ || 'N/A'}</p>
+        <p><strong>taux_OCCUP :</strong> ${carte.occupation_pbo?.taux_OCCUP__}</p>
         <p><strong>Commune :</strong> ${carte.occupation_pbo?.commune || 'N/A'}</p>
         <p><strong>Quartier :</strong> ${carte.occupation_pbo?.quartier || 'N/A'}</p>
         <p><strong>Plaque du PBO :</strong> ${carte.occupation_pbo?.plaque || 'N/A'}</p>

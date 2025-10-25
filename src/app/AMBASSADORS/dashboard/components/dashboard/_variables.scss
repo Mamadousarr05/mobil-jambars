@@ -1,0 +1,98 @@
+// ========================================
+// DESIGN SYSTEM MODERNE - VARIABLES & TOKENS
+// ========================================
+
+// 🎨 PALETTE DE COULEURS MODERNE
+$primary: #ff6b35;           // Orange principal - énergique et moderne
+$primary-light: #ff8f65;     // Orange clair - accents subtils
+$primary-dark: #e55100;      // Orange foncé - éléments importants
+$primary-50: #fff4f0;        // Orange très clair - backgrounds
+$primary-100: #ffe0d6;       // Orange clair - bordures
+$primary-200: #ffc7b3;       // Orange moyen - hover states
+
+// Couleurs d'état avec harmonie orange
+$success: #10b981;           // Vert moderne (au lieu de #4caf50)
+$error: #ef4444;             // Rouge moderne (au lieu de #ff5722)
+$warning: #f59e0b;           // Jaune moderne (au lieu de #ff9800)
+$info: #3b82f6;              // Bleu moderne (au lieu de orange)
+
+// Couleurs neutres sophistiquées
+$white: #ffffff;
+$gray-50: #f9fafb;           // Background très clair
+$gray-100: #f3f4f6;         // Background clair
+$gray-200: #e5e7eb;         // Bordures claires
+$gray-300: #d1d5db;         // Bordures moyennes
+$gray-400: #9ca3af;         // Texte secondaire
+$gray-500: #6b7280;         // Texte moyen
+$gray-600: #4b5563;         // Texte principal
+$gray-700: #374151;         // Texte foncé
+$gray-800: #1f2937;         // Texte très foncé
+$gray-900: #111827;         // Texte noir
+
+// 🎯 DESIGN TOKENS
+$border-radius-xs: 4px;
+$border-radius-sm: 6px;
+$border-radius-md: 8px;
+$border-radius-lg: 12px;
+$border-radius-xl: 16px;
+$border-radius-2xl: 20px;
+$border-radius-full: 9999px;
+
+// Espacements cohérents (8px base)
+$space-1: 4px;    // 0.25rem
+$space-2: 8px;    // 0.5rem
+$space-3: 12px;   // 0.75rem
+$space-4: 16px;   // 1rem
+$space-5: 20px;   // 1.25rem
+$space-6: 24px;   // 1.5rem
+$space-8: 32px;   // 2rem
+$space-10: 40px;  // 2.5rem
+$space-12: 48px;  // 3rem
+$space-16: 64px;  // 4rem
+
+// Typography Scale
+$font-size-xs: 0.75rem;     // 12px
+$font-size-sm: 0.875rem;    // 14px
+$font-size-base: 1rem;      // 16px
+$font-size-lg: 1.125rem;    // 18px
+$font-size-xl: 1.25rem;     // 20px
+$font-size-2xl: 1.5rem;     // 24px
+$font-size-3xl: 1.875rem;   // 30px
+$font-size-4xl: 2.25rem;    // 36px
+$font-size-5xl: 3rem;       // 48px
+$font-size-6xl: 3.75rem;    // 60px
+
+// Font Weights
+$font-weight-light: 300;
+$font-weight-normal: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+$font-weight-extrabold: 800;
+
+// Line Heights
+$line-height-tight: 1.25;
+$line-height-snug: 1.375;
+$line-height-normal: 1.5;
+$line-height-relaxed: 1.625;
+$line-height-loose: 2;
+
+// Ombres modernes et subtiles
+$shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+$shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+$shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+$shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+$shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+
+// Transitions fluides
+$transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+$transition-normal: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+$transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+
+// Breakpoints responsive
+$breakpoint-sm: 640px;
+$breakpoint-md: 768px;
+$breakpoint-lg: 1024px;
+$breakpoint-xl: 1280px;
+$breakpoint-2xl: 1536px;

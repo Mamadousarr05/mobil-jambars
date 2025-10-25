@@ -34,9 +34,29 @@
   --ion-toolbar-text-color: #ffffff;
 }
 
+html {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 body {
   background-color: var(--ion-background-color);
   color: var(--ion-text-color);
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+app-root {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
 }
 
 ion-toolbar {
@@ -44,16 +64,56 @@ ion-toolbar {
   color: var(--ion-toolbar-text-color);
 }
 
-.no-background-modal {
-  --background: transparent;
-  --box-shadow: none;
-  
-  &::part(content) {
-    background: transparent;
-    box-shadow: none;
-  }
-  
-  &::part(backdrop) {
-    display: none;
-  }
+// Override Ionic styles pour permettre le scroll
+body {
+  overflow: auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
 }
+
+// S'assurer que les pages Ionic permettent le scroll
+.ion-page {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+// Styles pour le contenu scrollable
+ion-content {
+  --overflow: auto !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+// Styles pour les router outlets
+ion-router-outlet {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* 🔹 Corrige le centrage du header du SDK à l’intérieur d’ion-content */
+ion-content lib-enabler-event-update .feedback-header {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  width: 100%;
+}
+
+/* 🔹 Centre l’icône elle-même */
+ion-content lib-enabler-event-update .feedback-header .header-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 auto 12px auto !important;
+}
+
+/* 🔹 Assure une bonne taille et couleur */
+ion-content lib-enabler-event-update .feedback-header .header-icon svg {
+  width: 56px !important;
+  height: 56px !important;
+  fill: #ffffff !important;
+}
+
+

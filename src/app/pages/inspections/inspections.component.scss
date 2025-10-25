@@ -11,6 +11,31 @@
   margin-bottom: 10px;
   background-color:#0D9CA4;
 }
+.add-inspection-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+#add-inspection-button {
+  position: relative;
+  width: 90%;
+  --border-radius: 12px;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --color: var(--ion-color-primary);
+  --background: #ffffff;
+  --box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.inspection-type-select {
+  width: 140px;
+  max-width: 50%;
+  margin-left: 8px;
+  font-size: 14px;
+  --padding-start: 8px;
+  --placeholder-color: #888;
+}
 
 // .no-inspection {
 //   text-align: center;

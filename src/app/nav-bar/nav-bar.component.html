@@ -37,10 +37,14 @@
       </div> -->
       <ion-list class="space-y-3 flex-1">
         <ion-menu-toggle auto-hide="false">
-          <li *ngIf="currentApp === 'byos'">
+          <li *ngIf="currentApp === 'BYOS'">
           <ion-item routerLink="/home" routerDirection="root" class="menu-item flex items-center space-x-2">
             <ion-icon slot="start" name="home-outline" class="text-orange-500"></ion-icon>
             <ion-label class="menu-item-label">Accueil</ion-label>
+          </ion-item>
+           <ion-item routerLink="/dashboard" routerDirection="root" class="menu-item flex items-center space-x-2">
+            <ion-icon slot="start" name="construct-outline" class="text-orange-500"></ion-icon>
+            <ion-label class="menu-item-label">Dashboard</ion-label>
           </ion-item>
           <ion-item routerLink="/site" routerDirection="root" class="menu-item flex items-center space-x-2">
             <ion-icon slot="start" name="wifi-outline" class="text-orange-500"></ion-icon>
@@ -50,12 +54,16 @@
             <ion-icon slot="start" name="reorder-four-outline" class="text-orange-500"></ion-icon>
             <ion-label class="menu-item-label">Taches</ion-label>
           </ion-item>
-          <ion-item routerLink="/process" routerDirection="root" class="menu-item flex items-center space-x-2">
+         <!--  <ion-item routerLink="/process" routerDirection="root" class="menu-item flex items-center space-x-2">
             <ion-icon slot="start" name="construct-outline" class="text-orange-500"></ion-icon>
             <ion-label class="menu-item-label">Opérations</ion-label>
+          </ion-item> -->
+          <ion-item routerLink="/cellules" routerDirection="root" class="menu-item flex items-center space-x-2">
+            <ion-icon slot="start" name="radio-outline" class="text-orange-500"></ion-icon>
+            <ion-label class="menu-item-label">Cellules</ion-label>
           </ion-item>
           </li>
-          <li *ngIf="currentApp === 'nur'">
+          <li *ngIf="currentApp === 'NUR'">
           <ion-item routerLink="/home" routerDirection="root" class="menu-item flex items-center space-x-2">
             <ion-icon slot="start" name="home-outline" class="text-orange-500"></ion-icon>
             <ion-label class="menu-item-label">Accueil</ion-label>
@@ -69,8 +77,19 @@
             <ion-label class="menu-item-label">Sites</ion-label>
           </ion-item>
           </li>
+           <li *ngIf="currentApp === 'QOS UNIVERSE'">
+          <ion-item routerLink="/home" routerDirection="root" class="menu-item flex items-center space-x-2">
+            <ion-icon slot="start" name="home-outline" class="text-orange-500"></ion-icon>
+            <ion-label class="menu-item-label">Accueil</ion-label>
+          </ion-item>
+        
+          <ion-item routerLink="/qos-universe/plaintes" routerDirection="root" class="menu-item flex items-center space-x-2">
+            <ion-icon slot="start" name="construct-outline" class="text-orange-500"></ion-icon>
+            <ion-label class="menu-item-label">Plaintes</ion-label>
+          </ion-item>
+          </li>
            
-          <li *ngIf="currentApp === 'fibre'">
+          <li *ngIf="currentApp === 'FIBRE'">
             <ion-item routerLink="/home" routerDirection="root" class="menu-item flex items-center space-x-2">
               <ion-icon slot="start" name="home-outline" class="text-orange-500"></ion-icon>
               <ion-label class="menu-item-label">Accueil</ion-label>
@@ -87,20 +106,23 @@
               <ion-icon slot="start" name="map-outline" class="text-orange-500"></ion-icon>
               <ion-label class="menu-item-label">Map</ion-label>
             </ion-item>
+
+            <ion-item routerLink="/fibres/inspection" routerDirection="root" class="menu-item flex items-center space-x-2">
+              <ion-icon slot="start" name="search-outline" class="text-orange-500"></ion-icon>
+              <ion-label class="menu-item-label">Inspection</ion-label>
+            </ion-item>
+            
             <ion-item routerLink="/fibres/incident" routerDirection="root" class="menu-item flex items-center space-x-2">
               <ion-icon slot="start" name="alert-circle-outline" class="text-orange-500"></ion-icon>
               <ion-label class="menu-item-label">Incident</ion-label>
             </ion-item>
 
-            <!-- <ion-item routerLink="/fibres/inspection" routerDirection="root" class="menu-item flex items-center space-x-2">
-              <ion-icon slot="start" name="search-outline" class="text-orange-500"></ion-icon>
-              <ion-label class="menu-item-label">Inspection</ion-label>
-            </ion-item> -->
+            
 
             
             </li>
 
-             <li *ngIf="currentApp === 'site'">
+             <li *ngIf="currentApp === 'SITE'">
               <ion-item routerLink="/home" routerDirection="root" class="menu-item flex items-center space-x-2">
                 <ion-icon slot="start" name="home-outline" class="text-orange-500"></ion-icon>
                 <ion-label class="menu-item-label">Accueil</ion-label>

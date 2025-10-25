@@ -18,7 +18,7 @@ export class ListProcessComponent implements OnInit {
   users: User[] = [];
   
   currentPage = 0;
-  pageSize = 20;
+  pageSize = 7;
   totalElements = 0;
   totalPages = 0;
   isLoading = false;
@@ -72,7 +72,7 @@ export class ListProcessComponent implements OnInit {
 
     const email = user.email;
 
-    this.operationService.getProcessByEmail(email, 0, 1000).subscribe(
+    this.operationService.getProcessByEmail(email, 0, 10000).subscribe(
       (res: any) => {
         if (res.data && res.data.content) {
           this.allOperations = res.data.content;

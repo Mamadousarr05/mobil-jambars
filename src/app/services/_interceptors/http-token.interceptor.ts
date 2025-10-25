@@ -1,66 +1,70 @@
-import { catchError, delay, retryWhen, take, timeout } from 'rxjs/operators';
+// http-token.interceptor.ts
+import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+import { inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { catchError, timeout } from 'rxjs/operators';
+import { throwError, TimeoutError } from 'rxjs';
 import { TokenService } from '../_token/token.service';
 import { AuthenticationService } from '../_auth/authentication.services';
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { inject } from '@angular/core';
-import { throwError, TimeoutError } from 'rxjs';
+
+// Évite les boucles de redirection multiples
+let isNavigatingToLogin = false;
 
 export const HttpTokenInterceptor: HttpInterceptorFn = (req, next) => {
-  // console.log('request',req);
-  
   const tokenService = inject(TokenService);
   const router = inject(Router);
   const authService = inject(AuthenticationService);
-  const authToken = tokenService.token;
-  const customTimeout = 60000; 
-  
-  if (!req.url.includes('login')) {
-    const authReq = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${authToken}`
-      }
-     
-      
-    });
-    
 
-    return next(authReq).pipe(
-      timeout(customTimeout),
-      retryWhen(errors =>
-        errors.pipe(
-          delay(1000), // Délai plus court entre les essais
-          take(1) // Limitation à un seul réessai
-        )
-      ),
-      catchError((err: any) => {
-        if (err instanceof HttpErrorResponse) {
-          if (err.status === 401) {
-            authService.logout();
-          } else {
-            console.error('HTTP error:', err);
+  const token = tokenService.token || null;
+
+  // Endpoints d'auth à exclure (pas d'Authorization + pas de redirection auto sur 401)
+  const isAuthEndpoint = /\/auth\/(login|refresh)(\?.*)?$/i.test(req.url) || /\/login(\?.*)?$/i.test(req.url);
+
+  // Optionnel : exclure aussi les assets statiques
+  const isStatic = /\/assets\/|\.json($|\?)/i.test(req.url);
+
+  // Ajoute Authorization UNIQUEMENT si on n'est pas sur un endpoint d'auth ET si token présent
+  const authReq = (!isAuthEndpoint && token)
+    ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+    : req;
+
+  return next(authReq).pipe(
+    // Ajuste si tu veux imposer un délai maxi aux requêtes HTTP
+    // timeout(15000),
+
+    catchError((err: unknown) => {
+      // Réseau coupé / CORS / DNS
+      if (err instanceof HttpErrorResponse && err.status === 0) {
+        return throwError(() => err);
+      }
+
+      if (err instanceof TimeoutError) {
+        // Tu peux logger/monitorer un timeout ici
+        return throwError(() => err);
+      }
+
+      if (err instanceof HttpErrorResponse) {
+        // 401 = non autorisé
+        if (err.status === 401) {
+          // Sur /auth/login ou /auth/refresh : on NE redirige PAS (laisse le composant gérer le message)
+          if (isAuthEndpoint) {
+            return throwError(() => err);
           }
-        } else if (err instanceof TimeoutError) {
-          console.error(`Request timed out after ${customTimeout}ms`, err);
-        } else {
-          console.error('An unexpected error occurred:', err);
+
+          // Sur les autres endpoints : session expirée → logout + redirection (une seule fois)
+          try { authService.logout(); } catch {}
+          if (!isNavigatingToLogin && !isStatic) {
+            isNavigatingToLogin = true;
+            router.navigate(['/login']).finally(() => (isNavigatingToLogin = false));
+          }
         }
+
+        // Autres codes : remonter proprement
         return throwError(() => err);
-      })
-    );
-  } else {
-    return next(req).pipe(
-      timeout(customTimeout),
-      catchError((err: any) => {
-        if (err instanceof HttpErrorResponse) {
-          console.error('HTTP error on login page:', err);
-        } else if (err instanceof TimeoutError) {
-          console.error(`Request timed out after ${customTimeout}ms on login page`, err);
-        } else {
-          console.error('An unexpected error occurred on login page:', err);
-        }
-        return throwError(() => err);
-      })
-    );
-  }
+      }
+
+      // Cas inattendu
+      return throwError(() => err);
+    })
+  );
 };

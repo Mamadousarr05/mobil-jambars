@@ -1,0 +1,528 @@
+// ========================================
+// CARTES ET GRAPHIQUES - DESIGN ÉPURÉ MOBILE
+// ========================================
+
+@import 'variables';
+
+// ========================================
+// 📊 TAB ANALYSE - DESIGN MINIMALISTE
+// ========================================
+
+.analysis-tab {
+  padding: 16px;
+
+  .evolution-section {
+    // Sélecteur de Période - Design Amélioré avec Labels
+    .period-selector {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 0;
+
+      .period-chip {
+        background: white;
+        border-radius: 12px;
+        border: 2px solid #f0f0f0;
+        padding: 12px 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+        min-height: 60px;
+
+        // Animation au hover
+        &::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(135deg, rgba(255, 107, 53, 0.05) 0%, rgba(255, 140, 66, 0.05) 100%);
+          opacity: 0;
+          transition: opacity 0.2s ease;
+        }
+
+        &:hover::before {
+          opacity: 1;
+        }
+
+        mat-icon {
+          font-size: 24px;
+          width: 24px;
+          height: 24px;
+          color: #9ca3af;
+          transition: all 0.2s ease;
+          z-index: 1;
+        }
+
+        .period-label {
+          font-size: 11px;
+          font-weight: 600;
+          color: #6b7280;
+          text-transform: uppercase;
+          letter-spacing: 0.3px;
+          transition: all 0.2s ease;
+          z-index: 1;
+          white-space: nowrap;
+        }
+
+        // État actif
+        &.active {
+          background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+          border-color: #ff6b35;
+          box-shadow: 0 4px 16px rgba(255, 107, 53, 0.25);
+          transform: translateY(-2px);
+
+          &::before {
+            opacity: 0;
+          }
+
+          mat-icon {
+            color: white;
+            transform: scale(1.1);
+          }
+
+          .period-label {
+            color: white;
+            font-weight: 700;
+          }
+        }
+
+        // État actif au touch
+        &:active {
+          transform: scale(0.96);
+        }
+
+        &.active:active {
+          transform: translateY(-2px) scale(0.96);
+        }
+      }
+
+      // Responsive: 2 colonnes sur très petits écrans
+      @media (max-width: 350px) {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+
+        .period-chip {
+          padding: 14px 10px;
+
+          mat-icon {
+            font-size: 26px;
+            width: 26px;
+            height: 26px;
+          }
+
+          .period-label {
+            font-size: 12px;
+          }
+        }
+      }
+    }
+
+    // Stats Résumé - 3 cartes compactes
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+
+      .summary-card {
+        background: white;
+        border-radius: 12px;
+        padding: 12px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        border: 1px solid #f0f0f0;
+
+        .summary-value {
+          font-size: 20px;
+          font-weight: 700;
+          color: #333;
+          line-height: 1;
+          margin-bottom: 4px;
+        }
+
+        .summary-label {
+          font-size: 10px;
+          color: #666;
+          font-weight: 500;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .summary-period {
+          font-size: 9px;
+          color: #999;
+          margin-top: 2px;
+        }
+
+        &.success {
+          .summary-value {
+            color: #10b981;
+          }
+        }
+
+        &.error {
+          .summary-value {
+            color: #ef4444;
+          }
+        }
+      }
+    }
+
+    // Container Graphique
+    .chart-container {
+      background: white;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      border: 1px solid #f0f0f0;
+
+      .chart-loading {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 250px;
+      }
+
+      .chart-wrapper {
+        .chart-box {
+          min-height: 250px;
+
+          ::ng-deep {
+            .apexcharts-toolbar {
+              display: none;
+            }
+
+            .apexcharts-svg {
+              background: transparent;
+            }
+
+            .apexcharts-legend {
+              padding: 8px 0 0 0;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Ancien code (commenté ou à supprimer si nécessaire)
+.analysis-tab-old {
+  .analysis-controls {
+    margin-bottom: $space-6;
+    display: flex;
+    justify-content: center;
+
+    .period-toggle {
+      background: $white;
+      border-radius: $border-radius-md;
+      box-shadow: $shadow-sm;
+      overflow: hidden;
+
+      ::ng-deep .mat-button-toggle {
+        border: none;
+        color: $gray-600;
+        font-weight: 500;
+
+        &.mat-button-toggle-checked {
+          background: linear-gradient(135deg, $primary, $primary-light);
+          color: $white;
+        }
+
+        .mat-button-toggle-label-content {
+          display: flex;
+          align-items: center;
+          gap: $space-2;
+          padding: $space-2 $space-4;
+
+        mat-icon {
+            font-size: 18px;
+          }
+
+          span {
+            @media (max-width: 480px) {
+              display: none;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .chart-card {
+    background: $white;
+    border-radius: $border-radius-lg;
+    box-shadow: $shadow-sm;
+    border: none;
+    margin-bottom: $space-6;
+
+    ::ng-deep .mat-mdc-card-header {
+      padding: $space-6 $space-6 $space-4;
+
+      .mat-mdc-card-title {
+        display: flex;
+        align-items: center;
+        gap: $space-2;
+        color: $gray-800;
+        font-size: 1.125rem;
+        font-weight: 600;
+
+        mat-icon {
+        color: $primary;
+          font-size: 24px;
+        }
+      }
+    }
+
+    ::ng-deep .mat-mdc-card-content {
+      padding: 0 $space-6 $space-6;
+
+  .chart-container {
+    min-height: 300px;
+    position: relative;
+
+    .chart-loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 300px;
+          color: $gray-600;
+
+      span {
+            margin-top: $space-4;
+            font-size: 0.875rem;
+      }
+
+          ::ng-deep .mat-mdc-progress-spinner {
+            --mdc-circular-progress-active-indicator-color: #{$primary};
+    }
+  }
+
+  .chart-skeleton {
+    height: 300px;
+          background: $gray-100;
+          border-radius: $border-radius-md;
+          position: relative;
+          overflow: hidden;
+
+          &::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+      width: 100%;
+      height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.1), transparent);
+            animation: shimmer 2s infinite;
+          }
+        }
+      }
+    }
+  }
+
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: $space-4;
+
+    .insight-card {
+      background: $white;
+      border-radius: $border-radius-md;
+      padding: $space-6;
+      box-shadow: $shadow-sm;
+      text-align: center;
+      transition: $transition-normal;
+      border-left: 4px solid;
+
+      &:hover {
+        transform: translateY(-4px);
+        box-shadow: $shadow-md;
+      }
+
+      mat-icon {
+        font-size: 32px;
+        margin-bottom: $space-2;
+      }
+
+      .insight-value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: $space-1;
+      }
+
+      .insight-label {
+        font-size: 0.75rem;
+        color: $gray-600;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      &.trend {
+      border-left-color: $success;
+        mat-icon {
+          color: $success;
+      }
+        .insight-value {
+        color: $success;
+      }
+    }
+
+      &.peak {
+        border-left-color: $primary;
+        mat-icon {
+          color: $primary;
+        }
+        .insight-value {
+          color: $primary;
+        }
+      }
+
+      &.average {
+      border-left-color: $info;
+        mat-icon {
+          color: $info;
+      }
+        .insight-value {
+        color: $info;
+        }
+      }
+    }
+  }
+}
+
+// Container principal des graphiques flat
+.charts-container-flat {
+  background: $white;
+  border-radius: $border-radius-xl;
+  border: 1px solid $gray-200;
+  overflow: hidden;
+  margin-bottom: $space-8;
+
+  .chart-loading-flat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: $space-16;
+    gap: $space-4;
+    color: $gray-600;
+
+    span {
+      font-size: $font-size-sm;
+      font-weight: $font-weight-medium;
+    }
+  }
+
+  .chart-wrapper-flat {
+    .chart-flat-container {
+      padding: 0;
+
+      .chart-header-flat {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: $space-6 $space-6 $space-4;
+        border-bottom: 1px solid $gray-100;
+        background: $gray-50;
+
+        h3 {
+          margin: 0;
+          font-size: $font-size-lg;
+          font-weight: $font-weight-semibold;
+          color: $gray-800;
+        }
+
+        .chart-legend-flat {
+          display: flex;
+          gap: $space-6;
+
+          .legend-item-flat {
+            display: flex;
+            align-items: center;
+            gap: $space-2;
+            font-size: $font-size-sm;
+            font-weight: $font-weight-medium;
+            color: $gray-600;
+
+            .legend-dot {
+              width: 12px;
+              height: 12px;
+              border-radius: $border-radius-full;
+              flex-shrink: 0;
+            }
+
+            &.current .legend-dot {
+              background: $primary;
+            }
+
+            &.previous .legend-dot {
+              background: $gray-400;
+              border: 2px solid $gray-400;
+              background-clip: content-box;
+            }
+          }
+        }
+      }
+
+      .chart-content-flat {
+        padding: $space-4 $space-6 $space-6;
+        background: $white;
+
+        // Styles pour les graphiques ApexCharts
+        ::ng-deep {
+          .apexcharts-canvas {
+            background: transparent !important;
+          }
+
+          .apexcharts-tooltip {
+            background: $white !important;
+            border: 1px solid $gray-200 !important;
+            border-radius: $border-radius-md !important;
+            box-shadow: $shadow-lg !important;
+            
+            .apexcharts-tooltip-title {
+              background: $gray-50 !important;
+              border-bottom: 1px solid $gray-200 !important;
+              color: $gray-800 !important;
+              font-weight: $font-weight-semibold !important;
+            }
+
+            .apexcharts-tooltip-series-group {
+              .apexcharts-tooltip-text-y-label {
+                color: $gray-600 !important;
+                font-weight: $font-weight-medium !important;
+              }
+
+              .apexcharts-tooltip-text-y-value {
+                color: $gray-800 !important;
+                font-weight: $font-weight-semibold !important;
+              }
+            }
+          }
+
+          .apexcharts-gridline {
+            stroke: $gray-200 !important;
+          }
+
+          .apexcharts-text {
+            fill: $gray-600 !important;
+            font-family: 'Inter', sans-serif !important;
+          }
+
+          .apexcharts-legend {
+            display: none !important;
+          }
+        }
+      }
+    }
+  }
+}

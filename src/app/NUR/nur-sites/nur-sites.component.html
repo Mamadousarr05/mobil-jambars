@@ -107,7 +107,7 @@
       </thead>
       <tbody>
         <tr
-          *ngFor="let site of weatherData?.hourly?.sites"
+          *ngFor="let site of weatherData?.sites"
           class="border-b odd:bg-gray-50 even:bg-white hover:bg-blue-50"
         >
           <td class="px-4 py-2 text-gray-800">
@@ -176,6 +176,5 @@
   </div>
 </div>
 
-<app-nav-footer [navMenu]="navMenu"></app-nav-footer>
 </div>
 </ion-content>

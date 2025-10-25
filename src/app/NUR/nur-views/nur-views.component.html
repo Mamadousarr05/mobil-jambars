@@ -38,35 +38,79 @@
             <div class="temperature" style="color: red;">
               {{ formatNumber((prediction.yhat_upper+prediction.yhat)/2) }}
             </div>
+            <div class="prediction-label" style="font-size: 0.8rem; background-color: rgba(255, 0, 0, 0.1); color: red; padding: 2px 5px; border-radius: 4px; margin-top: 2px; text-align: center; font-weight: 500;">Prédiction</div>
           </div>
         </div>
       </div>
 
       <div class="circle-chart-container pt-2" *ngIf="showStyle">
-        <div class="circle-chart">
-          <div class="circle-center">
-            <div class="total-amount"> {{ weatherData?.today?.nur ?? '_ ' }}</div>
-            <div class="est-total">{{formatsDate(weatherData?.today?.date ?? '_')}}</div>
+        <div class="chart-wrapper">
+          <div class="chart-navigation">
+            <button class="nav-arrow nav-prev" [disabled]="chartPageIndex === 0" (click)="scrollToChart(0)" aria-label="Vue précédente">
+              <ion-icon name="chevron-back-outline"></ion-icon>
+            </button>
+            <button class="nav-arrow nav-next" [disabled]="chartPageIndex === 1" (click)="scrollToChart(1)" aria-label="Vue suivante">
+              <ion-icon name="chevron-forward-outline"></ion-icon>
+            </button>
           </div>
-          <div class="circle-segment segment-green"></div>
-          <div class="circle-segment segment-blue"></div>
-          <div class="circle-segment segment-orange" ></div>
-          <div class="circle-segment segment-red" ></div>
-          <div class="circle-segment segment-purple"></div>
+          <div class="chart-scroll-container" (scroll)="onChartScroll()" aria-label="Graphiques NUR" role="region" #chartScrollContainer>
+            <div class="chart-item" aria-label="Graphique circulaire NUR">
+              <div class="chart-title">Vue Globale - NUR Aujourd'hui</div>
+              <div class="circle-chart">
+                <div class="circle-center">
+                  <div class="total-amount"> {{ weatherData.today?.nur ?? '_ ' }}</div>
+                  <div class="est-total">{{formatsDate(weatherData.today?.date ?? '_')}}</div>
+                </div>
+                <div class="circle-segment segment-green"></div>
+                <div class="circle-segment segment-blue"></div>
+                <div class="circle-segment segment-orange" ></div>
+                <div class="circle-segment segment-red" ></div>
+                <div class="circle-segment segment-purple"></div>
+              </div>
+              <div class="tech-legend">
+                <span class="flex items-center text-sm font-medium text-gray-900 me-3">
+                <span class="flex w-2.5 h-2.5 bg-[#ffa500] rounded-full me-1.5 shrink-0"></span>2G</span>
+                <span class="flex items-center text-sm font-medium text-gray-900 me-3">
+                <span class="flex w-2.5 h-2.5 bg-[#ff6347] rounded-full me-1.5 shrink-0"></span>3G</span>
+                <span class="flex items-center text-sm font-medium text-gray-900 me-3">
+                <span class="flex w-2.5 h-2.5 bg-[#6a5acd] rounded-full me-1.5 shrink-0"></span>4G</span>
+                <span class="flex items-center text-sm font-medium text-gray-900 me-3">
+                <span class="flex w-2.5 h-2.5 bg-[#d3d3d3] rounded-full me-1.5 shrink-0"></span>5G</span>
+              </div>
+            </div>
+            
+            <div class="chart-item" aria-label="Graphique à barres par région">
+              <div *ngIf="loadingRegions" class="loading-spinner">
+                <ion-spinner></ion-spinner>
+                <p class="loading-text">Chargement des données...</p>
+              </div>
+              <div *ngIf="!loadingRegions" class="region-chart-container">
+                <apx-chart
+                  #regionsChart
+                  [series]="regionsChartOptions.series || []"
+                  [chart]="regionsChartOptions.chart || { type: 'bar', height: 350 }"
+                  [xaxis]="regionsChartOptions.xaxis || { categories: [] }"
+                  [yaxis]="regionsChartOptions.yaxis || { labels: {} }"
+                  [plotOptions]="regionsChartOptions.plotOptions || { bar: { horizontal: false } }"
+                  [dataLabels]="regionsChartOptions.dataLabels || { enabled: true }"
+                  [tooltip]="regionsChartOptions.tooltip || {}"
+                  [legend]="regionsChartOptions.legend || { position: 'top' }"
+                  [title]="regionsChartOptions.title || { text: '' }">
+                </apx-chart>
+              </div>
+            </div>
+          </div>
+          <div class="chart-pagination" role="tablist">
+            <button class="chart-dot" [class.active]="chartPageIndex === 0" (click)="scrollToChart(0)" 
+              aria-label="Voir graphique circulaire" role="tab" [attr.aria-selected]="chartPageIndex === 0"></button>
+            <button class="chart-dot" [class.active]="chartPageIndex === 1" (click)="scrollToChart(1)" 
+              aria-label="Voir graphique par région" role="tab" [attr.aria-selected]="chartPageIndex === 1"></button>
+          </div>
+          <div class="swipe-indicator" *ngIf="!hasUserSwiped">
+            <ion-icon name="swap-horizontal-outline"></ion-icon>
+            <span>Faites glisser pour voir plus</span>
+          </div>
         </div>
-        <div class="flex space-x-2">
-          <span class="flex items-center text-sm font-medium text-gray-900 me-3">
-          <span class="flex w-2.5 h-2.5 bg-[#ffa500] rounded-full me-1.5 shrink-0"></span>2G</span>
-          <span class="flex items-center text-sm font-medium text-gray-900 me-3">
-          <span class="flex w-2.5 h-2.5 bg-[#ff6347] rounded-full me-1.5 shrink-0"></span>3G</span>
-          <span class="flex items-center text-sm font-medium text-gray-900 me-3">
-          <span class="flex w-2.5 h-2.5 bg-[#6a5acd] rounded-full me-1.5 shrink-0"></span>4G</span>
-          <span class="flex items-center text-sm font-medium text-gray-900 me-3">
-          <span class="flex w-2.5 h-2.5 bg-[#d3d3d3] rounded-full me-1.5 shrink-0"></span>5G</span>
-        </div>
-        
-      
-
       </div>
     
       <div class="container mt-2 p-2">
@@ -108,10 +152,10 @@
       </div>
       <app-heatmap *ngIf="showChart"></app-heatmap>
       <app-skeleton *ngIf="!showChart" [impact]="true"></app-skeleton>
-      <div class="chart-buttons" style="text-align: center; margin-top: 10px;">
+      <div class="button-group" style="margin-top: 10px;">
         <button *ngFor="let button of chartDays.buttons"
                 (click)="setChartView(button.view, $event)"
-                [ngClass]="{'active-button': currentView === button.view}">
+                [ngClass]="{'active': currentView === button.view}">
           {{ button.label }}
         </button>
       </div>
@@ -154,7 +198,7 @@
           [title]="chartWeek.title">
         </app-chart-double>
 
-        <app-chart-double *ngIf="currentView === 'year'"
+        <app-chart-double *ngIf="currentView === 'year' &&  filtreChartYearSelected == 'Mois'"
           [colors]="chartYear.colors"
           [xlabel]="chartYear.xlabel"
           [name1]="chartYear.name1"
@@ -165,6 +209,25 @@
           [nur2]="chartYear.nur2"
           [title]="chartYear.title">
         </app-chart-double>
+        <app-chart-double *ngIf="currentView === 'year' &&  filtreChartYearSelected == 'Semaine'"
+          [colors]="chartYearWeek.colors"
+          [xlabel]="chartYearWeek.xlabel"
+          [name1]="chartYearWeek.name1"
+          [name2]="chartYearWeek.name2"
+          [dates]="chartYearWeek.dates"
+          [seuil]="chartYearWeek.seuil"
+          [nur]="chartYearWeek.nur"
+          [nur2]="chartYearWeek.nur2"
+          [title]="chartYearWeek.title">
+        </app-chart-double>
+        <div *ngIf="currentView === 'year'" class="button-group" style="margin-top: 10px;">
+          <button *ngFor="let button of filtreChartYear"
+                  (click)="setSelectChartYear(button)"
+                  [ngClass]="{'active': filtreChartYearSelected === button}">
+            {{ button}}
+          </button>
+        </div>
+        
 
         <!-- Message pour les autres vues -->
       </div>
@@ -194,8 +257,8 @@
 
  
  
-  <app-nav-footer [navMenu]="navMenu"></app-nav-footer>
     
 
+    
 </ion-content>
 <app-chat [application]="'nur'"></app-chat>

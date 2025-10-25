@@ -51,7 +51,7 @@ shouldDisplay(metric: string): boolean {
       this.getStatistiqueKpi();
       this.getnro();
       
-      this.activeMetric = 'raccordes';
+      this.activeMetric = 'plaques';
       
       setTimeout(() => {
         this.isMapReady = true;

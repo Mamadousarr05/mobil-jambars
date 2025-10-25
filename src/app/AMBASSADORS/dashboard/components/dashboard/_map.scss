@@ -1,0 +1,859 @@
+// ========================================
+// CARTES ET INTERFACE MAPBOX - DESIGN ÉPURÉ MOBILE
+// ========================================
+
+@import 'variables';
+
+// ========================================
+// 🗺️ TAB CARTE - DESIGN MINIMALISTE
+// ========================================
+
+.map-tab {
+  padding: 16px;
+
+  .map-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    // Contrôles Compacts
+    .map-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+
+      .controls-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+
+        // Toggle Vue (Marqueurs/Heatmap)
+        .view-toggle {
+          display: flex;
+          gap: 4px;
+          background: white;
+          border-radius: 12px;
+          padding: 4px;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+          border: 1px solid #f0f0f0;
+
+          .toggle-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+
+            mat-icon {
+              font-size: 22px;
+              width: 22px;
+              height: 22px;
+              color: #9ca3af;
+            }
+
+            &.active {
+              background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+              box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
+
+              mat-icon {
+                color: white;
+              }
+            }
+
+            &:active {
+              transform: scale(0.95);
+            }
+          }
+        }
+
+        // Filtre Select Custom
+        .filter-select {
+          flex: 1;
+          position: relative;
+          background: white;
+          border-radius: 12px;
+          padding: 0 12px;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+          border: 1px solid #f0f0f0;
+          height: 52px;
+
+          .filter-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+            color: #ff6b35;
+            flex-shrink: 0;
+          }
+
+          .custom-select {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            outline: none;
+            appearance: none;
+            cursor: pointer;
+            padding-right: 20px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right center;
+
+            option {
+              font-weight: 500;
+            }
+          }
+        }
+
+        // Bouton Localisation
+        .locate-btn {
+          width: 52px;
+          height: 52px;
+          border-radius: 12px;
+          border: none;
+          background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+          box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: all 0.2s ease;
+          flex-shrink: 0;
+
+          mat-icon {
+            font-size: 24px;
+            width: 24px;
+            height: 24px;
+            color: white;
+          }
+
+          &:active {
+            transform: scale(0.95);
+          }
+
+          &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+          }
+        }
+      }
+
+      // Stats Inline
+      .map-stats {
+        display: flex;
+        gap: 8px;
+
+        .stat-badge {
+          flex: 1;
+          background: white;
+          border-radius: 12px;
+          padding: 10px 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+          border: 1px solid #f0f0f0;
+
+          mat-icon {
+            font-size: 20px;
+            width: 20px;
+            height: 20px;
+            color: #ff6b35;
+          }
+
+          .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+          }
+
+          span {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+          }
+
+          &.success {
+            .dot {
+              background: #10b981;
+            }
+            span {
+              color: #10b981;
+            }
+          }
+
+          &.error {
+            .dot {
+              background: #ef4444;
+            }
+            span {
+              color: #ef4444;
+            }
+          }
+        }
+      }
+    }
+
+    // Conteneur Carte
+    .map-wrapper {
+      position: relative;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      border: 1px solid #f0f0f0;
+      height: calc(100vh - 350px);
+      min-height: 400px;
+
+      .map-container {
+        width: 100%;
+        height: 100%;
+        border-radius: 16px;
+      }
+
+      .map-loading {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+    }
+  }
+
+  // Skeleton Loading
+  .map-skeleton {
+    .skeleton-controls {
+      background: #f3f4f6;
+      border-radius: 12px;
+      height: 120px;
+      margin-bottom: 12px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .skeleton-map {
+      background: #f3f4f6;
+      border-radius: 16px;
+      height: 400px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+  }
+}
+
+// Ancien code (à supprimer si nécessaire)
+.map-tab-old {
+  .map-controls-mobile {
+    margin-bottom: $space-4;
+
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: $space-4;
+      gap: $space-4;
+
+      @media (max-width: 480px) {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+    .view-toggle {
+        ::ng-deep .mat-button-toggle-group {
+          background: $white;
+          border-radius: $border-radius-md;
+          box-shadow: $shadow-sm;
+        overflow: hidden;
+
+          .mat-button-toggle {
+            border: none;
+            color: $gray-600;
+            font-weight: 500;
+
+          &.mat-button-toggle-checked {
+              background: linear-gradient(135deg, $primary, $primary-light);
+              color: $white;
+            }
+
+            .mat-button-toggle-label-content {
+              display: flex;
+              align-items: center;
+              gap: $space-1;
+              padding: $space-2 $space-4;
+
+              mat-icon {
+                font-size: 18px;
+              }
+            }
+          }
+        }
+      }
+
+      .locate-fab {
+        background: linear-gradient(135deg, $primary, $primary-light);
+        color: $white;
+        box-shadow: $shadow-sm;
+        min-width: 48px;
+        width: 48px;
+        height: 48px;
+
+        &:hover {
+          box-shadow: $shadow-md;
+        }
+
+      &:disabled {
+          background: $gray-600;
+          color: $white;
+        }
+      }
+    }
+
+    .layer-controls {
+      margin-top: $space-4;
+
+      .layer-toggle {
+        ::ng-deep .mat-button-toggle-group {
+          background: $white;
+          border-radius: $border-radius-md;
+          box-shadow: $shadow-sm;
+          overflow: hidden;
+
+          .mat-button-toggle {
+            border: none;
+            color: $gray-600;
+            font-weight: 500;
+
+            &.mat-button-toggle-checked {
+              background: linear-gradient(135deg, $primary, $primary-light);
+              color: $white;
+            }
+
+            .mat-button-toggle-label-content {
+              display: flex;
+              align-items: center;
+              gap: $space-1;
+              padding: $space-2 $space-3;
+
+              mat-icon {
+                font-size: 16px;
+              }
+
+              span {
+                font-size: $font-size-xs;
+                
+                @media (max-width: 480px) {
+                  display: none;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .filter-field {
+      width: 100%;
+
+      ::ng-deep .mat-mdc-form-field {
+        .mat-mdc-text-field-wrapper {
+          background: $white;
+          border-radius: $border-radius-md;
+          box-shadow: $shadow-sm;
+
+          .mat-mdc-form-field-outline {
+            color: $gray-200;
+          }
+
+          &.mdc-text-field--focused .mat-mdc-form-field-outline {
+            color: $primary;
+          }
+        }
+
+        .mat-mdc-form-field-label {
+          color: $gray-600;
+        }
+      }
+
+      ::ng-deep .mat-mdc-select {
+        .mat-mdc-select-trigger {
+          color: $gray-800;
+        }
+
+        .mat-mdc-select-arrow {
+          color: $primary;
+        }
+      }
+    }
+  }
+
+  .map-container-mobile {
+    position: relative;
+    height: 400px;
+    border-radius: $border-radius-lg;
+    overflow: hidden;
+    box-shadow: $shadow-md;
+    margin-bottom: $space-4;
+
+    @media (min-width: 768px) {
+      height: 500px;
+    }
+
+    .mapbox-map {
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-skeleton {
+      width: 100%;
+      height: 100%;
+      background: $gray-100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+
+      .skeleton-map {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, $gray-100, rgba(255, 107, 53, 0.1), $gray-100);
+        background-size: 200% 100%;
+        animation: shimmer 2s infinite;
+      }
+    }
+
+    .map-loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      backdrop-filter: blur(4px);
+
+      span {
+        margin-top: $space-4;
+        color: $gray-600;
+        font-weight: 500;
+      }
+
+      ::ng-deep .mat-mdc-progress-spinner {
+        --mdc-circular-progress-active-indicator-color: #{$primary};
+    }
+  }
+
+    .floating-legend {
+    position: absolute;
+      top: $space-4;
+      right: $space-4;
+      background: $white;
+      border-radius: $border-radius-md;
+      box-shadow: $shadow-md;
+    z-index: 5;
+      transition: $transition-normal;
+      max-width: 200px;
+
+      .legend-toggle {
+        padding: $space-4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-weight: 500;
+        color: $gray-800;
+        border-bottom: 1px solid $gray-200;
+
+      mat-icon {
+          color: $primary;
+        }
+
+        span {
+          font-size: 0.875rem;
+        }
+      }
+
+      .legend-items {
+        padding: $space-4;
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+          gap: $space-2;
+          margin-bottom: $space-2;
+          font-size: 0.75rem;
+          color: $gray-600;
+
+          &:last-child {
+            margin-bottom: 0;
+          }
+
+        .legend-marker {
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+
+          &.eligible {
+            background: $success;
+          }
+
+          &.non-eligible {
+            background: $error;
+          }
+
+          &.cell {
+            background: $info;
+          }
+          }
+        }
+      }
+    }
+  }
+
+  .map-stats-mobile {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: $space-2;
+
+    .stat-chip {
+      display: flex;
+      align-items: center;
+      gap: $space-1;
+      background: $white;
+      padding: $space-2 $space-4;
+      border-radius: $border-radius-xl;
+      box-shadow: $shadow-sm;
+      font-size: 0.75rem;
+      color: $gray-600;
+      font-weight: 500;
+
+      mat-icon {
+        font-size: 16px;
+        color: $primary;
+      }
+    }
+  }
+}
+
+// 🎨 Styles CSS pour les Marqueurs et Popups
+
+// Styles marqueurs installations
+.custom-marker {
+  cursor: pointer;
+
+  &.installation-marker {
+    .marker-pin {
+      width: 30px;
+      height: 30px;
+      border-radius: 50% 50% 50% 0;
+      position: relative;
+      transform: rotate(-45deg);
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+
+      .marker-icon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(45deg);
+        font-size: 14px;
+        color: white;
+      }
+    }
+
+    .marker-pulse {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      animation: pulse 2s infinite;
+    }
+  }
+
+  &.cell-marker {
+    .cell-pin {
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 2px solid #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+
+      &.tech-5g { background: #2196F3; }
+      &.tech-4g { background: #FF9800; }
+      &.tech-3g { background: #9C27B0; }
+
+      .cell-icon {
+        font-size: 12px;
+        color: white;
+      }
+
+      .cell-tech {
+        font-size: 8px;
+        color: white;
+        font-weight: bold;
+      }
+    }
+
+    .cell-coverage {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(33, 150, 243, 0.1);
+      border: 1px solid rgba(33, 150, 243, 0.3);
+      position: absolute;
+      top: -18px;
+      left: -18px;
+      z-index: -1;
+    }
+  }
+}
+
+// Styles popups installations
+.installation-popup {
+  min-width: 280px;
+
+  .popup-header {
+    background: #f5f5f5;
+    margin: -10px -10px 10px -10px;
+    padding: 10px;
+    border-radius: 4px 4px 0 0;
+
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .popup-status {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      margin-top: 4px;
+
+      &.eligible {
+        background: #4CAF50;
+        color: white;
+      }
+
+      &.non-eligible {
+        background: #F44336;
+        color: white;
+      }
+    }
+  }
+
+  .popup-content {
+    .popup-section {
+      margin-bottom: 12px;
+
+      h4 {
+        margin: 0 0 8px 0;
+        font-size: 14px;
+        color: #333;
+        font-weight: 600;
+      }
+
+      p {
+        margin: 4px 0;
+        font-size: 12px;
+        color: #666;
+        line-height: 1.4;
+
+        strong {
+          color: #333;
+          font-weight: 600;
+        }
+      }
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+
+      .tech-item {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+
+        .tech-label {
+          color: #666;
+        }
+
+        .tech-value {
+          font-weight: 600;
+          color: #333;
+        }
+      }
+    }
+
+    .popup-footer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #eee;
+
+      p {
+        margin: 4px 0;
+        font-size: 12px;
+        color: #666;
+
+        strong {
+          color: #333;
+        }
+      }
+    }
+  }
+
+  .popup-actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+
+    button {
+      flex: 1;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+
+      &.btn-details {
+        background: #2196F3;
+        color: white;
+      }
+
+      &.btn-pdf {
+        background: #FF6700;
+        color: white;
+      }
+    }
+  }
+}
+
+// Styles popups cellules
+.cell-popup {
+  min-width: 200px;
+
+  .cell-header {
+    h3 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: #333;
+      font-weight: 600;
+    }
+  }
+
+  .cell-details {
+    p {
+      margin: 4px 0;
+      font-size: 12px;
+      color: #666;
+      line-height: 1.4;
+
+      strong {
+        color: #333;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+// Styles popups fibre
+.fiber-popup {
+  min-width: 200px;
+
+  h4 {
+    margin: 0 0 8px 0;
+    font-size: 14px;
+    color: #333;
+    font-weight: 600;
+  }
+
+  .fiber-stats {
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 4px 0;
+      font-size: 12px;
+
+      span {
+        color: #666;
+      }
+
+      strong {
+        color: #333;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+// Styles globaux pour les popups Mapbox
+::ng-deep .mapboxgl-popup {
+  .mapboxgl-popup-content {
+    background: $white;
+    border-radius: $border-radius-md;
+    box-shadow: $shadow-lg;
+    padding: $space-4;
+    font-family: 'Inter', 'Roboto', sans-serif;
+    border: 1px solid $gray-200;
+
+    .map-popup {
+      h3 {
+        margin: 0 0 $space-2;
+        color: $primary;
+        font-weight: 600;
+        font-size: 1rem;
+      }
+
+      p {
+        margin: $space-1 0;
+        font-size: 0.875rem;
+        color: $gray-600;
+        line-height: 1.4;
+
+        strong {
+          color: $gray-800;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+
+  .mapboxgl-popup-tip {
+    border-top-color: $white;
+  }
+}

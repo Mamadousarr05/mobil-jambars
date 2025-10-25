@@ -41,6 +41,10 @@ export class StatistiquedashboardService {
       return this.fibreService.get(`/drv_plaques`);
     }
 
+    public DrvPlaque() {
+      return this.fibreService.get(`/drv_plaques_zones`);
+    }
+
     public getAllEqlByDrvRaccordes() {
       return this.fibreService.get(`/drv_raccordes`);
     }
@@ -48,7 +52,10 @@ export class StatistiquedashboardService {
     public getAllDrvByTaux() {
       return this.fibreService.get(`/drv_taux`);
     }
-
+    
+    public getAllKpiIncident() {
+      return this.fibreService.get(`/incidents/kpi`);
+    }
 
     public getAllCartes() {
       return this.fibreService.get(`/cartes`);

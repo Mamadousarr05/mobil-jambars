@@ -126,48 +126,70 @@
             </svg>
             <span class="text-gray-700 font-semibold self-center">Selectionner Une Metrique</span>
           </div>
-          <div class="flex space-x-2 p-3 border-b border-gray-300 bg-gray-50">
-            <button
-              type="button"
-              (click)="setActiveMetric('plaques')"
-              [class]="activeMetric === 'plaques' ? 
-                  'flex-1 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-md py-2 font-semibold shadow-md transform transition-all duration-300 hover:scale-105' : 
-                  'flex-1 border border-gray-300 rounded-md py-2 text-gray-700 font-semibold hover:bg-gray-100 transform transition-all duration-300 hover:scale-105'">
-              <div class="flex items-center justify-center space-x-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                </svg>
-                <span>Plaques</span>
-              </div>
-            </button>
+          <div class="flex space-x-2 p-3 border-b border-gray-300 bg-gray-50 overflow-x-auto scrollbar-hide no-scrollbar flex-nowrap justify-start items-center h-auto space-x-2 snap-x">
+            <div class="flex flex-none">
+              <button
+                type="button"
+                (click)="setActiveMetric('plaques')"
+                [class]="activeMetric === 'plaques' ? 
+                    'flex-1 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-md py-2 font-semibold shadow-md transform transition-all duration-300 hover:scale-105' : 
+                    'flex-1 border border-gray-300 rounded-md py-2 text-gray-700 font-semibold hover:bg-gray-100 transform transition-all duration-300 hover:scale-105'">
+                <div class="flex items-center justify-center space-x-2 px-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>Plaques</span>
+                </div>
+              </button>
+            </div>
 
-            <button
-              type="button"
-              (click)="setActiveMetric('taux')"
-              [class]="activeMetric === 'taux' ? 
-                  'flex-1 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-md py-2 font-semibold shadow-md transform transition-all duration-300 hover:scale-105' : 
-                  'flex-1 border border-gray-300 rounded-md py-2 text-gray-700 font-semibold hover:bg-gray-100 transform transition-all duration-300 hover:scale-105'">
-              <div class="flex items-center justify-center space-x-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-                <span>Taux</span>
-              </div>
-            </button>
+            <div class="flex flex-none">
+              <button
+                type="button"
+                (click)="setActiveMetric('prises')"
+                [class]="activeMetric === 'prises' ? 
+                    'flex-1 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-md py-2 font-semibold shadow-md transform transition-all duration-300 hover:scale-105' : 
+                    'flex-1 border border-gray-300 rounded-md py-2 text-gray-700 font-semibold hover:bg-gray-100 transform transition-all duration-300 hover:scale-105'">
+                <div class="flex items-center justify-center space-x-2 px-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                  <span>Prises</span>
+                </div>
+              </button>
+            </div>
 
-            <button
-              type="button"
-              (click)="setActiveMetric('raccordes')"
-              [class]="activeMetric === 'raccordes' ? 
-                      'flex-1 bg-gradient-to-r from-orange-400 to-green-500 text-white rounded-md py-2 font-semibold shadow-md transform transition-all duration-300 hover:scale-105' : 
-                      'flex-1 border border-gray-300 rounded-md py-2 text-gray-700 font-semibold hover:bg-gray-100 transform transition-all duration-300 hover:scale-105'">
-               <div class="flex items-center justify-center space-x-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-                <span>Raccordés</span>
-              </div>
-            </button>
+            <div class="flex flex-none">
+              <button
+                type="button"
+                (click)="setActiveMetric('taux')"
+                [class]="activeMetric === 'taux' ? 
+                    'flex-1 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-md py-2 font-semibold shadow-md transform transition-all duration-300 hover:scale-105' : 
+                    'flex-1 border border-gray-300 rounded-md py-2 text-gray-700 font-semibold hover:bg-gray-100 transform transition-all duration-300 hover:scale-105'">
+                <div class="flex items-center justify-center space-x-2 px-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                  <span>Taux</span>
+                </div>
+              </button>
+            </div>
+
+            <div class="flex flex-none min-w-[120px]">
+              <button
+                type="button"
+                (click)="setActiveMetric('raccordes')"
+                [class]="activeMetric === 'raccordes' ? 
+                        'flex-1 bg-gradient-to-r from-orange-400 to-green-500 text-white rounded-md py-2 font-semibold shadow-md transform transition-all duration-300 hover:scale-105' : 
+                        'flex-1 border border-gray-300 rounded-md py-2 text-gray-700 font-semibold hover:bg-gray-100 transform transition-all duration-300 hover:scale-105'">
+                <div class="flex items-center justify-center space-x-2 px-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  <span>Raccordés</span>
+                </div>
+              </button>
+            </div>
           </div>
 
           <div class="relative min-h-[400px]">
@@ -186,7 +208,25 @@
                 </svg>
                 Plaques par Zone DRV
               </h3>
-              <app-drv-plaque [visible]="shouldDisplay('plaques')"></app-drv-plaque>
+              <app-drv-zone-plaque [visible]="shouldDisplay('plaques')"></app-drv-zone-plaque>
+            </div>
+
+            <div
+              [ngStyle]="{
+                visibility: shouldDisplay('prises') ? 'visible' : 'hidden',
+                position: shouldDisplay('prises') ? 'relative' : 'absolute',
+                height: shouldDisplay('prises') ? 'auto' : '0',
+                width: '100%'
+              }"
+              class="p-4 rounded-b-lg border border-t-0 border-gray-300 bg-gradient-to-br from-white to-orange-50 shadow-inner"
+            >
+              <h3 class="text-orange-600 font-semibold text-sm mb-4 text-center flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                Raccordable par Zone DRV
+              </h3>
+              <app-drv-plaque [visible]="shouldDisplay('prises')"></app-drv-plaque>
             </div>
 
             <div

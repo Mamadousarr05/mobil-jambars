@@ -11,12 +11,16 @@ import { CandidatsComponent } from './pages/sites/candidats/candidats.component'
 import { DetailsCandidatsComponent } from './pages/sites/candidats/details-candidats/details-candidats.component';
 import { LoadingScreenComponent } from './pages/loading-screen/loading-screen.component';
 import { TachesComponent } from './pages/taches/taches.component';
+import { AcceuilComponent } from './pages/acceuil/acceuil.component';
+import { CellulesComponent } from './pages/cellules/cellules.component';
 import { ListProcessComponent } from './pages/process/list-process/list-process.component';
 import { AddProcessComponent } from './pages/process/add-process/add-process.component';
 import { AddTacheJourComponent } from './pages/process/taches/add-tache-jour/add-tache-jour.component';
 import { DeatilTacheComponent } from './pages/process/taches/deatil-tache/deatil-tache.component';
 import { ListPaComponent } from './pages/process/pa/list-pa/list-pa.component';
 import { AddPaComponent } from './pages/process/pa/add-pa/add-pa.component';
+import { DashboardTabsComponent } from './pages/dashboard-tabs/dashboard-tabs.component';
+import { DashboardComponent } from './pages/dashboard/dashboard';
 
 const routes: Routes = [
   {
@@ -31,9 +35,23 @@ const routes: Routes = [
       import('./pages/home/home.module').then((m) => m.HomePageModule),
     canActivate: [authGuard],
   },
+
+  
+    { path: 'dashboard', component: DashboardComponent },
+
   {
     path: 'welcome',
     component:LoadingScreenComponent,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'acceuil',
+    component: AcceuilComponent,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'cellules',
+    component: CellulesComponent,
     canActivate: [authGuard],
   },
   {
@@ -115,16 +133,16 @@ const routes: Routes = [
      data: { roles: ['ROLE_ADMIN','ROLE_NUR','ROLE_NUR_ADMIN'] }
   },
 
-  {
-    path: 'mp-sites',
-    loadChildren: () => import('./MP-SITE/mp-site.module').then(m => m.MPSITEModule),
-     data: { roles: ['ROLE_ADMIN','ROLE_NUR','ROLE_NUR_ADMIN'] }
-  },
 
   {
     path: 'edf',
     loadChildren: () => import('./EDF/edf.module').then(m => m.EdfModule),
     // data: { roles: ['ROLE_ADMIN','ROLE_NUR','ROLE_NUR_ADMIN'] }
+  },
+  {
+    path: 'ambassadors',
+    loadChildren: () => import('./AMBASSADORS/ambassadors.module').then(m => m.AmbassadorsModule),
+    // data: { roles: ['ROLE_ADMIN','ROLE_QOS_AMBASSADOR'] }
   },
   {
     path: 'candidats/:siteId',

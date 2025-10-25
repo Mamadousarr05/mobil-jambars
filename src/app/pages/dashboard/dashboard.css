@@ -1,0 +1,253 @@
+/* IMPORTANT pour que le panneau puisse dépasser l'entête */
+
+/* Backdrop du CDK */
+.ac-backdrop {
+  background: rgba(15,23,42,.14);   /* léger voile */
+}
+
+/* Panneau (rendu par CDK en fin de <body>) */
+.ac-panel{
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(2,6,23,.18);
+  max-height: 60vh;
+  overflow: auto;
+  min-width: 260px;
+}
+
+.ac-header{
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 10px 12px; border-bottom: 1px dashed #e5e7eb;
+  font-weight: 700; color:#0f172a; font-size: 13px;
+}
+.ac-count{
+  font-size: 11px; font-weight: 700; color:#475569;
+  background:#eef2ff; padding: 3px 8px; border-radius: 9999px;
+}
+
+.ac-list{ padding: 6px; }
+.ac-row{
+  display:flex; align-items:start; gap:10px; width:100%;
+  padding: 10px 10px; border-radius: 12px; border: 0; background: transparent;
+  cursor: pointer; text-align:left;
+}
+.ac-row:hover{ background:#f1f5f9; }
+.ac-row.is-active{ background:#e2f3ff; }
+
+.ac-ico{ font-size:16px; color:#64748b; margin-top: 2px; }
+.ac-text{ min-width:0; }
+.ac-title{ font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ac-sub{ font-size:12px; color:#64748b; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+mark{ background:#fff3bf; color:inherit; padding:0 2px; border-radius:4px; }
+
+/* IMPORTANT : on laisse l’entête clean, pas besoin de bidouiller overflow/z-index */
+
+ion-header,
+ion-toolbar,
+.filters-toolbar { overflow: visible; }
+
+/* Scrim : voile derrière le panneau */
+.ac-scrim{
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,.14);
+  z-index: 200000;   /* > Ion overlays */
+}
+
+/* Panneau suggestions */
+.ac-panel{
+  position: fixed;          /* on aligne via TS avec getBoundingClientRect */
+  z-index: 200001;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(2,6,23,.18);
+  max-height: 60vh;
+  overflow: auto;
+  will-change: top,left,width;
+}
+
+.ac-header{
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 10px 12px; border-bottom: 1px dashed #e5e7eb;
+  font-weight: 700; color:#0f172a; font-size: 13px;
+}
+.ac-count{
+  font-size: 11px; font-weight: 700; color:#475569;
+  background:#eef2ff; padding: 3px 8px; border-radius: 9999px;
+}
+
+.ac-list{ padding: 6px; }
+.ac-row{
+  display:flex; align-items:start; gap:10px; width:100%;
+  padding: 10px 10px; border-radius: 12px; border: 0; background: transparent;
+  cursor: pointer; text-align: left;
+}
+.ac-row:hover{ background:#f1f5f9; }
+.ac-row.is-active{ background:#e2f3ff; }
+
+.ac-ico{ font-size:16px; color:#64748b; margin-top: 2px; }
+.ac-text{ min-width:0; }
+.ac-title{ font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ac-sub{ font-size:12px; color:#64748b; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+mark{ background:#fff3bf; color:inherit; padding:0 2px; border-radius:4px; }
+
+
+/* Card */
+.card{
+  border-radius:16px; background:#fff; border:1px solid #e5e7eb;
+  box-shadow:0 8px 30px rgba(2,6,23,.06); padding:12px;
+}
+.card-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+.card-title{ font-size:12px; letter-spacing:.04em; color:#64748b; font-weight:600; }
+.card-total{ font-size:30px; font-weight:800; color:#0f172a; }
+
+/* List */
+.list{ display:grid; gap:12px; margin-top:6px; }
+.row-head{ display:flex; align-items:center; }
+.label{ font-size:13px; color:#334155; font-weight:600; }
+.value{ margin-left:auto; font-size:13px; color:#334155; font-weight:600; }
+.bar{ margin-top:6px; height:10px; background:#e5e7eb; border-radius:9999px; position:relative; overflow:hidden; }
+.bar-fill{ height:100%; border-radius:9999px; position:relative; display:flex; align-items:center; justify-content:center; }
+.bar-out-text{ position:absolute; left:8px; top:-16px; font-size:10px; color:#334155; font-weight:700; }
+
+/* Chart block */
+.chart-wrap{ margin-top:12px; padding-top:8px; border-top:1px dashed #e5e7eb; }
+
+/* Skeletons */
+.skeleton{ display:flex; justify-content:space-between; }
+.skeleton-list{ display:grid; gap:8px; }
+
+/* Filters bar */
+.filters-toolbar {
+  --background: linear-gradient(180deg, rgba(15,185,177,0.10), rgba(15,185,177,0));
+  backdrop-filter: saturate(1.1) blur(6px);
+  border-bottom: 1px solid #e5e7eb;
+}
+.filters-form { display:grid; gap:.5rem; padding:.5rem 1rem .75rem 1rem; }
+
+/* ✅ Rangée 1 = 2 selects + 2 boutons (4 colonnes) */
+.row-1 {
+  display:grid;
+  grid-template-columns: 1fr 1.4fr auto auto;
+  gap:.5rem;
+  align-items:center;
+}
+@media (min-width:420px){
+  .row-1 { grid-template-columns: 1fr 1.6fr auto auto; }
+}
+
+/* ✅ Rangée 2 = 1 seule colonne (input projet full width) */
+.row-2 {
+  display:grid;
+  grid-template-columns: 1fr;
+  gap:.5rem;
+}
+
+/* Pills & boutons (inchangés) */
+.pill {
+  position:relative; display:flex; align-items:center; height:42px;
+  border-radius:14px; background:#fff; border:1px solid #e5e7eb; overflow:hidden;
+}
+.pill-icon{ font-size:18px; margin-left:10px; color:#64748b; }
+.pill-input{ flex:1; height:100%; border:0; outline:0; background:transparent; padding:0 40px 0 10px; font-size:.95rem; color:#0f172a; }
+.pill-clear{ position:absolute; right:6px; display:grid; place-items:center; height:30px; width:30px; border-radius:9999px; color:#64748b; background:transparent; border:0; }
+.pill-select{ flex:1; height:100%; border:0; outline:0; background:transparent; padding:0 12px; font-size:.95rem; color:#0f172a; }
+
+.fab-apply,.fab-reset{ height:42px; width:42px; display:grid; place-items:center; border-radius:9999px; border:0; }
+.fab-apply{ background:#0fb9b1; color:#fff; box-shadow:0 6px 16px rgba(15,185,177,.25); }
+.fab-apply:hover{ background:#0aa69f; }
+.fab-reset{ background:#e2e8f0; color:#0f172a; }
+.fab-reset:hover{ background:#cbd5e1; }
+
+/* (le reste de ta CSS peut rester tel quel) */
+
+/* --------- PrimeNG AutoComplete dans la pill --------- */
+/* ===== Backdrop (assombrit/blur le fond) ===== */
+.ac-mask{
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,.38);           /* slate-900 ~38% */
+  backdrop-filter: blur(2px);
+  z-index: 9998;                            /* sous le panneau */
+}
+
+/* ===== Panneau en mode “sheet” (au-dessus du backdrop) ===== */
+:host ::ng-deep .ac-panel-sheet.p-autocomplete-panel{
+  z-index: 10000 !important;
+  background: #ffffff;                      /* opaque pour lisibilité */
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(2,6,23,.35);
+  padding: 6px 6px 8px;
+}
+
+/* Header et compteur */
+:host ::ng-deep .ac-panel-sheet .p-autocomplete-header{
+  display: none; /* PrimeNG n’en met pas; on garde notre header custom */
+}
+.ac-header{
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 8px 10px 6px; margin: 0 2px 4px;
+  border-bottom: 1px dashed #e5e7eb;
+  color:#0f172a; font-weight:700; font-size:13px;
+}
+.ac-count{
+  font-size:11px; font-weight:700; color:#475569;
+  background:#eef2ff; padding:3px 8px; border-radius:9999px;
+}
+
+/* ===== Overlay lisible ===== */
+.pill-ac { position: relative; }
+
+/* scrim derrière la liste pour que tout soit lisible */
+.ac-scrim{
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,.12);   /* léger voile */
+  z-index: 900;
+}
+
+/* panneau flottant (fixe) pour éviter les problèmes d'empilement */
+.ac-sheet{
+  position: fixed;
+  left: 16px; right: 16px;
+  /* on colle la liste juste sous la toolbar de filtres (~160px selon tes paddings) */
+  top: 140px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(2,6,23,.18);
+  z-index: 1000;
+  max-height: 60vh;
+  overflow: auto;
+}
+
+/* header du panneau */
+.ac-header{
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 10px 12px; border-bottom: 1px dashed #e5e7eb;
+  font-weight: 700; color:#0f172a; font-size: 13px;
+}
+.ac-count{
+  font-size: 11px; font-weight: 700; color:#475569;
+  background:#eef2ff; padding: 3px 8px; border-radius: 9999px;
+}
+
+/* liste d'items */
+.ac-list{ padding: 6px; z-index: 1000; }
+.ac-row{
+  display:flex; align-items:start; gap:10px; width:100%;
+  padding: 10px 10px; border-radius: 12px; border: 0; background: transparent;
+  cursor: pointer;
+}
+.ac-row:hover{ background:#f1f5f9; }
+.ac-row.is-active{ background:#e2f3ff; }  /* surbrillance clavier */
+
+.ac-ico{ font-size:14px; color:#64748b; margin-top: 2px; }
+.ac-text{ min-width:0; text-align:left; }
+.ac-title{ font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ac-sub{ font-size:12px; color:#64748b; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* surlignage du match */
+mark{ background:#fff3bf; color:inherit; padding:0 2px; border-radius:4px; }
+
+/* (tes styles .pill, .pill-input, .filters-toolbar, etc. peuvent rester tels quels) */

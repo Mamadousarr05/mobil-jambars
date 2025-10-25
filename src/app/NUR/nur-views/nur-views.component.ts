@@ -15,8 +15,9 @@ import {
   ApexMarkers,
   ApexFill,
   ApexGrid,
-
-
+  ApexPlotOptions,
+  ApexLegend,
+  ChartComponent
 } from 'ng-apexcharts';
 import { Subject, BehaviorSubject, timer } from 'rxjs';
 import { Prediction } from '../models/prediction_model';
@@ -27,6 +28,7 @@ import {DatePipe} from "@angular/common";
 import {map, filter, take} from "rxjs/operators";
 import { CacheService } from 'src/app/services/cache.service';
 import { NAV_MENU_NUR } from 'src/app/constantes/cons';
+import { NurRegionsService } from '../nurServices/nur-regions-service';
 
 
 declare const $: any;
@@ -43,6 +45,8 @@ export type ChartOptions = {
   markers?: ApexMarkers;
  fill?: ApexFill;
  grid?: ApexGrid;
+ plotOptions?: ApexPlotOptions;
+ legend?: ApexLegend;
 };
 
 @Component({
@@ -55,6 +59,8 @@ export type ChartOptions = {
 export class NurViewsComponent implements OnInit,AfterViewInit {
 
   @ViewChild('todayCard') todayCard!: ElementRef;
+  @ViewChild('regionsChart') regionsChart!: ChartComponent;
+  @ViewChild('chartScrollContainer') chartScrollContainer!: ElementRef;
   navMenu = NAV_MENU_NUR;
   dtOptions: any = {};
   dtTrigger: Subject<any> = new Subject();
@@ -78,10 +84,14 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
   monthlyData: any[] = [];
   currentDate: string = new Date().toISOString().split('T')[0];
   chartWeek: any;
+  chartYearWeek: any;
   showStyle:boolean = false;
-  searchingChart:boolean = false
+  searchingChart:boolean = false;
+
   currentView: string = 'day';
   showChartContent: boolean = true;
+  filtreChartYear:string [] = ["Mois","Semaine"];
+  filtreChartYearSelected : string = "Mois"
   @ViewChildren('weatherCard') weatherCards!: QueryList<ElementRef>;
   showChart:boolean = false
   preduction: Prediction[] = [];
@@ -110,8 +120,14 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
 
   private isDataLoaded = false;
   modalchat=false;
+  loadingRegions = false;
+  public regionsChartOptions: Partial<ChartOptions>;
+  chartPageIndex = 0;
+  hasUserSwiped = false;
+
   constructor(private weatherService: WeatherDataService,private predictionService: PredictService,
-    private datePipe: DatePipe, private cdr: ChangeDetectorRef, private cacheService: CacheService) {
+    private datePipe: DatePipe, private cdr: ChangeDetectorRef, private cacheService: CacheService,
+    private nurRegionsService: NurRegionsService) {
     const todayDate = new Date();
     this.weatherData = new NurData()
     this.previousMonthData = new NurData()
@@ -130,7 +146,71 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       },
     };
 
-
+    this.regionsChartOptions = {
+      series: [{
+        name: "NUR 2G",
+        data: []
+      }, {
+        name: "NUR 3G",
+        data: []
+      }, {
+        name: "NUR 4G",
+        data: []
+      }, {
+        name: "NUR 5G",
+        data: []
+      }],
+      chart: {
+        type: "bar",
+        height: 350,
+        stacked: true,
+        animations: {
+          enabled: true
+        },
+        background: '#FFFFFF'
+      },
+      plotOptions: {
+        bar: {
+          horizontal: false,
+          columnWidth: "80%"
+        }
+      },
+      xaxis: {
+        categories: [],
+        labels: {
+          rotate: -90,
+          style: {
+            fontSize: '12px'
+          }
+        }
+      },
+      yaxis: {
+        labels: {
+          formatter: this.formatYAxisLabel
+        }
+      },
+      dataLabels: {
+        enabled: true,
+        formatter: (val: number) => val.toFixed(1),
+        style: {
+          colors: ['#000000'], 
+          fontWeight: 'bold'  
+        },
+      },
+      tooltip: {
+        y: {
+          formatter: (val: number) => val.toFixed(1)
+        }
+      },
+      legend: {
+        position: "top",
+        horizontalAlign: "center"
+      },
+      title: {
+        text: "NUR PAR RÉGION",
+        align: "center"
+      }
+    };
   }
   isLoadingChart: boolean = false;
 
@@ -175,6 +255,7 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     this.scrollToToday();
     this.loadData30mn(this.today)
     this.loadDataAndPrepareCharts();
+    this.loadRegionsData();
 
     // Observer pour le scroll
     this.dataLoaded
@@ -222,6 +303,44 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
         }, 300);
       }
     });
+
+    // Initialiser le défilement des graphiques
+    this.initChartScrolling();
+
+    // Ajouter un écouteur pour les changements d'orientation
+    window.addEventListener('resize', () => {
+      this.adjustChartSize();
+    });
+    
+    // Ajuster initialement la taille du graphique
+    setTimeout(() => {
+      this.adjustChartSize();
+    }, 500);
+  }
+
+  // Initialiser le défilement des graphiques
+  private initChartScrolling() {
+    // Attendre que les références soient disponibles
+    setTimeout(() => {
+      if (this.chartScrollContainer && this.chartScrollContainer.nativeElement) {
+        const container = this.chartScrollContainer.nativeElement;
+        
+        // Ajouter l'écouteur d'événement de défilement
+        const boundOnScroll = this.onChartScroll.bind(this);
+        container.addEventListener('scroll', boundOnScroll);
+        
+        // Forcer un défilement initial pour activer les mécanismes de défilement
+        container.scrollLeft = 1;
+        setTimeout(() => {
+          container.scrollLeft = 0;
+        }, 50);
+        
+        //console.log('Chart scrolling initialized');
+      } else {
+        //console.log('Chart scroll container not available yet, retrying...');
+        this.initChartScrolling(); // Réessayer
+      }
+    }, 500);
   }
 
   private scrollToToday() {
@@ -233,6 +352,9 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
         inline: 'center'
       });
     }
+  }
+  setSelectChartYear(value:string){
+    this.filtreChartYearSelected = value
   }
 
 
@@ -886,11 +1008,11 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     this.isLoadingChart = true;
 
     
-    const buttons = document.querySelectorAll('.chart-buttons button');
-    buttons.forEach(button => button.classList.remove('active-button'));
+    const buttons = document.querySelectorAll('.button-group button');
+    buttons.forEach(button => button.classList.remove('active'));
     
     const clickedButton = event.target as HTMLElement;
-    clickedButton.classList.add('active-button');
+    clickedButton.classList.add('active');
 
     switch (view) {
       case 'month':
@@ -906,6 +1028,8 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
         break;
       case 'year':
         this.loadYearlyData(this.currentDate + " 23:59:59");
+        this.loadYearlyWeekData(this.currentDate + " 23:59:59");
+        
         
         break;
       default:
@@ -957,6 +1081,35 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       }
     );
   }
+  loadYearlyWeekData(date: string): void {
+    const cacheKey = 'nurYearWeek+'+this.formatDate(new Date(date),0);
+    if (this.cacheService.has(cacheKey)) {
+      const data:any = this.cacheService.get(cacheKey)?.value;
+      console.log('📦 [loadYearlyWeekData] Données depuis le cache:', data);
+      this.buildYearlyWeekChart(data);
+      this.isLoadingChart = false;
+      return;
+    }
+    console.log('🔍 [loadYearlyWeekData] Appel endpoint avec date:', date);
+    this.cacheService.cachedRequest(
+      cacheKey,
+      this.weatherService.getEvolutionData(date, 'Annee-Week'),
+      10
+    ).subscribe(
+      (response: any) => {
+        console.log('✅ [loadYearlyWeekData] Réponse de l\'endpoint:', response);
+        console.log('📊 [loadYearlyWeekData] Type de réponse:', typeof response);
+        console.log('📊 [loadYearlyWeekData] Structure de la réponse:', JSON.stringify(response, null, 2));
+        this.buildYearlyWeekChart(response);
+        this.isLoadingChart = false;
+      },
+      (error: HttpErrorResponse) => {
+        console.error('❌ [loadYearlyWeekData] Erreur de l\'endpoint:', error);
+        console.error('❌ [loadYearlyWeekData] Status:', error.status);
+        console.error('❌ [loadYearlyWeekData] Message:', error.message);
+      }
+    );
+  }
   
 
   filterDuplicateDates(data: any[]): any[] {
@@ -990,6 +1143,24 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     };
     this.showChart = true;
   }
+  buildYearlyWeekChart(response: any): void {
+    const weekOfYear =   Array.from({ length: 52 }, (_, i) => `S${i + 1}`);
+    const data = response.data.map((item: any) => parseFloat(item.nur.toFixed(1)));
+    const lastData = response.lastData.map((item: any) => parseFloat(item.nur.toFixed(1)));
+    this.chartYearWeek = {
+      title: 'Evolution NUR ANNÉE',
+      xlabel: 'Semaine',
+      name1: 'NUR ANNÉE',
+      name2: 'NUR ANNÉE-1',
+      dates: weekOfYear,
+      nur: data,
+      nur2: lastData,
+      seuil:300,
+      colors: ['#f39c12', '#3498db']
+    };
+    this.showChart = true;
+  }
+
 
   buildWeeklyChart(response: any): void {
     interface WeekDataResponse {
@@ -1120,37 +1291,63 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     );
   }
   buildMonthlyChart(response: any): void {
+    console.log('📊 [buildMonthlyChart] Response complète:', response);
+    console.log('📊 [buildMonthlyChart] response.data:', response.data);
+    console.log('📊 [buildMonthlyChart] response.data.length:', response.data.length);
+    console.log('📊 [buildMonthlyChart] Dernier élément (index ' + (response.data.length - 1) + '):', response.data[response.data.length - 1]);
+    console.log('📊 [buildMonthlyChart] response.lastData:', response.lastData);
 
     const generateMonthDays = () => {
-      // Utiliser le premier jour du mois actuel pour obtenir le nombre de jours
       const currentDate = new Date(response.data[0]?.date || this.currentDate);
       const year = currentDate.getFullYear();
       const month = currentDate.getMonth();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
+      console.log('📅 [generateMonthDays] Année:', year, 'Mois:', month + 1, 'Jours dans le mois:', daysInMonth);
       return Array.from({length: daysInMonth}, (_, i) => (i + 1).toString());
     };
 
     const mapMonthlyData = (days: string[], nurData: any[]) => {
       const nurMap: any = {};
-      
-      nurData.forEach((d: any) => {
-        const date = new Date(d.date);
-        const day = date.getDate().toString();
-        nurMap[day] = parseFloat(d.nur.toFixed(1));
+
+      nurData.forEach((d: any, index: number) => {
+        // Extraire le jour directement de la chaîne pour éviter les problèmes de timezone
+        const dateStr = d.date.split('T')[0]; // Format: YYYY-MM-DD
+        const day = dateStr.split('-')[2]; // Extraire le jour (DD)
+        const dayKey = parseInt(day, 10).toString();
+        const nurValue = parseFloat(d.nur.toFixed(1));
+
+        console.log(`📌 [mapMonthlyData] Index ${index}: date="${d.date}" → dateStr="${dateStr}" → day="${day}" → dayKey="${dayKey}" → nur=${nurValue}`);
+
+        // Gérer les doublons : garder la valeur la plus élevée
+        if (nurMap[dayKey] === undefined || nurValue > nurMap[dayKey]) {
+          nurMap[dayKey] = nurValue;
+          console.log(`   ✅ Valeur assignée pour le jour ${dayKey}: ${nurValue}`);
+        } else {
+          console.log(`   ⚠️ Doublon ignoré pour le jour ${dayKey}: ${nurValue} (actuel: ${nurMap[dayKey]})`);
+        }
       });
 
-      return days.map(day => {
+      console.log('🗺️ [mapMonthlyData] nurMap final:', nurMap);
+
+      const mappedData = days.map(day => {
         const value = nurMap[day] || 0;
+        console.log(`   📍 Jour ${day} → Valeur: ${value}`);
         return value;
       });
+
+      return mappedData;
     };
 
     const days = generateMonthDays();
+    console.log('📆 [buildMonthlyChart] Days array:', days);
 
     const currentMonthData = mapMonthlyData(days, response.data || []);
-    const previousMonthData = mapMonthlyData(days, response.lastData || []);
+    console.log('📈 [buildMonthlyChart] currentMonthData:', currentMonthData);
 
-    
+    const previousMonthData = mapMonthlyData(days, response.lastData || []);
+    console.log('📉 [buildMonthlyChart] previousMonthData:', previousMonthData);
+
+
 
     this.chartMonth = {
       title: 'Evolution NUR MOIS',
@@ -1162,7 +1359,9 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       nur2: previousMonthData,
       colors: ['#f39c12', '#3498db']
     };
-  
+
+    console.log('✅ [buildMonthlyChart] chartMonth final:', this.chartMonth);
+
     this.showChart = true;
   }
 
@@ -1208,6 +1407,118 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       setTimeout(() => {
         todayCard.classList.remove('focus-animation');
       }, 1500);
+    }
+  }
+
+  loadRegionsData() {
+    this.loadingRegions = true;
+    const todayDate = new Date().toISOString().split('T')[0];
+    
+    this.nurRegionsService.getMap(todayDate).subscribe({
+      next: (data: any) => {
+        if (data && data.hourly && data.hourly.regions) {
+          const regions = data.hourly.regions;
+          const categories = regions.map((region: any) => region.region.name);
+          const nur2gData = regions.map((region: any) => region.nur2g);
+          const nur3gData = regions.map((region: any) => region.nur3g);
+          const nur4gData = regions.map((region: any) => region.nur4g);
+          const nur5gData = regions.map((region: any) => region.nur5g);
+
+          this.regionsChartOptions = {
+            ...this.regionsChartOptions,
+            series: [
+              { name: "NUR 2G", data: nur2gData },
+              { name: "NUR 3G", data: nur3gData },
+              { name: "NUR 4G", data: nur4gData },
+              { name: "NUR 5G", data: nur5gData }
+            ],
+            xaxis: {
+              ...this.regionsChartOptions.xaxis,
+              categories: categories
+            }
+          };
+
+          // Forcer la détection des changements
+          this.cdr.detectChanges();
+        }
+        this.loadingRegions = false;
+      },
+      error: (error: HttpErrorResponse) => {
+        console.error('Erreur lors du chargement des données des régions:', error);
+        this.loadingRegions = false;
+      }
+    });
+  }
+
+  formatYAxisLabel(val: number): string {
+    return val.toFixed(0);
+  }
+
+  // Méthode pour scroller vers une carte spécifique
+  scrollToChart(index: number) {
+    this.chartPageIndex = index;
+    this.hasUserSwiped = true;
+    
+    // Utiliser setTimeout pour s'assurer que le DOM est prêt
+    setTimeout(() => {
+      const container = document.querySelector('.chart-scroll-container') as HTMLElement;
+      if (container) {
+        const chartItems = container.querySelectorAll('.chart-item');
+        if (chartItems.length > index) {
+          // Calculer la position exacte
+          const targetElement = chartItems[index] as HTMLElement;
+          const scrollPosition = targetElement.offsetLeft - (container.offsetWidth - targetElement.offsetWidth) / 2;
+          
+          // Effectuer le défilement
+          container.scrollTo({
+            left: scrollPosition,
+            behavior: 'smooth'
+          });
+          
+          console.log(`Scrolling to chart ${index}, position: ${scrollPosition}px`);
+        }
+      }
+    }, 50);
+  }
+
+  // Détection du défilement pour mettre à jour l'indicateur
+  onChartScroll() {
+    const container = document.querySelector('.chart-scroll-container') as HTMLElement;
+    if (!container) return;
+    
+    // Marquer que l'utilisateur a effectué un défilement
+    this.hasUserSwiped = true;
+    
+    const scrollLeft = container.scrollLeft;
+    const itemWidth = container.offsetWidth * 0.9; // 90% de la largeur du conteneur
+    const index = Math.round(scrollLeft / itemWidth);
+    
+    if (this.chartPageIndex !== index && index >= 0 && index <= 1) {
+      console.log(`Scroll detected: ${scrollLeft}px, new index: ${index}`);
+      this.chartPageIndex = index;
+      
+      // Retour haptique sur mobile si disponible
+      if (navigator.vibrate) {
+        navigator.vibrate(10);
+      }
+      
+      this.cdr.detectChanges();
+    }
+  }
+
+  // Personnaliser la taille du graphique selon l'orientation
+  adjustChartSize() {
+    const isLandscape = window.innerWidth > window.innerHeight;
+    if (this.regionsChartOptions && this.regionsChartOptions.chart) {
+      const height = isLandscape ? 280 : 320;
+      this.regionsChartOptions.chart.height = height;
+      
+      // Rafraîchir le graphique après un court délai
+      if (this.regionsChart) {
+        setTimeout(() => {
+          this.cdr.detectChanges();
+        }, 50);
+      }
     }
   }
 }

@@ -7,6 +7,7 @@ import { FileInfo } from 'src/app/_modals/modal-inspection/modal-inspection.comp
 import { PhotoService } from 'src/app/services/services/photo.service';
 import { ToastController } from '@ionic/angular';
 import { FileService } from 'src/app/services/services/file.service';
+import { SiteService } from 'src/app/services/site.service';
 
 @Component({
   selector: 'app-details-candidats',
@@ -28,6 +29,7 @@ export class DetailsCandidatsComponent implements OnInit {
     private fb: FormBuilder,
     private photoService: PhotoService,
     private toastController: ToastController,
+    private siteService:SiteService,
     private fileService: FileService
   ) {
     this.apsForm = this.createCandidateForm();
@@ -41,7 +43,7 @@ export class DetailsCandidatsComponent implements OnInit {
     const navigation = this.router.getCurrentNavigation();
     const state = navigation?.extras.state as { aps: Aps };
     this.aps = state?.aps;
-    console.log(this.aps);
+    // console.log(this.aps);
 
     if (!this.aps) {
       const apsId = this.route.snapshot.paramMap.get('id');
@@ -49,11 +51,40 @@ export class DetailsCandidatsComponent implements OnInit {
       this.fetchApsDetail(apsId);
     }
   }
- 
-  onCaptureTypeChange(event: any) {
-    this.selectedViewType = event.detail.value;
-    // console.log('Type de vue sélectionné:', this.selectedViewType);
+
+
+onCaptureTypeChange(event: any) {
+  this.selectedViewType = event.detail.value;
+}
+
+async addPhotoToGallery() {
+  if (!this.selectedViewType) {
+    this.showToast('Veuillez sélectionner un type de vue avant de capturer une image.', 'top');
+    return;
   }
+
+  try {
+    const photo = await this.photoService.addNewToGallery();
+    const fileName = this.generateFileName(this.selectedViewType);
+
+    const fileControl: FileInfo = {
+      name: fileName,
+      type: 'image/jpeg',
+      data: photo.data,
+    };
+
+    this.ListFileInfo.push(fileControl);
+  } catch (error) {
+    console.error('Erreur de capture :', error);
+    this.showToast('Erreur lors de la capture d\'image.', 'top');
+  }
+}
+
+
+
+
+
+ 
   //generer le nom du fichier
  
  
@@ -103,34 +134,28 @@ export class DetailsCandidatsComponent implements OnInit {
     this.showFileOptions = !this.showFileOptions; // Afficher/masquer les options
   }
 
-  async addPhotoToGallery() {
-    if (!this.selectedViewType) {
-      this.showToast(
-        'Veuillez sélectionner un type de vue avant de capturer une image.',
-        'top'
-      );
-      return;
-    }
+ 
 
-    try {
-      const photo = await this.photoService.addNewToGallery();
-      const fileName = this.generateFileName(this.selectedViewType);
-
-      const fileControl: FileInfo = {
-        name: fileName,
-        type: 'image/jpeg',
-        data: photo.data,
-      };
-
-      this.ListFileInfo.push(fileControl);
-      const filesArray = this.apsForm.get('files') as FormArray;
-      filesArray.push(this.fb.control(fileControl, Validators.required));
-    } catch (error) {
-      console.error("Erreur lors de la capture d'image:", error);
-    }
+  uploadFilesToAps() {
+  if (!this.aps?.id || this.ListFileInfo.length === 0) {
+    this.showToast('Aucune image à envoyer.', 'bottom');
+    return;
   }
 
-  
+  this.siteService.uploadApsFiles(this.aps.id, this.ListFileInfo).subscribe(
+    (res:any) => {
+      // console.log('response',res);
+      
+      this.showToast('Images envoyées avec succès.', 'bottom');
+      this.ListFileInfo = [];
+    },
+   (err:any) => {
+      console.error(err);
+      this.showToast("Erreur lors de l'envoi des images", 'bottom');
+    },
+  );
+}
+
 
   private generateFileName(viewType: string): string {
     const now = new Date();
