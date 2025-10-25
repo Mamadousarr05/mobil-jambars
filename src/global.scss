@@ -25,6 +25,7 @@
   --ion-text-color: #000000;
   --ion-toolbar-background: #ef6c00;
   --ion-toolbar-text-color: #ffffff;
+  
 }
 
 .light-theme {
@@ -39,6 +40,7 @@ html {
   overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  -ms-overflow-style: none;
 }
 
 body {
@@ -51,17 +53,20 @@ body {
   overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  -ms-overflow-style: none;
 }
 
 app-root {
   display: block;
   width: 100%;
   min-height: 100vh;
+  -ms-overflow-style: none;
 }
 
 ion-toolbar {
   background-color: var(--ion-toolbar-background);
   color: var(--ion-toolbar-text-color);
+  -ms-overflow-style: none;
 }
 
 // Override Ionic styles pour permettre le scroll
@@ -70,25 +75,25 @@ body {
   overflow-x: hidden !important;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
+  -ms-overflow-style: none;
 }
 
 // S'assurer que les pages Ionic permettent le scroll
-.ion-page {
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch !important;
-}
+
 
 // Styles pour le contenu scrollable
 ion-content {
   --overflow: auto !important;
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
+  -ms-overflow-style: none;
 }
 
 // Styles pour les router outlets
 ion-router-outlet {
   overflow-y: auto !important;
   -webkit-overflow-scrolling: touch !important;
+  -ms-overflow-style: none;
 }
 
 /* 🔹 Corrige le centrage du header du SDK à l’intérieur d’ion-content */
