@@ -3,6 +3,8 @@ import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import * as mapboxgl from 'mapbox-gl';
 import { Saturation } from '../models/saturation';
 import { SaturationService } from '../services/saturation.service';
+import { EQLByRegion } from '../models/EqlRegion';
+import { StatistiquedashboardService } from '../services/statistiquedashboard.service';
 
 @Component({
   selector: 'app-mapbox-saturation',
@@ -20,12 +22,14 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
   cartes: Saturation[] = [];
   markers: mapboxgl.Marker[] = [];
   currentMarker: mapboxgl.Marker | null = null;
+  kpis: EQLByRegion[] = [];
 
-  constructor(private http: HttpClient, private saturationService:SaturationService) {}
+  constructor(private http: HttpClient, private saturationService:SaturationService, private statistiqueEql: StatistiquedashboardService) {}
 
   ngOnInit(): void {
     (mapboxgl as any).accessToken =
       'pk.eyJ1IjoibWNpc3MiLCJhIjoiY2w5ZnR4ZjVvMGp6dTNucnFwaW51dW1veSJ9.QKLe5EHtREISWKRHYd6zIw';
+      this.getEQLS();
   }
 
   private async loadPboData(): Promise<void> {
@@ -39,6 +43,31 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
         }, 100);
       });
     }
+
+    activeStatuses: { [key: string]: boolean } = {
+  bloque: true,
+  livree: true,
+  en_cours: true,
+  a_recetter: true
+};
+
+
+toggleStatus(status: string) {
+  this.activeStatuses[status] = !this.activeStatuses[status];
+  // Logique pour filtrer les statuts sur la carte
+}
+
+isStatusActive(status: string): boolean {
+  return this.activeStatuses[status];
+}
+
+clearAllFilters() {
+  this.activeTab = 'touteslesclients';
+  Object.keys(this.activeStatuses).forEach(key => {
+    this.activeStatuses[key] = true;
+  });
+  // Logique pour réinitialiser tous les filtres sur la carte
+}
 
    setActiveTab(tab: string) {
         if (this.activeTab === tab) {
@@ -70,8 +99,8 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
       switch (this.activeTab) {
         case 'touteslesclients':
           this.loadPboData().then(() => {
-            if (this.communesData) {
-              this.displayCommunesSaturation();
+            if (this.regionsData) {
+              this.displayRegionsData();
            
               const center = this.map.getCenter();
               if (this.map.getZoom() > 12) {
@@ -79,15 +108,40 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
                 this.loadClientsNearby(center.lng, center.lat);
               } else {
                 
-                this.displayCommunesSaturation();
+                this.displayRegionsData();
               }
             } else {
-              this.fetchCommunesForSaturation();
+              this.fetchRegionsData();
             }
           });
           break;
       }
     }
+
+    displayRegions(): void {
+    if (!this.regionsData) {
+      this.fetchRegionsData();
+    } else {
+      this.displayRegionsData();
+    }
+  }
+
+    getEQLS(): void {
+    this.statistiqueEql.getAllEqlByRegion().subscribe(
+      (res: any) => {
+        this.kpis = res;
+       console.log('EQL par région récupérés:', this.kpis); 
+        this.displayRegions();
+        this.loading = false;
+      },
+      (error: any) => {
+        console.error('Erreur lors de la récupération des statistiques des régions', error);
+        this.loading = false;
+      }
+    );
+  }
+
+    
 
     fetchCommunesForSaturation(): void {
       this.http.get('assets/Communes_GeoJSON.json').subscribe(
@@ -104,6 +158,194 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
         }
       );
     }
+
+    getColorWithOpacity(taux: number): string {
+    const opacity = Math.max(0, Math.min(taux / 100, 1));
+
+    if (taux < 30) {
+      return `rgba(206, 250, 254, ${opacity.toFixed(2)})`; 
+    } else if (taux >= 30 && taux <= 56) {
+      return `rgba(162, 244, 253, ${opacity.toFixed(2)})`; 
+    } else {
+      return `rgba(59, 184, 219, ${opacity.toFixed(2)})`; 
+    }
+  }
+
+
+    displayRegionsData(): void {
+        if (!this.map || !this.map.loaded() || !this.regionsData || !this.kpis.length) return;
+    
+        this.regionsData.forEach((region: any) => {
+          if (!region.region || !region.ring) return;
+    
+          let geometryType: 'Polygon' | 'MultiPolygon' = 'Polygon';
+          let coordinates = region.ring;
+    
+          if (Array.isArray(region.ring[0][0][0])) {
+            geometryType = 'MultiPolygon';
+          }
+    
+          const stat = this.kpis.find((k) =>
+            k.region && region.region && this.normalizeRegionName(String(k.region)) === this.normalizeRegionName(String(region.region))
+          );
+    
+          if (!stat) {
+            console.warn(`❌ Pas de correspondance pour la région : ${region.region}`);
+          }
+    
+          const tauxPenetration = stat ? stat.taux_penetration : 0;
+          const fillColor = this.getColorWithOpacity(tauxPenetration ?? 0);
+          const sourceId = `region-${region.region.replace(/\s+/g, '-')}`;
+    
+          try {
+            if (this.map.getSource(sourceId)) {
+              return;
+            }
+    
+            this.map.addSource(sourceId, {
+              type: 'geojson',
+              data: {
+                type: 'Feature',
+                geometry: {
+                  type: geometryType,
+                  coordinates: coordinates,
+                },
+                properties: {
+                  name: region.region,
+                  taux: tauxPenetration,
+                  total_eql: stat?.total_eql,
+                  brin_occupe: stat?.brin_occupe,
+                  menage: stat?.menage,
+                },
+              },
+            });
+    
+            this.map.addLayer({
+              id: sourceId,
+              type: 'fill',
+              source: sourceId,
+              layout: {},
+              paint: {
+                'fill-color': fillColor,
+                'fill-opacity': 0.8,
+              },
+            });
+    
+            this.map.addLayer({
+              id: `${sourceId}-border`,
+              type: 'line',
+              source: sourceId,
+              layout: {},
+              paint: {
+                'line-color': '#000',
+                'line-width': 2,
+              },
+            });
+    
+            this.map.addLayer({
+              id: `${sourceId}-label`,
+              type: 'symbol',
+              source: sourceId,
+              layout: {
+                'text-field': ['get', 'name','Moustapha'],
+                'text-size': 12,
+                'text-offset': [0, 1],
+                'text-anchor': 'top',
+              },
+              paint: {
+                'text-color': '#ffffffff',
+              },
+            });
+    
+            this.map.on('click', sourceId, (e: any) => {
+              const feature = e.features[0];
+              const regionName = feature.properties.name;
+              const Eqltotal = feature.properties.total_eql ?? 'A Venir';
+              const EqlOccupe = feature.properties.brin_occupe ?? 'A Venir';
+              const taux = feature.properties.taux?.toFixed(2) ?? '0';
+              const menage = feature.properties.menage ?? 'N/A';
+              
+              const popup = new mapboxgl.Popup({
+                className: 'custom-popup',
+                closeButton: true,
+                closeOnClick: false
+              })
+                .setLngLat(e.lngLat)
+                .setHTML(
+                  `<div class="popup-content">
+                    <h3 style="color: #cf1804;"><strong> ${regionName}</strong></h3>
+                   <div class="popup-row">
+                      <span class="popup-label"><strong>Taux de Saturation:</strong></span>
+                      <span class="popup-value">${taux}%</span>
+                    </div>
+                    
+                    <div class="popup-row">
+                      <span class="popup-label"><strong>Nombre d'EQL total:</strong></span>
+                      <span class="popup-value">${Eqltotal}</span>
+                    </div>
+                    <div class="popup-row">
+                      <span class="popup-label"><strong>Nombre d'EQL Raccordés:</strong></span>
+                      <span class="popup-value">${EqlOccupe}</span>
+                    </div>
+                   
+                  </div>`
+                )
+                .addTo(this.map);
+    
+              setTimeout(() => {
+                const popupElement = document.querySelector('.custom-popup');
+                if (popupElement) {
+                  popupElement.classList.add('visible');
+                }
+              }, 50);
+            });
+
+            if (!this.map.getLayer(`${sourceId}-label`)) {
+              this.map.addLayer({
+                id: `${sourceId}-label`,
+                type: 'symbol',
+                source: sourceId,
+                layout: {
+                  'text-field': ['concat', ['get', 'name'], '\n', ['get', 'nb_pbo_vides'], 'Clients/PBOs saturés'],
+                  'text-size': 10,
+                  'text-offset': [0, 1],
+                  'text-allow-overlap': false
+                },
+                paint: {
+                  'text-color': '#000',
+                  'text-halo-color': '#fff',
+                  'text-halo-width': 2
+                }
+              });
+            }
+    
+            this.map.on('mouseenter', sourceId, () => {
+              this.map.getCanvas().style.cursor = 'pointer';
+            });
+    
+            this.map.on('mouseleave', sourceId, () => {
+              this.map.getCanvas().style.cursor = '';
+            });
+    
+          } catch (error) {
+            console.error(`Erreur lors de l'ajout de la couche ${region.region}:`, error);
+          }
+        });
+      }
+
+      normalizeRegionName(name: string): string {
+        return name
+          .trim()
+          .toLowerCase()              
+          .normalize('NFD')                
+          .replace(/[\u0300-\u036f]/g, '')  
+          .replace(/['’]/g, '')             
+          .replace(/œ/g, 'oe')             
+          .replace(/[-]/g, ' ')            
+          .replace(/\s+/g, ' ')            
+          .trim()                          
+          .replace(/^m(?!b)/, 'm$1');       
+      }
 
   ngAfterViewInit(): void {
     this.map = new mapboxgl.Map({
@@ -189,8 +431,9 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
     }, 'top-left');
 
     this.map.on('load', () => {
-      this.fetchCommunesForSaturation();
+      this.displayRegions();
       this.displayCurrentTab();
+      this.setupPopupCloseBehavior();
     });
 
     this.map.on('error', (error: any) => {
@@ -213,7 +456,7 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
     this.http.get('assets/regions_senegal.json').subscribe(
       (data: any) => {
         this.regionsData = data;
-        this.initializeMap();
+        this.displayRegionsData();
         this.loading = false;
       },
       (error) => {
@@ -477,7 +720,7 @@ private setupCommuneEvents(sourceId: string, communeName: string): void {
           <h3 style="color: #cf1804;"><strong>${communeName}</strong></h3>
           <div class="popup-row">
             <span class="popup-label"><strong>Client et Pbo Saturée:</strong></span>
-            <span class="popup-value">Zoom requis</span>
+            <span class="popup-value">Zoom requis</span>FE
           </div>
           <div class="popup-row">
             <span class="popup-label"><strong>Statut:</strong></span>
@@ -529,7 +772,7 @@ checkZoomAndLoadPlaques(): void {
   for (const layer of layers) {
       if (layer.id.includes('commune') || 
           layer.id.includes('touteslesclients') || 
-          layer.id.includes('saturation') ) {
+          layer.id.includes('region') ) {
           try {
               if (this.map.getLayer(layer.id)) {
                   this.map.removeLayer(layer.id);
@@ -1002,6 +1245,25 @@ createPopupContent(carte: Saturation): string {
             speed: 1.5
         });
     }
+
+    setupPopupCloseBehavior(): void {
+        this.map.on('click', (e) => {
+      
+          const target = e.originalEvent.target as HTMLElement;
+          const isPopupContent = target.closest('.mapboxgl-popup-content');
+          const isCloseButton = target.closest('.mapboxgl-popup-close-button');
+          
+          if (!isPopupContent && !isCloseButton) {
+            document.querySelectorAll('.mapboxgl-popup').forEach(popup => {
+              (popup as HTMLElement).classList.remove('visible');
+              setTimeout(() => {
+                popup.remove();
+              }, 2500);
+            });
+          }
+        });
+      }
+  
 
   ngOnDestroy(): void {
     if (this.map) {
