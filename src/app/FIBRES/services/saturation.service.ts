@@ -3,6 +3,8 @@ import { Injectable } from '@angular/core';
 import { FibreService } from 'src/app/services/services/fibre.service';
 import { Saturation } from '../models/saturation';
 import { catchError, Observable, of } from 'rxjs';
+import { Extension } from '../models/extension';
+import { Densifications } from '../models/densification';
 
 @Injectable({
   providedIn: 'root'
@@ -16,13 +18,23 @@ export class SaturationService {
         return this.fibreService.get(`/client_proches?lon=${lon}&lat=${lat}`);
     }  
 
+    getExtensionNearby(lon: number, lat: number): Observable<Extension[]> {
+      return this.fibreService.get(`/extension_proches?lon=${lon}&lat=${lat}`);
+    }  
+
+    getDensificationNearby(lon: number, lat: number): Observable<Densifications[]> {
+      return this.fibreService.get(`/densification_proches?lon=${lon}&lat=${lat}`);
+    }  
+
+
+
 
     getNumeroDemandeClient(NUMERO_DE_DEMANDE: string): Observable<Saturation[]> {
-          return this.fibreService.get(`/saturation/${NUMERO_DE_DEMANDE}`).pipe(
-            catchError((error) => {
-              console.warn('Erreur lors de la recherche par numero demande :', error);
-              return of([]); 
-            })
-          );
-     }  
+      return this.fibreService.get(`/saturation/${NUMERO_DE_DEMANDE}`).pipe(
+        catchError((error) => {
+          console.warn('Erreur lors de la recherche par numero demande :', error);
+          return of([]); 
+        })
+      );
+    }  
 }

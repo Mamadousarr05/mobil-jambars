@@ -5,6 +5,8 @@ import { Saturation } from '../models/saturation';
 import { SaturationService } from '../services/saturation.service';
 import { EQLByRegion } from '../models/EqlRegion';
 import { StatistiquedashboardService } from '../services/statistiquedashboard.service';
+import { Extension } from '../models/extension';
+import { Densifications } from '../models/densification';
 
 @Component({
   selector: 'app-mapbox-saturation',
@@ -16,10 +18,12 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
   map!: mapboxgl.Map;
   regionsData: any;
   loading = true;
-  activeTab = 'touteslesclients';
+  activeTab: string | null = 'touteslesclients';
   communesData: any;
   mapLoaded = false;
   cartes: Saturation[] = [];
+  extensions: Extension[] = [];
+  densifications: Densifications[] = [];
   markers: mapboxgl.Marker[] = [];
   currentMarker: mapboxgl.Marker | null = null;
   kpis: EQLByRegion[] = [];
@@ -45,21 +49,34 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
     }
 
     activeStatuses: { [key: string]: boolean } = {
-  bloque: true,
-  livree: true,
-  en_cours: true,
-  a_recetter: true
-};
+        'BLOCAGE': true,
+        'LIVRÉ': true,
+        'TRAVAUX EN COURS': true,
+        'A RECETTER': true
+      };
+
+      toggleStatus(status: string) {
+        this.activeStatuses[status] = !this.activeStatuses[status];
+        this.clearMapLayers();
+        this.clearMarkers();
+         if (this.map) {
+            this.map.setZoom(13);
+          }
+        this.applyStatusFilter();
+      }
+
+      isStatusActive(status: string): boolean {
+        return this.activeStatuses[status];
+      }
+      applyStatusFilter() {
+        this.markers.forEach(marker => {
+          marker.remove();
+        });
+
+        this.displayCurrentTab();
+      }
 
 
-toggleStatus(status: string) {
-  this.activeStatuses[status] = !this.activeStatuses[status];
-  // Logique pour filtrer les statuts sur la carte
-}
-
-isStatusActive(status: string): boolean {
-  return this.activeStatuses[status];
-}
 
 clearAllFilters() {
   this.activeTab = 'touteslesclients';
@@ -71,15 +88,18 @@ clearAllFilters() {
 
    setActiveTab(tab: string) {
         if (this.activeTab === tab) {
-        //  this.activeTab = null;
-         // this.clearMapLayers();
-        //  this.clearMarkers();
+         this.activeTab = null;
+         this.clearMapLayers();
+          this.clearMarkers();
+          this.map.setZoom(13);
           return;
         }
         
         this.activeTab = tab;
-      //  this.clearMapLayers();
-       // this.clearMarkers();
+          this.clearMapLayers();
+          this.clearMarkers();
+          this.map.setZoom(13);
+          
         
         if (!this.mapLoaded) {
           this.map.once('load', () => {
@@ -93,30 +113,38 @@ clearAllFilters() {
     private displayCurrentTab() {
       if (!this.activeTab) return;
 
-      /* this.clearMapLayers();
-      this.clearMarkers(); */
+      const zoom = this.map.getZoom();
+      const center = this.map.getCenter();
 
-      switch (this.activeTab) {
-        case 'touteslesclients':
-          this.loadPboData().then(() => {
-            if (this.regionsData) {
-              this.displayRegionsData();
-           
-              const center = this.map.getCenter();
-              if (this.map.getZoom() > 12) {
-                this.removeOccupationOverlays();
-                this.loadClientsNearby(center.lng, center.lat);
-              } else {
-                
-                this.displayRegionsData();
-              }
-            } else {
-              this.fetchRegionsData();
-            }
-          });
-          break;
+      if (zoom > 12) {
+        this.removeOccupationOverlays();
+
+        if (this.activeTab === 'touteslesclients') {
+          this.loadClientsNearby(center.lng, center.lat);
+          this.loadExtensionNearby(center.lng, center.lat);
+          this.loadDensificationNearby(center.lng, center.lat);
+        }
+
+        if (this.activeTab === 'pbo_extension') {
+          this.loadClientsNearby(center.lng, center.lat);
+          this.loadExtensionNearby(center.lng, center.lat);
+        }
+
+        if (this.activeTab === 'pbo_densification') {
+          this.loadClientsNearby(center.lng, center.lat);
+          this.loadDensificationNearby(center.lng, center.lat);
+        }
       }
+
+      this.loadPboData().then(() => {
+        if (this.regionsData) {
+          this.displayRegionsData();
+        } else {
+          this.fetchRegionsData();
+        }
+      });
     }
+
 
     displayRegions(): void {
     if (!this.regionsData) {
@@ -748,13 +776,23 @@ checkZoomAndLoadPlaques(): void {
 
     if (this.activeTab === 'touteslesclients') {
       const center = this.map.getCenter();
-     this.loadClientsNearby(center.lng, center.lat);
-    } else {
+    this.loadClientsNearby(center.lng, center.lat);
+    this.loadExtensionNearby(center.lng, center.lat);
+    this.loadDensificationNearby(center.lng, center.lat);
+
+    } 
+     if (this.activeTab === 'pbo_extension') {
       this.loadClientsNearby(center.lng, center.lat); 
+      this.loadExtensionNearby(center.lng, center.lat);
+    }
+
+     if (this.activeTab === 'pbo_densification') {
+      this.loadClientsNearby(center.lng, center.lat); 
+      this.loadDensificationNearby(center.lng, center.lat);
     }
 
   } else {
-     this.clearMarkers();
+    this.clearMarkers();
     if (this.activeTab) {
       this.displayCurrentTab();
     }
@@ -814,6 +852,137 @@ loadClientsNearby(lon: number, lat: number): void {
     );
   }
 
+  loadDensificationNearby(lon: number, lat: number): void {
+    this.loading = true;
+    
+    this.saturationService.getDensificationNearby(lon, lat).subscribe(
+      (plaques: Densifications[]) => {
+        const existingCoords = this.markers.map(m => {
+          const lngLat = m.getLngLat();
+          return `${lngLat.lng},${lngLat.lat}`;
+        });
+        
+        const newPlaques = plaques.filter(p => {
+          const coordStr = `${p.location_dens?.lon},${p.location_dens?.lat}`;
+          return !existingCoords.includes(coordStr);
+        });
+        
+        this.addMarkersToDensification(newPlaques);
+        this.loading = false;
+      },
+      (error) => {
+        console.error('Erreur lors de la récupération des plaques:', error);
+        this.loading = false;
+      }
+    );
+  }
+
+  loadExtensionNearby(lon: number, lat: number): void {
+    this.loading = true;
+    
+    this.saturationService.getExtensionNearby(lon, lat).subscribe(
+      (plaques: Extension[]) => {
+        const existingCoords = this.markers.map(m => {
+          const lngLat = m.getLngLat();
+          return `${lngLat.lng},${lngLat.lat}`;
+        });
+        
+        const newPlaques = plaques.filter(p => {
+          const coordStr = `${p.location_ext?.lon},${p.location_ext?.lat}`;
+          return !existingCoords.includes(coordStr);
+        });
+        
+        this.addMarkersToExtension(newPlaques);
+        this.loading = false;
+      },
+      (error) => {
+        console.error('Erreur lors de la récupération des plaques:', error);
+        this.loading = false;
+      }
+    );
+  }
+
+    addMarkersToExtension(cartes: Extension[]): void {
+    if (!this.map) return;
+
+    const filteredCartes = cartes.filter(carte => {
+      const statusKey = carte?.statutprocess ?? '';
+      const key = typeof statusKey === 'string' ? statusKey : String(statusKey);
+      return !!this.activeStatuses[key];
+    });
+
+    filteredCartes.forEach((carte) => {
+      if (carte.location_ext?.lon !== undefined && carte.location_ext?.lat !== undefined) {
+        const color = carte.statutprocess === 'BLOCAGE' ? '#c0392b' :
+                      carte.statutprocess === 'LIVRÉ' ? '#2D9966' :
+                      carte.statutprocess === 'TRAVAUX EN COURS' ? '#F0B13B' :
+                      carte.statutprocess === 'A RECETTER' ? '#7F22FE' :
+                      '#808080';
+      
+        const popupContent = this.createPopupExtension(carte);
+        
+        const el = document.createElement('div');
+        el.style.width = '12px';
+        el.style.height = '12px';
+        el.style.backgroundColor = color;
+        el.style.borderRadius = '50%';
+        el.style.cursor = 'pointer';
+
+        const marker = new mapboxgl.Marker({ element: el })
+          .setLngLat([carte.location_ext.lon, carte.location_ext.lat])
+          .setPopup(new mapboxgl.Popup({ offset: 25 }).setHTML(popupContent))
+          .addTo(this.map);
+
+        this.markers.push(marker);
+
+        marker.getPopup().on('open', () => {
+          // this.setupPopupEvents(marker, carte);
+        });
+      }
+    });
+  }
+
+
+  addMarkersToDensification(cartes: Densifications[]): void {
+    if (!this.map) return;
+
+    const filteredCartes = cartes.filter(carte => {
+      const statusKey = carte?.statutprocess ?? '';
+      const key = typeof statusKey === 'string' ? statusKey : String(statusKey);
+      return !!this.activeStatuses[key];
+    });
+
+    filteredCartes.forEach((carte) => {
+      if (carte.location_dens?.lon !== undefined && carte.location_dens?.lat !== undefined) {
+        const color = carte.statutprocess === 'BLOCAGE' ? '#c0392b' :
+                      carte.statutprocess === 'LIVRÉ' ? '#2D9966' :
+                      carte.statutprocess === 'TRAVAUX EN COURS' ? '#F0B13B' :
+                      carte.statutprocess === 'A RECETTER' ? '#7F22FE' :
+                      '#808080';
+      
+        const popupContent = this.createPopupDensification(carte);
+        
+        const el = document.createElement('div');
+        el.style.width = '12px';
+        el.style.height = '12px';
+        el.style.backgroundColor = color;
+        el.style.borderRadius = '50%';
+        el.style.cursor = 'pointer';
+
+        const marker = new mapboxgl.Marker({ element: el })
+          .setLngLat([carte.location_dens.lon, carte.location_dens.lat])
+          .setPopup(new mapboxgl.Popup({ offset: 25 }).setHTML(popupContent))
+          .addTo(this.map);
+
+        this.markers.push(marker);
+
+        marker.getPopup().on('open', () => {
+          // this.setupPopupEvents(marker, carte);
+        });
+      }
+    });
+  }
+
   addMarkersToMap(cartes: Saturation[]): void {
   if (!this.map) return;
 
@@ -861,6 +1030,46 @@ createPopupContent(carte: Saturation): string {
       <p><strong>Agence :</strong> ${carte.agence || 'N/A'}</p>
       <p><strong>Saturation :</strong> ${carte.saturation || 'N/A'}</p>
       
+      </div>
+    `;
+  }
+
+  createPopupExtension(carte: Extension): string {
+    return `
+      <div style="width: "350px">
+      <p><strong style="color: #cf1804;">PBO Saturée :</strong> ${carte.pbosature || 'N/A'}</p>
+      <p>
+        <span style="font-weight: 600;">Plaque : </span>
+        <span>${carte.plaque || 'N/A'}</span>
+      </p>
+      <p style="margin: 4px 0; display: flex; justify-content: space-between; align-items: baseline;">
+        <span style="font-weight: 600; white-space: nowrap;">Programme :</span>
+        <span style="margin-right: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%;"> ${carte.programme || '-'}</span>
+      </p>
+      <p><strong>Fournisseur :</strong> ${carte.fournisseur || 'N/A'}</p>
+      <p><strong>Région :</strong> ${carte.region || 'N/A'}</p>
+      <p><strong>Statut :</strong> ${carte.statutprocess || 'N/A'}</p>
+      </div>
+    `;
+  }
+
+  createPopupDensification(carte: Densifications): string {
+    return `
+        <div style="width: "350px">
+       <p><strong style="color: #cf1804;">Equipement PBO :</strong> ${carte.occupation_pbo?.type_EQPT || 'N/A'}</p>
+        <p>
+          <span style="font-weight: 600;">Libellé : </span>
+          <span>${carte.libelleequipement || 'N/A'}</span>
+        </p>
+        <p><strong>Programme :</strong> ${carte.programme || 'N/A'}</p>
+        <p><strong>BRIN occupés :</strong> ${carte.occupation_pbo?.nb_BRIN_OCC || '0'}/${carte.occupation_pbo?.total_BRIN || '0'}</p>
+        <p><strong>Taux d'occupation :</strong> ${carte.occupation_pbo?.taux_OCCUP__ === 0 ? 0  : (carte.occupation_pbo?.taux_OCCUP__ ? carte.occupation_pbo.taux_OCCUP__ : 'N/A')}% </p>
+        <p><strong>Commune :</strong> ${carte.occupation_pbo?.commune || 'N/A'}</p>
+        <p><strong>Quartier :</strong> ${carte.occupation_pbo?.quartier || 'N/A'}</p>
+        <p>
+          <span style="font-weight: 600;">Statut : </span>
+          <span>${carte.statutprocess || 'N/A'}</span>
+        </p>
       </div>
     `;
   }

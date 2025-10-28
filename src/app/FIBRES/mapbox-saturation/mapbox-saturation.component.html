@@ -25,8 +25,8 @@
           </button>
           
           <button class="tab-filter mobile-tab" 
-                  [class.active]="activeTab === 'pbo_extansion'" 
-                  (click)="setActiveTab('pbo_extansion')">
+                  [class.active]="activeTab === 'pbo_extension'" 
+                  (click)="setActiveTab('pbo_extension')">
             <ion-icon name="expand" class="tab-icon"></ion-icon>
             <span class="tab-text">PBO Extension</span>
           </button>
@@ -43,13 +43,13 @@
       <!-- Filtres par statut PBO - Conditionnels -->
       <div class="filter-group status-filters-group" *ngIf="activeTab !== 'touteslesclients'">
         <label class="filter-group-label">
-          Statut {{ activeTab === 'pbo_extansion' ? 'Extension' : 'Densification' }}
+          Statut {{ activeTab === 'pbo_extension' ? 'Extension' : 'Densification' }}
         </label>
         <div class="status-filters mobile-status-filters">
           <div class="status-filter mobile-status">
             <input type="checkbox" id="pbo-bloque" 
-                   [checked]="isStatusActive('bloque')"
-                   (change)="toggleStatus('bloque')">
+                   [checked]="isStatusActive('BLOCAGE')"
+                   (change)="toggleStatus('BLOCAGE')">
             <label for="pbo-bloque" class="status-label status-bloque mobile-status-label">
               <span class="status-color mobile-status-color" style="background-color: #c0392b;"></span>
               <span class="status-text">Bloqué</span>
@@ -58,8 +58,8 @@
           
           <div class="status-filter mobile-status">
             <input type="checkbox" id="pbo-livree" 
-                   [checked]="isStatusActive('livree')"
-                   (change)="toggleStatus('livree')">
+                   [checked]="isStatusActive('LIVRÉ')"
+                   (change)="toggleStatus('LIVRÉ')">
             <label for="pbo-livree" class="status-label status-livree mobile-status-label">
               <span class="status-color mobile-status-color" style="background-color: #2D9966;"></span>
               <span class="status-text">Livrée</span>
@@ -68,8 +68,8 @@
           
           <div class="status-filter mobile-status">
             <input type="checkbox" id="pbo-en-cours" 
-                   [checked]="isStatusActive('en_cours')"
-                   (change)="toggleStatus('en_cours')">
+                   [checked]="isStatusActive('TRAVAUX EN COURS')"
+                   (change)="toggleStatus('TRAVAUX EN COURS')">
             <label for="pbo-en-cours" class="status-label status-en-cours mobile-status-label">
               <span class="status-color mobile-status-color" style="background-color: #F0B13B;"></span>
               <span class="status-text">En cours</span>
@@ -78,8 +78,8 @@
           
           <div class="status-filter mobile-status">
             <input type="checkbox" id="pbo-a-recetter" 
-                   [checked]="isStatusActive('a_recetter')"
-                   (change)="toggleStatus('a_recetter')">
+                   [checked]="isStatusActive('A RECETTER')"
+                   (change)="toggleStatus('A RECETTER')">
             <label for="pbo-a-recetter" class="status-label status-a-recetter mobile-status-label">
               <span class="status-color mobile-status-color" style="background-color: #7F22FE;"></span>
               <span class="status-text">À recetter</span>
