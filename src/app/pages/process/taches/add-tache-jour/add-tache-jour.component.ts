@@ -249,10 +249,10 @@ export class AddTacheJourComponent implements OnInit {
         this.loading[taskId] = true;
 
         const payload = {
-          commentaire: comment,
-         // date: new Date().toISOString(), 
-        //  properties: {}, 
-        //  files: this.tacheFiles[taskId] || []
+         commentaire: comment,
+         date: new Date().toISOString(), 
+         properties: {}, 
+         files: this.tacheFiles[taskId] || []
         };
 
         console.log("📦 Payload envoyé :", payload);
