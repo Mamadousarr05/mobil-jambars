@@ -37,4 +37,22 @@ export class SaturationService {
         })
       );
     }  
+
+    getLibelleEquipementDensification(libelleequipement: string): Observable<Densifications[]> {
+      return this.fibreService.get(`/saturation/densification/${libelleequipement}`).pipe(
+        catchError((error) => {
+          console.warn('Erreur lors de la recherche du pbo densification :', error);
+          return of([]); 
+        })
+      );
+    }  
+
+    getPBOSature(PBOsature: string): Observable<Extension[]> {
+      return this.fibreService.get(`/saturation/extension/${PBOsature}`).pipe(
+        catchError((error) => {
+          console.warn('Erreur lors de la recherche du pbo extension :', error);
+          return of([]); 
+        })
+      );
+    }  
 }
