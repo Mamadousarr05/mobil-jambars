@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { SaturationService } from '../services/saturation.service';
 
 @Component({
   selector: 'app-saturation',
@@ -9,9 +10,10 @@ export class SaturationComponent  implements OnInit {
 
   isMapReady = false;
   loading = false;
+  clientKPI: { total_client: number } = { total_client: 0 };
+  pboDensifKPI: { total_pbo: number } = { total_pbo: 0 };
 
-
-  constructor() { }
+  constructor(private saturationService:SaturationService) { }
 
 
     ngOnInit() {
@@ -19,6 +21,34 @@ export class SaturationComponent  implements OnInit {
         setTimeout(() => {
           this.isMapReady = true;
         }, 500);
+
+        this.getClients();
+        this.getPboDensifs();
       }
+
+
+      getClients(): void {
+        this.saturationService.getClientKPI().subscribe(
+          (res: any) => {
+            this.clientKPI = res;
+          },
+          (error: any) => {
+            console.error('Erreur lors de la récupération du nombre de client', error);
+            this.loading = false;
+          }
+        );
+      }
+
+    getPboDensifs(): void { 
+      this.saturationService.getPboDensifKPI().subscribe(
+        (res: any) => {
+          this.pboDensifKPI = res;
+        },
+        (error: any) => {
+          console.error('Erreur lors de la récupération du nombre de PBO densifié', error);
+          this.loading = false;
+        }
+      );
+    }
 
 }

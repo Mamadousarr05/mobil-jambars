@@ -28,6 +28,10 @@
             <button class="nav-link" [class.active]="activeTab === 'plaqueEnDesignDensifs'" (click)="setActiveTab('plaqueEnDesignDensifs')">
                 Plaques en Design Densifs ({{plaqueEnDesignDensifs.length}})
             </button>
+
+            <button class="nav-link" [class.active]="activeTab === 'plaqueSaturee'" (click)="setActiveTab('plaqueSaturee')">
+                Taux de Saturation PBO ({{plaqueSaturee.length}})
+            </button>
             </div>
         </div>
     
@@ -325,6 +329,43 @@
                 <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
             </div>
             </div>
+
+                <!-- Tableau 8 - Taux de Saturation PBO -->
+            <div *ngIf="activeTab === 'plaqueSaturee'">
+            <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                📌 Taux de Saturation PBO ({{filteredPlaqueSaturee.length}})
+                 </div>
+            
+                 <div class="search-container">
+                <label>Rechercher :</label>
+                <input class="form-control" placeholder="Rechercher" 
+                    (keyup)="applyFilterPlaqueSaturee($event)">
+            </div>
+    
+            <div class="table-responsive">
+                <table class="data-table">
+                <thead>
+                    <tr>
+                    <th>NRO Plaque</th>
+                    <th>"Taux PBO Saturé</th>
+                
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of paginatedPlaqueSaturee">
+                    <td>{{item.nro_plaque}}</td>
+                    <td>{{item.taux_pbo_saturee}} %</td>
+                    </tr>
+                </tbody>
+                </table>
+            </div>
+    
+            <div class="pagination-controls">
+                <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">Précédent</button>
+                <span>Page {{currentPage}}/{{totalPages}}</span>
+                <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
+            </div>
+            </div> 
             
         </div>
         </div>

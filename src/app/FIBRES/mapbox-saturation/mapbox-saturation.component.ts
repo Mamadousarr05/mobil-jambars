@@ -7,6 +7,7 @@ import { EQLByRegion } from '../models/EqlRegion';
 import { StatistiquedashboardService } from '../services/statistiquedashboard.service';
 import { Extension } from '../models/extension';
 import { Densifications } from '../models/densification';
+import { SaturationRegion } from '../models/saturationRegion';
 
 @Component({
   selector: 'app-mapbox-saturation',
@@ -26,14 +27,17 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
   densifications: Densifications[] = [];
   markers: mapboxgl.Marker[] = [];
   currentMarker: mapboxgl.Marker | null = null;
-  kpis: EQLByRegion[] = [];
+  kpis: SaturationRegion[] = [];
+  clientKPI: any;
+  pboDensifKPI: any;
 
-  constructor(private http: HttpClient, private saturationService:SaturationService, private statistiqueEql: StatistiquedashboardService) {}
+  constructor(private http: HttpClient, private saturationService:SaturationService, private statistiqueEql: SaturationService) {}
 
   ngOnInit(): void {
     (mapboxgl as any).accessToken =
       'pk.eyJ1IjoibWNpc3MiLCJhIjoiY2w5ZnR4ZjVvMGp6dTNucnFwaW51dW1veSJ9.QKLe5EHtREISWKRHYd6zIw';
       this.getEQLS();
+    
   }
 
   private async loadPboData(): Promise<void> {
@@ -56,14 +60,22 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
       };
 
       toggleStatus(status: string) {
-        this.activeStatuses[status] = !this.activeStatuses[status];
-        this.clearMapLayers();
-        this.clearMarkers();
-         if (this.map) {
-            this.map.setZoom(13);
+          this.activeStatuses[status] = !this.activeStatuses[status];
+          this.clearMapLayers();
+          this.clearMarkers();
+
+          if (this.map) {
+              const currentZoom = this.map.getZoom();
+              if (currentZoom === 6) {
+                  return;
+              }
+              if (currentZoom >= 12) {
+                  this.map.setZoom(13);
+                  this.applyStatusFilter();
+              }
           }
-        this.applyStatusFilter();
       }
+
 
       isStatusActive(status: string): boolean {
         return this.activeStatuses[status];
@@ -78,37 +90,50 @@ export class MapboxSaturationComponent  implements OnInit, AfterViewInit, OnDest
 
 
 
-clearAllFilters() {
-  this.activeTab = 'touteslesclients';
-  Object.keys(this.activeStatuses).forEach(key => {
-    this.activeStatuses[key] = true;
-  });
-  // Logique pour réinitialiser tous les filtres sur la carte
-}
+    clearAllFilters() {
+      this.activeTab = 'touteslesclients';
+      Object.keys(this.activeStatuses).forEach(key => {
+        this.activeStatuses[key] = true;
+      });
+    }
 
    setActiveTab(tab: string) {
-        if (this.activeTab === tab) {
-         this.activeTab = null;
-         this.clearMapLayers();
-          this.clearMarkers();
-          this.map.setZoom(13);
+      const currentZoom = this.map?.getZoom() ?? 0;
+
+      if (currentZoom === 6) {
+          this.activeTab = tab;
           return;
-        }
-        
-        this.activeTab = tab;
+      }
+
+      if (this.activeTab === tab) {
+          this.activeTab = null;
           this.clearMapLayers();
           this.clearMarkers();
-          this.map.setZoom(13);
-          
-        
-        if (!this.mapLoaded) {
-          this.map.once('load', () => {
-            this.displayCurrentTab();
-          });
-        } else {
-          this.displayCurrentTab();
-        }
+
+          if (currentZoom >= 12 && this.map) {
+              this.map.setZoom(13);
+          }
+
+          return;
       }
+
+      this.activeTab = tab;
+      this.clearMapLayers();
+      this.clearMarkers();
+
+      if (currentZoom >= 12 && this.map) {
+          this.map.setZoom(13);
+      }
+
+      if (!this.mapLoaded) {
+          this.map.once('load', () => {
+              this.displayCurrentTab();
+          });
+      } else {
+          this.displayCurrentTab();
+      }
+   }
+
   
     private displayCurrentTab() {
       if (!this.activeTab) return;
@@ -155,10 +180,10 @@ clearAllFilters() {
   }
 
     getEQLS(): void {
-    this.statistiqueEql.getAllEqlByRegion().subscribe(
+    this.statistiqueEql.getTauxSaturationRegion().subscribe(
       (res: any) => {
         this.kpis = res;
-       console.log('EQL par région récupérés:', this.kpis); 
+      // console.log('EQL par région récupérés:', this.kpis); 
         this.displayRegions();
         this.loading = false;
       },
@@ -167,7 +192,9 @@ clearAllFilters() {
         this.loading = false;
       }
     );
-  }
+   }
+
+  
 
     
 
@@ -191,11 +218,11 @@ clearAllFilters() {
     const opacity = Math.max(0, Math.min(taux / 100, 1));
 
     if (taux < 30) {
-      return `rgba(206, 250, 254, ${opacity.toFixed(2)})`; 
-    } else if (taux >= 30 && taux <= 56) {
-      return `rgba(162, 244, 253, ${opacity.toFixed(2)})`; 
+      return `rgba(122, 240, 255, ${opacity.toFixed(2)})`; 
+    } else if (taux >= 30 && taux <= 40) {
+      return `rgba(57, 207, 240, ${opacity.toFixed(2)})`; 
     } else {
-      return `rgba(59, 184, 219, ${opacity.toFixed(2)})`; 
+      return `rgba(2, 200, 255, ${opacity.toFixed(2)})`; 
     }
   }
 
@@ -221,7 +248,7 @@ clearAllFilters() {
             console.warn(`❌ Pas de correspondance pour la région : ${region.region}`);
           }
     
-          const tauxPenetration = stat ? stat.taux_penetration : 0;
+          const tauxPenetration = stat ? stat.taux_saturation : 0;
           const fillColor = this.getColorWithOpacity(tauxPenetration ?? 0);
           const sourceId = `region-${region.region.replace(/\s+/g, '-')}`;
     
@@ -241,9 +268,9 @@ clearAllFilters() {
                 properties: {
                   name: region.region,
                   taux: tauxPenetration,
-                  total_eql: stat?.total_eql,
-                  brin_occupe: stat?.brin_occupe,
-                  menage: stat?.menage,
+                  total_pbos: stat?.total_pbos,
+                  pbos_satures: stat?.pbos_satures,
+                
                 },
               },
             });
@@ -288,8 +315,8 @@ clearAllFilters() {
             this.map.on('click', sourceId, (e: any) => {
               const feature = e.features[0];
               const regionName = feature.properties.name;
-              const Eqltotal = feature.properties.total_eql ?? 'A Venir';
-              const EqlOccupe = feature.properties.brin_occupe ?? 'A Venir';
+              const TotalPbos = feature.properties.total_pbos ?? 'A Venir';
+              const PboSature = feature.properties.pbos_satures ?? 'A Venir';
               const taux = feature.properties.taux?.toFixed(2) ?? '0';
               const menage = feature.properties.menage ?? 'N/A';
               
@@ -308,12 +335,12 @@ clearAllFilters() {
                     </div>
                     
                     <div class="popup-row">
-                      <span class="popup-label"><strong>Nombre d'EQL total:</strong></span>
-                      <span class="popup-value">${Eqltotal}</span>
+                      <span class="popup-label"><strong>Nombre Total PBO:</strong></span>
+                      <span class="popup-value">${TotalPbos}</span>
                     </div>
                     <div class="popup-row">
-                      <span class="popup-label"><strong>Nombre d'EQL Raccordés:</strong></span>
-                      <span class="popup-value">${EqlOccupe}</span>
+                      <span class="popup-label"><strong>Nombre PBO Saturée:</strong></span>
+                      <span class="popup-value">${PboSature}</span>
                     </div>
                    
                   </div>`

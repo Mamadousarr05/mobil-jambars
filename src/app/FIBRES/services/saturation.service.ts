@@ -2,9 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { FibreService } from 'src/app/services/services/fibre.service';
 import { Saturation } from '../models/saturation';
-import { catchError, Observable, of } from 'rxjs';
+import { catchError, map, Observable, of } from 'rxjs';
 import { Extension } from '../models/extension';
 import { Densifications } from '../models/densification';
+import { P } from '@angular/cdk/portal-directives.d-a65be59b';
+import { PlaqueSaturee } from '../models/plaqueSaturee';
 
 @Injectable({
   providedIn: 'root'
@@ -55,4 +57,18 @@ export class SaturationService {
         })
       );
     }  
+
+
+     public getTauxSaturationRegion() {
+      return this.fibreService.get(`/taux_saturation_regions`)
+    }
+
+    public getClientKPI() {
+      return this.fibreService.get(`/clients/kpi`)
+    }
+
+    public getPboDensifKPI() {
+      return this.fibreService.get(`/pbo_densifs/kpi`)
+    }
+
 }

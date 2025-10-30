@@ -6,6 +6,7 @@ import { PlaqueNonDeployee } from '../models/plaqueNonDeployee';
 import { PlaqueOuvertes } from '../models/plaqueOuvertes';
 import { ActivatedRoute } from '@angular/router';
 import { Densification } from '../models/densif';
+import { PlaqueSaturee } from '../models/plaqueSaturee';
 
 @Component({
   selector: 'app-fibredatatable',
@@ -21,6 +22,7 @@ export class FibredatatableComponent implements OnInit {
   plaqueDensifiees: Densification[] = [];
   plaqueEnTravauxDensifs: Densification[] = [];
   plaqueEnDesignDensifs: Densification[] = [];
+  plaqueSaturee: PlaqueSaturee[] = [];
 
   // Données filtrées
   filteredFIOO: GlobalFioo[] = [];
@@ -30,6 +32,7 @@ export class FibredatatableComponent implements OnInit {
   filteredDensifiees: Densification[] = [];
   filteredTravauxDensif: Densification[] = [];
   filteredDesignDensif: Densification[] = [];
+  filteredPlaqueSaturee: PlaqueSaturee[] = [];
 
 
   // Pagination
@@ -55,6 +58,7 @@ export class FibredatatableComponent implements OnInit {
     this.getPlaqueDensifiees();
     this.getPlaqueEnTravauxDensifs();
     this.getPlaqueEnDesignDensifs();
+    this.getPlaqueSaturee();
   }
 
   setActiveTab(tabId: string) {
@@ -150,6 +154,19 @@ export class FibredatatableComponent implements OnInit {
     );
   }
 
+  getPlaqueSaturee(): void {
+    this.fibreData.getPlaqueSaturee().subscribe(
+      (res: any) => {
+        this.plaqueSaturee = res;
+       // console.log('Données de plaqueSaturee récupérées :', this.plaqueSaturee);
+        this.filteredPlaqueSaturee = [...this.plaqueSaturee];
+      },
+      (error: any) => {
+        console.error('Erreur lors de la récupération des plaques ouvertes', error);
+      }
+    );
+  }
+
 
 
  
@@ -188,6 +205,11 @@ export class FibredatatableComponent implements OnInit {
     return this.filteredDesignDensif.slice(start, start + this.itemsPerPage);
   }
 
+  get paginatedPlaqueSaturee(): PlaqueSaturee[] {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredPlaqueSaturee.slice(start, start + this.itemsPerPage);
+  }
+
   get totalPages(): number {
     switch(this.activeTab) {
       case 'plaqueadeployee': return Math.ceil(this.filteredRetard.length / this.itemsPerPage);
@@ -197,6 +219,7 @@ export class FibredatatableComponent implements OnInit {
       case 'plaqueDensifiees': return Math.ceil(this.filteredDensifiees.length / this.itemsPerPage);
       case 'plaqueEnTravauxDensifs': return Math.ceil(this.filteredTravauxDensif.length / this.itemsPerPage);
       case 'plaqueEnDesignDensifs': return Math.ceil(this.filteredDesignDensif.length / this.itemsPerPage);
+      case 'plaqueSaturee': return Math.ceil(this.filteredPlaqueSaturee.length / this.itemsPerPage);
       default: return 1;
     }
   }
@@ -277,4 +300,14 @@ export class FibredatatableComponent implements OnInit {
     );
     this.currentPage = 1;
   }
+
+    applyFilterPlaqueSaturee(event: Event) {  
+      const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
+      this.filteredPlaqueSaturee = this.plaqueSaturee.filter(item => 
+        Object.values(item).some(val => 
+          val?.toString().toLowerCase().includes(filterValue)
+        )
+      );
+      this.currentPage = 1;
+    }
 }

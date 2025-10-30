@@ -6,6 +6,7 @@ import { map, Observable } from 'rxjs';
 import { PlaqueNonDeployee } from '../models/plaqueNonDeployee';
 import { PlaqueOuvertes } from '../models/plaqueOuvertes';
 import { FibreService } from 'src/app/services/services/fibre.service';
+import { PlaqueSaturee } from '../models/plaqueSaturee';
 
 @Injectable({
   providedIn: 'root'
@@ -99,6 +100,21 @@ export class FibreDataService {
         status_dep: item['status_dep'] || ''
     };
 }
+
+
+      public getPlaqueSaturee() {
+        return this.fibreService.get(`/plaques_saturees`).pipe(
+                map((data: any[]) => data.map((item: any) => this.mapPlaqueSaturee(item)))
+            );
+      }
+
+
+      private mapPlaqueSaturee(item: any): PlaqueSaturee {
+        return {
+            nro_plaque: item['NRO_PLAQUE'] || '',
+            taux_pbo_saturee: item['Taux de PBO saturé'] || ''
+        };
+      }
 
   
 }
