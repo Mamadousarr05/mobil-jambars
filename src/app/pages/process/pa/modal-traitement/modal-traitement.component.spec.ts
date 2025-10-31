@@ -1,19 +1,19 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { IonicModule } from '@ionic/angular';
 
-import { DashboardSiteComponent } from './dashboard-site.component';
+import { ModalTraitementComponent } from './modal-traitement.component';
 
-describe('DashboardSiteComponent', () => {
-  let component: DashboardSiteComponent;
-  let fixture: ComponentFixture<DashboardSiteComponent>;
+describe('ModalTraitementComponent', () => {
+  let component: ModalTraitementComponent;
+  let fixture: ComponentFixture<ModalTraitementComponent>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ DashboardSiteComponent ],
+      declarations: [ ModalTraitementComponent ],
       imports: [IonicModule.forRoot()]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DashboardSiteComponent);
+    fixture = TestBed.createComponent(ModalTraitementComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }));

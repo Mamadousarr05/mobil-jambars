@@ -43,6 +43,10 @@ import { AddProcessComponent } from './pages/process/add-process/add-process.com
 import { AddTacheJourComponent } from './pages/process/taches/add-tache-jour/add-tache-jour.component';
 import { DeatilTacheComponent } from './pages/process/taches/deatil-tache/deatil-tache.component';
 import { AutoCompleteModule } from 'primeng/autocomplete';
+import { ListPaComponent } from './pages/process/pa/list-pa/list-pa.component';
+import { AddPaComponent } from './pages/process/pa/add-pa/add-pa.component';
+import { EditProcessComponent } from './pages/process/edit-process/edit-process.component';
+import { ModalTraitementComponent } from './pages/process/pa/modal-traitement/modal-traitement.component';
 import { SkeletonModule } from 'primeng/skeleton';
 import { DashboardTabsComponent } from './pages/dashboard-tabs/dashboard-tabs.component';
 import { DashboardComponent } from './pages/dashboard/dashboard';
@@ -78,7 +82,10 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     AddProcessComponent, 
     AddTacheJourComponent,
     DeatilTacheComponent,
-   
+    ListPaComponent,
+    AddPaComponent,
+    EditProcessComponent,
+    ModalTraitementComponent,
     DashboardTabsComponent
     
 

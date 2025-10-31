@@ -1,0 +1,61 @@
+<ion-header class="bg-gradient-to-r from-green-600 to-orange-500 shadow-lg text-white">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button class="text-white"></ion-menu-button>
+    </ion-buttons>
+    <ion-title class="text-lg font-bold tracking-wide text-center">
+      Saturation Fibre
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="relative">
+  <div class="pbo-client-intro bg-gradient-to-br from-cyan-600 via-cyan-600 to-orange-600 text-white p-6 shadow-xl">
+    <div class="max-w-4xl mx-auto">
+
+      <div class="text-center mb-6">
+        <div class="flex items-center justify-center mb-3">
+          <div class="relative">
+            <ion-icon name="business" class="text-4xl text-white mr-3"></ion-icon>
+            <ion-icon name="arrow-forward" class="text-2xl text-white mx-2"></ion-icon>
+            <ion-icon name="people" class="text-4xl text-white ml-3"></ion-icon>
+          </div>
+        </div>
+        <h1 class="text-2xl font-bold mb-2">PBO Saturés & Clients Demandeurs</h1>
+        <p class="text-green-100 text-sm">Visualisez l'impact des saturations sur vos clients</p>
+      </div>
+
+        <div class="indicators-grid flex justify-between gap-3 mb-4">
+          <!-- PBO Saturés -->
+          <div class="indicator-card bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center border border-white/20 flex-1">
+            <div class="flex items-center justify-center mb-1">
+              <ion-icon name="business" class="text-xl text-red-400 mr-1"></ion-icon>
+              <span class="text-md font-bold">{{pboDensifKPI.pbos_satures}}</span>
+            </div>
+            <p class="text-xs text-white">PBO Saturée</p>
+          </div>
+
+          <!-- Clients Impactés -->
+          <div class="indicator-card bg-white/10 backdrop-blur-sm rounded-xl p-3 text-center border border-white/20 flex-1">
+            <div class="flex items-center justify-center mb-1">
+              <ion-icon name="people" class="text-xl text-blue-300 mr-1"></ion-icon>
+              <span class="text-md font-bold">{{clientKPI.total_client}}</span>
+            </div>
+            <p class="text-xs text-white">Clients Demandeurs</p>
+          </div>
+        </div>
+
+    </div>
+  </div>
+
+  <div class="card p-6 rounded-2xl">
+      <div *ngIf="isMapReady">
+        <app-mapbox-saturation></app-mapbox-saturation>
+      </div>
+      <div *ngIf="!isMapReady" class="loading-spinner flex flex-col items-center justify-center p-16">
+        <ion-spinner name="crescent" class="text-green-600 w-12 h-12"></ion-spinner>
+        <p class="mt-4 text-gray-600 font-semibold">Chargement de la carte...</p>
+      </div>
+    </div>
+
+</ion-content>

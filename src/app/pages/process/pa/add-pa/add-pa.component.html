@@ -1,0 +1,139 @@
+ <ion-header class="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-700 shadow-xl text-white">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-menu-button class="text-white"></ion-menu-button>
+      </ion-buttons>
+      <ion-title class="text-lg font-extrabold tracking-wide text-center">
+      Opération - Plans d'Action
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+<ion-content class="relative flex flex-col items-center justify-center p-4 bg-gradient-to-b from-gray-50 to-white min-h-screen">
+
+
+<div class="form-container">
+  <!-- En-tête avec bouton retour -->
+  <div class="detail-header">
+    <div class="header-background"></div>
+    <button class="back-button" (click)="goBack()" >
+      <svg viewBox="0 0 24 24">
+        <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+      </svg>
+    </button>
+    <div class="header-content">
+      <div class="process-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+        </svg>
+      </div>
+      <h1>Plan d'action</h1>
+      <div class="process-site">Ajout Plan d'action</div>
+    </div>
+  </div>
+
+  <!-- Formulaire de création -->
+  <form class="pa-form" >
+    <div class="form-content">
+      <!-- Nom du PA -->
+      <div class="form-group">
+        <label for="paName">Nom du PA *</label>
+        <div class="input-container">
+          <svg class="icon input-icon" viewBox="0 0 24 24">
+            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+          </svg>
+          <input 
+            type="text" 
+            id="paName" 
+    
+            placeholder="Entrez le nom du plan d'action"
+            class="form-input"
+            >
+        </div>
+       
+      </div>
+
+      <!-- Commentaire du PA -->
+      <div class="form-group">
+        <label for="paComment">Commentaire</label>
+        <div class="input-container">
+          <svg class="icon input-icon" viewBox="0 0 24 24">
+            <path d="M12,2C6.48,2 2,6.48 2,12C2,17.52 6.48,22 12,22C17.52,22 22,17.52 22,12C22,6.48 17.52,2 12,2M13,17H11V15H13V17M13,13H11V7H13V13Z"/>
+          </svg>
+          <textarea 
+            id="paComment" 
+          
+            placeholder="Description ou commentaire sur le PA"
+            rows="3"
+            class="form-textarea"></textarea>
+        </div>
+      </div>
+
+      <!-- Porteur -->
+      <div class="form-group">
+        <label for="paPorteur">Porteur *</label>
+        <div class="input-container">
+          <svg class="icon input-icon" viewBox="0 0 24 24">
+            <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+          </svg>
+          <input 
+            type="text" 
+            id="paPorteur" 
+            placeholder="Nom du responsable"
+            class="form-input"
+          >
+        </div>
+        
+      </div>
+
+      <!-- Opération (liste déroulante) -->
+      <div class="form-group">
+        <label for="paOperation">Opération *</label>
+        <div class="input-container">
+          <svg class="icon input-icon" viewBox="0 0 24 24">
+            <path d="M17,12V3A1,1 0 0,0 16,2H3A1,1 0 0,0 2,3V17L6,13H16A1,1 0 0,0 17,12M21,6H19V15H6V17A1,1 0 0,0 7,18H18L22,22V7A1,1 0 0,0 21,6Z"/>
+          </svg>
+          <select 
+            id="paOperation" 
+             
+            class="form-select"
+            >
+            <option value="" disabled selected>Sélectionnez une opération</option>
+            <option *ngFor="let op of operations" [value]="op">{{op}}</option>
+          </select>
+        </div>
+       
+      </div>
+
+      <!-- Tâche associée (liste déroulante) -->
+      <div class="form-group">
+        <label for="paTache">Tâche associée *</label>
+        <div class="input-container">
+          <svg class="icon input-icon" viewBox="0 0 24 24">
+            <path d="M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9M12,3A1,1 0 0,1 13,4A1,1 0 0,1 12,5A1,1 0 0,1 11,4A1,1 0 0,1 12,3M19,3H14.82C14.4,1.84 13.3,1 12,1C10.7,1 9.6,1.84 9.18,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3Z"/>
+          </svg>
+          <select 
+            id="paTache" 
+           
+            class="form-select"
+            >
+            <option value="" disabled selected>Sélectionnez une tâche</option>
+            <option *ngFor="let tache of taches" [value]="tache">{{tache}}</option>
+          </select>
+        </div>
+        
+      </div>
+    </div>
+
+    <!-- Actions du formulaire -->
+    <div class="form-actions">
+      <button type="button" class="btn btn-cancel" (click)="goBack()">Annuler</button>
+      <button type="submit" class="btn btn-submit">Créer le PA</button>
+    </div>
+  </form>
+</div>
+
+<br>
+<br>
+<br>
+</ion-content>

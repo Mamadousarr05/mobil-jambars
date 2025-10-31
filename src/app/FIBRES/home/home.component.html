@@ -87,8 +87,42 @@
                 NRO sans constitution
               </div>
             </div>
+
           </div>
         </div>
+
+        <div *ngFor="let kpi of kpisDensif" class="snap-start scroll-ml-2 flex-shrink-0 w-48">
+            <div [class.cursor-pointer]="isClickable(kpi.scope)"
+                [class.pointer-events-none]="!isClickable(kpi.scope)"
+                (click)="isClickable(kpi.scope) ? navigateWithTab(kpi.scope) : null"
+                class="flex shadow-md rounded-md {{kpi.color}} h-full min-h-[70px] p-2 text-white snap-start scroll-ml-6 relative">
+                
+              <!-- Icône flèche seulement pour les éléments cliquables -->
+              <svg *ngIf="isClickable(kpi.scope)" 
+                  xmlns="http://www.w3.org/2000/svg" 
+                  class="h-4 w-4 absolute top-2 right-2" 
+                  fill="none" 
+                  viewBox="0 0 24 24" 
+                  stroke="currentColor">
+                <path stroke-linecap="round" 
+                      stroke-linejoin="round" 
+                      stroke-width="2" 
+                      d="M9 5l7 7-7 7" />
+              </svg>
+              
+              <div class="flex flex-col space-y-1 pl-3 w-full">
+                <div class="text-sm font-sans font-extrabold whitespace-nowrap">
+                  {{ kpi.scope }}
+                </div>
+                <div class="text-xl font-sans font-extrabold">
+                  {{ kpi.value }}
+                </div>
+                <div class="text-xs font-sans font-semibold whitespace-nowrap">
+                  {{ kpi.title }}
+                </div>
+              </div>
+            </div>
+          </div>
       </div>
     </div>
 

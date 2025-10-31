@@ -1,0 +1,170 @@
+ <ion-header class="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-700 shadow-xl text-white">
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-menu-button class="text-white"></ion-menu-button>
+      </ion-buttons>
+      <ion-title class="text-lg font-extrabold tracking-wide text-center">
+      Opération Site
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+<ion-content class="relative flex flex-col items-center justify-center p-4 bg-gradient-to-b from-gray-50 to-white min-h-screen">
+
+<div class="process-container">
+  <div class="process-header">
+    <h1><i class="fas fa-rocket"></i> Démarrer une nouvelle opération</h1>
+    <p>
+      <button class="text-back-button" (click)="goBack()">
+          <i class="fas fa-arrow-left"></i>
+        </button>
+      Créez et configurez une nouvelle opération pour votre organisation</p>
+  </div>
+
+  <div class="process-card">
+   
+
+    <form  class="process-form" (ngSubmit)="UpdateProcess()" #processForm="ngForm">
+
+      <div class="form-group">
+        <label for="processType"><i class="fas fa-project-diagram"></i> Type de Processus *</label>
+        <select id="processType"  class="form-control stylish-select" name="type_id" ngModel>
+          <option value="" disabled selected>Sélectionnez un type</option>
+          <option *ngFor="let operation of operations" [value]="operation.id">{{ operation.nom}}</option>
+        </select>
+        <i class="fas fa-chevron-down select-arrow"></i>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label for="startDate"><i class="fas fa-calendar-alt"></i> Date de Début *</label>
+          <div class="date-picker-container">
+            <input type="date" id="startDate" class="form-control date-picker" name="debut" ngModel placeholder="Sélectionnez une date">
+            <i class="fas fa-calendar date-icon"></i>
+          </div>
+        </div>
+        <div class="form-group col-md-6">
+          <label for="endDate"><i class="fas fa-calendar-alt"></i> Date de Fin</label>
+          <div class="date-picker-container">
+            <input type="date" id="endDate" class="form-control date-picker" name="fin" ngModel placeholder="Sélectionnez une date">
+            <i class="fas fa-calendar date-icon"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="site"><i class="fas fa-redo"></i> Sites Stratégiques *</label>
+        
+        <div class="selected-sites-container" *ngIf="selectedSites.length > 0">
+          <div class="selected-site-tag" *ngFor="let site of selectedSites; let i = index">
+            {{ site.nomSite }}
+            <span class="remove-site" (click)="removeSite(i)">×</span>
+          </div>
+        </div>
+
+        <input 
+          type="text" 
+          id="site" 
+          class="form-control stylish-select" 
+          placeholder="Saisissez un site stratégique"
+          (input)="filterSiteAuto($event)"
+          name="id_site" 
+          [(ngModel)]="siteSearchText"
+          #siteInput>
+        <i class="fas fa-chevron-down select-arrow"></i>
+        
+        <ul class="autocomplete-suggestions" *ngIf="filteredSites.length > 0">
+          <li *ngFor="let site of filteredSites" (click)="selectSite(site)">
+            {{ site.nomSite }}
+            <span class="site-checkmark" *ngIf="isSiteSelected(site)">✓</span>
+          </li>
+        </ul>
+      </div>
+
+     <div class="form-group">
+        <label for="teams"><i class="fas fa-users"></i>Porteur *</label>
+        <input 
+          type="text" 
+          id="user" 
+          class="form-control stylish-select" 
+          placeholder="Choisir un porteur"
+          (input)="filterUserAuto($event)"
+          name="porteur_email"
+          [(ngModel)]="selectedUserDisplay"  
+          #userInput>
+        <i class="fas fa-chevron-down select-arrow"></i>
+        <ul class="autocomplete-suggestions" *ngIf="filteredUsers.length > 0">
+          <li *ngFor="let user of filteredUsers" (click)="selectUser(user)">
+            {{ user.prenom }} {{ user.nom }}
+          </li>
+        </ul>
+      </div>
+
+
+       <!-- <div class="form-group">
+        <label for="teams"><i class="fas fa-users"></i> Équipes concernées *</label>
+        <select id="teams" class="form-control stylish-select" name="id_equipe" ngModel>
+         <option value="" disabled selected>Sélectionnez une equipe</option>
+         <option *ngFor="let equipe of equipes" [value]="equipe.id">{{ equipe.nom}}</option>
+        </select>
+        <i class="fas fa-chevron-down select-arrow"></i>
+      </div> -->
+
+      <div class="form-group">
+        <label for="frequency"><i class="fas fa-redo"></i> Périodicité *</label>
+        <select id="frequency" name="periodicite" ngModel class="form-control stylish-select">
+          <option value="" disabled selected>Sélectionnez une périodicité</option>
+          <option value="JOURNALIERE">Journalière</option>
+          <option value="HEBDOMADAIRE">Hebdomadaire</option>
+          <option value="MENSUELLE">Mensuelle</option>
+          <option value="ANNUELLE">Annuelle</option>
+        </select>
+        <i class="fas fa-chevron-down select-arrow"></i>
+      </div>
+
+
+      <div class="form-group">
+        <label><i class="fas fa-exclamation-circle"></i> Priorité *</label>
+        <div class="priority-options">
+          <label class="priority-option low">
+            <input type="radio" name="priority" value="0" name="priorite" ngModel class="priority-radio">
+            <span class="priority-dot"></span>
+            <span class="priority-label">Basse</span>
+          </label>
+          <label class="priority-option medium">
+            <input type="radio" name="priority" value="1" name="priorite" ngModel  class="priority-radio">
+            <span class="priority-dot"></span>
+            <span class="priority-label">Moyenne</span>
+          </label>
+          <label class="priority-option high">
+            <input type="radio" name="priority" value="2" name="priorite" ngModel class="priority-radio">
+            <span class="priority-dot"></span>
+            <span class="priority-label">Haute</span>
+          </label>
+          <label class="priority-option critical">
+            <input type="radio" name="priority" value="3" name="priorite" ngModel class="priority-radio">
+            <span class="priority-dot"></span>
+            <span class="priority-label">Critique</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="description"><i class="fas fa-align-left"></i> Description</label>
+        <textarea id="description" class="form-control stylish-textarea" rows="4" 
+                  placeholder="Décrivez le process en détail..." name="description" ngModel></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="reset" class="btn btn-secondary">
+          <i class="fas fa-times"></i> Annuler
+        </button>
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-play"></i> Démarrer
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+</ion-content>

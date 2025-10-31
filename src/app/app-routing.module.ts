@@ -17,6 +17,8 @@ import { ListProcessComponent } from './pages/process/list-process/list-process.
 import { AddProcessComponent } from './pages/process/add-process/add-process.component';
 import { AddTacheJourComponent } from './pages/process/taches/add-tache-jour/add-tache-jour.component';
 import { DeatilTacheComponent } from './pages/process/taches/deatil-tache/deatil-tache.component';
+import { ListPaComponent } from './pages/process/pa/list-pa/list-pa.component';
+import { AddPaComponent } from './pages/process/pa/add-pa/add-pa.component';
 import { DashboardTabsComponent } from './pages/dashboard-tabs/dashboard-tabs.component';
 import { DashboardComponent } from './pages/dashboard/dashboard';
 
@@ -86,6 +88,18 @@ const routes: Routes = [
   },
 
   {
+    path: 'pa/:processId',
+    component: ListPaComponent,
+    canActivate: [authGuard],
+  },
+
+  {
+    path: 'add-pa',
+    component: AddPaComponent,
+    canActivate: [authGuard],
+  },
+
+  {
     path: 'add-process',
     component: AddProcessComponent,
     canActivate: [authGuard],
@@ -119,11 +133,6 @@ const routes: Routes = [
      data: { roles: ['ROLE_ADMIN','ROLE_NUR','ROLE_NUR_ADMIN'] }
   },
 
-  {
-    path: 'mp-sites',
-    loadChildren: () => import('./MP-SITE/mp-site.module').then(m => m.MPSITEModule),
-     data: { roles: ['ROLE_ADMIN','ROLE_NUR','ROLE_NUR_ADMIN'] }
-  },
 
   {
     path: 'edf',

@@ -13,59 +13,162 @@
 
 <div class="process-container">
  <div class="process-header">
-    <h1><i class="fas fa-check-circle"></i> Validation d’une nouvelle tâche</h1>
-    <p>Formulaire de validation et lancement d’une nouvelle tâche</p>
+    <h1><i class="fas fa-check-circle" ></i> Validation d’une nouvelle tâche</h1>
+    <p>
+      <button class="text-back-button" style="margin-right: 15px;" (click)="goBack()">
+          <i class="fas fa-arrow-left"></i>
+        </button>
+      Formulaire de validation et lancement d’une nouvelle tâche</p>
 </div>
 
 
   <div class="process-card">
-   
 
     <form class="process-form" (ngSubmit)="validerToutesLesTaches()">
-
-  <div class="form-group" *ngFor="let tache of currentProcess.taches; let i = index">
-    <label><i class="fas fa-project-diagram"></i> {{tache?.objet}} *</label>
-    
-    <div *ngIf="tacheStatus[tache.idticket]" class="current-status">
-      Statut: {{getStatutText(tacheStatus[tache.idticket])}}
-    </div>
-    
-    <div class="checkbox-group">
-      <div class="pretty-checkbox">
-        <input 
-          type="radio" 
-          [id]="'statusOk' + i" 
-          [name]="'statut' + i" 
-          [checked]="tacheStatus[tache.idticket] === 'cloture'"
-          [disabled]="tacheStatus[tache.idticket] === 'cloture' || tacheStatus[tache.idticket] === 'rejete' || loading[tache.idticket]"
-          (click)="onStatutCloturer(tache.idticket)">
-        <label [for]="'statusOk' + i" class="ok-label">
-          <i class="fas fa-check-circle"></i> OK
-        </label>
-        <span *ngIf="loading[tache.idticket]" class="loading-spinner">⏳</span>
+  <div class="task-validation-container">
+    <div class="task-card" *ngFor="let tache of currentProcess.taches; let i = index">
+      <div class="task-header" (click)="toggleTaskDetails(tache.idticket)">
+        <div class="task-title">
+          <i class="fas fa-project-diagram"></i>
+          <h3>{{tache?.objet}}</h3>
+        </div>
+        <div class="task-status-indicator" [ngClass]="getStatusClass(tacheStatus[tache.idticket])">
+          {{getStatutText(tacheStatus[tache.idticket]) || 'En attente'}}
+        </div>
+        <i class="fas" [ngClass]="{'fa-chevron-down': !expandedTasks[tache.idticket], 'fa-chevron-up': expandedTasks[tache.idticket]}"></i>
       </div>
+      
+      <div class="task-main">
+        <div class="status-input-section">
+          <label>Statut *</label>
 
-      <div class="pretty-checkbox">
-        <input 
-          type="radio" 
-          [id]="'statusNok' + i" 
-          [name]="'statut' + i" 
-          [checked]="tacheStatus[tache.idticket] === 'rejete'"
-          [disabled]="tacheStatus[tache.idticket] === 'cloture' || tacheStatus[tache.idticket] === 'rejete' || loading[tache.idticket]"
-          (click)="onStatutRejeter(tache.idticket)">
-        <label [for]="'statusNok' + i" class="nok-label">
-          <i class="fas fa-times-circle"></i> NOK
-        </label>
-        <span *ngIf="loading[tache.idticket]" class="loading-spinner">⏳</span>
+          <select class="form-select status-select" 
+                  [(ngModel)]="selectedStatus[tache.idticket]"
+                  name="status-{{tache.idticket}}"
+                  (change)="onStatusChange(tache.idticket, $event)"
+                  [disabled]="loading[tache.idticket] || (tacheStatus[tache.idticket] === 'cloture' || tacheStatus[tache.idticket] === 'rejete')">
+            
+            <option value="">Choisir le statut</option>
+            <option value="cloture" [disabled]="tacheStatus[tache.idticket] === 'rejete'">
+              OK - Tâche validée
+            </option>
+            <option value="rejete" [disabled]="tacheStatus[tache.idticket] === 'cloture'">
+              NOK - Tâche rejetée
+            </option>
+          </select>
+
+          <div class="selected-status-display" *ngIf="tacheStatus[tache.idticket]">
+            <span class="status-badge" [ngClass]="{
+              'status-ok': tacheStatus[tache.idticket] === 'cloture',
+              'status-nok': tacheStatus[tache.idticket] === 'rejete'
+            }">
+              <i class="fas" [ngClass]="{
+                'fa-check-circle': tacheStatus[tache.idticket] === 'cloture',
+                'fa-times-circle': tacheStatus[tache.idticket] === 'rejete'
+              }"></i>
+              {{ tacheStatus[tache.idticket] === 'cloture' ? 'OK - Tâche validée' : 'NOK - Tâche rejetée' }}
+            </span>
+          </div>
+          
+          <div *ngIf="loading[tache.idticket]" class="loading-overlay">
+            <div class="spinner"></div>
+            <span>Enregistrement...</span>
+          </div>
+        </div>
       </div>
+      
+      <div class="task-details" *ngIf="expandedTasks[tache.idticket]">
+        <div class="detail-section">
+          <label>Commentaires {{selectedStatus[tache.idticket] === 'rejete' ? '(obligatoire pour le rejet)' : ''}}</label>
+          <div class="comment-input">
+            <textarea 
+              placeholder="Ajouter un commentaire..." 
+              rows="3"
+              [(ngModel)]="tacheComments[tache.idticket]"
+              name="commentaire-{{tache.idticket}}"
+              [class.required]="selectedStatus[tache.idticket] === 'rejete' && !tacheComments[tache.idticket]"></textarea>
+          </div>
+        </div>
 
-      <button type="button" class="comment-btn" (click)="openCommentModal()">
-        <i class="fas fa-comment-dots"></i>
-      </button>
+        <div class="detail-section">
+          <label>Ajouter des fichiers ou photos</label>
+          <div class="file-upload-container">
+            <div class="upload-options">
+              <input type="file" 
+                     id="file-upload-{{tache.idticket}}" 
+                     class="file-input" 
+                     multiple 
+                     (change)="onFileSelected($event, tache.idticket)"
+                     accept="image/*,.pdf,.doc,.docx,.xls,.xlsx">
+              <button type="button" class="upload-btn upload-camera-btn" (click)="triggerFileUpload(tache.idticket)">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                </svg>
+                <span>Choisir des fichiers</span>
+              </button>
+
+              
+              <button type="button" class="upload-btn upload-camera-btn" (click)="openCamera(tache.idticket)">
+                <svg class="icon" viewBox="0 0 24 24">
+                  <path d="M12 15.2C13.767 15.2 15.2 13.767 15.2 12C15.2 10.233 13.767 8.8 12 8.8C10.233 8.8 8.8 10.233 8.8 12C8.8 13.767 10.233 15.2 12 15.2ZM9 2L7.17 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4H16.83L15 2H9ZM12 17C9.24 17 7 14.76 7 12C7 9.24 9.24 7 12 7C14.76 7 17 9.24 17 12C17 14.76 14.76 17 12 17Z"/>
+                </svg>
+                <span>Prendre une photo</span>
+              </button>
+            </div>
+
+            <div class="file-previews" *ngIf="hasFiles(tache.idticket)">
+              <div class="file-preview" *ngFor="let file of getFiles(tache.idticket); let i = index">
+                <div class="preview-thumbnail" *ngIf="isImage(file)">
+                <img [src]="getFilePreview(file, tache.idticket, i)" alt="Aperçu">
+              </div>
+                <div class="preview-icon" *ngIf="!isImage(file)">
+                  <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                  </svg>
+                </div>
+                <div class="preview-info">
+                  <div class="file-name">{{ file.name }}</div>
+                  <!-- <div class="file-size">{{ formatFileSize(file.size) }}</div> -->
+                </div>
+                <button type="button" class="remove-file-btn" (click)="removeFile(tache.idticket, i)">
+                  <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-section" *ngIf="selectedStatus[tache.idticket] && !tacheStatus[tache.idticket]">
+          <div class="validation-buttons">
+            <button class="btn btn-primary" 
+                    (click)="confirmStatus(tache.idticket)"
+                    [disabled]="selectedStatus[tache.idticket] === 'rejete' && !tacheComments[tache.idticket]">
+              Valider le statut "{{selectedStatus[tache.idticket] === 'cloture' ? 'OK' : 'NOK'}}"
+            </button>
+            <button class="btn btn-secondary" (click)="cancelStatus(tache.idticket)">
+              Annuler
+            </button>
+          </div>
+        </div>
+        
+        <div class="detail-section">
+          <label>Porteur de la tâche</label>
+          <div class="assignee-info">
+            <div class="assignee-avatar">
+              <i class="fas fa-user"></i>
+            </div>
+            <div class="assignee-details">
+              <span class="assignee-name">{{tache.porteur.prenom+' '+tache.porteur.nom || 'Non assigné'}}</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="form-actions">
+  <div class="form-actions" *ngIf="currentProcess.statut !== 'cloture'">
     <button type="button" class="btn btn-secondary" (click)="reinitialiserStatuts()">
       <i class="fas fa-sync-alt"></i> Annuler
     </button>
@@ -80,7 +183,64 @@
     </button>
   </div>
 </form>
+
+
   </div>
 </div>
+
+<form class="process-form" 
+      (ngSubmit)="onSubmit(processForm.value, processForm)" 
+      #processForm="ngForm">
+
+  <div class="action-container">
+    <div class="header">
+      <i class="icon icon-wrench"></i>
+      <h2>Actions Correctives</h2>
+    </div>
+
+    <div class="form-section">
+      <div class="input-group">
+        <label for="action"><i class="icon icon-pencil"></i> Action de correction</label>
+        <textarea id="action" name="action" [(ngModel)]="action"
+                  placeholder="Décrivez l'action corrective à réaliser..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="teams"><i class="fas fa-users"></i> Porteur de l'action *</label>
+        <input
+          type="text"
+          id="user"
+          class="form-control stylish-select"
+          placeholder="Choisir un porteur"
+          (input)="filterUserAuto($event)"
+          name="porteur_email"
+          [(ngModel)]="selectedUserDisplay"
+          #userInput>
+        <i class="fas fa-chevron-down select-arrow"></i>
+        <ul class="autocomplete-suggestions" *ngIf="filteredUsers.length > 0">
+          <li *ngFor="let user of filteredUsers" (click)="selectUser(user)">
+            {{ user.prenom }} {{ user.nom }}
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Les boutons apparaissent seulement si action + porteur sélectionnés -->
+    <div class="actions" *ngIf="action && selectedUserEmail">
+      <button type="submit" class="btn btn-validate">
+        <i class="icon icon-check"></i> Valider
+      </button>
+      <button type="button" class="btn btn-cancel" (click)="annulerAction()">
+        <i class="icon icon-cross"></i> Annuler
+      </button>
+    </div>
+  </div>
+
+</form>
+
+
+<br>
+<br>
+<br>
 
 </ion-content>

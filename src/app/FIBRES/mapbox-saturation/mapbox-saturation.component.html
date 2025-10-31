@@ -1,0 +1,158 @@
+<div class="w-full mobile-container">
+  <!-- Section Filtres Mobile -->
+  <div class="filters-section mobile-filters">
+    <div class="filters-header">
+      <h3 class="filters-title">
+        <ion-icon name="filter" class="mr-2"></ion-icon>
+        Filtres
+      </h3>
+      <button class="clear-filters-btn" (click)="clearAllFilters()">
+        <ion-icon name="refresh" class="mr-1"></ion-icon>
+        Tout effacer
+      </button>
+    </div>
+    
+    <!-- Filtres principaux par type -->
+    <div class="main-filters">
+      <div class="filter-group">
+        <label class="filter-group-label">Type d'affichage</label>
+        <div class="tab-filters mobile-tabs">
+          <button class="tab-filter mobile-tab" 
+                  [class.active]="activeTab === 'touteslesclients'" 
+                  (click)="setActiveTab('touteslesclients')">
+            <ion-icon name="people" class="tab-icon"></ion-icon>
+            <span class="tab-text">Tous les clients</span>
+          </button>
+          
+          <button class="tab-filter mobile-tab" 
+                  [class.active]="activeTab === 'pbo_extension'" 
+                  (click)="setActiveTab('pbo_extension')">
+            <ion-icon name="expand" class="tab-icon"></ion-icon>
+            <span class="tab-text">PBO Extension</span>
+          </button>
+          
+          <button class="tab-filter mobile-tab" 
+                  [class.active]="activeTab === 'pbo_densification'" 
+                  (click)="setActiveTab('pbo_densification')">
+            <ion-icon name="layers" class="tab-icon"></ion-icon>
+            <span class="tab-text">PBO Densification</span>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Filtres par statut PBO - Conditionnels -->
+      <div class="filter-group status-filters-group" *ngIf="activeTab !== 'touteslesclients'">
+        <label class="filter-group-label">
+          Statut {{ activeTab === 'pbo_extension' ? 'Extension' : 'Densification' }}
+        </label>
+        <div class="status-filters mobile-status-filters">
+          <div class="status-filter mobile-status">
+            <input type="checkbox" id="pbo-bloque" 
+                   [checked]="isStatusActive('BLOCAGE')"
+                   (change)="toggleStatus('BLOCAGE')">
+            <label for="pbo-bloque" class="status-label status-bloque mobile-status-label">
+              <span class="status-color mobile-status-color" style="background-color: #c0392b;"></span>
+              <span class="status-text">Bloqué</span>
+            </label>
+          </div>
+          
+          <div class="status-filter mobile-status">
+            <input type="checkbox" id="pbo-livree" 
+                   [checked]="isStatusActive('LIVRÉ')"
+                   (change)="toggleStatus('LIVRÉ')">
+            <label for="pbo-livree" class="status-label status-livree mobile-status-label">
+              <span class="status-color mobile-status-color" style="background-color: #2D9966;"></span>
+              <span class="status-text">Livrée</span>
+            </label>
+          </div>
+          
+          <div class="status-filter mobile-status">
+            <input type="checkbox" id="pbo-en-cours" 
+                   [checked]="isStatusActive('TRAVAUX EN COURS')"
+                   (change)="toggleStatus('TRAVAUX EN COURS')">
+            <label for="pbo-en-cours" class="status-label status-en-cours mobile-status-label">
+              <span class="status-color mobile-status-color" style="background-color: #F0B13B;"></span>
+              <span class="status-text">En cours</span>
+            </label>
+          </div>
+          
+          <div class="status-filter mobile-status">
+            <input type="checkbox" id="pbo-a-recetter" 
+                   [checked]="isStatusActive('A RECETTER')"
+                   (change)="toggleStatus('A RECETTER')">
+            <label for="pbo-a-recetter" class="status-label status-a-recetter mobile-status-label">
+              <span class="status-color mobile-status-color" style="background-color: #7F22FE;"></span>
+              <span class="status-text">À recetter</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Carte -->
+  <div id="map" style="width: 100%; height: 600px; border-radius: 10px;"></div>
+
+   <div class="legend">
+      <h4>Légende Taux Saturation Région</h4>
+
+      <div class="legend-item">
+        <div class="legend-color" style="background-color: rgb(122, 240, 255)"></div>
+        <span> Moins de 30%</span>
+      </div>
+
+      <div class="legend-item">
+        <div class="legend-color" style="background-color: rgb(57, 207, 240)"></div>
+        <span> 30% à 40%</span>
+      </div>
+
+      <div class="legend-item">
+        <div class="legend-color" style="background-color: rgb(2, 200, 255)"></div>
+        <span> Plus de 40%</span>
+      </div>
+
+    </div>
+
+
+  <!-- Légende Mobile -->
+  <div class="legend-container mobile-legend">
+    <div class="legend mobile-legend-content">
+      <h4 class="legend-title mobile-legend-title">
+        <ion-icon name="key" class="mr-2"></ion-icon>
+        Légende
+      </h4>
+      
+      <div class="legend-grid mobile-legend-grid">
+        <div class="legend-item mobile-legend-item">
+          <div class="legend-color-indicator mobile-legend-color" style="background-color: #3BB8DB;"></div>
+          <ion-icon name="people" class="legend-icon mobile-legend-icon"></ion-icon>
+          <span class="legend-text mobile-legend-text">Clients</span>
+        </div>
+
+        <div class="legend-item mobile-legend-item">
+          <div class="legend-color-indicator mobile-legend-color" style="background-color: #c0392b;"></div>
+          <ion-icon name="ban" class="legend-icon mobile-legend-icon"></ion-icon>
+          <span class="legend-text mobile-legend-text">PBO Bloqué</span>
+        </div>
+
+        <div class="legend-item mobile-legend-item">
+          <div class="legend-color-indicator mobile-legend-color" style="background-color: #2D9966;"></div>
+          <ion-icon name="checkmark-done" class="legend-icon mobile-legend-icon"></ion-icon>
+          <span class="legend-text mobile-legend-text">PBO Livrée</span>
+        </div>
+
+        <div class="legend-item mobile-legend-item">
+          <div class="legend-color-indicator mobile-legend-color" style="background-color: #F0B13B;"></div>
+          <ion-icon name="time" class="legend-icon mobile-legend-icon"></ion-icon>
+          <span class="legend-text mobile-legend-text">PBO En cours</span>
+        </div>
+
+        <div class="legend-item mobile-legend-item">
+          <div class="legend-color-indicator mobile-legend-color" style="background-color: #7F22FE;"></div>
+          <ion-icon name="document-text" class="legend-icon mobile-legend-icon"></ion-icon>
+          <span class="legend-text mobile-legend-text">PBO À recetter</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -54,10 +54,10 @@
             <ion-icon slot="start" name="reorder-four-outline" class="text-orange-500"></ion-icon>
             <ion-label class="menu-item-label">Taches</ion-label>
           </ion-item>
-         <!--  <ion-item routerLink="/process" routerDirection="root" class="menu-item flex items-center space-x-2">
+          <ion-item routerLink="/process" routerDirection="root" class="menu-item flex items-center space-x-2">
             <ion-icon slot="start" name="construct-outline" class="text-orange-500"></ion-icon>
             <ion-label class="menu-item-label">Opérations</ion-label>
-          </ion-item> -->
+          </ion-item>
           <ion-item routerLink="/cellules" routerDirection="root" class="menu-item flex items-center space-x-2">
             <ion-icon slot="start" name="radio-outline" class="text-orange-500"></ion-icon>
             <ion-label class="menu-item-label">Cellules</ion-label>
@@ -117,19 +117,28 @@
               <ion-label class="menu-item-label">Incident</ion-label>
             </ion-item>
 
+            <ion-item routerLink="/fibres/saturation" routerDirection="root" class="menu-item flex items-center space-x-2">
+              <ion-icon slot="start" name="speedometer-outline" class="text-orange-500"></ion-icon>
+              <ion-label class="menu-item-label">Saturation</ion-label>
+            </ion-item>
+
             
 
             
             </li>
 
-             <li *ngIf="currentApp === 'site'">
+             <li *ngIf="currentApp === 'SITE'">
               <ion-item routerLink="/home" routerDirection="root" class="menu-item flex items-center space-x-2">
                 <ion-icon slot="start" name="home-outline" class="text-orange-500"></ion-icon>
                 <ion-label class="menu-item-label">Accueil</ion-label>
               </ion-item>
-              <ion-item routerLink="/mp-sites/home" routerDirection="root" class="menu-item flex items-center space-x-2">
+              <ion-item routerLink="/process" routerDirection="root" class="menu-item flex items-center space-x-2">
                 <ion-icon slot="start" name="wifi-outline" class="text-orange-500"></ion-icon>
                 <ion-label class="menu-item-label">Dashboard</ion-label>
+              </ion-item>
+              <ion-item routerLink="/add-process" routerDirection="root" class="menu-item flex items-center space-x-2">
+                <ion-icon slot="start" name="add-circle-outline" class="text-orange-500"></ion-icon>
+                <ion-label class="menu-item-label">Ajouter Opération</ion-label>
               </ion-item>
             </li>
 

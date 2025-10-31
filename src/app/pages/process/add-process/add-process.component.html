@@ -14,13 +14,19 @@
 <div class="process-container">
   <div class="process-header">
     <h1><i class="fas fa-rocket"></i> Démarrer une nouvelle opération</h1>
-    <p>Créez et configurez une nouvelle opération pour votre organisation</p>
+    <p>
+      <button class="text-back-button" (click)="goBack()">
+          <i class="fas fa-arrow-left"></i>
+        </button>
+      Créez et configurez une nouvelle opération pour votre organisation</p>
   </div>
 
   <div class="process-card">
    
 
-    <form  class="process-form" (ngSubmit)="onSubmit(processForm.value)" #processForm="ngForm">
+    <form class="process-form" 
+      (ngSubmit)="onSubmit(processForm.value, processForm)" 
+      #processForm="ngForm">
 
       <div class="form-group">
         <label for="processType"><i class="fas fa-project-diagram"></i> Type de Processus *</label>
@@ -49,32 +55,44 @@
       </div>
 
       <div class="form-group">
-        <label for="site"><i class="fas fa-redo"></i> Site Stratégique *</label>
+        <label for="site"><i class="fas fa-redo"></i> Sites Stratégiques *</label>
+        
+        <div class="selected-sites-container" *ngIf="selectedSites.length > 0">
+          <div class="selected-site-tag" *ngFor="let site of selectedSites; let i = index">
+            {{ site.nomSite }}
+            <span class="remove-site" (click)="removeSite(i)">×</span>
+          </div>
+        </div>
+
         <input 
           type="text" 
           id="site" 
           class="form-control stylish-select" 
           placeholder="Saisissez un site stratégique"
           (input)="filterSiteAuto($event)"
-          name="id_site" ngModel
+          name="id_site" 
+          [(ngModel)]="siteSearchText"
           #siteInput>
         <i class="fas fa-chevron-down select-arrow"></i>
+        
         <ul class="autocomplete-suggestions" *ngIf="filteredSites.length > 0">
           <li *ngFor="let site of filteredSites" (click)="selectSite(site)">
             {{ site.nomSite }}
+            <span class="site-checkmark" *ngIf="isSiteSelected(site)">✓</span>
           </li>
         </ul>
       </div>
 
-      <div class="form-group">
-        <label for="teams"><i class="fas fa-users"></i>Technicien Intervention *</label>
+     <div class="form-group">
+        <label for="teams"><i class="fas fa-users"></i>Porteur *</label>
         <input 
           type="text" 
           id="user" 
           class="form-control stylish-select" 
-          placeholder="Saisissez un Responsable"
+          placeholder="Choisir un porteur"
           (input)="filterUserAuto($event)"
-          name="porteur_email" ngModel
+          name="porteur_email"
+          [(ngModel)]="selectedUserDisplay"  
           #userInput>
         <i class="fas fa-chevron-down select-arrow"></i>
         <ul class="autocomplete-suggestions" *ngIf="filteredUsers.length > 0">
@@ -84,9 +102,10 @@
         </ul>
       </div>
 
-      <!--  <div class="form-group">
+
+       <!-- <div class="form-group">
         <label for="teams"><i class="fas fa-users"></i> Équipes concernées *</label>
-        <select id="teams" class="form-control stylish-select">
+        <select id="teams" class="form-control stylish-select" name="id_equipe" ngModel>
          <option value="" disabled selected>Sélectionnez une equipe</option>
          <option *ngFor="let equipe of equipes" [value]="equipe.id">{{ equipe.nom}}</option>
         </select>
@@ -101,6 +120,8 @@
           <option value="HEBDOMADAIRE">Hebdomadaire</option>
           <option value="MENSUELLE">Mensuelle</option>
           <option value="ANNUELLE">Annuelle</option>
+          <option value="TRIMESTRIELLE">Trimestrielle</option>
+          <option value="SEMESTRIELLE">Semestrielle</option>
         </select>
         <i class="fas fa-chevron-down select-arrow"></i>
       </div>
@@ -133,7 +154,7 @@
       </div>
 
       <div class="form-group">
-        <label for="description"><i class="fas fa-align-left"></i> Description</label>
+        <label for="description"><i class="fas fa-align-left"></i> Nom MP</label>
         <textarea id="description" class="form-control stylish-textarea" rows="4" 
                   placeholder="Décrivez le process en détail..." name="description" ngModel></textarea>
       </div>

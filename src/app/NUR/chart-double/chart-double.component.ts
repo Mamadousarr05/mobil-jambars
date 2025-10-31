@@ -59,6 +59,17 @@ export class ChartDoubleComponent  implements OnInit,OnChanges {
   }
 
   createChart() {
+    console.log('🎨 [chart-double] createChart appelé');
+    console.log('🎨 [chart-double] dates:', this.dates);
+    console.log('🎨 [chart-double] nur:', this.nur);
+    console.log('🎨 [chart-double] nur2:', this.nur2);
+    console.log('🎨 [chart-double] Vérification alignement:');
+    for (let i = 0; i < Math.min(this.dates.length, this.nur.length); i++) {
+      if (this.nur[i] !== 0) {
+        console.log(`   Date[${i}]="${this.dates[i]}" → nur[${i}]=${this.nur[i]}`);
+      }
+    }
+
     this.chartOptions = {
       series: [
         {
