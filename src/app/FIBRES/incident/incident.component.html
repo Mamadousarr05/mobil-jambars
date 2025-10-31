@@ -22,10 +22,16 @@
 
     <div class="flex flex-col items-center gap-4 mb-5">
   <!-- Total impacté en haut -->
-  <div class="kpi-box bg-white bg-opacity-15 rounded-lg p-4 shadow w-full max-w-xs text-center">
-    <div class="text-2xl font-bold text-blue-300">{{kpis.total}}</div>
-    <div class="text-sm mt-1 text-blue-100">Total impactés</div>
-  </div>
+   <div class="flex flex-wrap justify-center gap-3 w-full max-w-xs">
+      <div class="kpi-box bg-white bg-opacity-15 rounded-lg p-3 shadow flex-1 min-w-[120px] text-center">
+        <div class="text-2xl font-bold text-blue-300">{{kpis.total}}</div>
+        <div class="text-sm mt-1 text-blue-100">Total Client Impactés</div>
+      </div>
+       <!-- <div class="kpi-box bg-white bg-opacity-15 rounded-lg p-3 shadow flex-1 min-w-[120px] text-center">
+        <div class="text-2xl font-bold text-blue-300">0</div>
+        <div class="text-sm mt-1 text-blue-100">Total Client Accquitee </div>
+      </div> -->
+   </div>
 
   <div class="flex flex-wrap justify-center gap-3 w-full max-w-xs">
     <!-- Résolus -->
@@ -37,7 +43,7 @@
     <!-- Non résolus -->
     <div class="kpi-box bg-white bg-opacity-15 rounded-lg p-3 shadow flex-1 min-w-[120px] text-center">
       <div class="text-xl font-bold text-red-300">{{ kpis.non_resolus }}</div>
-      <div class="text-xs mt-1 text-red-100">Non résolus</div>
+      <div class="text-xs mt-1 text-red-100">Nombre de clients</div>
     </div>
   </div>
 </div>

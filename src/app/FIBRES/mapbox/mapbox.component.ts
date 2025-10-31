@@ -580,7 +580,7 @@ showPlaquePopups(plaques: Carte[]): void {
       case 'FTTH_DENSIFICATION_PLAQUES': return '#ffff00';
       case 'FTTH_DÉPLOIEMENT_PLAQUES': return '#49fa02';
       case 'FTTH_EXTENSIONS_PLAQUES': return '#5100cf';
-      default: return '#000000';
+      default: return '#5100cf';
     }
   }
 
