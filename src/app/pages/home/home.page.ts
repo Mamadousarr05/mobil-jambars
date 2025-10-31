@@ -70,7 +70,7 @@ export class HomePage implements OnInit {
       { key: 'NUR', title: 'NUR', description: 'Indisponibilités réseaux', icon: 'cash-outline', gradient: 'linear-gradient(to bottom right, #f97316, #ea580c)' },
       { key: 'QoS Ambassadors', title: 'QoS Ambassadors', description: 'Tests de débit', icon: 'wifi-outline', gradient: 'linear-gradient(to bottom right, #fb7185, #f43f5e)' },
       { key: 'EDF', title: 'EDF', description: 'Ecole de la fibre', icon: 'ribbon-outline', gradient: 'linear-gradient(to bottom right, #facc15, #eab308)' },
-      { key: 'SITE', title: 'Maintenance Préventive', description: 'Sites Stratégiques', icon: 'location-outline', gradient: 'linear-gradient(to bottom right, #4ade80, #3b82f6)' },
+     // { key: 'SITE', title: 'Maintenance Préventive', description: 'Sites Stratégiques', icon: 'location-outline', gradient: 'linear-gradient(to bottom right, #4ade80, #3b82f6)' },
 
     ];
     
