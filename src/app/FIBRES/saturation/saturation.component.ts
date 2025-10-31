@@ -11,7 +11,7 @@ export class SaturationComponent  implements OnInit {
   isMapReady = false;
   loading = false;
   clientKPI: { total_client: number } = { total_client: 0 };
-  pboDensifKPI: { total_pbo: number } = { total_pbo: 0 };
+  pboDensifKPI: { pbos_satures: number } = { pbos_satures: 0 };
 
   constructor(private saturationService:SaturationService) { }
 

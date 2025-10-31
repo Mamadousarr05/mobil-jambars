@@ -76,6 +76,10 @@ export class FibreDataService {
       return this.fibreService.get("/plaques_en_design_densifs")
     }
 
+    public getDemandeFibres() {
+      return this.fibreService.get("/demandes_fibres")
+    }
+
 
     private mapPlaque(item: any): PlaqueRetard | PlaqueNonDeployee {
       return {
@@ -105,7 +109,7 @@ export class FibreDataService {
       public getPlaqueSaturee() {
         return this.fibreService.get(`/plaques_saturees`).pipe(
                 map((data: any[]) => data.map((item: any) => this.mapPlaqueSaturee(item)))
-            );
+        );
       }
 
 

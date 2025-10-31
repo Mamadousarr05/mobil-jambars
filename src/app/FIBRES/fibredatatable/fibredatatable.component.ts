@@ -7,6 +7,8 @@ import { PlaqueOuvertes } from '../models/plaqueOuvertes';
 import { ActivatedRoute } from '@angular/router';
 import { Densification } from '../models/densif';
 import { PlaqueSaturee } from '../models/plaqueSaturee';
+import { DemandeFibre } from '../models/demandeFibre';
+declare var bootstrap: any;
 
 @Component({
   selector: 'app-fibredatatable',
@@ -23,6 +25,7 @@ export class FibredatatableComponent implements OnInit {
   plaqueEnTravauxDensifs: Densification[] = [];
   plaqueEnDesignDensifs: Densification[] = [];
   plaqueSaturee: PlaqueSaturee[] = [];
+  demandes: DemandeFibre[] = [];
 
   // Données filtrées
   filteredFIOO: GlobalFioo[] = [];
@@ -33,8 +36,11 @@ export class FibredatatableComponent implements OnInit {
   filteredTravauxDensif: Densification[] = [];
   filteredDesignDensif: Densification[] = [];
   filteredPlaqueSaturee: PlaqueSaturee[] = [];
+  filteredDemandes: DemandeFibre[] = [];
 
+  selectedPbos: any[] = [];
 
+  
   // Pagination
   currentPage = 1;
   itemsPerPage = 10;
@@ -45,9 +51,7 @@ export class FibredatatableComponent implements OnInit {
   ngOnInit() {
     this.loadAllData();
     const tabParam = this.route.snapshot.queryParamMap.get('tab');
-  
-  // Active l'onglet correspondant ou celui par défaut
-  this.setActiveTab(tabParam || 'plaqueadeployee');
+    this.setActiveTab(tabParam || 'plaqueadeployee');
   }
 
   private loadAllData(): void {
@@ -59,6 +63,19 @@ export class FibredatatableComponent implements OnInit {
     this.getPlaqueEnTravauxDensifs();
     this.getPlaqueEnDesignDensifs();
     this.getPlaqueSaturee();
+    this.getDemandeFibre();
+  }
+
+  showModal = false;
+
+  openPboModal(numeroDemande: string | undefined): void {
+    const demande = this.paginatedDemandes.find(d => d.NUMERO_DE_DEMANDE === numeroDemande);
+    this.selectedPbos = demande?.pbo_proche || [];
+    this.showModal = true;
+  }
+
+  closePboModal(): void {
+    this.showModal = false;
   }
 
   setActiveTab(tabId: string) {
@@ -167,6 +184,19 @@ export class FibredatatableComponent implements OnInit {
     );
   }
 
+  getDemandeFibre(): void {
+    this.fibreData.getDemandeFibres().subscribe(
+      (res: any) => {
+        this.demandes = res;
+       // console.log('Données de plaqueSaturee récupérées :', this.plaqueSaturee);
+        this.filteredDemandes = [...this.demandes];
+      },
+      (error: any) => {
+        console.error('Erreur lors de la récupération des demandes', error);
+      }
+    );
+  }
+
 
 
  
@@ -210,6 +240,11 @@ export class FibredatatableComponent implements OnInit {
     return this.filteredPlaqueSaturee.slice(start, start + this.itemsPerPage);
   }
 
+   get paginatedDemandes(): DemandeFibre[] {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredDemandes.slice(start, start + this.itemsPerPage);
+  }
+
   get totalPages(): number {
     switch(this.activeTab) {
       case 'plaqueadeployee': return Math.ceil(this.filteredRetard.length / this.itemsPerPage);
@@ -220,6 +255,7 @@ export class FibredatatableComponent implements OnInit {
       case 'plaqueEnTravauxDensifs': return Math.ceil(this.filteredTravauxDensif.length / this.itemsPerPage);
       case 'plaqueEnDesignDensifs': return Math.ceil(this.filteredDesignDensif.length / this.itemsPerPage);
       case 'plaqueSaturee': return Math.ceil(this.filteredPlaqueSaturee.length / this.itemsPerPage);
+      case 'demandesFibre': return Math.ceil(this.filteredDemandes.length / this.itemsPerPage);
       default: return 1;
     }
   }
@@ -304,6 +340,16 @@ export class FibredatatableComponent implements OnInit {
     applyFilterPlaqueSaturee(event: Event) {  
       const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
       this.filteredPlaqueSaturee = this.plaqueSaturee.filter(item => 
+        Object.values(item).some(val => 
+          val?.toString().toLowerCase().includes(filterValue)
+        )
+      );
+      this.currentPage = 1;
+    }
+
+    applyFilterDemandes(event: Event) {  
+      const filterValue = (event.target as HTMLInputElement).value.trim().toLowerCase();
+      this.filteredDemandes = this.demandes.filter(item => 
         Object.values(item).some(val => 
           val?.toString().toLowerCase().includes(filterValue)
         )

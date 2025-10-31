@@ -1063,19 +1063,21 @@ createPopupContent(carte: Saturation): string {
 
   createPopupExtension(carte: Extension): string {
     return `
-      <div style="width: "350px">
-      <p><strong style="color: #cf1804;">PBO Saturée :</strong> ${carte.pbosature || 'N/A'}</p>
-      <p>
-        <span style="font-weight: 600;">Plaque : </span>
-        <span>${carte.plaque || 'N/A'}</span>
-      </p>
-      <p style="margin: 4px 0; display: flex; justify-content: space-between; align-items: baseline;">
-        <span style="font-weight: 600; white-space: nowrap;">Programme :</span>
-        <span style="margin-right: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%;"> ${carte.programme || '-'}</span>
-      </p>
-      <p><strong>Fournisseur :</strong> ${carte.fournisseur || 'N/A'}</p>
-      <p><strong>Région :</strong> ${carte.region || 'N/A'}</p>
-      <p><strong>Statut :</strong> ${carte.statutprocess || 'N/A'}</p>
+        <div style="width: "350px">
+       <p><strong style="color: #cf1804;">Equipement PBO :</strong> ${carte.occupation_pbo?.type_EQPT || 'N/A'}</p>
+        <p>
+          <span style="font-weight: 600;">Libellé : </span>
+          <span>${carte.libelleequipement || 'N/A'}</span>
+        </p>
+        <p><strong>Programme :</strong> ${carte.programme || 'N/A'}</p>
+        <p><strong>BRIN occupés :</strong> ${carte.occupation_pbo?.nb_BRIN_OCC || '0'}/${carte.occupation_pbo?.total_BRIN || '0'}</p>
+        <p><strong>Taux d'occupation :</strong> ${carte.occupation_pbo?.taux_OCCUP__ === 0 ? 0  : (carte.occupation_pbo?.taux_OCCUP__ ? carte.occupation_pbo.taux_OCCUP__ : 'N/A')}% </p>
+        <p><strong>Commune :</strong> ${carte.occupation_pbo?.commune || 'N/A'}</p>
+        <p><strong>Quartier :</strong> ${carte.occupation_pbo?.quartier || 'N/A'}</p>
+        <p>
+          <span style="font-weight: 600;">Statut : </span>
+          <span>${carte.statutprocess || 'N/A'}</span>
+        </p>
       </div>
     `;
   }

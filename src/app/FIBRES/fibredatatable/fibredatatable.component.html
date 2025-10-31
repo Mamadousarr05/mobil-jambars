@@ -32,6 +32,10 @@
             <button class="nav-link" [class.active]="activeTab === 'plaqueSaturee'" (click)="setActiveTab('plaqueSaturee')">
                 Taux de Saturation PBO ({{plaqueSaturee.length}})
             </button>
+
+            <button class="nav-link" [class.active]="activeTab === 'demandesFibre'" (click)="setActiveTab('demandesFibre')">
+                Demandes de Fibre ({{demandes.length}})
+            </button>
             </div>
         </div>
     
@@ -366,7 +370,102 @@
                 <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
             </div>
             </div> 
+
+            <!-- Tableau 9 - Demandes de Fibre -->
+            <div *ngIf="activeTab === 'demandesFibre'">
+            <div class="forecast-header" style="margin-left: 10px; font-size: 14px;">
+                📌 Demandes de Fibre ({{filteredDemandes.length}})
+                 </div>
+            
+                 <div class="search-container">
+                <label>Rechercher :</label>
+                <input class="form-control" placeholder="Rechercher" 
+                    (keyup)="applyFilterDemandes($event)">  
+                     </div>
+    
+                    <div class="table-responsive">
+                        <table class="data-table">
+                        <thead>
+                            <tr>
+                            <th>Numéro Demande</th>
+                            <th>Nom et Prénom</th>
+                            <th>Numéro Client</th>
+                            <th>Marché</th>
+                            <th>K_IRFIBRE</th>
+                            <th>PBO Proches</th>
+
+                        
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let item of paginatedDemandes">
+                            <td>{{item.NUMERO_DE_DEMANDE}}</td>
+                            <td>{{item.Nometprenonduclient}}</td>
+                            <td>{{item.NUMERO_DU_CLIENT}}</td>
+                            <td>{{item.MARCHE}}</td>
+                            <td>{{item.K_IRFIBRE}}</td>
+                            <td>
+                            <button class="btn btn-sm btn-warning text-white" (click)="openPboModal(item.NUMERO_DE_DEMANDE)">
+                                <i class="fa fa-eye"></i> Voir
+                            </button>
+                            </td>
+                            </tr>
+                        </tbody>
+                        </table>
+                    </div>
+            
+                    <div class="pagination-controls">
+                        <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">Précédent</button>
+                        <span>Page {{currentPage}}/{{totalPages}}</span>
+                        <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">Suivant</button>
+                    </div>
+                    </div> 
+
+
+                    
+
             
         </div>
         </div>
+    </div>
+                    
+        <!-- 🔸 MODAL PBO PROCHES -->
+    <div class="custom-modal-backdrop" *ngIf="showModal">
+    <div class="custom-modal">
+        <div class="custom-modal-header">
+        <h5>📍 PBO Proches</h5>
+        <button class="close-btn" (click)="closePboModal()">✖</button>
+        </div>
+
+        <div class="custom-modal-body">
+        <table class="data-table">
+            <thead>
+            <tr>
+                <th>PBO</th>
+                <th>Distance (m)</th>
+                <th>Latitude</th>
+                <th>Longitude</th>
+                <th>Ports libres</th>
+                <th>Programme</th>
+                <th>Type</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let pbo of selectedPbos">
+                <td>{{ pbo.pbo }}</td>
+                <td>{{ pbo.distance | number:'1.0-2' }}</td>
+                <td>{{ pbo.latitude }}</td>
+                <td>{{ pbo.longitude }}</td>
+                <td>{{ pbo.ports_libres }}</td>
+                <td>{{ pbo.programme }}</td>
+                <td>{{ pbo.type_pbo }}</td>
+            </tr>
+            </tbody>
+        </table>
+        </div>
+
+        <div class="custom-modal-footer">
+        <button class="close-button" (click)="closePboModal()">Fermer</button>
+        </div>
+    </div>
     </div>
