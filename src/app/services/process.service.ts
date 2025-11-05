@@ -276,10 +276,27 @@ export class ProcessService extends ResApiService<Process> {
       });
     }
 
+    public postTicket(url: string, payload: any){ 
+      return this.http.post(url, payload, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+    }
+
+
     
 
     public updateProcess(id: number, payload: any) {
     return this.http.put(`${environment.API_MP}/oto/updateOperation/${id}`, payload, {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+  }
+
+  public CommenterProcessAction(url: string, payload: any) {
+    return this.http.post(url, payload, {
       headers: {
         'Content-Type': 'application/json'
       }

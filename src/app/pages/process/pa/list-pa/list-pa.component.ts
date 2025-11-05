@@ -1,11 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AlertController, ModalController } from '@ionic/angular';
+import { AlertController, ModalController, ToastController } from '@ionic/angular';
 import { Action } from 'src/app/_models/action';
 import { User } from 'src/app/_models/user';
 import { AuthenticationService } from 'src/app/services/_auth/authentication.services';
 import { ProcessService } from 'src/app/services/process.service';
 import { ModalTraitementComponent } from '../modal-traitement/modal-traitement.component';
+import { Process } from 'src/app/_models/process';
+import { environment } from 'src/environments/environment';
+import { NgForm } from '@angular/forms';
 
 @Component({
   selector: 'app-list-pa',
@@ -14,36 +17,57 @@ import { ModalTraitementComponent } from '../modal-traitement/modal-traitement.c
 })
 export class ListPaComponent implements OnInit {
 
-  actions: Action[] = [];
+  actions: Process[] = [];
   currentUser!: User;
   activePAId: number | null = null;
   isLoading: boolean = false;
+  messages: any[] = [];
+  currentPA: Process = {} as Process;
+   filteredUsers: User[] = [];
+  selectedUserEmail: any = null;
+  selectedUser: any = null;
+
+
+  // Champs du popup
+  showPopup = false;
+  selectedActionId: number | null = null;
+    popupData = {
+      objet: '',
+      description: '',
+      porteur: '',       
+      porteurDisplay: '',   
+      debut: '',
+      finprevue: ''
+    };
 
   constructor(
-    private router: Router, 
-    private operationService: ProcessService, 
+    private router: Router,
+    private operationService: ProcessService,
     private alertController: AlertController,
     private modalController: ModalController,
-    private activatedRoute: ActivatedRoute, 
-    private authService: AuthenticationService
+    private activatedRoute: ActivatedRoute,
+    private authService: AuthenticationService,
+    private toastController: ToastController,
   ) { }
 
   ngOnInit(): void {
     this.refreshActions();
-    this.currentUser = this.authService.getUser(); 
+    this.currentUser = this.authService.getUser();
     console.log("user connecté", this.currentUser);
   }
 
   toggleDetails(paId: number): void {
-    if (this.activePAId === paId) {
-      this.activePAId = null;
-    } else {
-      this.activePAId = paId;
-    }
+    this.activePAId = this.activePAId === paId ? null : paId;
   }
 
+  selectUser(user: any) {
+  this.popupData.porteurDisplay = `${user.prenom} ${user.nom}`;
+  this.popupData.porteur = user.email; 
+  this.filteredUsers = [];
+}
+
   getStatusText(status: string): string {
-    switch(status) {
+    switch (status) {
       case 'en-attente': return 'En attente';
       case 'en-cours': return 'En cours';
       case 'valide': return 'Validé';
@@ -53,7 +77,7 @@ export class ListPaComponent implements OnInit {
   }
 
   getStatusColor(status: string): string {
-    switch(status) {
+    switch (status) {
       case 'en-attente': return 'warning';
       case 'en-cours': return 'primary';
       case 'valide': return 'success';
@@ -62,48 +86,49 @@ export class ListPaComponent implements OnInit {
     }
   }
 
-  getActions(): void {
-  this.operationService.getAction().subscribe(
-    (res: any) => {
-      if (res && res.data) {
-        this.actions = res.data.sort((a: any, b: any) => {
-          const dateA = new Date(a.date_creation).getTime();
-          const dateB = new Date(b.date_creation).getTime();
-          return dateB - dateA;
-        });
-
-        console.log('Actions triées (du plus récent au plus ancien) :', this.actions);
-      } else {
-        console.warn('Aucune donnée reçue depuis le backend.');
-      }
-    },
-    error => {
-      console.error('Erreur lors de la récupération des Actions :', error);
+  filterUserAuto(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const query = input.value;
+    
+    if (query && query.length >= 3) {
+      this.operationService.autocomplete(query).subscribe({
+        next: (apiResponse: any) => {
+          this.filteredUsers = Array.isArray(apiResponse.data) ? apiResponse.data : [];
+        },
+        error: (error) => console.error('Erreur lors du filtrage des users', error),
+      });
+    } else {
+      this.filteredUsers = [];
     }
-  );
-}
-
-downloadFile(file: any): void {
-  const byteCharacters = atob(file.contenuBase64);
-  const byteNumbers = new Array(byteCharacters.length);
-
-  for (let i = 0; i < byteCharacters.length; i++) {
-    byteNumbers[i] = byteCharacters.charCodeAt(i);
   }
 
-  const byteArray = new Uint8Array(byteNumbers);
-  const blob = new Blob([byteArray], { type: file.typeMime });
+  getActions(): void {
+    this.operationService.getAction().subscribe(
+      (res: any) => {
+        if (res && res.data) {
+          this.actions = res.data.sort((a: any, b: any) => {
+            const dateA = new Date(a.date_creation).getTime();
+            const dateB = new Date(b.date_creation).getTime();
+            return dateB - dateA;
+          });
+          console.log('Actions triées :', this.actions);
+        }
+      },
+      error => console.error('Erreur lors de la récupération des Actions :', error)
+    );
+  }
 
-  const link = document.createElement('a');
-  link.href = window.URL.createObjectURL(blob);
-  link.download = file.nom;
-  link.click();
+  downloadFile(file: any): void {
+    const byteCharacters = atob(file.contenuBase64);
+    const byteArray = new Uint8Array([...byteCharacters].map(c => c.charCodeAt(0)));
+    const blob = new Blob([byteArray], { type: file.typeMime });
 
-  window.URL.revokeObjectURL(link.href);
-}
-
-
-
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = file.nom;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
 
   goBack() {
     this.router.navigateByUrl(`/process`);
@@ -118,11 +143,7 @@ downloadFile(file: any): void {
       header: 'Supprimer l\'action ?',
       message: 'Cette action sera définitivement supprimée.',
       buttons: [
-        {
-          text: 'Annuler',
-          role: 'cancel',
-          cssClass: 'secondary'
-        },
+        { text: 'Annuler', role: 'cancel', cssClass: 'secondary' },
         {
           text: 'Supprimer',
           cssClass: 'danger',
@@ -147,91 +168,41 @@ downloadFile(file: any): void {
     await alert.present();
   }
 
-  async onValidateAction(id: number) {
-    const alert = await this.alertController.create({
-      header: 'Valider l\'action',
-      subHeader: 'Définir les dates de traitement',
-      inputs: [
-        {
-          name: 'dateDebut',
-          type: 'date',
-          placeholder: 'Date de début',
-          min: new Date().toISOString().split('T')[0],
-          value: new Date().toISOString().split('T')[0]
-        },
-        {
-          name: 'dateFin',
-          type: 'date',
-          placeholder: 'Date de fin',
-          min: new Date().toISOString().split('T')[0],
-          value: this.getDefaultEndDate()
-        }
-      ],
-      buttons: [
-        {
-          text: 'Annuler',
-          role: 'cancel',
-        },
-        {
-          text: 'Valider',
-          handler: (data) => {
-            if (data.dateDebut && data.dateFin) {
-              const dateDebutObj = new Date(data.dateDebut);
-              const dateFinObj = new Date(data.dateFin);
-              
-              if (dateDebutObj > dateFinObj) {
-                this.showErrorPopup('La date de fin doit être après la date de début');
-                return false;
-              }
-              
-              this.isLoading = true;
-              this.operationService.getValiderAction(id.toString(), data.dateDebut, data.dateFin).subscribe({
-                next: () => {
-                  this.showSuccessPopup('Action validée avec succès !');
-                  this.refreshActions();
-                },
-                error: (err) => {
-                  console.error(err);
-                  this.showErrorPopup('Erreur lors de la validation: ' + (err.error?.message || err.message));
-                  this.isLoading = false;
-                },
-              });
-              
-              return true;
-            } else {
-              this.showErrorPopup('Veuillez saisir les deux dates');
-              return false;
-            }
-          }
-        }
-      ]
+  onValidateAction(id: number) {
+    this.selectedActionId = id;
+    this.showPopup = true;
+  }
+
+  closePopup() {
+    this.showPopup = false;
+    this.popupData = {
+      objet: '',
+      description: '',
+      porteur: '',         
+      porteurDisplay: '',   
+      debut: '',
+      finprevue: ''
+    };
+  }
+
+ 
+
+  async onTraiterAction(id: number) {
+    const modal = await this.modalController.create({
+      component: ModalTraitementComponent,
+      cssClass: 'no-background-modal',
+      backdropDismiss: true,
+      showBackdrop: false
     });
 
-    await alert.present();
+    await modal.present();
+    const { data } = await modal.onWillDismiss();
+
+    if (data) {
+      this.processTraitement(id, data.commentaire, data.fichiers);
+    }
   }
 
-  private getDefaultEndDate(): string {
-    const date = new Date();
-    date.setDate(date.getDate() + 30);
-    return date.toISOString().split('T')[0];
-  }
-
-async onTraiterAction(id: number) {
-  const modal = await this.modalController.create({
-    component: ModalTraitementComponent,
-    cssClass: 'no-background-modal',
-    backdropDismiss: true,
-    showBackdrop: false
-  });
-
-  await modal.present();
-
-  const { data } = await modal.onWillDismiss();
-  
-  if (data) {
-    this.processTraitement(id, data.commentaire, data.fichiers);
-  }
-}
   private processTraitement(id: number, commentaire: string, fichiers: File[]) {
     this.isLoading = true;
     this.operationService.getTraiterAction(id.toString(), commentaire, fichiers).subscribe({
@@ -240,8 +211,7 @@ async onTraiterAction(id: number) {
         this.refreshActions();
       },
       error: (err) => {
-        console.error('Erreur traitement:', err);
-        this.showErrorPopup('Erreur lors du traitement: ' + (err.error?.message || err.message));
+        this.showErrorPopup('Erreur lors du traitement : ' + (err.error?.message || err.message));
         this.isLoading = false;
       },
     });
@@ -266,34 +236,56 @@ async onTraiterAction(id: number) {
   }
 
   refreshActions() {
-  this.isLoading = true;
-  const processId = this.activatedRoute.snapshot.params['processId'];
+    this.isLoading = true;
+    const processId = this.activatedRoute.snapshot.params['processId'];
 
-  this.operationService.getOneProcessAction(processId).subscribe(
-    (data: any) => {
-      this.isLoading = false;
 
-      if (data.data && data.data.length > 0) {
-        this.actions = data.data.sort((a: any, b: any) => {
-          const dateA = new Date(a.date_creation).getTime();
-          const dateB = new Date(b.date_creation).getTime();
-          return dateB - dateA;
-        });
 
-        console.log('Actions Correctives triées par date (plus récentes d\'abord) :', this.actions);
-      } else {
-        console.warn('Aucune action corrective trouvée pour ce process.');
-        this.actions = [];
+    this.operationService.getOneProcess(processId).subscribe(
+      (res: any) => {
+        this.isLoading = false;
+
+        this.currentPA = res.data;
+
+        const messageSet = new Map<number, any>();
+
+        if (res.data?.taches?.length) {
+          res.data.taches.forEach((tache: any) => {
+            tache.process?.messages?.forEach((msg: any) => {
+              if (!messageSet.has(msg.idmessage)) {
+                messageSet.set(msg.idmessage, {
+                  id: msg.idmessage,
+                  commentaire: msg.commentaire,
+                  date: msg.date,
+                  statut: msg.statut,
+                  emetteur: msg.emetteur,
+                  properties: msg.properties,
+                  files: msg.files
+                });
+              }
+            });
+          });
+        }
+
+        this.messages = Array.from(messageSet.values());
+        this.messages.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+        console.log('Messages triés :', this.messages);
+      },
+      (err) => {
+        this.isLoading = false;
+        console.error('Erreur lors de la récupération des messages', err);
+        this.messages = [];
       }
-    },
-    (err) => {
-      this.isLoading = false;
-      console.error('Erreur lors de la récupération des actions correctives', err);
-      this.actions = [];
-    }
-  );
-}
+    );
+  }
 
+  findUserByEmail(membres: any[], email: string) {
+    return membres.find(m => m.email?.toLowerCase() === email?.toLowerCase()) || {
+      prenom: '',
+      nom: '',
+      email
+    };
+  }
 
   formatDate(dateString: string): string {
     if (!dateString) return 'Non définie';
@@ -305,5 +297,77 @@ async onTraiterAction(id: number) {
     });
   }
 
- 
+    async onSubmit(data: any) {
+      const user = this.authService.getUser();
+
+      if (!user || !user.email) {
+        console.error('Aucun utilisateur connecté ou email introuvable');
+        return;
+      }
+
+      console.log('Formulaire soumis :', data);
+
+      const alert = await this.alertController.create({
+        header: '⚠️ Soumettre un ticket ?',
+        message: "Êtes-vous sûr de vouloir soumettre ce ticket ?",
+        buttons: [
+          { text: 'Annuler', role: 'cancel' },
+          { 
+            text: 'Oui, soumettre',
+            handler: () => {
+              const payload = {
+                site: { idSite: this.currentPA.site.idSite },
+                projet: { idProjet: this.currentPA.projet?.idProjet },
+                instance: { idinstance: 247 },
+                objet: data.objet,
+                description: data.description,
+                porteur: { email: this.popupData.porteur  },
+                debut: new Date(data.debut).toISOString(),
+                finprevue: new Date(data.finprevue).toISOString()
+              };
+
+              console.log('Payload envoyé :', payload);
+
+              this.operationService.postTicket(`${environment.API_MP}/oto/tickets`, payload)
+                .subscribe({
+                  next: res => {
+                    console.log('✅ Réponse du serveur :', res);
+                     this.showToast('✅ Validation Réalisé avec succès !', 'success');
+                    this.closePopup();
+                  },
+                  error: err => {
+                    console.error('❌ Erreur lors de la création du ticket :', err);
+                  }
+                });
+            }
+          }
+        ]
+      });
+
+      await alert.present();
+    }
+
+     async showToast(message: string, color: 'success' | 'danger' | 'warning') {
+      const toast = await this.toastController.create({
+        message: message,
+        duration: 6000,
+        color: color,
+        position: 'top',
+        icon: color === 'success' ? 'checkmark-circle' :
+              color === 'danger' ? 'close-circle' :
+              'alert-circle'
+      });
+      await toast.present();
+    }
+
+
+
+    resetProcessForm(processForm: NgForm): void {
+      processForm.resetForm();
+    
+    }
+
+
+
+
 }

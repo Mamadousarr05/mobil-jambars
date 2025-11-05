@@ -188,55 +188,58 @@
   </div>
 </div>
 
-<form class="process-form" 
-      (ngSubmit)="onSubmit(processForm.value, processForm)" 
-      #processForm="ngForm">
+    <form class="process-form" 
+          (ngSubmit)="onSubmit(processForm.value, processForm, currentProcess.idprocess!)" 
+          #processForm="ngForm">
 
-  <div class="action-container">
-    <div class="header">
-      <i class="icon icon-wrench"></i>
-      <h2>Actions Correctives</h2>
-    </div>
+      <div class="action-container">
+        <div class="header">
+          <i class="icon icon-wrench"></i>
+          <h2>Actions Correctives</h2>
+        </div>
 
-    <div class="form-section">
-      <div class="input-group">
-        <label for="action"><i class="icon icon-pencil"></i> Action de correction</label>
-        <textarea id="action" name="action" [(ngModel)]="action"
-                  placeholder="Décrivez l'action corrective à réaliser..."></textarea>
+        <div class="form-section">
+          <div class="input-group">
+            <label for="action"><i class="icon icon-pencil"></i> Action de correction</label>
+            <textarea id="action" name="action" required
+                      [(ngModel)]="action"
+                      placeholder="Décrivez l'action corrective à réaliser..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="user"><i class="fas fa-users"></i> Porteur de l'action *</label>
+            <input
+              type="text"
+              id="user"
+              class="form-control stylish-select"
+              placeholder="Choisir un porteur"
+              (input)="filterUserAuto($event)"
+              name="porteur_email"
+              [(ngModel)]="selectedUserDisplay"
+              required
+              autocomplete="off"
+              #userInput>
+            <i class="fas fa-chevron-down select-arrow"></i>
+
+            <ul class="autocomplete-suggestions" *ngIf="filteredUsers.length > 0">
+              <li *ngFor="let user of filteredUsers" (click)="selectUser(user)">
+                {{ user.prenom }} {{ user.nom }}
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="actions" *ngIf="action && selectedUserEmail">
+          <button type="submit" class="btn btn-validate">
+            <i class="icon icon-check"></i> Valider
+          </button>
+          <button type="button" class="btn btn-cancel" (click)="annulerAction()">
+            <i class="icon icon-cross"></i> Annuler
+          </button>
+        </div>
       </div>
+    </form>
 
-      <div class="form-group">
-        <label for="teams"><i class="fas fa-users"></i> Porteur de l'action *</label>
-        <input
-          type="text"
-          id="user"
-          class="form-control stylish-select"
-          placeholder="Choisir un porteur"
-          (input)="filterUserAuto($event)"
-          name="porteur_email"
-          [(ngModel)]="selectedUserDisplay"
-          #userInput>
-        <i class="fas fa-chevron-down select-arrow"></i>
-        <ul class="autocomplete-suggestions" *ngIf="filteredUsers.length > 0">
-          <li *ngFor="let user of filteredUsers" (click)="selectUser(user)">
-            {{ user.prenom }} {{ user.nom }}
-          </li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- Les boutons apparaissent seulement si action + porteur sélectionnés -->
-    <div class="actions" *ngIf="action && selectedUserEmail">
-      <button type="submit" class="btn btn-validate">
-        <i class="icon icon-check"></i> Valider
-      </button>
-      <button type="button" class="btn btn-cancel" (click)="annulerAction()">
-        <i class="icon icon-cross"></i> Annuler
-      </button>
-    </div>
-  </div>
-
-</form>
 
 
 <br>

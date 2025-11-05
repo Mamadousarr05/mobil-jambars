@@ -480,57 +480,74 @@ export class AddTacheJourComponent implements OnInit {
       }
 
 
-      async onSubmit(data: any, processForm: NgForm) {
-        const user = this.authService.getUser();
-        if (!user || !user.email) {
-          console.error('Aucun utilisateur connecté ou email introuvable');
-          return;
-        }
+     async onSubmit(data: any, processForm: NgForm, idprocess: number) {
+      const user = this.authService.getUser();
 
-        console.log('Formulaire soumis :', data);
-
-        const alert = await this.alertController.create({
-          header: '⚠️ Soumettre une opération ?',
-          message: "Êtes-vous sûr de vouloir soumettre cette opération ? Vous ne pourrez plus le modifier par la suite.",
-          buttons: [
-            { text: 'Annuler', role: 'cancel' },
-            {
-              text: 'Oui, soumettre',
-              handler: () => {
-                const payload = {
-                  action: data.action,
-                  porteur_action: this.selectedUserEmail,
-                  demandeur_action: user.email,
-                  processId: this.currentProcess.idprocess,
-                  statut: 'en attente',
-                  date_creation: new Date().toISOString(),
-                };
-
-                console.log('Payload avant soumission :', payload);
-
-                this.operationService.postProcess(`${environment.API_MP}/action`, payload)
-                  .subscribe({
-                    next: res => {
-                      console.log('Réponse du serveur :', res);
-                      this.showToast('Action corrective envoyée avec succès !', 'success');
-
-                      // ✅ Réinitialiser les champs après succès
-                      processForm.resetForm();
-                      this.selectedUserEmail = '';
-                      this.selectedUserDisplay = '';
-                    },
-                    error: async (error) => {
-                      this.finalizing = false;
-                      await this.showToast('Erreur lors de l\'envoi d\'une action corrective.', 'danger');
-                    }
-                  });
-              }
-            }
-          ]
-        });
-
-        await alert.present();
+      if (!user || !user.email) {
+        console.error('Aucun utilisateur connecté ou email introuvable');
+        return;
       }
+
+      console.log('Formulaire soumis :', data);
+
+      const alert = await this.alertController.create({
+        header: '⚠️ Soumettre une action corrective ?',
+        message: "Êtes-vous sûr de vouloir soumettre cette action corrective ? Vous ne pourrez plus la modifier par la suite.",
+        buttons: [
+          { text: 'Annuler', role: 'cancel' },
+          {
+            text: 'Oui, soumettre',
+            handler: () => {
+              const payload = {
+                commentaire: data.action,
+                date: new Date().toISOString(),
+                files: [],
+                emetteur: {
+                  prenom: user.prenom || '',
+                  nom: user.nom || '',
+                  email: user.email
+                },
+                properties: {
+                  actioncorrective: {
+                    porteur_action: this.selectedUser,
+                    demandeur_action: {
+                      prenom: user.prenom || '',
+                      nom: user.nom || '',
+                      email: user.email
+                    },
+                    processId: this.currentProcess.idprocess,
+                    statut: 'en attente'
+                  }
+                }
+              };
+
+
+              console.log('Payload avant soumission :', payload);
+
+              this.operationService.CommenterProcessAction(
+                `${environment.API_MP}/oto/process/commenter/${idprocess}`,
+                payload
+              ).subscribe({
+                next: res => {
+                  console.log('Réponse du serveur :', res);
+                  this.showToast('✅ Action corrective envoyée avec succès !', 'success');
+                  processForm.resetForm();
+                  this.selectedUserEmail = '';
+                  this.selectedUserDisplay = '';
+                },
+                error: async (error) => {
+                  console.error('Erreur API :', error);
+                  await this.showToast('❌ Erreur lors de l\'envoi de l\'action corrective.', 'danger');
+                }
+              });
+            }
+          }
+        ]
+      });
+
+      await alert.present();
+    }
+
 
       
       
