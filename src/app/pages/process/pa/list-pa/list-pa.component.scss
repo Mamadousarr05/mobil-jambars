@@ -572,3 +572,37 @@
 .text-danger {
   color: #ff0000;
 }
+
+
+.process-status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.process-status.completed {
+  background-color: rgba(46, 125, 50, 0.1);
+  color: #2e7d32;
+}
+
+.btn-warning:hover {
+  background-color: #FF8F00 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+}
+
+.process-status.in-progress {
+  background-color: rgba(21, 101, 192, 0.1);
+  color: #1565c0;
+}
+
+.process-status.pending {
+  background-color: #fff8e1;
+  color: #ff8f00;
+}

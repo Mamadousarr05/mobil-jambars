@@ -76,6 +76,30 @@
                 </svg>
                 {{ getStatusText(action.statut) }}
               </div>
+              <div [ngClass]="{
+                            'process-status': true,
+                            'pending': action.statut === 'en attente',
+                            'in-progress': action.statut === 'en cours',
+                            'completed': action.statut === 'cloture'
+                          }">
+                            <svg *ngIf="action.statut === 'en attente'" class="icon" viewBox="0 0 24 24">
+                              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                            </svg>
+
+                            <svg *ngIf="action.statut === 'en cours'" class="icon" viewBox="0 0 24 24">
+                              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm1-13h-2v6h2V7zm0 8h-2v2h2v-2z"/>
+                            </svg>
+
+                            <svg *ngIf="action.statut === 'cloture'" class="icon" viewBox="0 0 24 24">
+                              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                            
+                            {{ action.statut === 'cloture' ? 'Terminée' : action.statut }}
+              </div>
+            
+            
+          
+              
             </div>
           </div>
 
@@ -193,10 +217,10 @@
       <input type="date" [(ngModel)]="popupData.finprevue" />
     </div>
 
-    <div class="form-field">
+    <!-- <div class="form-field">
       <label>Description :</label>
       <textarea [(ngModel)]="popupData.description" placeholder="Décrire l’action..."></textarea>
-    </div>
+    </div> -->
 
     <div class="form-field">
       <label for="porteur"><i class="fas fa-users"></i> Porteur *</label>

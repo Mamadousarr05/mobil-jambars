@@ -305,7 +305,10 @@ export class ListPaComponent implements OnInit {
         return;
       }
 
-      console.log('Formulaire soumis :', data);
+      const selectedAction = this.messages.find((msg: any) => msg.id === this.selectedActionId);
+      const commentairePA = selectedAction ? selectedAction.commentaire : '';
+
+      console.log('🟢 Commentaire PA sélectionnée :', commentairePA);
 
       const alert = await this.alertController.create({
         header: '⚠️ Soumettre un ticket ?',
@@ -320,19 +323,19 @@ export class ListPaComponent implements OnInit {
                 projet: { idProjet: this.currentPA.projet?.idProjet },
                 instance: { idinstance: 247 },
                 objet: data.objet,
-                description: data.description,
-                porteur: { email: this.popupData.porteur  },
+                description:  commentairePA,
+                porteur: { email: this.popupData.porteur },
                 debut: new Date(data.debut).toISOString(),
                 finprevue: new Date(data.finprevue).toISOString()
               };
 
-              console.log('Payload envoyé :', payload);
+              console.log('📤 Payload envoyé :', payload);
 
               this.operationService.postTicket(`${environment.API_MP}/oto/tickets`, payload)
                 .subscribe({
                   next: res => {
                     console.log('✅ Réponse du serveur :', res);
-                     this.showToast('✅ Validation Réalisé avec succès !', 'success');
+                    this.showToast('✅ Validation réalisée avec succès !', 'success');
                     this.closePopup();
                   },
                   error: err => {
@@ -346,6 +349,7 @@ export class ListPaComponent implements OnInit {
 
       await alert.present();
     }
+
 
      async showToast(message: string, color: 'success' | 'danger' | 'warning') {
       const toast = await this.toastController.create({
