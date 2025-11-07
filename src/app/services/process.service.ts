@@ -261,6 +261,12 @@ export class ProcessService extends ResApiService<Process> {
         );
      }
 
+     public getHistoriquePA( page: number, size: number) {
+        return this.http.get(
+          `${environment.API_MP}/oto/tickets/page/${page}/size/${size}`
+        );
+     }
+
       public updateProcess(id: number, payload: any) {
       return this.http.put(`${environment.API_MP}/oto/updateOperation/${id}`, payload, {
         headers: {

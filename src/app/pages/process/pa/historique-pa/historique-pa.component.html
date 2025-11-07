@@ -1,0 +1,220 @@
+<ion-header class="bg-gradient-to-r from-orange-500 via-orange-600 to-orange-700 shadow-2xl text-white">
+  <ion-toolbar class="bg-transparent">
+    <ion-buttons slot="start">
+      <ion-menu-button class="text-white hover:text-orange-200 transition-colors duration-300"></ion-menu-button>
+    </ion-buttons>
+    <ion-title class="text-xl font-bold tracking-wider text-center">
+      Historique - Plans d'Action
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="relative flex flex-col items-center justify-center p-4 bg-gradient-to-b from-white to-orange-50 min-h-screen">
+
+  <div class="detail-header">
+    <div class="header-background"></div>
+    <button class="back-button transform hover:scale-110 transition-transform duration-300" (click)="goBack()" >
+      <svg viewBox="0 0 24 24">
+        <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+      </svg>
+    </button>
+    <div class="header-content">
+      <div class="process-icon shadow-lg">
+        <svg viewBox="0 0 24 24">
+          <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+        </svg>
+      </div>
+      <h1 class="text-2xl font-bold">Plan d'action</h1>
+      <div class="process-site font-semibold">Historique Plans d'action Cloturée</div>
+    </div>
+  </div>
+
+  <div class="pa-container mt-6">
+
+    <div class="pa-header bg-white rounded-2xl shadow-xl p-6 border-l-4 border-orange-500">
+      <h2 class="pa-title text-orange-800">
+        <svg class="icon title-icon" viewBox="0 0 24 24">
+          <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+        </svg>
+        Historique Plans d'Action
+      </h2>
+      <!-- <button class="btn btn-create transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl" (click)="goPa()">
+        <svg class="icon" viewBox="0 0 24 24">
+          <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"/>
+        </svg>
+        Nouveau PA
+      </button> -->
+    </div>
+
+    <div class="pa-list mt-6">
+      <div class="pa-item bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1" 
+          *ngFor="let action of operations; let i = index" (click)="toggleDetails(action.idticket)">
+          
+        <div class="pa-main-info p-5">
+
+          <div class="pa-icon bg-orange-100 p-3 rounded-full">
+            <svg class="icon text-orange-600" viewBox="0 0 24 24">
+              <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+            </svg>
+          </div>
+
+          <div class="pa-content ml-4">
+            <div class="pa-comment text-gray-700 font-medium">{{ action.description || '' }}</div>
+
+            <div class="pa-meta flex flex-wrap gap-4 mt-2">
+              <div class="pa-meta-item flex items-center text-sm text-gray-500" *ngIf="action.porteur">
+                <svg class="icon mr-1 text-orange-500" viewBox="0 0 24 24">
+                  <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+                </svg>
+                {{ action.porteur.prenom || '' }} {{ action.porteur.nom || '' }}
+              </div>
+
+              <div class="pa-meta-item flex items-center text-sm text-gray-500" *ngIf="action.site">
+                <svg class="icon mr-1 text-orange-500" viewBox="0 0 24 24">
+                  <path d="M17,12V3A1,1 0 0,0 16,2H3A1,1 0 0,0 2,3V17L6,13H16A1,1 0 0,0 17,12M21,6H19V15H6V17A1,1 0 0,0 7,18H18L22,22V7A1,1 0 0,0 21,6Z"/>
+                </svg>
+                {{ action.site.nomSite || '' }}
+              </div>
+
+              <div [ngClass]="{
+              'process-status': true,
+              'pending': action.statut === 'en attente',
+              'in-progress': action.statut === 'en cours',
+              'completed': action.statut === 'cloture'
+            }">
+              <svg *ngIf="action.statut === 'en attente'" class="icon" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+              </svg>
+
+              <svg *ngIf="action.statut === 'en cours'" class="icon" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm1-13h-2v6h2V7zm0 8h-2v2h2v-2z"/>
+              </svg>
+
+              <svg *ngIf="action.statut === 'cloture'" class="icon" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+              </svg>
+              
+              {{ action.statut === 'cloture' ? 'Terminée' : action.statut }}
+            </div>
+            
+            </div>
+          </div>
+
+          <div class="pa-toggle">
+            <svg class="icon text-orange-600 transition-transform duration-300" [class.rotated]="activePAId === action.idticket" viewBox="0 0 24 24">
+              <path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="pa-details bg-orange-50 transition-all duration-500 ease-in-out" [class.open]="activePAId === action.idticket">
+          <div class="details-grid grid grid-cols-1 md:grid-cols-2 gap-4 p-5">
+
+            <div class="detail-item" *ngIf="action.objet">
+              <span class="detail-label text-orange-700 font-medium">Objet PA:</span>
+              <span class="detail-value text-gray-800">{{ action.objet }}</span>
+            </div>
+
+            <div class="detail-item" *ngIf="action.description">
+              <span class="detail-label text-orange-700 font-medium">Description PA:</span>
+              <span class="detail-value text-gray-800">{{ action.description }}</span>
+            </div>
+
+            <div class="detail-item" *ngIf="action.porteur">
+              <span class="detail-label text-orange-700 font-medium">Porteur:</span>
+              <p class="detail-value text-gray-800 whitespace-pre-wrap">{{ action.porteur.prenom +" "+ action.porteur.nom}}</p>
+            </div>
+
+            <div class="detail-item" *ngIf="action.site">
+              <span class="detail-label text-orange-700 font-medium">Site:</span>
+              <p class="detail-value text-gray-800 whitespace-pre-wrap">{{ action.site.nomSite}}</p>
+            </div>
+
+            <div class="detail-item" *ngIf="action.instance">
+              <span class="detail-label text-orange-700 font-medium">Instance:</span>
+              <p class="detail-value text-gray-800 whitespace-pre-wrap">{{ action.instance.nominstance}}</p>
+            </div>
+
+            <div class="detail-item" *ngIf="action.debut">
+              <span class="detail-label text-orange-700 font-medium">Date Debut Pa:</span>
+              <p class="detail-value text-gray-800 whitespace-pre-wrap">{{ action.debut | date:'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+
+            <div class="detail-item" *ngIf="action.finprevue">
+              <span class="detail-label text-orange-700 font-medium">Date Fin Prev PA:</span>
+              <p class="detail-value text-gray-800 whitespace-pre-wrap">{{ action.finprevue | date:'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+
+              <div class="detail-item" *ngIf="action.realisee">
+              <span class="detail-label text-orange-700 font-medium">Date Réalisation PA:</span>
+              <p class="detail-value text-gray-800 whitespace-pre-wrap">{{ action.realisee | date:'dd/MM/yyyy HH:mm' }}</p>
+            </div>
+
+           <!--  <div class="detail-item" *ngIf="action.files?.length">
+              <span class="detail-label text-orange-700 font-medium">Fichiers attachés :</span>
+              <div class="files-list mt-2">
+                <div *ngFor="let file of action.files" class="file-item flex items-center mb-2">
+                  <svg class="icon text-orange-500 mr-2 w-5 h-5" viewBox="0 0 24 24">
+                    <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
+                  </svg>
+                  <button (click)="downloadFile(file)" class="text-blue-600 hover:underline focus:outline-none">
+                    {{ file.nom }}
+                  </button>
+                </div>
+              </div>
+            </div> -->
+
+            <!-- <div class="detail-item" *ngIf="!action.files?.length">
+              <span class="detail-label text-orange-700 font-medium">Fichiers attachés :</span>
+              <p class="text-gray-500">Aucun fichier attaché.</p>
+            </div> -->
+
+          </div>
+        </div>
+
+        <div class="pa-actions bg-white p-4 border-t border-orange-200 flex justify-end space-x-3">
+          <!-- <button
+            class="btn btn-action border border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white transition-colors duration-300"
+           (click)="onTraiterAction(action.idticket)" >
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"/>
+            </svg>
+            Traiter Action
+          </button> -->
+
+          <!-- Bouton Traiter -->
+          <!-- <button
+            class="btn btn-action border border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white transition-colors duration-300"
+            (click)="onTraiterAction(action.id!)">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"/>
+            </svg>
+            Traiter
+          </button>
+
+          
+          <button
+            class="btn btn-action border border-red-500 text-red-600 hover:bg-red-500 hover:text-white transition-colors duration-300"
+            (click)="onDeleteProcess(action.id!); $event.stopPropagation()">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z"/>
+            </svg>
+            Supprimer
+          </button> -->
+        </div>
+
+
+  </div>
+</div>
+
+    <div class="pa-empty bg-white rounded-2xl shadow-lg p-10 text-center mt-6" *ngIf="operations.length === 0">
+      <div class="inline-block bg-orange-100 p-5 rounded-full mb-6">
+        <svg class="icon text-orange-500 w-12 h-12" viewBox="0 0 24 24">
+          <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+        </svg>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-700 mb-2">Aucun Plan d'Action</h3>
+    </div>
+
+  </div>
+  <br/><br/><br/> 

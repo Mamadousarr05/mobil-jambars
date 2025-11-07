@@ -26,6 +26,7 @@ export class ListPaComponent implements OnInit {
    filteredUsers: User[] = [];
   selectedUserEmail: any = null;
   selectedUser: any = null;
+  validatedActions: Set<number> = new Set();
 
 
   // Champs du popup
@@ -308,8 +309,6 @@ export class ListPaComponent implements OnInit {
       const selectedAction = this.messages.find((msg: any) => msg.id === this.selectedActionId);
       const commentairePA = selectedAction ? selectedAction.commentaire : '';
 
-      console.log('🟢 Commentaire PA sélectionnée :', commentairePA);
-
       const alert = await this.alertController.create({
         header: '⚠️ Soumettre un ticket ?',
         message: "Êtes-vous sûr de vouloir soumettre ce ticket ?",
@@ -329,19 +328,27 @@ export class ListPaComponent implements OnInit {
                 finprevue: new Date(data.finprevue).toISOString()
               };
 
-              console.log('📤 Payload envoyé :', payload);
+           //   console.log('📤 Payload envoyé :', payload);
 
               this.operationService.postTicket(`${environment.API_MP}/oto/tickets`, payload)
                 .subscribe({
                   next: res => {
-                    console.log('✅ Réponse du serveur :', res);
-                    this.showToast('✅ Validation réalisée avec succès !', 'success');
+                    this.showToast('Validation réalisée avec succès !', 'success');
+
+                    this.validatedActions.add(this.selectedActionId!);
+
+                    const action = this.messages.find(a => a.id === this.selectedActionId);
+                    if (action) {
+                      action.statut = 'valide';
+                    }
+
                     this.closePopup();
                   },
                   error: err => {
                     console.error('❌ Erreur lors de la création du ticket :', err);
                   }
                 });
+
             }
           }
         ]

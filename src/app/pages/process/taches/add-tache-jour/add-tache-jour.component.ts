@@ -509,7 +509,11 @@ export class AddTacheJourComponent implements OnInit {
                 },
                 properties: {
                   actioncorrective: {
-                    porteur_action: this.selectedUser,
+                    porteur_action: {
+                      prenom: user.prenom || '',
+                      nom: user.nom || '',
+                      email: user.email
+                    },
                     demandeur_action: {
                       prenom: user.prenom || '',
                       nom: user.nom || '',
