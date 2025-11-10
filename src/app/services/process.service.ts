@@ -275,6 +275,14 @@ export class ProcessService extends ResApiService<Process> {
       });
     }
 
+    public ValiderMessage(idMessage: number) {
+      return this.http.put(`${environment.API_MP}/oto/message/valider/${idMessage}`, null, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+    }
+
   public CommenterProcessAction(url: string, payload: any) {
     return this.http.post(url, payload, {
       headers: {

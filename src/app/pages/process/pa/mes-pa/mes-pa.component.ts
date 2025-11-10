@@ -63,9 +63,6 @@ export class MesPaComponent  implements OnInit {
             processedData = processedData.filter(
               (item: any) => item.instance?.nominstance === 'Action Corrective'
             );
-
-            console.log('✅ Processus "Action Corrective" récupérés :', processedData);
-
             if (append) {
               this.operations = [...this.operations, ...processedData];
             } else {
@@ -75,10 +72,7 @@ export class MesPaComponent  implements OnInit {
             this.totalElements = res.data.totalElements;
             this.totalPages = res.data.totalPages;
             this.hasMore = !res.data.last;
-
-            console.log(
-              `✅ Page ${this.currentPage} chargée — ${this.operations.length} tickets "Action Corrective" affichés`
-            );
+            this.currentPage++;
           }
           this.isLoading = false;
 
@@ -87,7 +81,6 @@ export class MesPaComponent  implements OnInit {
           }
         },
         error => {
-          console.error('❌ Erreur lors de la récupération des Processus :', error);
           this.isLoading = false;
         }
       );
@@ -98,32 +91,35 @@ export class MesPaComponent  implements OnInit {
     this.activePAId = this.activePAId === paId ? null : paId;
   }
 
-  async onTraiterAction(id: number) {
+    async onTraiterAction(id: number) {
       const modal = await this.modalController.create({
         component: ModalTraitementComponent,
         cssClass: 'no-background-modal',
         backdropDismiss: true,
         showBackdrop: false
       });
-  
+
       await modal.present();
       const { data } = await modal.onWillDismiss();
-  
+
       if (data) {
         this.processTraitement(id, data.commentaire, data.fichiers);
       }
     }
-  
+
     private processTraitement(id: number, commentaire: string, fichiers: File[]) {
       this.isLoading = true;
       this.operationService.getTraiterAction(id.toString(), commentaire, fichiers).subscribe({
-        next: () => {
+        next: (res) => {
           this.showSuccessPopup('Action traitée avec succès !');
-          this.loadAllPA();
         },
-        
+        complete: () => {
+          this.loadAllPA();
+          this.isLoading = false;
+        }
       });
     }
+
   
     async showErrorPopup(message: string) {
       const alert = await this.alertController.create({

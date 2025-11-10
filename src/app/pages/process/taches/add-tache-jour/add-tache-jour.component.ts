@@ -68,7 +68,6 @@ export class AddTacheJourComponent implements OnInit {
   checkExistingStatuses() {
     if (this.currentProcess && this.currentProcess.taches) {
       this.currentProcess.taches.forEach(tache => {
-        // Si la tâche a déjà un statut, on l'enregistre
         if (tache.statut === 'cloture' || tache.statut === 'rejete') {
           this.tacheStatus[tache.idticket] = tache.statut;
         } else {
@@ -103,13 +102,11 @@ export class AddTacheJourComponent implements OnInit {
     this.operationService.cloturerTache(idticket, payload)
     .subscribe({
       next: (data: any) => {
-        console.log('✅ Ticket clôturé avec succès', data);
         this.tacheStatus[idticket] = 'cloture';
         this.checkAllTachesCompleted();
         this.loading[idticket] = false;
       },
       error: (err: any) => {
-        console.error('❌ Erreur lors de la clôture:', err);
         this.loading[idticket] = false;
       }
     });
@@ -127,13 +124,11 @@ export class AddTacheJourComponent implements OnInit {
     this.operationService.rejeterTache(idticket, payload)
     .subscribe({
       next: (data: any) => {
-        //console.log('✅ Ticket rejeté avec succès', data);
         this.tacheStatus[idticket] = 'rejete';
         this.checkAllTachesCompleted();
         this.loading[idticket] = false;
       },
       error: (err: any) => {
-        console.error('❌ Erreur lors du rejet:', err);
         this.loading[idticket] = false;
       }
     });
@@ -155,11 +150,9 @@ export class AddTacheJourComponent implements OnInit {
 
   validerToutesLesTaches() {
     if (this.allTachesChecked) {
-      console.log('✅ Validation de toutes les tâches...');
       this.finaliserProcessus();
     } else {
       console.warn('⚠️ Impossible de valider: toutes les tâches ne sont pas complétées');
-      //alert('Veuillez compléter toutes les tâches avant de valider.');
     }
   }
 
@@ -255,35 +248,27 @@ export class AddTacheJourComponent implements OnInit {
          files: this.tacheFiles[taskId] || []
         };
 
-        console.log("📦 Payload envoyé :", payload);
-
-        console.log("📤 Payload envoyé pour la tâche:", taskId, payload);
-
         if (status === 'cloture') {
           this.operationService.cloturerTache(taskId, payload).subscribe({
             next: (data: any) => {
-              console.log('✅ Ticket clôturé avec succès', data);
               this.tacheStatus[taskId] = 'cloture';
               this.selectedStatus[taskId] = '';
               this.checkAllTachesCompleted();
               this.loading[taskId] = false;
             },
             error: (err: any) => {
-              console.error('❌ Erreur lors de la clôture:', err);
               this.loading[taskId] = false;
             }
           });
         } else if (status === 'rejete') {
           this.operationService.rejeterTache(taskId, payload).subscribe({
             next: (data: any) => {
-              console.log('✅ Ticket rejeté avec succès', data);
               this.tacheStatus[taskId] = 'rejete';
               this.selectedStatus[taskId] = '';
               this.checkAllTachesCompleted();
               this.loading[taskId] = false;
             },
             error: (err: any) => {
-              console.error('❌ Erreur lors du rejet:', err);
               this.loading[taskId] = false;
             }
           });

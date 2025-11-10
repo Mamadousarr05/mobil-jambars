@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AlertController, ModalController, ToastController } from '@ionic/angular';
-import { Action } from 'src/app/_models/action';
 import { User } from 'src/app/_models/user';
 import { AuthenticationService } from 'src/app/services/_auth/authentication.services';
 import { ProcessService } from 'src/app/services/process.service';
@@ -28,8 +27,6 @@ export class ListPaComponent implements OnInit {
   selectedUser: any = null;
   validatedActions: Set<number> = new Set();
 
-
-  // Champs du popup
   showPopup = false;
   selectedActionId: number | null = null;
     popupData = {
@@ -169,8 +166,8 @@ export class ListPaComponent implements OnInit {
     await alert.present();
   }
 
-  onValidateAction(id: number) {
-    this.selectedActionId = id;
+  onValidateAction(idMessage: number) {
+    this.selectedActionId = idMessage;
     this.showPopup = true;
   }
 
@@ -322,33 +319,38 @@ export class ListPaComponent implements OnInit {
                 projet: { idProjet: this.currentPA.projet?.idProjet },
                 instance: { idinstance: 247 },
                 objet: data.objet,
-                description:  commentairePA,
+                description: commentairePA,
                 porteur: { email: this.popupData.porteur },
                 debut: new Date(data.debut).toISOString(),
                 finprevue: new Date(data.finprevue).toISOString()
               };
 
-           //   console.log('📤 Payload envoyé :', payload);
-
               this.operationService.postTicket(`${environment.API_MP}/oto/tickets`, payload)
                 .subscribe({
                   next: res => {
+          
                     this.showToast('Validation réalisée avec succès !', 'success');
 
-                    this.validatedActions.add(this.selectedActionId!);
+                    if (this.selectedActionId) {
+                      this.operationService.ValiderMessage(this.selectedActionId).subscribe({
+                        next: (resp) => {
+                          this.validatedActions.add(this.selectedActionId!);
 
-                    const action = this.messages.find(a => a.id === this.selectedActionId);
-                    if (action) {
-                      action.statut = 'valide';
+                          const action = this.messages.find(a => a.id === this.selectedActionId);
+                          if (action) {
+                            action.statut = 'valide';
+                          }
+
+                          this.closePopup();
+                        },
+                        error: (err) => {
+                        }
+                      });
                     }
-
-                    this.closePopup();
                   },
                   error: err => {
-                    console.error('❌ Erreur lors de la création du ticket :', err);
                   }
                 });
-
             }
           }
         ]
@@ -356,6 +358,7 @@ export class ListPaComponent implements OnInit {
 
       await alert.present();
     }
+
 
 
      async showToast(message: string, color: 'success' | 'danger' | 'warning') {
