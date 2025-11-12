@@ -14,6 +14,10 @@ export class KpiService {
     return this.fibreService.get("/hitdocuments/statistiques")
   }
 
+  public getAllDensificationKpi() {
+    return this.fibreService.get("/statistiques/densifications")
+  }
+
   public getAllHitDocuments() {
     return this.fibreService.get(`/hitdocuments`);
   }

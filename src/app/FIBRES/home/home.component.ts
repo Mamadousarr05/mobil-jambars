@@ -10,6 +10,14 @@ export interface Kpi {
   scope: string;
 }
 
+export interface KpiDensif {
+  title: string;
+  value: number;
+  color: string;
+  scope: string;
+  icon: string;
+}
+
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
@@ -17,8 +25,10 @@ export interface Kpi {
 })
 export class HomeComponent implements OnInit {
   statistiqueKpi: any = {};
+  DensifKpi: any = {};
   statistiquenro: any = {};
   kpis: Kpi[] = [];
+  kpisDensif: KpiDensif[] = [];
 
   loading: boolean | undefined;
   isMapReady = false;
@@ -50,6 +60,7 @@ shouldDisplay(metric: string): boolean {
     ngOnInit() {
       this.getStatistiqueKpi();
       this.getnro();
+      this.getDensificationKpi();
       
       this.activeMetric = 'plaques';
       
@@ -128,6 +139,45 @@ shouldDisplay(metric: string): boolean {
     );
   }
 
+  getDensificationKpi(): void {
+    this.kpiService.getAllDensificationKpi().subscribe(
+      (res: any) => {
+        this.DensifKpi = res;
+
+        console.log('Densification KPI:', this.DensifKpi);
+        
+        this.kpisDensif = [
+        {
+          color: "bg-emerald-400",
+          icon: "checkmark-done-outline",
+          title: "Plaques densifiées",
+          value: this.DensifKpi?.nbre_plaques_densifies || 0,
+          scope: "DENSIFIÉES",
+        },
+        {
+          color: "bg-sky-500",
+          icon: "pencil-outline", 
+          title: "Plaques en design densif",
+          value: this.DensifKpi?.nbre_plaques_en_design_densif || 0,
+          scope: "DESIGN DENSIF",
+        },
+        {
+          color: "bg-fuchsia-400",
+          icon: "construct-outline",
+          title: "Plaques en travaux densif",
+          value: this.DensifKpi?.nbre_plaques_en_travaux_densif || 0,
+          scope: "TRAVAUX DENSIF",
+        }
+      ];
+
+      },
+      (error:any) => {
+        console.error('Erreur lors de la récupération des statistiques ', error);
+        this.loading = false;
+      }
+    );
+  }
+
   getnro(): void {
     this.kpiService.getNro().subscribe(
       (res: any) => {
@@ -147,6 +197,9 @@ shouldDisplay(metric: string): boolean {
       'NON DEPLOYEES': 'plaqueNondeployee',  
       'EN RETARD': 'plaqueadeployee',
       'FICTIVES': 'globalPlaquesFIOO',
+      'DENSIFIÉES': 'plaqueDensifiees',
+      'DESIGN DENSIF': 'plaqueEnDesignDensifs',
+      'TRAVAUX DENSIF': 'plaqueEnTravauxDensifs',
 
     };
   
@@ -164,7 +217,7 @@ shouldDisplay(metric: string): boolean {
   }
 
   isClickable(scope: string): boolean {
-    const clickableScopes = ['NON DEPLOYEES', 'DEPLOYEES', 'EN RETARD', 'FICTIVES'];
+    const clickableScopes = ['NON DEPLOYEES', 'DEPLOYEES', 'EN RETARD', 'FICTIVES', 'DENSIFIÉES', 'DESIGN DENSIF', 'TRAVAUX DENSIF'];
     return clickableScopes.includes(scope);
   }
 

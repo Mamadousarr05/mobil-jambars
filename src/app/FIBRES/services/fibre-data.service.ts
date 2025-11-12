@@ -6,6 +6,7 @@ import { map, Observable } from 'rxjs';
 import { PlaqueNonDeployee } from '../models/plaqueNonDeployee';
 import { PlaqueOuvertes } from '../models/plaqueOuvertes';
 import { FibreService } from 'src/app/services/services/fibre.service';
+import { PlaqueSaturee } from '../models/plaqueSaturee';
 
 @Injectable({
   providedIn: 'root'
@@ -63,6 +64,22 @@ export class FibreDataService {
       );
     }
 
+    public getPlaqueDensifiees() {
+      return this.fibreService.get("/plaques_densifiees")
+    }
+
+    public getPlaqueEnTravauxDensifs() {
+      return this.fibreService.get("/plaques_en_travaux_densifs")
+    }
+
+    public getPlaqueEnDesignDensifs() {
+      return this.fibreService.get("/plaques_en_design_densifs")
+    }
+
+    public getDemandeFibres() {
+      return this.fibreService.get("/demandes_fibres")
+    }
+
 
     private mapPlaque(item: any): PlaqueRetard | PlaqueNonDeployee {
       return {
@@ -87,6 +104,21 @@ export class FibreDataService {
         status_dep: item['status_dep'] || ''
     };
 }
+
+
+      public getPlaqueSaturee() {
+        return this.fibreService.get(`/plaques_saturees`).pipe(
+                map((data: any[]) => data.map((item: any) => this.mapPlaqueSaturee(item)))
+        );
+      }
+
+
+      private mapPlaqueSaturee(item: any): PlaqueSaturee {
+        return {
+            nro_plaque: item['NRO_PLAQUE'] || '',
+            taux_pbo_saturee: item['Taux de PBO saturé'] || ''
+        };
+      }
 
   
 }
