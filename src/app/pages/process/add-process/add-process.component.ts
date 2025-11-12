@@ -50,16 +50,18 @@ export class AddProcessComponent implements OnInit {
     this.getEquipes();
   }
 
-  getOperations(): void {
+    getOperations(): void {
     this.operationService.getTypeOperation().subscribe(
       (res: any) => {
-        const allOperations = res.data;
-        this.operations = allOperations.filter((operation: any) => {
-          const equipe = operation?.equipe;
+        const allTypes = res.data;
+        const filteredTypes = allTypes.filter(
+          (type: any) => type.nom === 'MP_Check_Liste_Journalier'
+        );
 
-          if (!equipe) {
-            return false;
-          }
+        this.operations = filteredTypes.filter((type: any) => {
+          const equipe = type?.equipe;
+          if (!equipe) return false;
+
           const isMember = equipe.membres?.some(
             (member: any) => member.email === this.currentUser?.email
           );
@@ -67,14 +69,13 @@ export class AddProcessComponent implements OnInit {
 
           return isMember || isResponsable;
         });
-
-        console.log('Opérations visibles pour cet utilisateur :', this.operations);
       },
-      error => {
-        console.error('Erreur lors de la récupération des Opérations :', error);
+      (error) => {
       }
     );
   }
+
+
 
   getEquipes(): void {
     this.operationService.getEquipe().subscribe(
@@ -186,15 +187,11 @@ removeSite(index: number): void {
                 priorite: parseInt(data.priorite),
                 periodicite: data.periodicite,
                 porteur_email: this.selectedUserEmail,
-                projet_idprojet: 1267
+                projet_idprojet: 1537
               };
 
               console.log('Payload envoyé :', payload);
-
-              // ✅ Réinitialisation immédiate AVANT l’appel API
               this.resetProcessForm(processForm);
-
-              // Ensuite, tu peux quand même envoyer les données
               this.operationService.postProcess(`${environment.API_MP}/oto/operations`, payload)
                 .subscribe({
                   next: res => console.log('Réponse du serveur :', res),

@@ -18,13 +18,14 @@ export class ListProcessComponent implements OnInit {
   users: User[] = [];
   
   currentPage = 0;
-  pageSize = 10;
+  pageSize = 20;
   totalElements = 0;
   totalPages = 0;
   isLoading = false;
   hasMore = true;
   searchTerm = '';
   isSearching = false;
+  currentUser!: User;
 
   activeProcessId: number | null = null;
 
@@ -37,6 +38,8 @@ export class ListProcessComponent implements OnInit {
 
   ngOnInit() {
     this.loadAllProcesses();
+    this.currentUser = this.authService.getUser();
+    console.log("user connecté", this.currentUser);
   }
 
   filterPastAndCurrentProcesses(processes: Process[]): Process[] {
@@ -159,17 +162,17 @@ export class ListProcessComponent implements OnInit {
     }
   }
 
-  private performSearch(): void {
+    private performSearch(): void {
     if (this.allOperations.length === 0) {
       this.operations = [];
       this.totalElements = 0;
       this.isLoading = false;
       return;
     }
-    
+
+    const searchTerm = this.searchTerm.toLowerCase();
+
     const filteredOperations = this.allOperations.filter((operation) => {
-      const searchTerm = this.searchTerm.toLowerCase();
-      
       return (
         (operation.description && operation.description.toLowerCase().includes(searchTerm)) ||
         (operation.site?.nomSite && operation.site.nomSite.toLowerCase().includes(searchTerm)) ||
@@ -180,14 +183,21 @@ export class ListProcessComponent implements OnInit {
       );
     });
 
-    const filteredByDate = this.filterPastAndCurrentProcesses(filteredOperations);
+    const filteredByDate = this.filterAllProcesses(filteredOperations);
+
     this.operations = this.sortProcessesByStartDate(filteredByDate);
     this.totalElements = filteredByDate.length;
     this.hasMore = false;
-    
-    console.log(`Recherche "${this.searchTerm}" - ${filteredByDate.length} résultat(s) trouvé(s) après filtre date`);
+
+    console.log(`Recherche "${this.searchTerm}" - ${filteredByDate.length} résultat(s) trouvé(s) incluant les dates futures`);
     this.isLoading = false;
   }
+
+   
+    private filterAllProcesses(processes: Process[]): Process[] {
+      return processes.filter(process => !!process.debut);
+    }
+
 
   private formatDateForSearch(date: any): string {
     if (!date) return '';
@@ -304,7 +314,6 @@ export class ListProcessComponent implements OnInit {
     await alert.present();
   }
 
-  // Méthodes utilitaires pour l'affichage
   isToday(date: any): boolean {
     if (!date) return false;
     const today = new Date();
