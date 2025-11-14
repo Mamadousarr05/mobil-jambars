@@ -109,16 +109,26 @@ export class MesPaComponent  implements OnInit {
 
     private processTraitement(id: number, commentaire: string, fichiers: File[]) {
       this.isLoading = true;
+
       this.operationService.getTraiterAction(id.toString(), commentaire, fichiers).subscribe({
         next: (res) => {
           this.showSuccessPopup('Action traitée avec succès !');
         },
         complete: () => {
-          this.loadAllPA();
+          this.resetAndReload();
           this.isLoading = false;
         }
       });
     }
+
+
+    resetAndReload() {
+      this.currentPage = 0;
+      this.operations = [];
+      this.hasMore = true;
+      this.loadAllPA();
+    }
+
 
   
     async showErrorPopup(message: string) {

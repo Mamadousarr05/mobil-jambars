@@ -317,7 +317,7 @@ export class ListPaComponent implements OnInit {
               const payload = {
                 site: { idSite: this.currentPA.site.idSite },
                 projet: { idProjet: this.currentPA.projet?.idProjet },
-                instance: { idinstance: 260 },
+                instance: { idinstance: 222 },
                 objet: data.objet,
                 description: commentairePA,
                 porteur: { email: this.popupData.porteur },
