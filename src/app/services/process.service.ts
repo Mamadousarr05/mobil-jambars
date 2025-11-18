@@ -189,65 +189,35 @@ export class ProcessService extends ResApiService<Process> {
 }
 
     getTraiterAction(id: string, commentaire?: string, fichiers?: File[]): Observable<any> {
-    const requestBody: any = {};
-    
-    if (commentaire) {
-      requestBody.commentaire = commentaire;
-    }
-    
-    if (fichiers && fichiers.length > 0) {
-      const totalSize = fichiers.reduce((total, file) => total + file.size, 0);
-      const maxSize = 10 * 1024 * 1024; // 10MB
-      
-      if (totalSize > maxSize) {
-        return throwError(() => new Error(`Taille totale des fichiers trop importante (${(totalSize / 1024 / 1024).toFixed(2)}MB). Maximum: 10MB`));
-      }
-      
-      return from(this.traiterActionConversionFichiers(fichiers)).pipe(
-        switchMap((traiterActionFichiersBase64: FichierBase64[]) => {
-          requestBody.fichiers = traiterActionFichiersBase64;
-          return this.http.post(
-            `${environment.API_MP}/action/${id}/traiter`,
-            requestBody
-          );
-        }),
-        catchError(error => {
-          console.error('Erreur conversion Base64:', error);
-          return throwError(() => new Error('Erreur lors de la conversion des fichiers'));
-        })
-      );
-    } else {
-      console.log('Envoi des données sans fichiers:', requestBody);
-      return this.http.post(
-        `${environment.API_MP}/action/${id}/traiter`,
-        requestBody
-      );
-    }
-  }
+      const requestBody: any = {
+        commentaire: commentaire || '',
+        date: new Date().toISOString(),
+        properties: {}
+      };
 
-  private traiterActionConversionFichiers(files: File[]): Promise<FichierBase64[]> {
-    const conversions = files.map(file => {
-      return new Promise<FichierBase64>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (typeof reader.result === 'string') {
-            const base64 = reader.result.split(',')[1];
-            resolve({
-              nom: file.name,
-              typeMime: file.type || 'application/octet-stream',
-              contenuBase64: base64
-            });
-          } else {
-            reject(new Error('Erreur de lecture du fichier'));
-          }
-        };
-        reader.onerror = error => reject(error);
-        reader.readAsDataURL(file);
-      });
-    });
-    
-    return Promise.all(conversions);
-  }
+      if (fichiers && fichiers.length > 0) {
+        return this.convertFilesToBase64(fichiers).pipe(
+          map((base64Files: any[]) => {
+            requestBody.files = base64Files.map(file => ({
+              name: file.name,
+              type: file.type,
+              data: file.data
+            }));
+            return requestBody;
+          }),
+          switchMap(body =>
+            this.http.post(`${environment.API_MP}/oto/tickets/cloturer/${id}`, body)
+          ),
+          catchError(error => {
+            return throwError(() => error);
+          })
+        );
+      } else {
+        return this.http.post(`${environment.API_MP}/oto/tickets/cloturer/${id}`, requestBody);
+      }
+    }
+
+
   public getOneProcessAction(processId: string) {
     return this.http.get(
       `${environment.API_MP}/action/process/${processId}/action`
@@ -276,10 +246,45 @@ export class ProcessService extends ResApiService<Process> {
       });
     }
 
-    
+    public postTicket(url: string, payload: any){ 
+      return this.http.post(url, payload, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+    }
 
-    public updateProcess(id: number, payload: any) {
-    return this.http.put(`${environment.API_MP}/oto/updateOperation/${id}`, payload, {
+     public getPAByEmail(email: string, page: number, size: number) {
+        const encodedEmail = encodeURIComponent(email); 
+        return this.http.get(
+          `${environment.API_MP}/oto/tickets/user/${encodedEmail}/page/${page}/size/${size}`
+        );
+     }
+
+     public getHistoriquePA( page: number, size: number) {
+        return this.http.get(
+          `${environment.API_MP}/oto/tickets/page/${page}/size/${size}`
+        );
+     }
+
+      public updateProcess(id: number, payload: any) {
+      return this.http.put(`${environment.API_MP}/oto/updateOperation/${id}`, payload, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+    }
+
+    public ValiderMessage(idMessage: number) {
+      return this.http.put(`${environment.API_MP}/oto/message/valider/${idMessage}`, null, {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+    }
+
+  public CommenterProcessAction(url: string, payload: any) {
+    return this.http.post(url, payload, {
       headers: {
         'Content-Type': 'application/json'
       }
@@ -336,31 +341,36 @@ export class ProcessService extends ResApiService<Process> {
     );
   }
 
-  private convertFilesToBase64(files: File[]): Observable<any[]> {
-    const conversionObservables = files.map(file => 
-      this.fileToBase64(file).pipe(
-        map(base64 => ({
-          name: file.name,
-          type: file.type,
-          data: base64.split(',')[1]
-        }))
-      )
-    );
-    
-    return forkJoin(conversionObservables);
-  }
+   private convertFilesToBase64(files: File[]): Observable<any[]> {
+      const conversionObservables = files.map(file =>
+        this.fileToBase64(file).pipe(
+          map(base64 => {
+            const cleanBase64 = base64.replace(/^data:.*;base64,/, '');
+            return {
+              name: file.name,
+              type: file.type,
+              data: cleanBase64
+          };
+          })
+        )
+      );
+      
+      return forkJoin(conversionObservables);
+    }
 
-  private fileToBase64(file: File): Observable<string> {
-    return new Observable(observer => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => {
-        observer.next(reader.result as string);
-        observer.complete();
-      };
-      reader.onerror = error => observer.error(error);
-    });
-  }
+    private fileToBase64(file: File): Observable<string> {
+      return new Observable(observer => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          observer.next(reader.result as string);
+          observer.complete();
+        };
+        reader.onerror = err => observer.error(err);
+        reader.readAsDataURL(file);
+      });
+    }
+
+
 
   public cloturerProcess(idprocess: number){
     return this.http.put(`${environment.API_MP}/oto/process/cloturer/` + idprocess, null );

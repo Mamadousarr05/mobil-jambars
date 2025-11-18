@@ -51,6 +51,8 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { DashboardTabsComponent } from './pages/dashboard-tabs/dashboard-tabs.component';
 import { DashboardComponent } from './pages/dashboard/dashboard';
 import { OverlayModule } from '@angular/cdk/overlay';
+import { MesPaComponent } from './pages/process/pa/mes-pa/mes-pa.component';
+import { HistoriquePaComponent } from './pages/process/pa/historique-pa/historique-pa.component';
 // import { SwiperModule } from 'swiper/angular';
 // import { GoogleMap } from '@capacitor/google-maps';
 
@@ -70,7 +72,7 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     ModalInspectionComponent,
     InspectionDetailComponent,
     TachesSiteComponent,
-   DashboardComponent,
+    DashboardComponent,
     DetailTacheComponent,
     CandidatsComponent,
     DetailsCandidatsComponent,
@@ -86,7 +88,9 @@ registerLocaleData(localeFr, 'fr-FR'); // Enregistrement des données locales po
     AddPaComponent,
     EditProcessComponent,
     ModalTraitementComponent,
-    DashboardTabsComponent
+    DashboardTabsComponent,
+    MesPaComponent,
+    HistoriquePaComponent
     
 
   ],

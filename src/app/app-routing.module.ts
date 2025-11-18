@@ -21,6 +21,8 @@ import { ListPaComponent } from './pages/process/pa/list-pa/list-pa.component';
 import { AddPaComponent } from './pages/process/pa/add-pa/add-pa.component';
 import { DashboardTabsComponent } from './pages/dashboard-tabs/dashboard-tabs.component';
 import { DashboardComponent } from './pages/dashboard/dashboard';
+import { MesPaComponent } from './pages/process/pa/mes-pa/mes-pa.component';
+import { HistoriquePaComponent } from './pages/process/pa/historique-pa/historique-pa.component';
 
 const routes: Routes = [
   {
@@ -94,8 +96,14 @@ const routes: Routes = [
   },
 
   {
-    path: 'add-pa',
-    component: AddPaComponent,
+    path: 'mes-pa',
+    component: MesPaComponent,
+    canActivate: [authGuard],
+  },
+
+   {
+    path: 'historique-pa',
+    component: HistoriquePaComponent,
     canActivate: [authGuard],
   },
 

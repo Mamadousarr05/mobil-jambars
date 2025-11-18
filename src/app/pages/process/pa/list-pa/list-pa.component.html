@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-menu-button class="text-white hover:text-orange-200 transition-colors duration-300"></ion-menu-button>
     </ion-buttons>
-    <ion-title class="text-xl font-bold tracking-wider text-center animate-pulse">
+    <ion-title class="text-xl font-bold tracking-wider text-center">
       Opération - Plans d'Action
     </ion-title>
   </ion-toolbar>
@@ -30,10 +30,8 @@
     </div>
   </div>
 
-  <!-- Section Plans d'Action améliorée -->
   <div class="pa-container mt-6">
 
-    <!-- En-tête avec bouton de création amélioré -->
     <div class="pa-header bg-white rounded-2xl shadow-xl p-6 border-l-4 border-orange-500">
       <h2 class="pa-title text-orange-800">
         <svg class="icon title-icon" viewBox="0 0 24 24">
@@ -49,11 +47,10 @@
       </button> -->
     </div>
 
-    <!-- Liste des PA améliorée -->
     <div class="pa-list mt-6">
       <div class="pa-item bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1" 
-          *ngFor="let action of actions; let i = index" (click)="toggleDetails(action.idAction!)">
-        
+          *ngFor="let action of messages; let i = index" (click)="toggleDetails(action.id)">
+          
         <div class="pa-main-info p-5">
 
           <div class="pa-icon bg-orange-100 p-3 rounded-full">
@@ -63,166 +60,139 @@
           </div>
 
           <div class="pa-content ml-4">
-            <div class="pa-comment text-gray-700 font-medium">{{action.action}}</div>
+            <div class="pa-comment text-gray-700 font-medium">{{ action.commentaire || '' }}</div>
 
             <div class="pa-meta flex flex-wrap gap-4 mt-2">
-              <div class="pa-meta-item flex items-center text-sm text-gray-500">
+              <div class="pa-meta-item flex items-center text-sm text-gray-500" *ngIf="action.emetteur">
                 <svg class="icon mr-1 text-orange-500" viewBox="0 0 24 24">
                   <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
                 </svg>
-                {{action.porteur_action.prenom + " " + action.porteur_action.nom}}
+                {{ action.emetteur.prenom || '' }} {{ action.emetteur.nom || '' }}
               </div>
 
-              <div class="pa-meta-item flex items-center text-sm text-gray-500">
+              <div class="pa-meta-item flex items-center text-sm text-gray-500" *ngIf="action.statut">
                 <svg class="icon mr-1 text-orange-500" viewBox="0 0 24 24">
                   <path d="M17,12V3A1,1 0 0,0 16,2H3A1,1 0 0,0 2,3V17L6,13H16A1,1 0 0,0 17,12M21,6H19V15H6V17A1,1 0 0,0 7,18H18L22,22V7A1,1 0 0,0 21,6Z"/>
                 </svg>
-                {{action.process.description}}
+                {{ getStatusText(action.statut) }}
               </div>
+              <div [ngClass]="{
+                            'process-status': true,
+                            'pending': action.statut === 'en attente',
+                            'in-progress': action.statut === 'en cours',
+                            'completed': action.statut === 'valide'
+                          }">
+                            <svg *ngIf="action.statut === 'en attente'" class="icon" viewBox="0 0 24 24">
+                              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                            </svg>
+
+                            <svg *ngIf="action.statut === 'en cours'" class="icon" viewBox="0 0 24 24">
+                              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm1-13h-2v6h2V7zm0 8h-2v2h2v-2z"/>
+                            </svg>
+
+                            <svg *ngIf="action.statut === 'valide'" class="icon" viewBox="0 0 24 24">
+                              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                            
+                            {{ action.statut === 'valide' ? 'Validé' : action.statut }}
+              </div>
+            
+            
+          
+              
             </div>
           </div>
 
-          <div class="pa-status px-3 py-1 rounded-full text-xs font-semibold ml-auto mr-4" [ngClass]="action.statut">
-            <span>{{getStatusText(action.statut)}}</span>
-          </div>
-
           <div class="pa-toggle">
-            <svg class="icon text-orange-600 transition-transform duration-300" [class.rotated]="activePAId === action.idAction" viewBox="0 0 24 24">
+            <svg class="icon text-orange-600 transition-transform duration-300" [class.rotated]="activePAId === action.id" viewBox="0 0 24 24">
               <path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"/>
             </svg>
           </div>
         </div>
 
-        <!-- Détails du PA -->
-        <div class="pa-details bg-orange-50 transition-all duration-500 ease-in-out" [class.open]="activePAId === action.idAction">
+        <div class="pa-details bg-orange-50 transition-all duration-500 ease-in-out" [class.open]="activePAId === action.id">
           <div class="details-grid grid grid-cols-1 md:grid-cols-2 gap-4 p-5">
-            <div class="detail-item">
-              <span class="detail-label text-orange-700 font-medium">Nom du PA:</span>
-              <span class="detail-value text-gray-800">{{action.action}}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label text-orange-700 font-medium">Technicien d'intervention:</span>
-              <span class="detail-value text-gray-800">{{action.demandeur_action.prenom + ' ' + action.demandeur_action.nom}}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label text-orange-700 font-medium">Porteur:</span>
-              <span class="detail-value text-gray-800">{{action.porteur_action.prenom + " " + action.porteur_action.nom}}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label text-orange-700 font-medium">Opération:</span>
-              <span class="detail-value text-gray-800">{{action.process.description}}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label text-orange-700 font-medium">Date de création:</span>
-              <span class="detail-value text-gray-800">{{ action.date_creation | date:'dd/MM/yyyy HH:mm' }}</span>
-            </div>
-             <div class="detail-item">
-              <span class="detail-label text-orange-700 font-medium">Date Validation Pa:</span>
-              <span class="detail-value text-gray-800">{{ action.date_validation | date:'dd/MM/yyyy HH:mm' }}</span>
-            </div>
-             <div class="detail-item">
-              <span class="detail-label text-orange-700 font-medium">Date début Pa:</span>
-              <span class="detail-value text-gray-800">{{ action.dateDebutTraitement | date:'dd/MM/yyyy' }}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label text-orange-700 font-medium">Date fin Pa:</span>
-              <span class="detail-value text-gray-800">{{ action.dateFinTraitement | date:'dd/MM/yyyy' }}</span>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label text-orange-700 font-medium">Commentaire:</span>
-              <p class="detail-value text-gray-800 whitespace-pre-wrap">{{action.properties?.commentaireTraitement}}</p>
-              </div>
 
-               <div class="detail-item">
-              <span class="detail-label text-orange-700 font-medium">Date cloture Pa:</span>
-              <span class="detail-value text-gray-800">{{ action.date_cloture | date:'dd/MM/yyyy' }}</span>
+            <div class="detail-item" *ngIf="action.commentaire">
+              <span class="detail-label text-orange-700 font-medium">Commentaire PA:</span>
+              <span class="detail-value text-gray-800">{{ action.commentaire }}</span>
             </div>
-            
-            <div class="detail-item">
+
+            <div class="detail-item" *ngIf="action.date">
+              <span class="detail-label text-orange-700 font-medium">Date de soumission PA:</span>
+              <span class="detail-value text-gray-800">{{ action.date | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+
+            <div class="detail-item" *ngIf="action.emetteur">
+              <span class="detail-label text-orange-700 font-medium">Emetteur:</span>
+              <p class="detail-value text-gray-800 whitespace-pre-wrap">{{ action.emetteur.prenom +" "+ action.emetteur.nom}}</p>
+            </div>
+
+           <!--  <div class="detail-item" *ngIf="action.files?.length">
               <span class="detail-label text-orange-700 font-medium">Fichiers attachés :</span>
-
               <div class="files-list mt-2">
-                <ng-container *ngIf="action.properties?.fichiersTraitement?.length; else noFiles">
-                 <div *ngFor="let file of action.properties?.fichiersTraitement || []" class="file-item flex items-center mb-2">
-                    <svg class="icon text-orange-500 mr-2 w-5 h-5" viewBox="0 0 24 24">
-                      <path
-                        d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
-                    </svg>
-
-                    <button
-                      (click)="downloadFile(file)"
-                      class="text-blue-600 hover:underline focus:outline-none">
-                      {{ file.nom }}
-                    </button>
-                  </div>
-                </ng-container>
-
-                <ng-template #noFiles>
-                  <p class="text-gray-500">Aucun fichier attaché.</p>
-                </ng-template>
+                <div *ngFor="let file of action.files" class="file-item flex items-center mb-2">
+                  <svg class="icon text-orange-500 mr-2 w-5 h-5" viewBox="0 0 24 24">
+                    <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" />
+                  </svg>
+                  <button (click)="downloadFile(file)" class="text-blue-600 hover:underline focus:outline-none">
+                    {{ file.nom }}
+                  </button>
+                </div>
               </div>
-            </div>
+            </div> -->
 
-         
+            <!-- <div class="detail-item" *ngIf="!action.files?.length">
+              <span class="detail-label text-orange-700 font-medium">Fichiers attachés :</span>
+              <p class="text-gray-500">Aucun fichier attaché.</p>
+            </div> -->
+
           </div>
         </div>
 
-        <!-- Actions améliorées -->
         <div class="pa-actions bg-white p-4 border-t border-orange-200 flex justify-end space-x-3">
-          <!-- Bouton Validation -->
-           <button
-              class="btn btn-action border border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white transition-colors duration-300"
-              *ngIf="(action.statut !== 'valide' && action.statut !== 'termine') 
-                      && (currentUser?.email?.toLowerCase() === action?.process?.type?.equipe?.responsable?.email?.toLowerCase())"
-              (click)="onValidateAction(action.idAction!)">
-              <svg class="icon" viewBox="0 0 24 24">
-                <path
-                  d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"
-                />
-              </svg>
-              Validation
-            </button>
+          <button
+            class="btn btn-action border border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white transition-colors duration-300"
+            (click)="onValidateAction(action.id!)"
+            [disabled]="validatedActions.has(action.id) || action.statut === 'valide'"
+            *ngIf="!validatedActions.has(action.id) && action.statut !== 'valide'">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"/>
+            </svg>
+            Validation
+          </button>
+          <span *ngIf="validatedActions.has(action.id) || action.statut === 'valide'" 
+                class="text-green-600 font-semibold flex items-center">
+            <ion-icon name="checkmark-circle-outline" class="mr-2"></ion-icon> Validé
+          </span>
 
 
-            <button 
-              class="btn btn-action border border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white transition-colors duration-300" 
-              *ngIf="(action.statut === 'valide') 
-                      && (currentUser?.email?.toLowerCase() === action?.porteur_action?.email?.toLowerCase())" 
-              (click)="onTraiterAction(action.idAction!)">
-              <svg class="icon" viewBox="0 0 24 24">
-                <path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"/>
-              </svg>
-              Traiter
-            </button>
+          <!-- Bouton Traiter -->
+          <!-- <button
+            class="btn btn-action border border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white transition-colors duration-300"
+            (click)="onTraiterAction(action.id!)">
+            <svg class="icon" viewBox="0 0 24 24">
+              <path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"/>
+            </svg>
+            Traiter
+          </button>
 
-
-          <!-- Bouton Supprimer -->
-          <button class="btn btn-action border border-red-500 text-red-600 hover:bg-red-500 hover:text-white transition-colors duration-300"
-                  (click)="onDeleteProcess(action.idAction!); $event.stopPropagation()">
+          
+          <button
+            class="btn btn-action border border-red-500 text-red-600 hover:bg-red-500 hover:text-white transition-colors duration-300"
+            (click)="onDeleteProcess(action.id!); $event.stopPropagation()">
             <svg class="icon" viewBox="0 0 24 24">
               <path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z"/>
             </svg>
             Supprimer
-          </button>
-
-          <!-- Bouton Modifier -->
-          <!-- <button class="btn btn-action border border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white transition-colors duration-300"
-                  >
-            <svg class="icon" viewBox="0 0 24 24">
-              <path d="M14.06,9L15,9.94L5.92,19H5V18.08L14.06,9M17.66,3C17.41,3 17.15,3.1 16.96,3.29L15.13,5.12L18.88,8.87L20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18.17,3.09 17.92,3 17.66,3M14.06,6.19L3,17.25V21H6.75L17.81,9.94L14.06,6.19Z"/>
-            </svg>
-            Modifier
           </button> -->
-
         </div>
 
 
-      </div>
-    </div>
+  </div>
+</div>
 
-
-    <!-- Message si aucun PA amélioré -->
-    <div class="pa-empty bg-white rounded-2xl shadow-lg p-10 text-center mt-6" *ngIf="actions.length === 0">
+    <div class="pa-empty bg-white rounded-2xl shadow-lg p-10 text-center mt-6" *ngIf="messages.length === 0">
       <div class="inline-block bg-orange-100 p-5 rounded-full mb-6">
         <svg class="icon text-orange-500 w-12 h-12" viewBox="0 0 24 24">
           <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
@@ -233,4 +203,62 @@
 
   </div>
   <br/><br/><br/> 
+
+<div class="popup-overlay" *ngIf="showPopup">
+  <div class="popup-card">
+    <h2>Valider le PA</h2>
+    <p class="subtitle">Veuillez renseigner les informations nécessaires</p>
+
+    <div class="form-field">
+      <label>Objet :</label>
+      <input type="text" [(ngModel)]="popupData.objet" placeholder="Saisir l'objet" />
+    </div>
+
+    <div class="form-field">
+      <label>Date de début :</label>
+      <input type="date" [(ngModel)]="popupData.debut" />
+    </div>
+
+    <div class="form-field">
+      <label>Date de fin prévue :</label>
+      <input type="date" [(ngModel)]="popupData.finprevue" />
+    </div>
+
+    <!-- <div class="form-field">
+      <label>Description :</label>
+      <textarea [(ngModel)]="popupData.description" placeholder="Décrire l’action..."></textarea>
+    </div> -->
+
+    <div class="form-field">
+      <label for="porteur"><i class="fas fa-users"></i> Porteur *</label>
+      <input 
+        type="text" 
+        id="porteur" 
+        class="form-control stylish-select" 
+        placeholder="Choisir un porteur"
+        (input)="filterUserAuto($event)"
+        [(ngModel)]="popupData.porteurDisplay"
+        name="porteur"
+        #porteurInput>
+      <i class="fas fa-chevron-down select-arrow"></i>
+
+      <ul class="autocomplete-suggestions" *ngIf="filteredUsers.length > 0">
+        <li *ngFor="let user of filteredUsers" (click)="selectUser(user)">
+          {{ user.prenom }} {{ user.nom }}
+        </li>
+      </ul>
+    </div>
+
+
+    <div class="popup-buttons">
+      <button class="btn-cancel" (click)="closePopup()">Annuler</button>
+      <button class="btn-validate" type="submit" (click)="onSubmit(popupData)"
+     >Valider</button>
+    </div>
+  </div>
+</div>
+
+
 </ion-content>
+
+

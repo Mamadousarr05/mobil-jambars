@@ -68,7 +68,6 @@ export class AddTacheJourComponent implements OnInit {
   checkExistingStatuses() {
     if (this.currentProcess && this.currentProcess.taches) {
       this.currentProcess.taches.forEach(tache => {
-        // Si la tâche a déjà un statut, on l'enregistre
         if (tache.statut === 'cloture' || tache.statut === 'rejete') {
           this.tacheStatus[tache.idticket] = tache.statut;
         } else {
@@ -103,13 +102,11 @@ export class AddTacheJourComponent implements OnInit {
     this.operationService.cloturerTache(idticket, payload)
     .subscribe({
       next: (data: any) => {
-        console.log('✅ Ticket clôturé avec succès', data);
         this.tacheStatus[idticket] = 'cloture';
         this.checkAllTachesCompleted();
         this.loading[idticket] = false;
       },
       error: (err: any) => {
-        console.error('❌ Erreur lors de la clôture:', err);
         this.loading[idticket] = false;
       }
     });
@@ -127,13 +124,11 @@ export class AddTacheJourComponent implements OnInit {
     this.operationService.rejeterTache(idticket, payload)
     .subscribe({
       next: (data: any) => {
-        //console.log('✅ Ticket rejeté avec succès', data);
         this.tacheStatus[idticket] = 'rejete';
         this.checkAllTachesCompleted();
         this.loading[idticket] = false;
       },
       error: (err: any) => {
-        console.error('❌ Erreur lors du rejet:', err);
         this.loading[idticket] = false;
       }
     });
@@ -155,11 +150,9 @@ export class AddTacheJourComponent implements OnInit {
 
   validerToutesLesTaches() {
     if (this.allTachesChecked) {
-      console.log('✅ Validation de toutes les tâches...');
       this.finaliserProcessus();
     } else {
       console.warn('⚠️ Impossible de valider: toutes les tâches ne sont pas complétées');
-      //alert('Veuillez compléter toutes les tâches avant de valider.');
     }
   }
 
@@ -255,35 +248,27 @@ export class AddTacheJourComponent implements OnInit {
          files: this.tacheFiles[taskId] || []
         };
 
-        console.log("📦 Payload envoyé :", payload);
-
-        console.log("📤 Payload envoyé pour la tâche:", taskId, payload);
-
         if (status === 'cloture') {
           this.operationService.cloturerTache(taskId, payload).subscribe({
             next: (data: any) => {
-              console.log('✅ Ticket clôturé avec succès', data);
               this.tacheStatus[taskId] = 'cloture';
               this.selectedStatus[taskId] = '';
               this.checkAllTachesCompleted();
               this.loading[taskId] = false;
             },
             error: (err: any) => {
-              console.error('❌ Erreur lors de la clôture:', err);
               this.loading[taskId] = false;
             }
           });
         } else if (status === 'rejete') {
           this.operationService.rejeterTache(taskId, payload).subscribe({
             next: (data: any) => {
-              console.log('✅ Ticket rejeté avec succès', data);
               this.tacheStatus[taskId] = 'rejete';
               this.selectedStatus[taskId] = '';
               this.checkAllTachesCompleted();
               this.loading[taskId] = false;
             },
             error: (err: any) => {
-              console.error('❌ Erreur lors du rejet:', err);
               this.loading[taskId] = false;
             }
           });
@@ -480,57 +465,78 @@ export class AddTacheJourComponent implements OnInit {
       }
 
 
-      async onSubmit(data: any, processForm: NgForm) {
-        const user = this.authService.getUser();
-        if (!user || !user.email) {
-          console.error('Aucun utilisateur connecté ou email introuvable');
-          return;
-        }
+     async onSubmit(data: any, processForm: NgForm, idprocess: number) {
+      const user = this.authService.getUser();
 
-        console.log('Formulaire soumis :', data);
-
-        const alert = await this.alertController.create({
-          header: '⚠️ Soumettre une opération ?',
-          message: "Êtes-vous sûr de vouloir soumettre cette opération ? Vous ne pourrez plus le modifier par la suite.",
-          buttons: [
-            { text: 'Annuler', role: 'cancel' },
-            {
-              text: 'Oui, soumettre',
-              handler: () => {
-                const payload = {
-                  action: data.action,
-                  porteur_action: this.selectedUserEmail,
-                  demandeur_action: user.email,
-                  processId: this.currentProcess.idprocess,
-                  statut: 'en attente',
-                  date_creation: new Date().toISOString(),
-                };
-
-                console.log('Payload avant soumission :', payload);
-
-                this.operationService.postProcess(`${environment.API_MP}/action`, payload)
-                  .subscribe({
-                    next: res => {
-                      console.log('Réponse du serveur :', res);
-                      this.showToast('Action corrective envoyée avec succès !', 'success');
-
-                      // ✅ Réinitialiser les champs après succès
-                      processForm.resetForm();
-                      this.selectedUserEmail = '';
-                      this.selectedUserDisplay = '';
-                    },
-                    error: async (error) => {
-                      this.finalizing = false;
-                      await this.showToast('Erreur lors de l\'envoi d\'une action corrective.', 'danger');
-                    }
-                  });
-              }
-            }
-          ]
-        });
-
-        await alert.present();
+      if (!user || !user.email) {
+        console.error('Aucun utilisateur connecté ou email introuvable');
+        return;
       }
+
+      console.log('Formulaire soumis :', data);
+
+      const alert = await this.alertController.create({
+        header: '⚠️ Soumettre une action corrective ?',
+        message: "Êtes-vous sûr de vouloir soumettre cette action corrective ? Vous ne pourrez plus la modifier par la suite.",
+        buttons: [
+          { text: 'Annuler', role: 'cancel' },
+          {
+            text: 'Oui, soumettre',
+            handler: () => {
+              const payload = {
+                commentaire: data.action,
+                date: new Date().toISOString(),
+                files: [],
+                emetteur: {
+                  prenom: user.prenom || '',
+                  nom: user.nom || '',
+                  email: user.email
+                },
+                properties: {
+                  actioncorrective: {
+                    porteur_action: {
+                      prenom: user.prenom || '',
+                      nom: user.nom || '',
+                      email: user.email
+                    },
+                    demandeur_action: {
+                      prenom: user.prenom || '',
+                      nom: user.nom || '',
+                      email: user.email
+                    },
+                    processId: this.currentProcess.idprocess,
+                    statut: 'en attente'
+                  }
+                }
+              };
+
+
+              console.log('Payload avant soumission :', payload);
+
+              this.operationService.CommenterProcessAction(
+                `${environment.API_MP}/oto/process/commenter/${idprocess}`,
+                payload
+              ).subscribe({
+                next: res => {
+                  console.log('Réponse du serveur :', res);
+                  this.showToast('✅ Action corrective envoyée avec succès !', 'success');
+                  processForm.resetForm();
+                  this.selectedUserEmail = '';
+                  this.selectedUserDisplay = '';
+                },
+                error: async (error) => {
+                  console.error('Erreur API :', error);
+                  await this.showToast('❌ Erreur lors de l\'envoi de l\'action corrective.', 'danger');
+                }
+              });
+            }
+          }
+        ]
+      });
+
+      await alert.present();
+    }
+
 
       
       

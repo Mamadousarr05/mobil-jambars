@@ -1,0 +1,155 @@
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { Ticket } from 'src/app/_models/tache';
+import { User } from 'src/app/_models/user';
+import { AuthenticationService } from 'src/app/services/_auth/authentication.services';
+import { ProcessService } from 'src/app/services/process.service';
+import { ModalTraitementComponent } from '../modal-traitement/modal-traitement.component';
+import { AlertController, ModalController } from '@ionic/angular';
+
+@Component({
+  selector: 'app-mes-pa',
+  templateUrl: './mes-pa.component.html',
+  styleUrls: ['./mes-pa.component.scss'],
+})
+export class MesPaComponent  implements OnInit {
+
+  operations: Ticket[] = [];
+  allPA: Ticket[] = []; 
+  users: User[] = [];
+  activePAId: number | null = null;
+    
+
+  currentPage = 0;
+  pageSize = 10;
+  totalElements = 0;
+  totalPages = 0;
+  isLoading = false;
+  hasMore = true;
+  searchTerm = '';
+  isSearching = false;
+
+  constructor(private router: Router, private operationService: ProcessService,  private authService: AuthenticationService, private alertController: AlertController, private modalController: ModalController,
+  ) { }
+
+  ngOnInit() {
+    this.loadAllPA();
+  }
+
+  goBack() {
+    this.router.navigateByUrl(`/process`);
+  }
+
+  loadAllPA(append: boolean = false): void {
+      if (this.isLoading || (!append && this.isSearching)) return;
+
+      this.isLoading = true;
+      const user = this.authService.getUser();
+      
+      if (!user || !user.email) {
+        console.error('Aucun utilisateur connecté ou email introuvable');
+        this.isLoading = false;
+        return;
+      }
+
+      const email = user.email;
+
+      this.operationService.getPAByEmail(email, this.currentPage, this.pageSize).subscribe(
+        (res: any) => {
+          if (res.data && res.data.content) {
+          
+            let processedData = res.data.content;
+
+            processedData = processedData.filter(
+              (item: any) => item.instance?.nominstance === 'Action Corrective'
+            );
+            if (append) {
+              this.operations = [...this.operations, ...processedData];
+            } else {
+              this.operations = processedData;
+            }
+
+            this.totalElements = res.data.totalElements;
+            this.totalPages = res.data.totalPages;
+            this.hasMore = !res.data.last;
+            this.currentPage++;
+          }
+          this.isLoading = false;
+
+          if (!append && this.allPA.length === 0) {
+            // this.loadAllPAForSearch();
+          }
+        },
+        error => {
+          this.isLoading = false;
+        }
+      );
+    }
+
+
+  toggleDetails(paId: number): void {
+    this.activePAId = this.activePAId === paId ? null : paId;
+  }
+
+    async onTraiterAction(id: number) {
+      const modal = await this.modalController.create({
+        component: ModalTraitementComponent,
+        cssClass: 'no-background-modal',
+        backdropDismiss: true,
+        showBackdrop: false
+      });
+
+      await modal.present();
+      const { data } = await modal.onWillDismiss();
+
+      if (data) {
+        this.processTraitement(id, data.commentaire, data.fichiers);
+      }
+    }
+
+    private processTraitement(id: number, commentaire: string, fichiers: File[]) {
+      this.isLoading = true;
+
+      this.operationService.getTraiterAction(id.toString(), commentaire, fichiers).subscribe({
+        next: (res) => {
+          this.showSuccessPopup('Action traitée avec succès !');
+        },
+        complete: () => {
+          this.resetAndReload();
+          this.isLoading = false;
+        }
+      });
+    }
+
+
+    resetAndReload() {
+      this.currentPage = 0;
+      this.operations = [];
+      this.hasMore = true;
+      this.loadAllPA();
+    }
+
+
+  
+    async showErrorPopup(message: string) {
+      const alert = await this.alertController.create({
+        header: 'Erreur',
+        message: message,
+        buttons: ['OK'],
+      });
+      await alert.present();
+    }
+  
+    async showSuccessPopup(message: string) {
+      const alert = await this.alertController.create({
+        header: 'Succès',
+        message: message,
+        buttons: ['OK'],
+      });
+      await alert.present();
+    }
+  
+
+
+
+}
