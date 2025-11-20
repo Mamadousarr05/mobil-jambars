@@ -65,27 +65,31 @@ export class ListProcessComponent implements OnInit {
     });
   }
 
-  loadAllProcessesForSearch(): void {
+  loadAllProcessesForSearch(): Promise<void> {
     const user = this.authService.getUser();
     
     if (!user || !user.email) {
       console.error('Aucun utilisateur connecté ou email introuvable');
-      return;
+      return Promise.resolve();
     }
 
     const email = user.email;
 
-    this.operationService.getProcessByEmail(email, 0, 10000).subscribe(
-      (res: any) => {
-        if (res.data && res.data.content) {
-          this.allOperations = res.data.content;
-          console.log(`Données chargées pour la recherche: ${this.allOperations.length} processus`);
+    return new Promise((resolve) => {
+      this.operationService.getProcessByEmail(email, 0, 10000).subscribe(
+        (res: any) => {
+          if (res.data && res.data.content) {
+            this.allOperations = res.data.content;
+            console.log(`Données chargées pour la recherche: ${this.allOperations.length} processus`);
+          }
+          resolve();
+        },
+        error => {
+          console.error('Erreur lors du chargement des données pour la recherche :', error);
+          resolve();
         }
-      },
-      error => {
-        console.error('Erreur lors du chargement des données pour la recherche :', error);
-      }
-    );
+      );
+    });
   }
 
   loadAllProcesses(append: boolean = false): void {
@@ -139,78 +143,63 @@ export class ListProcessComponent implements OnInit {
   }
 
   search(term: string) {
-    const searchTerm = term.trim().toLowerCase();
-    this.searchTerm = searchTerm;
-    
+    this.searchTerm = term.trim().toLowerCase();
+
     if (!this.searchTerm) {
       this.isSearching = false;
       this.resetPagination();
       this.loadAllProcesses();
       return;
     }
-    
+
     this.isSearching = true;
     this.isLoading = true;
 
     if (this.allOperations.length === 0) {
-      this.loadAllProcessesForSearch();
-      setTimeout(() => {
+      this.loadAllProcessesForSearch().then(() => {
         this.performSearch();
-      }, 500);
+      });
     } else {
       this.performSearch();
     }
   }
 
-    private performSearch(): void {
-    if (this.allOperations.length === 0) {
-      this.operations = [];
-      this.totalElements = 0;
-      this.isLoading = false;
-      return;
-    }
 
-    const searchTerm = this.searchTerm.toLowerCase();
+private performSearch(): void {
+  const term = this.searchTerm;
 
-    const filteredOperations = this.allOperations.filter((operation) => {
-      return (
-        (operation.description && operation.description.toLowerCase().includes(searchTerm)) ||
-        (operation.site?.nomSite && operation.site.nomSite.toLowerCase().includes(searchTerm)) ||
-        (operation.type?.nom && operation.type.nom.toLowerCase().includes(searchTerm)) ||
-        (operation.statut && operation.statut.toLowerCase().includes(searchTerm)) ||
-        (operation.debut && this.formatDateForSearch(operation.debut).includes(searchTerm)) ||
-        (operation.fin && this.formatDateForSearch(operation.fin).includes(searchTerm))
-      );
-    });
+  const fieldsToSearch = (operation: any): string[] => [
+    operation.description,
+    operation.site?.nomSite,
+    operation.type?.nom,
+    operation.statut,
+    this.formatDate(operation.debut),
+    this.formatDate(operation.fin),
+  ];
 
-    const filteredByDate = this.filterAllProcesses(filteredOperations);
+  this.operations = this.allOperations.filter(operation =>
+    fieldsToSearch(operation).some(field =>
+      field?.toLowerCase().includes(term)
+    )
+  );
 
-    this.operations = this.sortProcessesByStartDate(filteredByDate);
-    this.totalElements = filteredByDate.length;
-    this.hasMore = false;
+  this.totalElements = this.operations.length;
+  this.hasMore = false;
+  this.isLoading = false;
 
-    console.log(`Recherche "${this.searchTerm}" - ${filteredByDate.length} résultat(s) trouvé(s) incluant les dates futures`);
-    this.isLoading = false;
-  }
-
-   
-    private filterAllProcesses(processes: Process[]): Process[] {
-      return processes.filter(process => !!process.debut);
-    }
+  console.log(`🔍 Recherche "${this.searchTerm}" - ${this.totalElements} résultat(s)`);
+}
 
 
-  private formatDateForSearch(date: any): string {
-    if (!date) return '';
-    
-    try {
-      const dateObj = new Date(date);
-      if (isNaN(dateObj.getTime())) return '';
-      
-      return dateObj.toLocaleDateString('fr-FR');
-    } catch (error) {
-      return String(date).toLowerCase();
-    }
-  }
+private formatDate(date: any): string {
+  if (!date) return '';
+  
+  const validDate = new Date(date);
+  if (isNaN(validDate.getTime())) return '';
+
+  return validDate.toLocaleDateString('fr-FR');
+}
+
 
   resetPagination(): void {
     this.currentPage = 0;

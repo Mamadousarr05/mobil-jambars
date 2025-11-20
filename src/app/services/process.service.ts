@@ -263,7 +263,7 @@ export class ProcessService extends ResApiService<Process> {
 
      public getHistoriquePA( page: number, size: number) {
         return this.http.get(
-          `${environment.API_MP}/oto/tickets/page/${page}/size/${size}`
+          `${environment.API_MP}/oto/tickets/instance/Action Corrective/page/${page}/size/${size}`
         );
      }
 
