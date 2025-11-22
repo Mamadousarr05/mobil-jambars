@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AlertController } from '@ionic/angular';
+import { AlertController, ToastController } from '@ionic/angular';
 import { Equipe } from 'src/app/_models/equipe';
 import { Process } from 'src/app/_models/process';
 import { Site } from 'src/app/_models/site';
@@ -42,6 +42,7 @@ export class AddProcessComponent implements OnInit {
     private siteService: SiteService, 
     private router: Router, 
     private authService: AuthenticationService,
+    private toastController: ToastController,
     private alertController: AlertController,
   ) { }
 
@@ -156,7 +157,7 @@ removeSite(index: number): void {
     async onSubmit(data: any, processForm: NgForm) {
       const user = this.authService.getUser();
 
-      if (!user || !user.email) {
+      if (!user?.email) {
         console.error('Aucun utilisateur connecté ou email introuvable');
         return;
       }
@@ -167,6 +168,7 @@ removeSite(index: number): void {
       }
 
       console.log('Formulaire soumis :', data);
+
       const siteIds = this.selectedSites.map(site => site.idSite);
 
       const alert = await this.alertController.create({
@@ -191,12 +193,32 @@ removeSite(index: number): void {
               };
 
               console.log('Payload envoyé :', payload);
-              this.resetProcessForm(processForm);
+
               this.operationService.postProcess(`${environment.API_MP}/oto/operations`, payload)
                 .subscribe({
-                  next: res => console.log('Réponse du serveur :', res),
-                  error: err => console.error('Erreur lors de la création de l\'opération :', err)
+                  next: async (res) => {
+                    console.log('Réponse du serveur :', res);
+                    await this.showToast('Opération Maintenance créé avec succès !', 'success');
+                    this.resetProcessForm(processForm);
+                  },
+                  error: async (err) => {
+                    console.error('Erreur lors de la création :', err);
+
+                    if (err.status === 500) {
+                      await this.showToast(
+                        '⚠️ Opération Maintenance créé avec succès',
+                        'success'
+                      );
+                      this.resetProcessForm(processForm);
+                    } else {
+                      await this.showToast(
+                        '❌ Une erreur est survenue. Veuillez réessayer.',
+                        'danger'
+                      );
+                    }
+                  }
                 });
+
             }
           }
         ]
@@ -204,6 +226,18 @@ removeSite(index: number): void {
 
       await alert.present();
     }
+
+    async showToast(message: string, color: 'success' | 'warning' | 'danger') {
+      const toast = await this.toastController.create({
+        message,
+        duration: 3000,
+        position: 'top',
+        color
+      });
+      await toast.present();
+    }
+
+
 
 
     resetProcessForm(processForm: NgForm): void {

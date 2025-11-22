@@ -242,37 +242,47 @@ export class AddTacheJourComponent implements OnInit {
         this.loading[taskId] = true;
 
         const payload = {
-         commentaire: comment,
-         date: new Date().toISOString(), 
-         properties: {}, 
-         files: this.tacheFiles[taskId] || []
+          commentaire: comment,
+          date: new Date().toISOString(), 
+          properties: {}, 
+          files: this.tacheFiles[taskId] || []
         };
 
-        if (status === 'cloture') {
-          this.operationService.cloturerTache(taskId, payload).subscribe({
-            next: (data: any) => {
-              this.tacheStatus[taskId] = 'cloture';
-              this.selectedStatus[taskId] = '';
-              this.checkAllTachesCompleted();
-              this.loading[taskId] = false;
-            },
-            error: (err: any) => {
-              this.loading[taskId] = false;
+        const request$ =
+          status === 'cloture'
+            ? this.operationService.cloturerTache(taskId, payload)
+            : this.operationService.rejeterTache(taskId, payload);
+
+        request$.subscribe({
+          next: (data: any) => {
+            this.handleTaskSuccess(taskId, status);
+          },
+          error: (err: any) => {
+            console.error('⚠️ Erreur serveur mais on continue:', err);
+
+            
+            if (err.status === 500) {
+              this.handleTaskSuccess(taskId, status, true);
             }
-          });
-        } else if (status === 'rejete') {
-          this.operationService.rejeterTache(taskId, payload).subscribe({
-            next: (data: any) => {
-              this.tacheStatus[taskId] = 'rejete';
-              this.selectedStatus[taskId] = '';
-              this.checkAllTachesCompleted();
-              this.loading[taskId] = false;
-            },
-            error: (err: any) => {
-              this.loading[taskId] = false;
-            }
-          });
+
+            this.loading[taskId] = false;
+          },
+        });
+      }
+
+      handleTaskSuccess(taskId: number, status: string, isForced: boolean = false) {
+        this.tacheStatus[taskId] = status;
+        this.selectedStatus[taskId] = '';
+        this.checkAllTachesCompleted();
+
+        if (isForced) {
+          this.showToast(
+            "Tache effectué avec succés.",
+            "success"
+          );
         }
+
+        this.loading[taskId] = false;
       }
 
 
