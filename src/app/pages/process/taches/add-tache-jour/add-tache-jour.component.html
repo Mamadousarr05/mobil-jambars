@@ -153,7 +153,7 @@
           </div>
         </div>
         
-        <div class="detail-section">
+       <!--  <div class="detail-section">
           <label>Porteur de la tâche</label>
           <div class="assignee-info">
             <div class="assignee-avatar">
@@ -163,7 +163,7 @@
               <span class="assignee-name">{{tache.porteur.prenom+' '+tache.porteur.nom || 'Non assigné'}}</span>
             </div>
           </div>
-        </div>
+        </div> -->
       </div>
     </div>
   </div>
@@ -188,7 +188,7 @@
   </div>
 </div>
 
-    <form class="process-form" 
+    <form class="process-form"  *ngIf="currentProcess.statut !== 'cloture'"
           (ngSubmit)="onSubmit(processForm.value, processForm, currentProcess.idprocess!)" 
           #processForm="ngForm">
 
