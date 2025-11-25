@@ -53,6 +53,15 @@ recordedBlob: Blob | null = null;
      { sender: 'bot', text: 'Bonjour 👋 ! Comment puis-je vous aider.' }
    ];
 
+   // Les Suggestions prédéfinies pour Fibre (ftth)
+   fibreSuggestions = [
+     { icon: '📊', text: 'infrastructure globale', question: 'infrastructure global' },
+     { icon: '🛠️', text: 'État du Déploiement', question: 'Etat de deploiement du reseau' },
+     { icon: '💼', text: 'capacite reseau', question: 'Donne la capacité total du reseau ' },
+     { icon: '📏', text: 'Câbles déployés', question: 'donne la Longueur total de Câbles et le cout total de Câbles ' },
+     { icon: '🛰️', text: 'Zone DRV', question: 'Le nombre d\'eql pour chaque zone DRV' }
+   ];
+
  
    constructor(private questionService:QuestionService, private alertController: AlertController, private platform: Platform, private cdr: ChangeDetectorRef,private authService:AuthenticationService,private  chatService:chatService,private sanitizer: DomSanitizer) {}
  
@@ -292,6 +301,10 @@ console.log('msg',msg);
  
    handleOptionClick(option: string): void {
      this.sendQuestion(option);
+   }
+
+   useSuggestion(question: string): void {
+     this.sendQuestion(question);
    }
 
 
