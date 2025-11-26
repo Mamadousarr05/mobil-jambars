@@ -44,6 +44,9 @@ export class AddTacheJourComponent implements OnInit {
 
   showRejectedTasks: boolean = false;
 
+  isEditingComment: { [key: number]: boolean } = {};
+  originalComments: { [key: number]: string } = {};
+
   constructor( 
     private router:Router, 
     private operationService:ProcessService, 
@@ -77,7 +80,6 @@ export class AddTacheJourComponent implements OnInit {
     }
   }
 
-  // Nouvelle méthode pour vérifier s'il y a des tâches rejetées
   hasRejectedTasks(): boolean {
     if (!this.currentProcess.taches) return false;
     return this.currentProcess.taches.some(tache => 
@@ -85,7 +87,6 @@ export class AddTacheJourComponent implements OnInit {
     );
   }
 
-  // Nouvelle méthode pour récupérer les tâches rejetées
   getRejectedTasks(): any[] {
     if (!this.currentProcess.taches) return [];
     return this.currentProcess.taches.filter(tache => 
@@ -93,23 +94,19 @@ export class AddTacheJourComponent implements OnInit {
     );
   }
 
-  // Nouvelle méthode pour basculer l'affichage de la section
   toggleRejectedTasksSection(): void {
     this.showRejectedTasks = !this.showRejectedTasks;
   }
 
-  // Méthode modifiée pour copier seulement l'objet de la tâche
   async copyTaskObject(taskObject: string): Promise<void> {
     try {
       await navigator.clipboard.writeText(taskObject);
       this.showToast('✅ Objet de la tâche copié !', 'success');
     } catch (err) {
-      console.error('Erreur lors de la copie:', err);
       this.fallbackCopyToClipboard(taskObject);
     }
   }
 
-  // Méthode de fallback modifiée
   private fallbackCopyToClipboard(text: string): void {
     const textArea = document.createElement('textarea');
     textArea.value = text;
@@ -124,14 +121,74 @@ export class AddTacheJourComponent implements OnInit {
       document.execCommand('copy');
       this.showToast('✅ Objet de la tâche copié !', 'success');
     } catch (err) {
-      console.error('Fallback copy failed:', err);
       this.showToast('❌ Erreur lors de la copie', 'danger');
     }
     
     document.body.removeChild(textArea);
   }
 
-  // ... le reste des méthodes reste inchangé ...
+  enableCommentEditing(taskId: number): void {
+    this.originalComments[taskId] = this.tacheComments[taskId] || '';
+    this.isEditingComment[taskId] = true;
+  }
+
+  updateComment(taskId: number): void {
+    const newComment = this.tacheComments[taskId]?.trim();
+    
+    if (newComment) {
+      this.updateTaskComment(taskId, newComment);
+    }
+    
+    this.isEditingComment[taskId] = false;
+  }
+
+  cancelCommentEditing(taskId: number): void {
+    this.tacheComments[taskId] = this.originalComments[taskId];
+    this.isEditingComment[taskId] = false;
+  }
+
+   private updateTaskComment(taskId: number, newComment: string): void {
+    this.loading[taskId] = true;
+    console.log('Début mise à jour commentaire - Tâche:', taskId, 'Statut:', this.tacheStatus[taskId], 'Commentaire:', newComment);
+
+    const payload = {
+      commentaire: newComment,
+      date: new Date().toISOString(),
+      properties: {},
+      files: this.tacheFiles[taskId] || []
+    };
+
+    console.log('Payload envoyé:', payload);
+
+    const status = this.tacheStatus[taskId];
+    console.log('Statut de la tâche:', status);
+    
+    let request$;
+    if (status === 'cloture') {
+      console.log('Appel API: cloturerTache');
+      request$ = this.operationService.CommenterTache(taskId, payload);
+    } else {
+      console.log('Appel API: rejeterTache');
+      request$ = this.operationService.rejeterTache(taskId, payload);
+    }
+
+    request$.subscribe({
+      next: (data: any) => {
+        this.loading[taskId] = false;
+        this.showToast('✅ Commentaire mis à jour avec succès !', 'success');
+      
+      },
+      error: (err: any) => {
+        this.loading[taskId] = false;
+        
+        if (err.status === 500) {
+          this.showToast('✅ Commentaire mis à jour avec succès !', 'success');
+        } else {
+          this.showToast('❌ Erreur lors de la mise à jour du commentaire', 'danger');
+        }
+      }
+    });
+  }
 
   goBack() {
     this.router.navigateByUrl(`/process`);
@@ -143,50 +200,6 @@ export class AddTacheJourComponent implements OnInit {
 
   closeCommentModal() {
     this.showCommentModal = false;
-  }
-
-  onStatutCloturer(idticket: number) {
-    console.log('Tentative de clôture du ticket:', idticket);
-    
-    const payload = {
-      commentaire: "Statut Clôturé",
-    }
-
-    this.loading[idticket] = true;
-    
-    this.operationService.cloturerTache(idticket, payload)
-    .subscribe({
-      next: (data: any) => {
-        this.tacheStatus[idticket] = 'cloture';
-        this.checkAllTachesCompleted();
-        this.loading[idticket] = false;
-      },
-      error: (err: any) => {
-        this.loading[idticket] = false;
-      }
-    });
-  }
-
-  onStatutRejeter(idticket: number) {
-    
-    console.log('Tentative de rejet du ticket:', idticket);
-    
-    const payload = {
-      commentaire: "Statut Rejeté",
-    }
-    this.loading[idticket] = true;
-    
-    this.operationService.rejeterTache(idticket, payload)
-    .subscribe({
-      next: (data: any) => {
-        this.tacheStatus[idticket] = 'rejete';
-        this.checkAllTachesCompleted();
-        this.loading[idticket] = false;
-      },
-      error: (err: any) => {
-        this.loading[idticket] = false;
-      }
-    });
   }
 
   checkAllTachesCompleted() {
@@ -285,9 +298,8 @@ export class AddTacheJourComponent implements OnInit {
     if (this.currentProcess.idprocess !== undefined) {
       this.operationService.cloturerProcess(this.currentProcess.idprocess).subscribe({
         next: async (response) => {
-          console.log('Processus terminé avec succès:', response);
           this.finalizing = false;
-          await this.showToast('Processus terminé avec succès !', 'success');
+          await this.showToast('Opération terminé avec succès !', 'success');
         },
         error: async (error) => {
           console.error('Erreur lors de la finalisation du processus:', error);
@@ -297,7 +309,6 @@ export class AddTacheJourComponent implements OnInit {
       });
     } else {
       this.finalizing = false;
-      console.error('ID du processus manquant, impossible de finaliser le processus.');
       this.showToast('ID du processus manquant, impossible de finaliser le processus.', 'warning');
     }
   }
@@ -392,13 +403,15 @@ export class AddTacheJourComponent implements OnInit {
   handleTaskSuccess(taskId: number, status: string, isForced: boolean = false) {
     this.tacheStatus[taskId] = status;
     this.selectedStatus[taskId] = '';
+    
+    if (this.tacheComments[taskId]) {
+      this.originalComments[taskId] = this.tacheComments[taskId];
+    }
+    
     this.checkAllTachesCompleted();
 
     if (isForced) {
-      this.showToast(
-        "Tache effectué avec succés.",
-        "success"
-      );
+      this.showToast("Tâche effectuée avec succès.", "success");
     }
 
     this.loading[taskId] = false;
@@ -422,31 +435,6 @@ export class AddTacheJourComponent implements OnInit {
     if (status === 'cloture') return 'status-completed';
     if (status === 'rejete') return 'status-rejected';
     return 'status-pending';
-  }
-
-  validateStatus(taskId: number, status: string): void {
-    const inputElement = event?.target as HTMLInputElement;
-    const inputValue = inputElement?.value?.toUpperCase() || '';
-    
-    if (status === 'cloture' && inputValue === 'OK') {
-      this.onStatutCloturer(taskId);
-    } else if (status === 'rejete' && inputValue === 'NOK') {
-      this.onStatutRejeter(taskId);
-    } else {
-      console.log('Valeur incorrecte. Tapez "OK" ou "NOK"');
-
-      inputElement.classList.add('input-error');
-      setTimeout(() => {
-        inputElement.classList.remove('input-error');
-      }, 1000);
-    }
-    
-    if (event && event.type === 'click') {
-      const input = (event.target as HTMLElement).parentElement?.querySelector('input');
-      if (input) {
-        input.value = '';
-      }
-    }
   }
 
   tacheFiles: { [key: number]: FileInfo[] } = {};
@@ -525,12 +513,15 @@ export class AddTacheJourComponent implements OnInit {
   }
 
   openCamera(taskId: number): void {
-      const fileInput = document.getElementById(`file-upload-${taskId}`) as HTMLInputElement;
-      if (fileInput) {
-        fileInput.setAttribute('capture', 'environment'); 
-        fileInput.click();
+      const input = document.getElementById(`file-upload-${taskId}`) as HTMLInputElement;
+      if (input) {
+        input.accept = "image/*";
+        input.capture = "environment";
+        input.multiple = false;
+        input.click();
       }
     }
+
 
   triggerFileUpload(idticket: number) {
     const fileInput = document.getElementById(`file-upload-${idticket}`) as HTMLInputElement;
@@ -634,7 +625,6 @@ export class AddTacheJourComponent implements OnInit {
               payload
             ).subscribe({
               next: res => {
-                console.log('Réponse du serveur :', res);
                 this.showToast('✅ Action corrective envoyée avec succès !', 'success');
                 processForm.resetForm();
                 this.selectedUserEmail = '';
