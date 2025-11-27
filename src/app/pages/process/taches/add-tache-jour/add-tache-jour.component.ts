@@ -23,6 +23,8 @@ export interface FileInfo {
 
 export class AddTacheJourComponent implements OnInit {
 
+  public openComments: Set<number> = new Set();
+
   public currentProcess: Process = {} as Process;
   tacheStatus: { [key: number]: string } = {};
   allTachesChecked: boolean = false;
@@ -87,12 +89,44 @@ export class AddTacheJourComponent implements OnInit {
     );
   }
 
-  getRejectedTasks(): any[] {
+   getRejectedTasks(): any[] {
     if (!this.currentProcess.taches) return [];
     return this.currentProcess.taches.filter(tache => 
       this.tacheStatus[tache.idticket] === 'rejete'
     );
   }
+
+  toggleComments(taskId: number): void {
+    if (this.openComments.has(taskId)) {
+      this.openComments.delete(taskId);
+    } else {
+      this.openComments.add(taskId);
+    }
+  }
+
+  isCommentsOpen(taskId: number): boolean {
+    return this.openComments.has(taskId);
+  }
+
+  copyComment(comment: string): void {
+    navigator.clipboard.writeText(comment).then(() => {
+      // Optionnel: Afficher un toast ou message de succès
+      console.log('Commentaire copié dans le presse-papier');
+      // Vous pouvez ajouter un feedback visuel ici
+    });
+  }
+
+  formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('fr-FR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
 
   toggleRejectedTasksSection(): void {
     this.showRejectedTasks = !this.showRejectedTasks;
