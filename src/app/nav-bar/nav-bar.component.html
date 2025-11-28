@@ -90,7 +90,6 @@
           </li>
            
           <li *ngIf="currentApp === 'FIBRE'">
-            <ng-container *ngIf="!RolePrestataire()">
               <ion-item routerLink="/home" routerDirection="root" class="menu-item flex items-center space-x-2">
                 <ion-icon slot="start" name="home-outline" class="text-orange-500"></ion-icon>
                 <ion-label class="menu-item-label">Accueil</ion-label>
@@ -125,26 +124,6 @@
                 <ion-icon slot="start" name="speedometer-outline" class="text-orange-500"></ion-icon>
                 <ion-label class="menu-item-label">Saturation</ion-label>
               </ion-item>
-              
-            </ng-container>
-
-            <ng-container *ngIf="RolePrestataire()">
-              <ion-item routerLink="/home" routerDirection="root" class="menu-item flex items-center space-x-2">
-                <ion-icon slot="start" name="home-outline" class="text-orange-500"></ion-icon>
-                <ion-label class="menu-item-label">Accueil</ion-label>
-              </ion-item>
-
-              <ion-item routerLink="/fibres/home" routerDirection="root" class="menu-item flex items-center space-x-2">
-                <ion-icon slot="start" name="wifi-outline" class="text-orange-500"></ion-icon>
-                <ion-label class="menu-item-label">Dashboard</ion-label>
-              </ion-item>
-
-              <ion-item routerLink="/fibres/saturation" routerDirection="root" class="menu-item flex items-center space-x-2">
-                <ion-icon slot="start" name="speedometer-outline" class="text-orange-500"></ion-icon>
-                <ion-label class="menu-item-label">Saturation</ion-label>
-              </ion-item>
-            </ng-container>
-
           </li>
 
 
