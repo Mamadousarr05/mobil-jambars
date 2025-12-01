@@ -10,6 +10,17 @@ import { ProcessService } from 'src/app/services/process.service';
 })
 export class DeatilTacheComponent  implements OnInit {
 
+  tacheOuverte: number | null = null;
+  
+  toggleTache(index: number): void {
+    if (this.tacheOuverte === index) {
+      this.tacheOuverte = null;
+    } else {
+      this.tacheOuverte = index;
+      
+    }
+  }
+
   public currentProcess: Process = {} as Process;
 
   constructor( private router:Router, private operationService:ProcessService, private activatedRoute: ActivatedRoute,) { }

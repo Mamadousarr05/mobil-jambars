@@ -19,17 +19,18 @@
       <ion-icon name="close" (click)="toggleChat()" class="text-2xl cursor-pointer"></ion-icon>
     </div>
 
-    <!-- ðŸ”¹ Corps du chatbot -->
+    <!-- ðŸ"¹ Corps du chatbot -->
    <div class="p-4 h-[80vh] overflow-y-auto space-y-3">
   <div class="bg-gray-100 text-gray-800 p-3 rounded-xl shadow">
     Bonjour 👋 Comment puis-je vous aider..
   </div>
 
+
   <!-- 🔄 Ping temporaire -->
  
 
   <!-- 🎤 Historique -->
-  <div *ngFor="let chat of chatHistory">
+  <div *ngFor="let chat of chatHistory; let i = index">
     <!-- 🔊 Audio -->
     <div *ngIf="chat.audioUrl"
          class="bg-orange-100 p-3 rounded-xl shadow-md self-end max-w-xs ml-auto">
@@ -44,8 +45,65 @@
 
     <!-- 🤖 Bot -->
     <div *ngIf="chat.sender === 'bot'"
-         class="bg-gray-100 text-gray-800 p-3 rounded-xl shadow-md max-w-xs">
+         class="bg-gray-100 text-gray-800 p-3 rounded-xl shadow-md max-w-full">
       <p [innerHTML]="chat.response"></p>
+      
+      <!-- 🔹 Graphique Dashboard -->
+      <div *ngIf="chat.requires_dashboard && chat.chartOptions" class="mt-2 dashboard-container">
+        <div class="bg-white rounded-lg shadow-lg">
+          <!-- 🔹 Boutons de sélection du type de graphique -->
+          <div class="chart-type-selector flex gap-2 p-2 justify-end">
+            <button 
+              (click)="changeChartType(i, 'bar')"
+              [class.active]="chat.selectedChartType === 'bar'"
+              class="chart-type-btn">
+              📊 Barres
+            </button>
+            <button 
+              (click)="changeChartType(i, 'line')"
+              [class.active]="chat.selectedChartType === 'line'"
+              class="chart-type-btn">
+              📈 Ligne
+            </button>
+            <button 
+              (click)="changeChartType(i, 'donut')"
+              [class.active]="chat.selectedChartType === 'donut'"
+              class="chart-type-btn">
+              🍩 Donut
+            </button>
+          </div>
+          
+          <!-- Graphique Barres/Ligne -->
+          <apx-chart
+            *ngIf="chat.selectedChartType !== 'donut'"
+            [series]="chat.chartOptions.series!"
+            [chart]="chat.chartOptions.chart!"
+            [xaxis]="chat.chartOptions.xaxis!"
+            [yaxis]="chat.chartOptions.yaxis!"
+            [dataLabels]="chat.chartOptions.dataLabels!"
+            [plotOptions]="chat.chartOptions.plotOptions!"
+            [stroke]="chat.chartOptions.stroke!"
+            [fill]="chat.chartOptions.fill!"
+            [colors]="chat.chartOptions.colors!"
+            [grid]="chat.chartOptions.grid!"
+            [tooltip]="chat.chartOptions.tooltip!"
+            [legend]="chat.chartOptions.legend!">
+          </apx-chart>
+          
+          <!-- Graphique Donut -->
+          <apx-chart
+            *ngIf="chat.selectedChartType === 'donut'"
+            [series]="chat.chartOptions.series!"
+            [chart]="chat.chartOptions.chart!"
+            [labels]="chat.chartOptions.labels!"
+            [dataLabels]="chat.chartOptions.dataLabels!"
+            [colors]="chat.chartOptions.colors!"
+            [legend]="chat.chartOptions.legend!"
+            [tooltip]="chat.chartOptions.tooltip!"
+            [plotOptions]="chat.chartOptions.plotOptions!">
+          </apx-chart>
+        </div>
+      </div>
     </div>
   </div>
  <div *ngIf="activePingMessage "
@@ -64,11 +122,30 @@
   <div #scrollAnchor></div>
 </div>
 
-    <!-- ðŸ”¹ Zone de saisie utilisateur -->
+      <!-- ðŸ"¹ Zone de saisie utilisateur -->
    <!-- 🔹 Zone de saisie utilisateur -->
 <!-- 🔹 Zone de saisie moderne et responsive -->
 <!-- 🔹 Zone de saisie utilisateur -->
 <div class="p-4 pt-2 pb-6 bg-white footer border-t border-gray-300 fixed bottom-0 left-0 right-0 z-50">
+  <!-- 🔹 Suggestions prédéfinies pour Fibre (en bas) -->
+  <div *ngIf="application === 'ftth'" class="suggestions mb-3">
+    <div class="suggestion-chip" (click)="useSuggestion('infrastructure global')">
+      📊 infrastructure globale
+    </div>
+    <div class="suggestion-chip" (click)="useSuggestion('Etat de deploiement du reseau')">
+      🛠️ État du Déploiement
+    </div>
+    <div class="suggestion-chip" (click)="useSuggestion('Donne la capacité total du reseau ')">
+      💼 capacite reseau
+    </div>
+    <div class="suggestion-chip" (click)="useSuggestion('donne la Longueur total de Câbles et le cout total de Câbles ')">
+      📏 Câbles déployés
+    </div>
+    <div class="suggestion-chip" (click)="useSuggestion('Le nombre d\'eql pour chaque zone DRV')">
+      🛰️ Zone DRV
+    </div>
+  </div>
+  
   <!-- 🎙️ Si enregistrement ou prêt à envoyer -->
  <!-- 🔥 Zone d'enregistrement audio -->
 <ng-container *ngIf="isRecording">

@@ -7,6 +7,37 @@ import { Geolocation } from '@capacitor/geolocation';
 
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { AlertController, Platform } from '@ionic/angular';
+import {
+  ApexAxisChartSeries,
+  ApexChart,
+  ApexDataLabels,
+  ApexPlotOptions,
+  ApexYAxis,
+  ApexXAxis,
+  ApexFill,
+  ApexStroke,
+  ApexGrid,
+  ApexTooltip,
+  ApexLegend,
+  ApexNonAxisChartSeries
+} from 'ng-apexcharts';
+
+export type ChartOptions = {
+  series: ApexAxisChartSeries | ApexNonAxisChartSeries;
+  chart: ApexChart;
+  dataLabels: ApexDataLabels;
+  plotOptions?: ApexPlotOptions;
+  yaxis?: ApexYAxis;
+  xaxis?: ApexXAxis;
+  fill?: ApexFill;
+  stroke?: ApexStroke;
+  grid?: ApexGrid;
+  colors: string[];
+  tooltip: ApexTooltip;
+  legend: ApexLegend;
+  labels?: string[];
+};
+
 interface ChatMessage {
   sender?: 'user' | 'bot';
   type?: 'ping' | 'chunk' | 'done';
@@ -15,6 +46,10 @@ interface ChatMessage {
   audioBlob?: Blob;
   isAudio?: boolean;
   audioUrl?: string;
+  requires_dashboard?: boolean;
+  dashboardData?: any;
+  chartOptions?: Partial<ChartOptions>;
+  selectedChartType?: 'bar' | 'line' | 'donut';
 }
 
 
@@ -51,6 +86,15 @@ recordedBlob: Blob | null = null;
    
    messages = [
      { sender: 'bot', text: 'Bonjour 👋 ! Comment puis-je vous aider.' }
+   ];
+
+   // Les Suggestions prédéfinies pour Fibre (ftth)
+   fibreSuggestions = [
+     { icon: '📊', text: 'infrastructure globale', question: 'infrastructure global' },
+     { icon: '🛠️', text: 'État du Déploiement', question: 'Etat de deploiement du reseau' },
+     { icon: '💼', text: 'capacite reseau', question: 'Donne la capacité total du reseau ' },
+     { icon: '📏', text: 'Câbles déployés', question: 'donne la Longueur total de Câbles et le cout total de Câbles ' },
+     { icon: '🛰️', text: 'Zone DRV', question: 'Le nombre d\'eql pour chaque zone DRV' }
    ];
 
  
@@ -139,6 +183,15 @@ handleStream(event: any) {
       this.localisationTriggered = true;
       setTimeout(() => this.getPositionUser(), 300);
     }
+    
+    // 🔹 Détection et traitement du dashboard
+    if (event.requires_dashboard === true && event.data) {
+      lastBotMsg.requires_dashboard = true;
+      lastBotMsg.dashboardData = event.data;
+      lastBotMsg.selectedChartType = 'bar'; // Par défaut
+      lastBotMsg.chartOptions = this.createChartOptions(event.data, 'bar');
+    }
+    
   this.animateResponseDisplay(lastBotMsg.response);
    this.historique.push({
       role: 'assistant',
@@ -234,6 +287,17 @@ console.log('msg',msg);
             this.animateResponseDisplay(fullResponse);
           }
 
+          // 🔹 Détection et traitement du dashboard
+          if (msg.requires_dashboard === true && msg.data) {
+            const lastMsg = this.chatHistory[this.chatHistory.length - 1];
+            if (lastMsg && lastMsg.sender === 'bot') {
+              lastMsg.requires_dashboard = true;
+              lastMsg.dashboardData = msg.data;
+              lastMsg.selectedChartType = 'bar'; // Par défaut
+              lastMsg.chartOptions = this.createChartOptions(msg.data, 'bar');
+            }
+          }
+
           // Sauvegarde historique
           this.historique=msg.historique;
 
@@ -292,6 +356,10 @@ console.log('msg',msg);
  
    handleOptionClick(option: string): void {
      this.sendQuestion(option);
+   }
+
+   useSuggestion(question: string): void {
+     this.sendQuestion(question);
    }
 
 
@@ -657,6 +725,246 @@ private parseStream(
   };
   pump();
 }
+
+  /** Change le type de graphique pour un message */
+  changeChartType(messageIndex: number, chartType: 'bar' | 'line' | 'donut') {
+    const message = this.chatHistory[messageIndex];
+    if (message && message.requires_dashboard && message.dashboardData) {
+      message.selectedChartType = chartType;
+      message.chartOptions = this.createChartOptions(message.dashboardData, chartType);
+      this.cdr.detectChanges();
+    }
+  }
+
+  /** Crée les options de graphique à partir des données du dashboard */
+  private createChartOptions(data: any, chartType: 'bar' | 'line' | 'donut' = 'bar'): Partial<ChartOptions> {
+    // Si data est directement un tableau d'objets (ex: [{drv: "DRV2", total_eql: 190634}])
+    if (Array.isArray(data) && data.length > 0 && typeof data[0] === 'object') {
+      // Détecte automatiquement les clés (drv, zone, label, etc. pour categories et total_eql, value, count, etc. pour values)
+      const firstItem = data[0];
+      const keys = Object.keys(firstItem);
+      
+      // Trouve la clé pour les catégories (labels)
+      const categoryKey = keys.find(k => 
+        ['drv', 'zone', 'label', 'name', 'category', 'x'].some(prefix => 
+          k.toLowerCase().includes(prefix)
+        )
+      ) || keys[0];
+      
+      // Trouve la clé pour les valeurs (data)
+      const valueKey = keys.find(k => 
+        ['total_eql', 'value', 'count', 'total', 'y', 'data'].some(prefix => 
+          k.toLowerCase().includes(prefix)
+        )
+      ) || keys[1] || keys[keys.length - 1];
+      
+      const categories = data.map((item: any) => item[categoryKey] || '');
+      const values = data.map((item: any) => {
+        const val = item[valueKey];
+        return typeof val === 'number' ? val : parseFloat(val) || 0;
+      });
+      
+      const series: ApexAxisChartSeries = [{
+        name: valueKey || 'Valeur',
+        data: values
+      }];
+      const colors = ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe'];
+      const yaxisTitle = valueKey || 'Valeur';
+      
+      // Si donut, créer un format spécial
+      if (chartType === 'donut') {
+        return this.createDonutChartOptions(categories, values, colors);
+      }
+      
+      return this.buildChartConfig(chartType, categories, series, colors, yaxisTitle);
+    }
+    
+    // Format objet avec structure explicite
+    const requestedChartType = data.chart_type || chartType;
+    
+    // Extrait les données
+    const categories = data.categories || data.labels || [];
+    const seriesData = data.series || data.data || [];
+    
+    // Convertit les données en format ApexCharts
+    let series: ApexAxisChartSeries = [];
+    
+    if (Array.isArray(seriesData) && seriesData.length > 0) {
+      if (typeof seriesData[0] === 'number') {
+        // Format simple : [1, 2, 3]
+        series = [{
+          name: data.series_name || 'Données',
+          data: seriesData
+        }];
+      } else if (Array.isArray(seriesData[0])) {
+        // Format multiple séries : [[1,2], [3,4]]
+        series = seriesData.map((s: any, index: number) => ({
+          name: data.series_names?.[index] || `Série ${index + 1}`,
+          data: s
+        }));
+      } else if (typeof seriesData[0] === 'object' && !Array.isArray(seriesData[0])) {
+        // Format objet : [{name: 'Série 1', data: [1,2,3]}]
+        series = seriesData;
+      }
+    }
+
+    const colors = data.colors || ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe'];
+    const yaxisTitle = data.yaxis_title || 'Valeur';
+    
+    // Si donut, créer un format spécial
+    if (chartType === 'donut' && categories.length > 0 && series.length > 0) {
+      const donutValues = series[0].data as number[];
+      return this.createDonutChartOptions(categories, donutValues, colors);
+    }
+    
+    return this.buildChartConfig(requestedChartType, categories, series, colors, yaxisTitle);
+  }
+
+  /** Crée les options pour un graphique donut */
+  private createDonutChartOptions(labels: string[], values: number[], colors: string[]): any {
+    return {
+      series: values,
+      chart: {
+        type: 'donut',
+        height: 250,
+        toolbar: {
+          show: false
+        }
+      },
+      labels: labels,
+      colors: colors,
+      dataLabels: {
+        enabled: true,
+        style: {
+          fontSize: '10px',
+          fontWeight: 600,
+          colors: ['#333']
+        },
+        formatter: (val: any) => {
+          const numVal = parseFloat(val);
+          return isNaN(numVal) ? val : `${Math.round(numVal)}%`;
+        }
+      },
+      legend: {
+        show: true,
+        position: 'bottom',
+        fontSize: '10px',
+        markers: {
+          shape: 'circle'
+        }
+      },
+      tooltip: {
+        enabled: true,
+        y: {
+          formatter: (val: number) => val.toLocaleString('fr-FR')
+        }
+      },
+      plotOptions: {
+        pie: {
+          donut: {
+            size: '70%'
+          }
+        }
+      }
+    };
+  }
+
+  /** Construit la configuration finale du graphique */
+  private buildChartConfig(
+    chartType: string,
+    categories: any[],
+    series: ApexAxisChartSeries,
+    colors: string[],
+    yaxisTitle: string
+  ): Partial<ChartOptions> {
+    return {
+      series: series,
+      chart: {
+        type: chartType as any,
+        height: 250,
+        toolbar: {
+          show: false
+        }
+      },
+      colors: colors,
+      dataLabels: {
+        enabled: chartType === 'bar',
+        style: {
+          fontSize: '10px',
+          fontWeight: 600,
+          colors: ['#333']
+        },
+        offsetY: chartType === 'bar' ? -15 : 0,
+        formatter: function(val: any) {
+          if (val === null || val === undefined) return '';
+          const numVal = typeof val === 'number' ? val : parseFloat(val);
+          if (isNaN(numVal)) return val;
+          return numVal.toLocaleString('fr-FR');
+        }
+      },
+      plotOptions: {
+        bar: {
+          columnWidth: '60%',
+          distributed: false,
+          borderRadius: 3,
+          dataLabels: {
+            position: 'top'
+          }
+        }
+      },
+      stroke: {
+        width: chartType === 'line' ? 3 : 1,
+        colors: chartType === 'bar' ? ['#fff'] : colors
+      },
+      fill: {
+        type: chartType === 'area' ? 'gradient' : 'solid',
+        gradient: chartType === 'area' ? {
+          shadeIntensity: 1,
+          opacityFrom: 0.7,
+          opacityTo: 0.9,
+          stops: [0, 90, 100]
+        } : undefined
+      },
+      grid: {
+        row: {
+          colors: ['#fff', '#f2f2f2']
+        }
+      },
+      xaxis: {
+        categories: categories,
+        labels: {
+          rotate: categories.length > 7 ? -45 : 0,
+          style: {
+            colors: '#333',
+            fontSize: '10px'
+          }
+        }
+      },
+      yaxis: {
+        title: {
+          text: yaxisTitle || 'Valeur',
+          style: {
+            fontSize: '10px'
+          }
+        },
+        labels: {
+          style: {
+            fontSize: '10px'
+          }
+        }
+      },
+      tooltip: {
+        enabled: true,
+        shared: true,
+        intersect: false
+      },
+      legend: {
+        show: series.length > 1,
+        position: 'top',
+        horizontalAlign: 'right'
+      }
+    };
+  }
 
   
  }

@@ -1,4 +1,4 @@
- <ion-header class="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-700 shadow-xl text-white">
+<ion-header class="bg-gradient-to-r from-purple-700 via-indigo-700 to-blue-700 shadow-xl text-white">
     <ion-toolbar>
       <ion-buttons slot="start">
         <ion-menu-button class="text-white"></ion-menu-button>
@@ -119,40 +119,161 @@
     </div>
 
     <!-- Résultats -->
-  <div class="results-section">
-    <h2>
-      <svg viewBox="0 0 24 24">
-        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
-      </svg>
-      Tâches
-    </h2>
-  
-      <div class="taches-list">
-        <div *ngFor="let tache of currentProcess.taches" class="tache-item">
-          <span class="tache-objet">{{ tache.objet || 'Non spécifié' }}</span>
+  <!-- Résultats -->
+<div class="results-section">
+  <h2>
+    <svg viewBox="0 0 24 24">
+      <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/>
+    </svg>
+    Tâches
+  </h2>
 
-         <span
-            class="tache-statut"
-            [ngClass]="{
-              'statut-cloture': tache.statut === 'cloture',
-              'statut-rejete': tache.statut === 'rejete',
-              'statut-en-attente': tache.statut === 'en attente',
-              'statut-en-cours': tache.statut === 'en cours'
-            }"
-          >
-            {{
-              tache.statut === 'cloture' ? 'OK' :
-              tache.statut === 'rejete' ? 'NOK' :
-              tache.statut === 'en attente' ? 'En Attente' :
-              tache.statut === 'en cours' ? 'En Attente' :
-              tache.statut
-            }}
-          </span>
+  <div class="pa-list mt-6">
+    <div class="pa-item bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1" 
+        *ngFor="let tache of currentProcess.taches; let i = index" 
+        (click)="toggleTache(i)">
+      
+      <div class="pa-main-info p-5">
+        <div class="pa-icon bg-orange-100 p-3 rounded-full">
+          <svg class="icon text-orange-600" viewBox="0 0 24 24">
+            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+          </svg>
+        </div>
 
+        <div class="pa-content ml-4">
+          <div class="pa-comment text-gray-700 font-medium">{{ tache.objet || 'Non spécifié' }}</div>
+
+          <div class="pa-meta flex flex-wrap gap-4 mt-2">
+            <div class="pa-meta-item flex items-center text-sm text-gray-500">
+              <svg class="icon mr-1 text-orange-500" viewBox="0 0 24 24">
+                <path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"/>
+              </svg>
+              {{ currentProcess.demandeur?.prenom || '' }} {{ currentProcess.demandeur?.nom || '' }}
+            </div>
+
+            <div [ngClass]="{
+              'process-status': true,
+              'pending': tache.statut === 'en attente',
+              'in-progress': tache.statut === 'en cours',
+              'completed': tache.statut === 'cloture',
+              'rejected': tache.statut === 'rejete'
+            }">
+              <svg *ngIf="tache.statut === 'en attente'" class="icon" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+              </svg>
+
+              <svg *ngIf="tache.statut === 'en cours'" class="icon" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm1-13h-2v6h2V7zm0 8h-2v2h2v-2z"/>
+              </svg>
+
+              <svg *ngIf="tache.statut === 'cloture'" class="icon" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+              </svg>
+
+              <svg *ngIf="tache.statut === 'rejete'" class="icon" viewBox="0 0 24 24">
+                <path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+              </svg>
+              
+              {{
+                tache.statut === 'cloture' ? 'OK' :
+                tache.statut === 'rejete' ? 'NOK' :
+                tache.statut === 'en attente' ? 'En Attente' :
+                tache.statut === 'en cours' ? 'En Cours' :
+                tache.statut
+              }}
+            </div>
+          </div>
+        </div>
+
+        <div class="pa-toggle">
+          <svg class="icon text-orange-600 transition-transform duration-300" 
+               [class.rotated]="tacheOuverte === i" 
+               viewBox="0 0 24 24">
+            <path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"/>
+          </svg>
         </div>
       </div>
 
+      <!-- Section des commentaires qui se déroule -->
+      <div class="pa-details bg-orange-50 transition-all duration-500 ease-in-out" 
+           [class.open]="tacheOuverte === i">
+        
+        <div class="commentaires-header p-4 border-b border-orange-200">
+          <h3 class="text-orange-800 font-bold text-lg flex items-center">
+            <svg class="icon mr-2" viewBox="0 0 24 24" width="20" height="20">
+              <path d="M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2Z" fill="currentColor"/>
+            </svg>
+            Commentaires ({{ currentProcess.taches[i].messages?.length || 0 }})
+          </h3>
+        </div>
+
+        <div class="details-grid grid grid-cols-1 gap-4 p-5">
+          <!-- Affichage des commentaires -->
+          <div *ngFor="let message of currentProcess.taches[i].messages; let j = index" 
+               class="commentaire-item bg-white rounded-lg p-4 shadow-sm border border-orange-100">
+            
+            <div class="commentaire-header flex items-center justify-between mb-3">
+              <div class="flex items-center">
+                <div class="commentaire-avatar w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center text-white text-sm font-bold mr-3">
+                  {{ message.emetteur?.prenom?.charAt(0) || 'U' }}{{ message.emetteur?.nom?.charAt(0) || 'S' }}
+                </div>
+                <div>
+                  <div class="commentaire-auteur font-semibold text-gray-800">
+                    {{ message.emetteur?.prenom }} {{ message.emetteur?.nom }}
+                  </div>
+                  <div class="commentaire-date text-xs text-gray-500">
+                    {{ message.date | date: 'dd/MM/yyyy à HH:mm' }}
+                  </div>
+                </div>
+              </div>
+              
+              <span class="commentaire-badge px-2 py-1 rounded-full text-xs font-medium"
+                    [ngClass]="{
+                      'bg-red-100 text-red-800': message.statut === 'rejete',
+                      'bg-green-100 text-green-800': message.statut !== 'rejete'
+                    }">
+                {{ message.statut === 'rejete' ? '❌ Rejeté' : '💬 Commentaire' }}
+              </span>
+            </div>
+
+            <div class="commentaire-content">
+              <div class="commentaire-numero text-orange-600 text-sm font-semibold mb-2">
+                Commentaire {{ j + 1 }}
+              </div>
+              <p class="commentaire-text text-gray-700 whitespace-pre-wrap">
+                {{ message.commentaire }}
+              </p>
+            </div>
+
+            <div class="commentaire-footer flex justify-between items-center mt-3 pt-3 border-t border-gray-100">
+              <div class="commentaire-stats flex items-center text-xs text-gray-500">
+                <svg class="icon mr-1" viewBox="0 0 24 24" width="14" height="14">
+                  <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z" fill="currentColor"/>
+                </svg>
+                {{ message.files?.length || 0 }} fichier(s) attaché(s)
+              </div>
+              
+              <div class="commentaire-actions">
+                <span class="text-xs text-gray-500">
+                
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Message si aucun commentaire -->
+          <div *ngIf="!currentProcess.taches[i].messages || currentProcess.taches[i].messages.length === 0" 
+               class="no-comments text-center py-8 text-gray-500">
+            <svg class="icon mx-auto mb-3 text-gray-300" viewBox="0 0 24 24" width="48" height="48">
+              <path d="M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2Z" fill="currentColor"/>
+            </svg>
+            <p>Aucun commentaire pour cette tâche</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
+</div>
 
     <button class="action-button">
       <svg viewBox="0 0 24 24">
@@ -167,4 +288,3 @@
 <br>
 <br>
 </ion-content>
-

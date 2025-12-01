@@ -3,6 +3,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
+import { NgApexchartsModule } from 'ng-apexcharts';
 import { chatService } from './chat.service';
 import { ChatComponent } from './chatComponent/chat.component';
 
@@ -11,7 +12,8 @@ import { ChatComponent } from './chatComponent/chat.component';
   imports: [
     CommonModule,
     FormsModule,
-    IonicModule
+    IonicModule,
+    NgApexchartsModule
   ],
   exports: [ChatComponent],
   providers: [chatService]

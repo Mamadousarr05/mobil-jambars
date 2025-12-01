@@ -341,6 +341,22 @@ export class ProcessService extends ResApiService<Process> {
     );
   }
 
+  public CommenterTache(idTicket: number, payload: any, files?: File[]): Observable<any> {
+    if (!files || files.length === 0) {
+      return this.http.post(`${environment.API_MP}/oto/tickets/commenter/` + idTicket, payload);
+    }
+    
+    return this.convertFilesToBase64(files).pipe(
+      switchMap((fileData: any[]) => {
+        const payloadWithFiles = {
+          ...payload,
+          files: fileData
+        };
+        return this.http.post(`${environment.API_MP}/oto/tickets/rejeter/` + idTicket, payloadWithFiles);
+      })
+    );
+  }
+
    private convertFilesToBase64(files: File[]): Observable<any[]> {
       const conversionObservables = files.map(file =>
         this.fileToBase64(file).pipe(

@@ -83,23 +83,19 @@ user:any
   }
 
   login(loginData: any) {
-    // console.log(loginData);
+  this.create(loginData).subscribe({
+    next: (res: any) => {
+      this.tokenService.token = res.data.access_token as string;
+      this.setUser(res.data);
+      this.loggedIn.next(true);
+      window.location.reload(); 
     
-    this.create(loginData).subscribe({
-      next: (res: any) => {
-        // console.log('test message',res.error);
-        // if (res.error) {
-        //   console.log('test message TEST',res);
-        // }
-        this.tokenService.token = res.data.access_token as string;
-        this.setUser(res.data);
-        this.loggedIn.next(true);
+      this.router.navigate(['/site']);
+    },
+    error: (err: any) => {
+      console.log(err);
+    },
+  });
+}
 
-         this.router.navigate(['/site']);
-      },
-      error: (err: any) => {
-        console.log(err);
-      },
-    });
-  }
 }

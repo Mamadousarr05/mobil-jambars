@@ -3,6 +3,7 @@ import { Router, NavigationEnd } from '@angular/router';
 import { AuthenticationService } from '../services/_auth/authentication.services';
 import { User } from '../_models/user';
 import {NavbarService} from "../services/navbar.service";
+import { hasPrestataireAccess } from '../FIBRES/prestataire/prestataire';
 
 @Component({
   selector: 'app-navbar',
@@ -64,4 +65,9 @@ export class NavbarComponent implements OnInit {
   getCurrentUser(): void {
     this.currentUser = this.authService.getUser();
   }
+
+   RolePrestataire(): boolean {
+      const userEmail = this.currentUser?.email || this.authService.user?.email;
+      return hasPrestataireAccess(userEmail);
+    }
 }
