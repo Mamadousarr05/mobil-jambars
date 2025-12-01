@@ -176,3 +176,45 @@
   transform: translateY(0);
   box-shadow: 0 2px 6px rgba(255, 152, 0, 0.4);
 }
+
+/* 🔹 Styles pour le dashboard/graphique */
+.dashboard-container {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin-top: 8px;
+}
+
+.dashboard-container .bg-white {
+  min-width: 100%;
+  padding: 8px !important;
+}
+
+/* 🔹 Styles pour les boutons de sélection de type de graphique */
+.chart-type-selector {
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 8px;
+}
+
+.chart-type-btn {
+  padding: 6px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: white;
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chart-type-btn:hover {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.chart-type-btn.active {
+  background: linear-gradient(135deg, #2d482f 0%, #259339 100%);
+  color: white;
+  border-color: #093531;
+}
