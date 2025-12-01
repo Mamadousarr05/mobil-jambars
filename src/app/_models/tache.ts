@@ -35,5 +35,6 @@ export interface Message {
   date: Date;
   emetteur: Porteur;
   files: Files[];
+  statut: string;
   messageResponses: Message[]
 }
