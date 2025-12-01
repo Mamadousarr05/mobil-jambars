@@ -107,9 +107,9 @@ shouldDisplay(metric: string): boolean {
           },
           {
             color: "bg-red-600",
-            title: "Plaques non déployés",
+            title: "Plaques en cours déploiement",
             value: this.statistiqueKpi?.nb_plaques_non_deployes || 0,
-            scope: "NON DEPLOYEES",
+            scope: "EN DEPLOIEMENT",
           },
           {
             color: "bg-pink-400",
