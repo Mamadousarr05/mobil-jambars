@@ -20,7 +20,7 @@
       </div>
 
       <div class="mb-5">
-        <h1 class="text-lg font-bold text-gray-900 mb-1">Validation PBO</h1>
+        <h3 class="text-lg font-bold text-gray-900 mb-1">Validation PBO à Recetter</h3>
         <p class="text-xs text-gray-600">Suivi des validations techniques sur site</p>
       </div>
       <div class="flex items-center justify-between bg-gradient-to-r from-purple-500 to-indigo-500 rounded-xl p-4 mb-4 shadow">
@@ -61,7 +61,7 @@
             <div>
               <p class="text-xs text-gray-500 font-medium">À valider</p>
               <div class="flex items-baseline">
-                <span class="text-2xl font-bold text-gray-900 mr-1.5">0</span>
+                <span class="text-2xl font-bold text-gray-900 mr-1.5">{{recetteKPI.total_pbo_recetter || 0}}</span>
                 <span class="text-xs text-gray-500">PBO</span>
               </div>
             </div>
@@ -70,11 +70,11 @@
           <div class="text-right">
             <div class="flex items-center justify-end mb-1">
               <div class="w-2 h-2 bg-orange-500 rounded-full mr-1.5"></div>
-              <span class="text-xs text-gray-600">En retard: <span class="font-semibold">0</span></span>
+              <span class="text-xs text-gray-600">En retard: <span class="font-semibold">{{getLateCount()}}</span></span>
             </div>
             <div class="flex items-center justify-end">
               <div class="w-2 h-2 bg-yellow-500 rounded-full mr-1.5"></div>
-              <span class="text-xs text-gray-600">Aujourd'hui: <span class="font-semibold">0</span></span>
+              <span class="text-xs text-gray-600">Aujourd'hui: <span class="font-semibold">{{getTodayCount()}}</span></span>
             </div>
           </div>
         </div>
@@ -82,10 +82,15 @@
         <div class="mt-3">
           <div class="flex justify-between text-xs text-gray-500 mb-1">
             <span>Progression</span>
-            <span class="font-semibold text-purple-600">0%</span>
+            <span class="font-semibold text-purple-600">{{calculateProgress()}}%</span>
           </div>
           <div class="h-1.5 bg-gray-200 rounded-full overflow-hidden">
-            <div class="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full" style="width: 0%"></div>
+            <div class="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full transition-all duration-500 ease-out" 
+                [style.width.%]="calculateProgress()"></div>
+          </div>
+          <div class="flex justify-between mt-1 text-xs">
+            <span class="text-gray-500">0</span>
+            <span class="text-gray-500">{{recetteKPI.total_pbo_recetter || 0}}</span>
           </div>
         </div>
       </div>

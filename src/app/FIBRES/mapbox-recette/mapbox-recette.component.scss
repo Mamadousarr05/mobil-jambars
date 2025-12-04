@@ -282,5 +282,198 @@ transition: opacity 0.3s ease, transform 0.3s ease;
   font-size: 14px;
 }
 
+.custom-antenne-marker {
+  cursor: pointer;
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3));
+}
 
+.custom-antenne-marker:hover {
+  transform: translateY(-8px) scale(1.05);
+  filter: drop-shadow(0 6px 12px rgba(127, 34, 254, 0.4));
+}
 
+.antenne-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.antenne-halo {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  background: radial-gradient(circle, 
+    rgba(127, 34, 254, 0.3) 0%, 
+    rgba(59, 184, 219, 0.2) 30%, 
+    rgba(127, 34, 254, 0) 70%);
+  border-radius: 50%;
+  bottom: 30px;
+  animation: antenne-halo-rotate 4s infinite linear;
+}
+
+.antenne-svg {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+}
+
+.pbo-badge {
+  position: absolute;
+  top: -15px;
+  right: -15px;
+  background: linear-gradient(135deg, #7F22FE, #3BB8DB);
+  color: white;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid white;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  z-index: 3;
+  animation: badge-float 3s ease-in-out infinite;
+}
+
+.badge-text {
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.badge-subtitle {
+  font-size: 8px;
+  opacity: 0.9;
+  margin-top: -2px;
+  font-weight: 600;
+}
+
+.sparkles {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.sparkle {
+  position: absolute;
+  background: #FFD700;
+  border-radius: 50%;
+  animation: sparkle-fly 2s infinite;
+}
+
+.sparkle-1 {
+  width: 4px;
+  height: 4px;
+  top: 15px;
+  left: 10px;
+  animation-delay: 0s;
+}
+
+.sparkle-2 {
+  width: 3px;
+  height: 3px;
+  top: 5px;
+  right: 15px;
+  animation-delay: 0.7s;
+}
+
+.sparkle-3 {
+  width: 5px;
+  height: 5px;
+  bottom: 20px;
+  left: 15px;
+  animation-delay: 1.4s;
+}
+
+/* Animations */
+@keyframes antenne-halo-rotate {
+  0% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+    opacity: 0.5;
+  }
+}
+
+@keyframes badge-float {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(5deg);
+  }
+}
+
+@keyframes sparkle-fly {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-20px) translateX(10px);
+    opacity: 0;
+  }
+}
+
+.antenne-svg rect[fill="#7F22FE"] {
+  filter: url(#shineFilter);
+}
+
+.pbo-antenne-popup .mapboxgl-popup-content {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  color: white;
+  border-radius: 12px;
+  border-left: 5px solid #FFD700;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.pbo-antenne-popup .mapboxgl-popup-content::before {
+  content: "📡 PBO TECHNIQUE";
+  display: block;
+  background: linear-gradient(135deg, #7F22FE, #3BB8DB);
+  color: white;
+  padding: 10px 20px;
+  margin: -16px -16px 20px -16px;
+  border-radius: 12px 12px 0 0;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  position: relative;
+}
+
+.pbo-antenne-popup .mapboxgl-popup-content::after {
+  content: "EN ATTENTE DE VALIDATION";
+  display: block;
+  background: rgba(255, 215, 0, 0.1);
+  color: #FFD700;
+  padding: 6px 15px;
+  margin: 10px 0;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 11px;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+.pbo-antenne-popup .mapboxgl-popup-tip {
+  border-top-color: #16213e !important;
+}

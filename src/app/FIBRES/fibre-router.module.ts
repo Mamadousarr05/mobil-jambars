@@ -7,7 +7,6 @@ import { CarteComponent } from './carte/carte.component';
 import { InspectionComponent } from './inspection/inspection.component';
 import { IncidentComponent } from './incident/incident.component';
 import { SaturationComponent } from './saturation/saturation.component';
-import { prestataireGuard } from '../services/_guard/prestataire.guard';
 import { RecetteComponent } from './recette/recette.component';
 
 

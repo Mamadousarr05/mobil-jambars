@@ -100,22 +100,22 @@
                 <ion-label class="menu-item-label">Dashboard</ion-label>
               </ion-item>
 
-              <ion-item routerLink="/fibres/data" routerDirection="root" class="menu-item flex items-center space-x-2">
+              <ion-item *ngIf="!isFibrePrestataire()" routerLink="/fibres/data" routerDirection="root" class="menu-item flex items-center space-x-2">
                 <ion-icon slot="start" name="construct-outline" class="text-orange-500"></ion-icon>
                 <ion-label class="menu-item-label">Plaques</ion-label>
               </ion-item>
 
-              <ion-item routerLink="/fibres/carte" routerDirection="root" class="menu-item flex items-center space-x-2">
+              <ion-item *ngIf="!isFibrePrestataire()" routerLink="/fibres/carte" routerDirection="root" class="menu-item flex items-center space-x-2">
                 <ion-icon slot="start" name="map-outline" class="text-orange-500"></ion-icon>
                 <ion-label class="menu-item-label">Map</ion-label>
               </ion-item>
 
-              <ion-item routerLink="/fibres/inspection" routerDirection="root" class="menu-item flex items-center space-x-2">
+              <ion-item *ngIf="!isFibrePrestataire()" routerLink="/fibres/inspection" routerDirection="root" class="menu-item flex items-center space-x-2">
                 <ion-icon slot="start" name="search-outline" class="text-orange-500"></ion-icon>
                 <ion-label class="menu-item-label">Inspection</ion-label>
               </ion-item>
 
-              <ion-item routerLink="/fibres/incident" routerDirection="root" class="menu-item flex items-center space-x-2">
+              <ion-item *ngIf="!isFibrePrestataire()" routerLink="/fibres/incident" routerDirection="root" class="menu-item flex items-center space-x-2">
                 <ion-icon slot="start" name="alert-circle-outline" class="text-orange-500"></ion-icon>
                 <ion-label class="menu-item-label">Incident</ion-label>
               </ion-item>
@@ -123,6 +123,11 @@
               <ion-item routerLink="/fibres/saturation" routerDirection="root" class="menu-item flex items-center space-x-2">
                 <ion-icon slot="start" name="speedometer-outline" class="text-orange-500"></ion-icon>
                 <ion-label class="menu-item-label">Saturation</ion-label>
+              </ion-item>
+
+              <ion-item *ngIf="!isFibrePrestataire()" routerLink="/fibres/recette" routerDirection="root" class="menu-item flex items-center space-x-2">
+                <ion-icon slot="start" name="document-text-outline" class="text-orange-500"></ion-icon>
+                <ion-label class="menu-item-label">Recette</ion-label>
               </ion-item>
           </li>
 
