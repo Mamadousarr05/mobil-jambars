@@ -54,27 +54,16 @@ export class AddProcessComponent implements OnInit {
     getOperations(): void {
     this.operationService.getTypeOperation().subscribe(
       (res: any) => {
-        const allTypes = res.data;
-        const filteredTypes = allTypes.filter(
+        this.operations = res.data.filter(
           (type: any) => type.nom === 'MP_Check_Liste_Journalier'
         );
-
-        this.operations = filteredTypes.filter((type: any) => {
-          const equipe = type?.equipe;
-          if (!equipe) return false;
-
-          const isMember = equipe.membres?.some(
-            (member: any) => member.email === this.currentUser?.email
-          );
-          const isResponsable = equipe.responsable?.email === this.currentUser?.email;
-
-          return isMember || isResponsable;
-        });
       },
       (error) => {
+        console.error(error);
       }
     );
   }
+
 
 
 

@@ -153,12 +153,20 @@ export class ProcessService extends ResApiService<Process> {
     });
   }
 
-  public getProcessByEmail(email: string, page: number, size: number) {
-    const encodedEmail = encodeURIComponent(email); 
+  public getProcessByEmail(
+    email: string,
+    page: number,
+    size: number,
+    params: any
+  ) {
+    const encodedEmail = encodeURIComponent(email);
+
     return this.http.get(
-      `${environment.API_MP}/oto/process/user/${encodedEmail}/page/${page}/size/${size}`
+      `${environment.API_MP}/oto/process/user/${encodedEmail}/page/${page}/size/${size}`,
+      { params }
     );
   }
+
 
   public getOneProcess(idprocess: string) {
     return this.http.get(
