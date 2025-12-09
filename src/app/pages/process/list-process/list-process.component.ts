@@ -1,4 +1,4 @@
-	  import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { Process } from 'src/app/_models/process';
@@ -14,8 +14,8 @@ import { ProcessService } from 'src/app/services/process.service';
 export class ListProcessComponent implements OnInit {
 
   operations: Process[] = [];
+  filteredOperations: Process[] = [];
   allOperations: Process[] = []; 
-  filteredOperations: Process[] = []; // Pour stocker les opérations filtrées
   users: User[] = [];
   
   currentPage = 0;
@@ -26,7 +26,6 @@ export class ListProcessComponent implements OnInit {
   hasMore = true;
   searchTerm = '';
   isSearching = false;
-  showTodayOnly = false; // Nouvelle variable pour le filtre "Aujourd'hui"
   currentUser!: User;
 
   activeProcessId: number | null = null;
@@ -41,7 +40,25 @@ export class ListProcessComponent implements OnInit {
   ngOnInit() {
     this.loadAllProcesses();
     this.currentUser = this.authService.getUser();
-    console.log("user connecté", this.currentUser);
+  }
+
+  filterProcessesByUser(processes: Process[]): Process[] {
+    if (!this.currentUser?.email) {
+      return [];
+    }
+    
+    const userEmail = this.currentUser.email.toLowerCase();
+    
+    return processes.filter(process => {
+      if (!process.taches || process.taches.length === 0) {
+        return false;
+      }
+
+      return process.taches.some(tache => {
+        const porteurEmail = tache.porteur?.email?.toLowerCase();
+        return porteurEmail === userEmail;
+      });
+    });
   }
 
   filterPastAndCurrentProcesses(processes: Process[]): Process[] {
@@ -58,21 +75,6 @@ export class ListProcessComponent implements OnInit {
     });
   }
 
-  // Nouvelle fonction pour filtrer uniquement les processus d'aujourd'hui
-  filterTodayProcesses(processes: Process[]): Process[] {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    
-    return processes.filter(process => {
-      if (!process.debut) return false;
-      
-      const processDate = new Date(process.debut);
-      processDate.setHours(0, 0, 0, 0);
-      
-      return processDate.getTime() === today.getTime();
-    });
-  }
-
   sortProcessesByStartDate(processes: Process[]): Process[] {
     return processes.sort((a, b) => {
       const dateA = a.debut ? new Date(a.debut).getTime() : 0;
@@ -86,153 +88,94 @@ export class ListProcessComponent implements OnInit {
     const user = this.authService.getUser();
     
     if (!user || !user.email) {
-      console.error('Aucun utilisateur connecté ou email introuvable');
       return Promise.resolve();
     }
 
     const email = user.email;
 
     return new Promise((resolve) => {
-      this.operationService.getProcessByEmail(email, 0, 10000, {}).subscribe(
+      this.operationService.getProcessByEmail(email, 0, 100, {}).subscribe(
         (res: any) => {
           if (res.data && res.data.content) {
             this.allOperations = res.data.content;
-            this.filteredOperations = this.filterPastAndCurrentProcesses(this.allOperations);
-            console.log(`Données chargées pour la recherche: ${this.allOperations.length} processus`);
           }
           resolve();
         },
         error => {
-          console.error('Erreur lors du chargement des données pour la recherche :', error);
           resolve();
         }
       );
     });
   }
 
-  loadAllProcesses(append: boolean = false, searchParams: any = {}): void {
+    loadAllProcesses(append: boolean = false): void {
     if (this.isLoading || (!append && this.isSearching)) return;
 
     this.isLoading = true;
     const user = this.authService.getUser();
     
     if (!user || !user.email) {
-      console.error('Aucun utilisateur connecté ou email introuvable');
       this.isLoading = false;
       return;
     }
 
     const email = user.email;
 
-    // Si on recherche avec des paramètres, utiliser la recherche côté serveur
-    if (Object.keys(searchParams).length > 0) {
-      this.performServerSearch(searchParams, append);
-      return;
-    }
+    const today = new Date();
+    const formattedDate = today.toLocaleDateString('fr-FR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
 
-    // Sinon, charger normalement
-    this.operationService.getProcessByEmail(email, this.currentPage, this.pageSize, {}).subscribe(
-      (res: any) => {
-        this.processLoadedData(res, append);
-      },
-      error => {
-        console.error('Erreur lors de la récupération des Processus :', error);
-        this.isLoading = false;
-      }
-    );
-  }
-
-  private processLoadedData(res: any, append: boolean): void {
-    if (res.data && res.data.content) {
-      let processedData = res.data.content;
-      
-      // Filtrer pour n'afficher que les processus avec une date
-      processedData = processedData.filter((process: Process) => !!process.debut);
-      
-      // Trier par date
-      processedData = this.sortProcessesByStartDate(processedData);
-
-      if (append) {
-        this.operations = [...this.operations, ...processedData];
-      } else {
-        this.operations = processedData;
-      }
-
-      // Appliquer le filtre "Aujourd'hui" si activé
-      if (this.showTodayOnly) {
-        this.applyTodayFilter();
-      }
-
-      this.totalElements = res.data.totalElements;
-      this.totalPages = res.data.totalPages;
-      this.hasMore = !res.data.last;
-      
-      console.log(`Page ${this.currentPage} chargée. Processus: ${this.operations.length}/${res.data.content.length}`);
-    }
-    this.isLoading = false;
-
-    if (!append && this.allOperations.length === 0 && !this.isSearching) {
-      this.loadAllProcessesForSearch();
-    }
-  }
-
-  // Nouvelle fonction pour effectuer la recherche côté serveur
-  private performServerSearch(searchParams: any, append: boolean = false): void {
-    const user = this.authService.getUser();
-    
-    if (!user || !user.email) {
-      this.isLoading = false;
-      return;
-    }
-
-    const email = user.email;
-    
-    // Préparer les paramètres de recherche
-    const params = {
-      search: searchParams.searchTerm || '',
-      page: append ? this.currentPage : 0,
-      size: this.pageSize
+    const apiFilters = {
+      filters: JSON.stringify({
+        "porteur.email": {
+          value: email,
+          matchMode: "equals"
+        },
+        "debut": {
+          value: formattedDate, 
+          matchMode: "lessThanOrEqualTo"
+        }
+      })
     };
 
-    console.log('🔍 Recherche côté serveur avec params:', params);
-
-    this.operationService.getProcessByEmail(email, params.page, params.size, params).subscribe(
-      (res: any) => {
-        this.processSearchResults(res, append);
-      },
-      error => {
-        console.error('Erreur lors de la recherche côté serveur :', error);
-        this.isLoading = false;
-      }
-    );
-  }
-
-  private processSearchResults(res: any, append: boolean): void {
-    if (res.data && res.data.content) {
-      let processedData = res.data.content;
-      
-      // Filtrer pour n'afficher que les processus avec une date
-      processedData = processedData.filter((process: Process) => !!process.debut);
-      
-      // Trier par date
-      processedData = this.sortProcessesByStartDate(processedData);
-
-      if (append) {
-        this.operations = [...this.operations, ...processedData];
-      } else {
-        this.operations = processedData;
-      }
-
-      this.totalElements = res.data.totalElements;
-      this.totalPages = res.data.totalPages;
-      this.hasMore = !res.data.last;
-      
-      console.log(`Résultats de recherche: ${this.operations.length} processus trouvés`);
+    if (!append) {
+      this.currentPage = 0;
     }
-    this.isLoading = false;
+
+    this.operationService
+      .getProcessByEmail(email, this.currentPage, this.pageSize, apiFilters)
+      .subscribe(
+        (res: any) => {
+          console.log('Processed Data:', res);
+
+          if (res.data && res.data.content) {
+            if (append) {
+
+              this.operations = [...this.operations, ...res.data.content];
+            } else {
+              this.operations = res.data.content;
+            }
+            
+            this.filteredOperations = this.operations;
+
+            this.totalElements = res.data.totalElements;
+            this.totalPages = res.data.totalPages;
+            this.hasMore = !res.data.last;
+            this.currentPage++;
+          }
+
+          this.isLoading = false;
+        },
+        error => {
+          console.error('Error loading processes:', error);
+          this.isLoading = false;
+        }
+      );
   }
 
-  // Modifier la fonction search pour utiliser les params
   search(term: string) {
     this.searchTerm = term.trim().toLowerCase();
 
@@ -246,46 +189,44 @@ export class ListProcessComponent implements OnInit {
     this.isSearching = true;
     this.isLoading = true;
 
-    // Réinitialiser la pagination pour la recherche
-    if (!this.isSearching) {
-      this.currentPage = 0;
-      this.operations = [];
-    }
-
-    // Effectuer la recherche côté serveur avec les params
-    const searchParams = {
-      searchTerm: this.searchTerm
-    };
-
-    this.loadAllProcesses(false, searchParams);
-  }
-
-  // Nouvelle fonction pour basculer le filtre "Aujourd'hui"
-  toggleTodayFilter(): void {
-    this.showTodayOnly = !this.showTodayOnly;
-    
-    if (this.showTodayOnly) {
-      this.applyTodayFilter();
+    if (this.allOperations.length === 0) {
+      this.loadAllProcessesForSearch().then(() => {
+        this.performSearch();
+      });
     } else {
-      // Réinitialiser à tous les processus
-      this.resetToAllProcesses();
+      this.performSearch();
     }
   }
 
-  // Appliquer le filtre "Aujourd'hui"
-  applyTodayFilter(): void {
-    if (this.operations.length > 0) {
-      this.operations = this.filterTodayProcesses(this.operations);
-      this.totalElements = this.operations.length;
-      this.hasMore = false; // Désactiver le chargement infini pendant le filtre
+  private performSearch(): void {
+    if (this.allOperations.length === 0) {
+      this.operations = [];
+      this.totalElements = 0;
+      this.isLoading = false;
+      return;
     }
-  }
+    
+    const searchTerm = this.searchTerm.toLowerCase();
+    
+    const filteredOperations = this.allOperations.filter((operation) => {
+      const siteName = operation.site?.nomSite || '';
+      const siteNameMatch = siteName.toLowerCase().includes(searchTerm);
+      
+      const description = operation.description || '';
+      const descriptionMatch = description.toLowerCase().includes(searchTerm);
+      
+      return siteNameMatch || descriptionMatch;
+    });
 
-  // Réinitialiser à tous les processus
-  resetToAllProcesses(): void {
-    // Recharger les données sans filtre
-    this.resetPagination();
-    this.loadAllProcesses();
+    const filteredByUser = this.filterProcessesByUser(filteredOperations);
+    const filteredByDate = filteredByUser.filter(process => !!process.debut);
+
+    this.operations = this.sortProcessesByStartDate(filteredByDate);
+    this.filteredOperations = this.operations;
+    this.totalElements = filteredByDate.length;
+    this.hasMore = false;
+    
+    this.isLoading = false;
   }
 
   private filterAllProcesses(processes: Process[]): Process[] {
@@ -308,6 +249,7 @@ export class ListProcessComponent implements OnInit {
   resetPagination(): void {
     this.currentPage = 0;
     this.operations = [];
+    this.filteredOperations = [];
     this.hasMore = true;
     this.isSearching = false;
   }
@@ -316,44 +258,43 @@ export class ListProcessComponent implements OnInit {
     if (!this.isSearching && this.hasMore && !this.isLoading) {
       this.currentPage++;
       this.loadAllProcesses(true);
-    } else if (this.isSearching && this.hasMore && !this.isLoading) {
-      // Pour la recherche, continuer avec les mêmes paramètres
-      this.currentPage++;
-      const searchParams = {
-        searchTerm: this.searchTerm
-      };
-      this.loadAllProcesses(true, searchParams);
     }
   }
 
-  @HostListener('window:scroll', ['$event'])
-  onScroll(event: any): void {
-    if (this.isSearching) return;
-    
-    const threshold = 100;
-    const position = window.scrollY + window.innerHeight;
-    const height = document.documentElement.scrollHeight;
+    @HostListener('window:scroll', ['$event'])
+    onScroll(event: any): void {
+      if (this.isSearching || this.isLoading) return;
+      
+      const threshold = 100;
+      const position = window.scrollY + window.innerHeight;
+      const height = document.documentElement.scrollHeight;
 
-    if (position > height - threshold && this.hasMore && !this.isLoading) {
-      this.loadMore();
+      if (position > height - threshold && this.hasMore) {
+        this.loadMore();
+      }
     }
-  }
 
-  onContainerScroll(event: any): void {
-    const threshold = 100;
-    const container = event.target;
-    const position = container.scrollTop + container.offsetHeight;
-    const height = container.scrollHeight;
+    onContainerScroll(event: any): void {
+      if (this.isSearching || this.isLoading) return;
+      
+      const container = event.target;
+      const threshold = 50;
+      const position = container.scrollTop + container.offsetHeight;
+      const height = container.scrollHeight;
 
-    if (position > height - threshold && this.hasMore && !this.isLoading) {
-      this.loadMore();
+      if (position > height - threshold && this.hasMore) {
+        this.loadMore();
+      }
     }
-  }
+
+
 
   actualiserProcess() {
     this.allOperations = [];
-    this.showTodayOnly = false;
-    this.resetPagination();
+    this.operations = [];
+    this.filteredOperations = [];
+    this.currentPage = 0; 
+    this.hasMore = true; 
     this.loadAllProcesses();
   }
 
@@ -389,7 +330,8 @@ export class ListProcessComponent implements OnInit {
               next: () => {
                 this.showSuccessPopup();
                 this.allOperations = [];
-                this.showTodayOnly = false;
+                this.operations = [];
+                this.filteredOperations = [];
                 this.resetPagination();
                 this.loadAllProcesses();
               },
@@ -446,36 +388,23 @@ export class ListProcessComponent implements OnInit {
   }
 
   get ProcessEnCours() {
-    return this.operations.filter(i => i.statut === 'en cours');
+    return this.filteredOperations.filter(i => i.statut === 'en cours');
   }
 
   get ProcessEnAttente() {
-    return this.operations.filter(i => i.statut === 'en attente');
+    return this.filteredOperations.filter(i => i.statut === 'en attente');
   }
 
   get ProcessTermine() {
-    return this.operations.filter(i => i.statut === 'cloture');
+    return this.filteredOperations.filter(i => i.statut === 'cloture');
   }
 
   get ProcessGelee() {
-    return this.operations.filter(i => i.statut === 'gelee');
+    return this.filteredOperations.filter(i => i.statut === 'gelee');
   }
 
   get ProcessSoldee() {
-    return this.operations.filter(i => i.statut === 'soldee');
-  }
-
-  // Nouvelle propriété calculée pour les processus d'aujourd'hui
-  get ProcessToday() {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    
-    return this.operations.filter(process => {
-      if (!process.debut) return false;
-      const processDate = new Date(process.debut);
-      processDate.setHours(0, 0, 0, 0);
-      return processDate.getTime() === today.getTime();
-    });
+    return this.filteredOperations.filter(i => i.statut === 'soldee');
   }
 
   goPa() {
