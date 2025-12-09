@@ -7,7 +7,7 @@ import { CarteComponent } from './carte/carte.component';
 import { InspectionComponent } from './inspection/inspection.component';
 import { IncidentComponent } from './incident/incident.component';
 import { SaturationComponent } from './saturation/saturation.component';
-import { prestataireGuard } from '../services/_guard/prestataire.guard';
+import { RecetteComponent } from './recette/recette.component';
 
 
 
@@ -29,29 +29,30 @@ export const fibreRoutes: Routes = [
       {
         path: 'data',
         component: DataComponent,
-        canActivate: [prestataireGuard]
       },
       {
         path: 'carte',
         component: CarteComponent,
-        canActivate: [prestataireGuard]
       },
 
       {
         path: 'inspection',
         component: InspectionComponent,
-        canActivate: [prestataireGuard]
       },
 
       {
         path: 'incident',
         component: IncidentComponent,
-        canActivate: [prestataireGuard]
       },
 
       {
         path: 'saturation',
         component: SaturationComponent
+      },
+
+      {
+        path: 'recette',
+        component: RecetteComponent
       },
     ]
   }

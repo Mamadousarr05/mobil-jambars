@@ -98,4 +98,27 @@ user:any
   });
 }
 
+isFibrePrestataire(): boolean {
+  try {
+    let token = this.tokenService.token;
+    if (!token) {
+      token = localStorage.getItem('token') || '';
+    }
+    
+    if (!token) return false;
+    
+    const payload = token.split('.')[1];
+    const decoded = JSON.parse(atob(payload));
+    
+    console.log('Token décodé:', decoded);
+    console.log('Rôles fibre:', decoded?.resource_access?.fibre?.roles);
+    
+    return decoded?.resource_access?.fibre?.roles?.includes('ROLE_FIBRE_PRESTATAIRE') || false;
+    
+  } catch (error) {
+    console.error('Erreur de vérification du rôle:', error);
+    return false;
+  }
+}
+
 }

@@ -32,6 +32,8 @@ import { DrvZonePlaqueComponent } from './drv-zone-plaque/drv-zone-plaque.compon
 import { EnablerSdkModule, SdkConfig } from 'enabler-sdk-angular';
 import { MapboxSaturationComponent } from './mapbox-saturation/mapbox-saturation.component';
 import { SaturationComponent } from './saturation/saturation.component';
+import { MapboxRecetteComponent } from './mapbox-recette/mapbox-recette.component';
+import { RecetteComponent } from './recette/recette.component';
 
 
 const fibreEnablerSdkConfig: SdkConfig = {
@@ -72,7 +74,9 @@ API_ENDPOINT: environment.API_ENABLER
     IncidentComponent,
     DrvZonePlaqueComponent,
     MapboxSaturationComponent,
-    SaturationComponent
+    SaturationComponent,
+    MapboxRecetteComponent,
+    RecetteComponent
   ],
     
 

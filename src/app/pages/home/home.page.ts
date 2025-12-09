@@ -2,6 +2,7 @@ import { AuthenticationService } from 'src/app/services/_auth/authentication.ser
 import { Component, OnInit } from '@angular/core';
 import {NavbarService} from "../../services/navbar.service";
 import {Router} from "@angular/router";
+import { NgIf } from '@angular/common';
 
 @Component({
   selector: 'app-home',
@@ -40,33 +41,37 @@ export class HomePage implements OnInit {
     }
    
     hasAccess(appName: string): boolean {
+
+    if (this.isFibrePrestataire()) {
+      return appName.toUpperCase().trim() === 'FIBRE';
+    }
   
-  // Normalise le nom de l'application (majuscules + suppression des espaces)
-  const normalizedApp = appName.toUpperCase().trim();
+    // Normalise le nom de l'application (majuscules + suppression des espaces)
+    const normalizedApp = appName.toUpperCase().trim();
 
-  // Récupère les applications associées à l'utilisateur actuel (ou un tableau vide par défaut)
-  const userApps = this.currentUser?.applications || [];
+    // Récupère les applications associées à l'utilisateur actuel (ou un tableau vide par défaut)
+    const userApps = this.currentUser?.applications || [];
 
-  // Vérifie si l'application est publique (accessible à tous)
-  const isPublic = this.publicApps.includes(normalizedApp);
+    // Vérifie si l'application est publique (accessible à tous)
+    const isPublic = this.publicApps.includes(normalizedApp);
 
-  // Vérifie si l'application figure dans la liste des applications de l'utilisateur
-  const hasUserAccess = userApps.some((app: any) =>
-    app.name?.toUpperCase().trim() === normalizedApp
-  );
+    // Vérifie si l'application figure dans la liste des applications de l'utilisateur
+    const hasUserAccess = userApps.some((app: any) =>
+      app.name?.toUpperCase().trim() === normalizedApp
+    );
 
-  return isPublic || hasUserAccess;
-  
+    return isPublic || hasUserAccess;
+    
 
-  // TODO: Supprimer ce retour forcé lorsque la logique d'accès sera réactivée
-  return true;
+    // TODO: Supprimer ce retour forcé lorsque la logique d'accès sera réactivée
+    return true;
 }
     
     
     appCards = [
       { key: 'BYOS', title: 'BYOS', description: 'Déploiement Radio', icon: 'build-outline', gradient: 'linear-gradient(to bottom right, #38b2ac, #319795)' },
       { key: 'QOS UNIVERSE', title: 'QOS Universe', description: 'Suivi Qos et plaintes réseau', icon: 'sunny-outline', gradient: 'linear-gradient(to bottom right, #f6ad55, #ed8936)' },
-      { key: 'FIBRE', title: 'Fibre', description: 'Dashboard Fibre', icon: 'color-wand-outline', gradient: 'linear-gradient(to bottom right, #9f7aea, #805ad5)' },
+      { key: 'FIBRE', title: 'Fibre', description: 'Dashboard Fibre', icon: 'color-wand-outline', gradient: 'linear-gradient(to bottom right, #9f7aea, #805ad5)'},
       { key: 'NUR', title: 'NUR', description: 'Indisponibilités réseaux', icon: 'cash-outline', gradient: 'linear-gradient(to bottom right, #f97316, #ea580c)' },
       { key: 'QoS Ambassadors', title: 'QoS Ambassadors', description: 'Tests de débit', icon: 'wifi-outline', gradient: 'linear-gradient(to bottom right, #fb7185, #f43f5e)' },
       { key: 'EDF', title: 'EDF', description: 'Ecole de la fibre', icon: 'ribbon-outline', gradient: 'linear-gradient(to bottom right, #facc15, #eab308)' },
@@ -115,6 +120,11 @@ export class HomePage implements OnInit {
       }
     }
     
+
+    isFibrePrestataire(): boolean {
+      const result = this.authService.isFibrePrestataire();
+      return result;
+    }
     
     
 
