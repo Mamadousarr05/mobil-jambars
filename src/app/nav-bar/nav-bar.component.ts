@@ -3,8 +3,6 @@ import { Router, NavigationEnd } from '@angular/router';
 import { AuthenticationService } from '../services/_auth/authentication.services';
 import { User } from '../_models/user';
 import {NavbarService} from "../services/navbar.service";
-import { hasPrestataireAccess } from '../FIBRES/prestataire/prestataire';
-
 @Component({
   selector: 'app-navbar',
   templateUrl: './nav-bar.component.html',
@@ -62,12 +60,19 @@ export class NavbarComponent implements OnInit {
       this.renderer.removeClass(document.body, 'dark-theme');
     }
   }
-  getCurrentUser(): void {
+    getCurrentUser(): void {
     this.currentUser = this.authService.getUser();
   }
+ 
+  debugUserInfo(): void {
+    console.log('Current User:', this.currentUser);
+    console.log('isFibrePrestataire:', this.isFibrePrestataire());
+  }
+  
+  isFibrePrestataire(): boolean {
+    const result = this.authService.isFibrePrestataire();
+  //  console.log('Vérification rôle prestataire:', result);
+    return result;
+  }
 
-   RolePrestataire(): boolean {
-      const userEmail = this.currentUser?.email || this.authService.user?.email;
-      return hasPrestataireAccess(userEmail);
-    }
 }
