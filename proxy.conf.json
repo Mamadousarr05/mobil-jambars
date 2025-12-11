@@ -25,10 +25,13 @@
   },
 
   "/nurb": {
-    "target": "https://gateway.jambars.orange-sonatel.com",
+    "target": "http://localhost:3012",
     "secure": false,
     "changeOrigin": true,
-    "logLevel": "debug"
+    "logLevel": "debug",
+    "pathRewrite": {
+    "^/nurb": ""
+  }
   },
   "/predict": {
     "target": "https://gateway.jambars-rec.orange-sonatel.com",

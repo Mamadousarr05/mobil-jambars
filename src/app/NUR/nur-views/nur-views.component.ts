@@ -22,6 +22,7 @@ import {
 import { Subject, BehaviorSubject, timer } from 'rxjs';
 import { Prediction } from '../models/prediction_model';
 import { WeatherDataService } from '../nurServices/nur-data-services';
+import { NurHourlyService } from '../nurServices/nur-hourly-service';
 import { PredictService } from '../nurServices/prediction_data_service';
 import { HttpErrorResponse } from '@angular/common/http';
 import {DatePipe} from "@angular/common";
@@ -127,7 +128,7 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
 
   constructor(private weatherService: WeatherDataService,private predictionService: PredictService,
     private datePipe: DatePipe, private cdr: ChangeDetectorRef, private cacheService: CacheService,
-    private nurRegionsService: NurRegionsService) {
+    private nurRegionsService: NurRegionsService, private nurHourlyService: NurHourlyService) {
     const todayDate = new Date();
     this.weatherData = new NurData()
     this.previousMonthData = new NurData()
@@ -252,10 +253,11 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     };
     
     this.loadWeatherData(this.today);
-    this.scrollToToday();
-    this.loadData30mn(this.today)
-    this.loadDataAndPrepareCharts();
-    this.loadRegionsData();
+    // Charger aussi les données 30mn pour l'évolution horaire
+    this.loadData30mn(this.today);
+    //this.scrollToToday();
+    //this.loadDataAndPrepareCharts();
+    //this.loadRegionsData();
 
     // Observer pour le scroll
     this.dataLoaded
@@ -590,7 +592,7 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
 
       const lastFiveDays = sortedDayRanges.slice(0, 15);
       this.dayRanges = lastFiveDays.reverse();
-      this.getPredictions();
+      //this.getPredictions();
       this.searchingDayRang = false;
       this.readyDayRang = true;
       this.ready = true;
@@ -657,10 +659,10 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
 
     // Créez un tableau d'Observables pour chaque appel API
     const observables: Observable<any>[] = last7Days.map(date => {
-      return this.weatherService.getDaily30mn(date).pipe(
+      return this.nurHourlyService.getDaily30mn(date).pipe(
         map((data: any) => {
-          this.buildChart(data); // Construire le graphique avec les données
-          return data?.nurByHourExclus || []; // Retourner nurByHourExclus ou un tableau vide
+          // data est déjà un tableau de documents {id, date, nur, ...}
+          return Array.isArray(data) ? data : [];
         }),
         catchError((error: HttpErrorResponse) => {
           return of([]); // En cas d'erreur, retourner un tableau vide
@@ -693,28 +695,30 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     const cacheKey = 'nur30mn+'+this.formatDate(new Date(date),0);
     if (this.cacheService.has(cacheKey)) {
       const data:any = this.cacheService.get(cacheKey)?.value;
-      this.nurByHour = data.nurByHourExclus
-      this.buildChart(data)
+      // data est attendu comme un tableau d'objets {id, date, nur, ...}
+      this.nurByHour = Array.isArray(data) ? data : [];
+      // this.buildChart(data) // Optionnel : chart global désactivé dans le template
       this.isLoadingChart = false;
       return;
     }
     this.cacheService.cachedRequest(
       cacheKey,
-      this.weatherService.getDaily30mn(date),
+      this.nurHourlyService.getDaily30mn(date),
       10
     ).subscribe((data:any) => {
-      this.nurByHour = data.nurByHourExclus
-      this.buildChart(data)
+      this.nurByHour = Array.isArray(data) ? data : [];
+      // this.buildChart(data)
       this.isLoadingChart = false;
     });
   }
-  getFutureDate(i: number): string {
+ /*  getFutureDate(i: number): string {
     const today = this.weatherData.today ? new Date(this.weatherData?.today?.date as any) : new Date();
     const futureDate = new Date(today);
     futureDate.setDate(today.getDate() + i);
     return futureDate.toISOString();
-  }
+  } */
 
+  /**  Récupération des données NUR passée Intervalle 1 mois */
 
   loadPreviousMonthData(): void {
     const previousMonthDate = new Date();
@@ -733,7 +737,11 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       }
     );
   }
-  loadDataAndPrepareCharts(): void {
+
+
+
+
+  /* loadDataAndPrepareCharts(): void {
     forkJoin([
       this.weatherService.getDailyData(this.today),
       this.predictionService.getPredictions({ ds: this.today })
@@ -748,7 +756,9 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
 
       }
     );
-  }
+  } */
+
+
   prepareChartData(): void {
     const dayRanges = this.weatherData?.dayRange || [];
     const previousDayRanges = this.previousMonthData?.dayRange || [];
@@ -1020,7 +1030,7 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
         
         break;
       case 'day':
-        this.loadData30mn(this.today + " 23:59:59");
+        this.loadData30mn(this.today);
         break;
       case 'week':
         this.loadWeeklyData(this.currentDate + " 23:59:59");

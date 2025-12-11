@@ -8,7 +8,7 @@
 </ion-header>
 <ion-content class="loading-screen">
   <div class="background-color">
-    <div class="container" *ngIf="!searching && ready && (dayRanges && dayRanges.length > 0)">
+    <div class="container" *ngIf="dayRanges && dayRanges.length > 0">
 
       <div class="weather-container" *ngIf="(dayRanges && dayRanges.length > 0)">
         <div class="weather-scroll-container">
@@ -148,20 +148,23 @@
 
 
           </div>
+          <p *ngIf="!nurByHour || nurByHour.length === 0" class="text-center text-sm text-gray-500 p-2">
+            Aucune donnée horaire disponible pour cette date.
+          </p>
         </div>
       </div>
-      <app-heatmap *ngIf="showChart"></app-heatmap>
-      <app-skeleton *ngIf="!showChart" [impact]="true"></app-skeleton>
-      <div class="button-group" style="margin-top: 10px;">
+      <app-heatmap></app-heatmap>
+      <!-- <app-skeleton *ngIf="!showChart" [impact]="true"></app-skeleton> -->
+      <!-- <div class="button-group" style="margin-top: 10px;">
         <button *ngFor="let button of chartDays.buttons"
                 (click)="setChartView(button.view, $event)"
                 [ngClass]="{'active': currentView === button.view}">
           {{ button.label }}
         </button>
-      </div>
+      </div> -->
 
       <div *ngIf="showChart && !isLoadingChart">
-        <app-chart-double *ngIf="currentView === 'day'"
+        <!-- <app-chart-double *ngIf="currentView === 'day'"
           [colors]="chartDays.colors"
           [xlabel]="chartDays.xlabel"
           [name1]="chartDays.name1"
@@ -171,10 +174,10 @@
           [nur]="chartDays.nur"
           [nur2]="chartDays.nur2"
           [title]="chartDays.title">
-        </app-chart-double>
+        </app-chart-double> -->
 
         <!-- Vue mensuelle -->
-        <app-chart-double *ngIf="currentView === 'month'"
+        <!-- <app-chart-double *ngIf="currentView === 'month'"
           [colors]="chartMonth.colors"
           [xlabel]="chartMonth.xlabel"
           [name1]="chartMonth.name1"
@@ -183,10 +186,10 @@
           [nur]="chartMonth.nur"
           [nur2]="chartMonth.nur2"
           [title]="chartMonth.title">
-        </app-chart-double>
+        </app-chart-double> -->
 
         <!-- Vue hebdomadaire -->
-        <app-chart-double *ngIf="currentView === 'week'"
+        <!-- <app-chart-double *ngIf="currentView === 'week'"
           [colors]="chartWeek.colors"
           [xlabel]="chartWeek.xlabel"
           [name1]="chartWeek.name1"
@@ -197,8 +200,8 @@
           [nur2]="chartWeek.nur2"
           [title]="chartWeek.title">
         </app-chart-double>
-
-        <app-chart-double *ngIf="currentView === 'year' &&  filtreChartYearSelected == 'Mois'"
+ -->
+        <!-- <app-chart-double *ngIf="currentView === 'year' &&  filtreChartYearSelected == 'Mois'"
           [colors]="chartYear.colors"
           [xlabel]="chartYear.xlabel"
           [name1]="chartYear.name1"
@@ -207,9 +210,9 @@
           [seuil]="chartYear.seuil"
           [nur]="chartYear.nur"
           [nur2]="chartYear.nur2"
-          [title]="chartYear.title">
-        </app-chart-double>
-        <app-chart-double *ngIf="currentView === 'year' &&  filtreChartYearSelected == 'Semaine'"
+          [title]="chartYear.title"> 
+        </app-chart-double>-->
+       <!--  <app-chart-double *ngIf="currentView === 'year' &&  filtreChartYearSelected == 'Semaine'"
           [colors]="chartYearWeek.colors"
           [xlabel]="chartYearWeek.xlabel"
           [name1]="chartYearWeek.name1"
@@ -219,7 +222,7 @@
           [nur]="chartYearWeek.nur"
           [nur2]="chartYearWeek.nur2"
           [title]="chartYearWeek.title">
-        </app-chart-double>
+        </app-chart-double> -->
         <div *ngIf="currentView === 'year'" class="button-group" style="margin-top: 10px;">
           <button *ngFor="let button of filtreChartYear"
                   (click)="setSelectChartYear(button)"
@@ -231,8 +234,8 @@
 
         <!-- Message pour les autres vues -->
       </div>
-      <app-skeleton *ngIf="isLoadingChart" [impact]="true"></app-skeleton>
-      <div *ngIf="!showChart" role="status" class="max-w-sm animate-pulse mt-4">
+      <!-- <app-skeleton *ngIf="isLoadingChart" [impact]="true"></app-skeleton> -->
+      <!-- <div *ngIf="!showChart" role="status" class="max-w-sm animate-pulse mt-4">
         <div class="h-2.5 bg-gray-200 w-48 mb-4"></div>
         <div class="h-2 bg-gray-200 max-w-[360px] mb-2.5"></div>
         <div class="h-2 bg-gray-200 mb-2.5"></div>
@@ -240,25 +243,15 @@
         <div class="h-2 bg-gray-200 max-w-[300px] mb-2.5"></div>
         <div class="h-2 bg-gray-200 max-w-[360px]"></div>
         <span class="sr-only">Loading...</span>
-      </div>
-      <div class="p-6">
+      </div> -->
+      <!-- <div class="p-6">
         <app-map></app-map>
-      </div>
+      </div> -->
 
      
     </div>
 
 
   </div>
-  <app-skeleton *ngIf="searching && !ready" [impact]="true"></app-skeleton>
-  <app-skeleton *ngIf="searching && !ready" [impact]="true"></app-skeleton>
-  <app-skeleton *ngIf="searching && !ready" [impact]="true"></app-skeleton>
-
-
- 
- 
-    
-
-    
 </ion-content>
 <app-chat [application]="'nur'"></app-chat>
