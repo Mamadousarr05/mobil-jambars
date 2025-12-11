@@ -17,6 +17,8 @@ export class ListProcessComponent implements OnInit {
   filteredOperations: Process[] = [];
   allOperations: Process[] = []; 
   users: User[] = [];
+  isAdmin: boolean = false;
+
   
   currentPage = 0;
   pageSize = 10;
@@ -40,6 +42,7 @@ export class ListProcessComponent implements OnInit {
   ngOnInit() {
     this.loadAllProcesses();
     this.currentUser = this.authService.getUser();
+    
   }
 
   filterProcessesByUser(processes: Process[]): Process[] {
@@ -109,72 +112,79 @@ export class ListProcessComponent implements OnInit {
   }
 
     loadAllProcesses(append: boolean = false): void {
-    if (this.isLoading || (!append && this.isSearching)) return;
+      if (this.isLoading || (!append && this.isSearching)) return;
 
-    this.isLoading = true;
-    const user = this.authService.getUser();
-    
-    if (!user || !user.email) {
-      this.isLoading = false;
-      return;
-    }
+      this.isLoading = true;
+      const user = this.authService.getUser();
 
-    const email = user.email;
+      if (!user || !user.email) {
+        this.isLoading = false;
+        return;
+      }
 
-    const today = new Date();
-    const formattedDate = today.toLocaleDateString('fr-FR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    });
+      const email = user.email;
 
-    const apiFilters = {
-      filters: JSON.stringify({
-        "porteur.email": {
-          value: email,
-          matchMode: "equals"
-        },
+      const adminEmails = [
+        "mouhamadoumoustapha.sy2@orange-sonatel.com",
+        "elhadjialassane.fall@orange-sonatel.com",
+        "madiou.ba@orange-sonatel.com",
+        "ibrahima.ndiaye2@orange-sonatel.com",
+      ];
+      this.isAdmin = adminEmails.includes(email);
+
+      const today = new Date();
+      const formattedDate = today.toLocaleDateString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      });
+
+      let filterObject: any = {
         "debut": {
-          value: formattedDate, 
+          value: formattedDate,
           matchMode: "lessThanOrEqualTo"
         }
-      })
-    };
+      };
 
-    if (!append) {
-      this.currentPage = 0;
+      if (!this.isAdmin) {
+        filterObject["porteur.email"] = {
+          value: email,
+          matchMode: "equals"
+        };
+      }
+
+      const apiFilters = {
+        filters: JSON.stringify(filterObject)
+      };
+
+      if (!append) this.currentPage = 0;
+
+      this.operationService
+        .getProcessByEmail(email, this.currentPage, this.pageSize, apiFilters)
+        .subscribe(
+          (res: any) => {
+            if (res.data && res.data.content) {
+              this.operations = append
+                ? [...this.operations, ...res.data.content]
+                : res.data.content;
+
+              this.filteredOperations = this.operations;
+
+              this.totalElements = res.data.totalElements;
+              this.totalPages = res.data.totalPages;
+              this.hasMore = !res.data.last;
+            //  this.currentPage++;
+            }
+
+            this.isLoading = false;
+          },
+          error => {
+            console.error('Error loading processes:', error);
+            this.isLoading = false;
+          }
+        );
     }
 
-    this.operationService
-      .getProcessByEmail(email, this.currentPage, this.pageSize, apiFilters)
-      .subscribe(
-        (res: any) => {
-          console.log('Processed Data:', res);
-
-          if (res.data && res.data.content) {
-            if (append) {
-
-              this.operations = [...this.operations, ...res.data.content];
-            } else {
-              this.operations = res.data.content;
-            }
-            
-            this.filteredOperations = this.operations;
-
-            this.totalElements = res.data.totalElements;
-            this.totalPages = res.data.totalPages;
-            this.hasMore = !res.data.last;
-            this.currentPage++;
-          }
-
-          this.isLoading = false;
-        },
-        error => {
-          console.error('Error loading processes:', error);
-          this.isLoading = false;
-        }
-      );
-  }
 
   search(term: string) {
     this.searchTerm = term.trim().toLowerCase();
