@@ -429,125 +429,35 @@ export class MapboxRecetteComponent implements OnInit, AfterViewInit, OnDestroy 
           if (carte.location?.lon !== undefined && carte.location?.lat !== undefined) {
             const popupContent = this.createPopupRecette(carte);
             const el = document.createElement('div');
-            el.className = 'custom-antenne-marker';
+            el.className = 'custom-pbo-marker';
 
             el.innerHTML = `
-              <div class="antenne-container">
-                <!-- Halo lumineux -->
-                <div class="antenne-halo"></div>
-                
-                <!-- Conteneur SVG principal -->
-                <svg xmlns="http://www.w3.org/2000/svg" width="45" height="70" viewBox="0 0 45 70" class="antenne-svg">
-                  <!-- Base élégante -->
-                  <ellipse cx="22.5" cy="65" rx="6" ry="3" fill="#333" opacity="0.6"/>
-                  
-                  <!-- Socle décoratif -->
-                  <rect x="20" y="60" width="5" height="5" fill="#555" rx="1"/>
-                  <rect x="20.5" y="60" width="4" height="5" fill="url(#socle-gradient)"/>
-                  
-                  <!-- Poteau principal avec effet 3D -->
-                  <rect x="21" y="20" width="3" height="40" fill="#7F22FE"/>
-                  <rect x="21" y="20" width="3" height="40" fill="url(#poteau-shine)" opacity="0.4"/>
-                  
-                  <!-- Détails métalliques sur le poteau -->
-                  <rect x="20.5" y="25" width="4" height="1" fill="#FFD700"/>
-                  <rect x="20.5" y="35" width="4" height="1" fill="#FFD700"/>
-                  <rect x="20.5" y="45" width="4" height="1" fill="#FFD700"/>
-                  <rect x="20.5" y="55" width="4" height="1" fill="#FFD700"/>
-                  
-                  <!-- Plateforme d'antenne -->
-                  <rect x="17" y="15" width="11" height="3" fill="#3BB8DB" rx="1"/>
-                  <rect x="17" y="15" width="11" height="3" fill="url(#plateforme-gradient)"/>
-                  
-                  <!-- Antenne parabolique -->
-                  <ellipse cx="22.5" cy="10" rx="8" ry="4" fill="#2C3E50"/>
-                  <path d="M14.5,10 C14.5,13 18.5,14 22.5,14 C26.5,14 30.5,13 30.5,10" fill="url(#antenne-gradient)"/>
-                  <ellipse cx="22.5" cy="10" rx="6" ry="3" fill="#1A2530"/>
-                  
-                  <!-- Support antenne -->
-                  <rect x="21.5" y="12" width="2" height="3" fill="#7F22FE"/>
-                  
-                  <!-- Antennes secondaires -->
-                  <circle cx="15" cy="17" r="2" fill="#FFD700">
-                    <animate attributeName="fill" values="#FFD700;#FFA500;#FFD700" dur="1.5s" repeatCount="indefinite"/>
+              <div class="pbo-marker-container">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none">
+                  <!-- Cercle extérieur avec effet d'attente -->
+                  <circle cx="12" cy="12" r="11" stroke="#7F22FE" stroke-width="2" stroke-dasharray="4 2"/>
+                  <!-- Icône de validation technique -->
+                  <path d="M9 12L11 14L15 10" stroke="#7F22FE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <!-- Point central pulsant -->
+                  <circle cx="12" cy="12" r="4" fill="#7F22FE">
+                    <animate attributeName="r" values="4;5;4" dur="2s" repeatCount="indefinite"/>
+                    <animate attributeName="opacity" values="1;0.7;1" dur="2s" repeatCount="indefinite"/>
                   </circle>
-                  <circle cx="30" cy="17" r="2" fill="#FFD700">
-                    <animate attributeName="fill" values="#FFD700;#FFA500;#FFD700" dur="1.5s" repeatCount="indefinite" begin="0.5s"/>
-                  </circle>
-                  
-                  <!-- Effets de signal -->
-                  <path d="M22.5,10 Q22.5,5 27,5" stroke="#3BB8DB" stroke-width="1" fill="none" opacity="0.6" stroke-dasharray="2,1">
-                    <animate attributeName="opacity" values="0.6;0;0.6" dur="2s" repeatCount="indefinite"/>
-                  </path>
-                  <path d="M22.5,10 Q22.5,5 18,5" stroke="#3BB8DB" stroke-width="1" fill="none" opacity="0.6" stroke-dasharray="2,1">
-                    <animate attributeName="opacity" values="0.6;0;0.6" dur="2s" repeatCount="indefinite" begin="1s"/>
-                  </path>
-                  
-                  <!-- Ondes de signal -->
-                  <circle cx="22.5" cy="10" r="12" stroke="rgba(127, 34, 254, 0.3)" stroke-width="1" fill="none">
-                    <animate attributeName="r" values="12;15;12" dur="3s" repeatCount="indefinite"/>
-                    <animate attributeName="opacity" values="0.3;0;0.3" dur="3s" repeatCount="indefinite"/>
-                  </circle>
-                  
-                  <!-- Éclairage LED sur poteau -->
-                  <circle cx="22.5" cy="30" r="1" fill="#00FFAA">
-                    <animate attributeName="opacity" values="1;0.3;1" dur="1s" repeatCount="indefinite"/>
-                  </circle>
-                  <circle cx="22.5" cy="40" r="1" fill="#00FFAA">
-                    <animate attributeName="opacity" values="1;0.3;1" dur="1s" repeatCount="indefinite" begin="0.3s"/>
-                  </circle>
-                  <circle cx="22.5" cy="50" r="1" fill="#00FFAA">
-                    <animate attributeName="opacity" values="1;0.3;1" dur="1s" repeatCount="indefinite" begin="0.6s"/>
-                  </circle>
-                  
-                  <!-- Définitions des gradients -->
-                  <defs>
-                    <linearGradient id="poteau-shine" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" style="stop-color:white;stop-opacity:0.8" />
-                      <stop offset="100%" style="stop-color:white;stop-opacity:0" />
-                    </linearGradient>
-                    
-                    <linearGradient id="socle-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" style="stop-color:#666;stop-opacity:1" />
-                      <stop offset="100%" style="stop-color:#333;stop-opacity:1" />
-                    </linearGradient>
-                    
-                    <linearGradient id="plateforme-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" style="stop-color:#4DC8E6;stop-opacity:1" />
-                      <stop offset="100%" style="stop-color:#3BB8DB;stop-opacity:1" />
-                    </linearGradient>
-                    
-                    <radialGradient id="antenne-gradient" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-                      <stop offset="0%" style="stop-color:#34495E;stop-opacity:1" />
-                      <stop offset="100%" style="stop-color:#2C3E50;stop-opacity:1" />
-                    </radialGradient>
-                  </defs>
                 </svg>
-                
-                <!-- Badge flottant "PBO" -->
-                <div class="pbo-badge">
-                  <span class="badge-text">PBO</span>
-                  <div class="badge-subtitle">À valider</div>
-                </div>
-                
-                <!-- Éclats lumineux -->
-                <div class="sparkles">
-                  <div class="sparkle sparkle-1"></div>
-                  <div class="sparkle sparkle-2"></div>
-                  <div class="sparkle sparkle-3"></div>
-                </div>
+                <!-- Anneau pulsant pour attirer l'attention -->
+                <span class="pbo-pulse-ring"></span>
               </div>
             `;
 
             const marker = new mapboxgl.Marker({ 
               element: el, 
-              anchor: 'bottom' 
+              anchor: 'center' 
             })
               .setLngLat([carte.location.lon, carte.location.lat])
               .setPopup(new mapboxgl.Popup({ 
-                offset: 30, 
-                className: 'pbo-antenne-popup',
-                maxWidth: '320px'
+                offset: 25, 
+                className: 'pbo-popup',
+                maxWidth: '300px'
               }).setHTML(popupContent))
               .addTo(this.map);
 
