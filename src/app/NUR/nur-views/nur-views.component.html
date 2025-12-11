@@ -117,8 +117,20 @@
         <div class="forecast-header">Évolution horaire</div>
 
         <div class="forecast-container scrollable shadow-sm border border-gray-200 rounded-lg">
-          <div class="forecast-item" *ngFor="let forecast of nurByHour">
-            <div class="forecast-content">
+          <!-- État chargement -->
+          <p *ngIf="isLoadingHourly" class="text-center text-sm text-gray-500 p-2">
+            Chargement des données horaires...
+          </p>
+
+          <!-- État erreur -->
+          <p *ngIf="!isLoadingHourly && hourlyLoadError" class="text-center text-sm text-red-500 p-2">
+            Échec du chargement des données horaires.
+          </p>
+
+          <!-- Liste des points horaires uniquement si pas en erreur et pas en chargement -->
+          <ng-container *ngIf="!isLoadingHourly && !hourlyLoadError">
+            <div class="forecast-item" *ngFor="let forecast of nurByHour">
+              <div class="forecast-content">
               <div class="temperature">{{ round(forecast.nur) }}</div>
 
               <div class="weather-icon">
@@ -144,11 +156,11 @@
               }">
                 </div>
               </div>
+              </div>
             </div>
-
-
-          </div>
-          <p *ngIf="!nurByHour || nurByHour.length === 0" class="text-center text-sm text-gray-500 p-2">
+          </ng-container>
+          <p *ngIf="!isLoadingHourly && !hourlyLoadError && (!nurByHour || nurByHour.length === 0)" 
+             class="text-center text-sm text-gray-500 p-2">
             Aucune donnée horaire disponible pour cette date.
           </p>
         </div>
@@ -163,7 +175,7 @@
         </button>
       </div> -->
 
-      <div *ngIf="showChart && !isLoadingChart">
+      <div>
         <!-- <app-chart-double *ngIf="currentView === 'day'"
           [colors]="chartDays.colors"
           [xlabel]="chartDays.xlabel"
@@ -230,7 +242,12 @@
             {{ button}}
           </button>
         </div>
-        
+        <p *ngIf="isLoadingChart" class="text-center text-sm text-gray-500 mt-2">
+          Chargement des données pour cette vue...
+        </p>
+        <p *ngIf="!isLoadingChart && chartLoadError" class="text-center text-sm text-red-500 mt-2">
+          Échec du chargement des données pour cette vue.
+        </p>
 
         <!-- Message pour les autres vues -->
       </div>

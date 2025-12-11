@@ -54,15 +54,20 @@ export class WeatherDataService {
   }
 
   getEvolutionDataMois(date: string, type: string): Observable<NurData> {
-    const url = `mobile/nurT/evolution/Mois/${date}`;
+    const url = `mobile/nurT-optimized/evolution/Mois/${date}`;
     return this.nurbService.get(url);
   }
   getEvolutionDataSemaine(date: string, type: string): Observable<NurData> {
-    const url = `mobile/nurT/evolution/Semaine/${date}`;
+    const url = `mobile/nurT-optimized/evolution/Semaine/${date}`;
     return this.nurbService.get(url);
   }
   getEvolutionData(date: string, type: string): Observable<NurData> {
-    const url = `mobile/nurT/evolution/${type}/${date}`;
+    const url = `mobile/nurT-optimized/evolution/${type}/${date}`;
+    return this.nurbService.get(url);
+  }
+
+  getEvolutionDataJour(date: string): Observable<NurData> {
+    const url = `mobile/nurT-optimized/evolution/Jour/${date}`;
     return this.nurbService.get(url);
   }
 
