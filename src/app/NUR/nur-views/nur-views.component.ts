@@ -707,10 +707,10 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     this.hourlyLoadError = false;
     if (this.cacheService.has(cacheKey)) {
       const cached:any = this.cacheService.get(cacheKey)?.value;
-      // Le backend renvoie un objet { data: [...], lastData: [...], type: 'Jour' }
-      const currentData = cached && Array.isArray(cached.data) ? cached.data : [];
+      const currentData = Array.isArray(cached)
+        ? cached
+        : (cached && Array.isArray(cached.data) ? cached.data : []);
       this.nurByHour = currentData;
-      // this.buildChart(data) // Optionnel : chart global désactivé dans le template
       this.isLoadingHourly = false;
       return;
     }
@@ -720,10 +720,10 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       10
     ).subscribe(
       (response:any) => {
-        // Réponse attendue : { data: [...], lastData: [...], type: 'Jour' }
-        const currentData = response && Array.isArray(response.data) ? response.data : [];
+        const currentData = Array.isArray(response)
+          ? response
+          : (response && Array.isArray(response.data) ? response.data : []);
         this.nurByHour = currentData;
-        // this.buildChart(data)
         this.isLoadingHourly = false;
       },
       (error: HttpErrorResponse) => {
