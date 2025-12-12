@@ -592,7 +592,6 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       this.nur3G=data.nur3G.nur;
       this.nur4G=data.nur4G.nur;
       this.nur5G=data.nur5G.nur;
-      this.loadPreviousMonthData();
       this.appliStyle();
       const sortedDayRanges = data.dayRange ? data.dayRange.sort((a:any, b:any) => {
         const dateA = new Date(a.date as any);
@@ -626,7 +625,6 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       this.nur3G=data.nur3G.nur;
       this.nur4G=data.nur4G.nur;
       this.nur5G=data.nur5G.nur;
-      this.loadPreviousMonthData();
       this.appliStyle();
       const sortedDayRanges = data.dayRange ? data.dayRange.sort((a:any, b:any) => {
         const dateA = new Date(a.date as any);
