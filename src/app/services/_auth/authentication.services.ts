@@ -109,9 +109,9 @@ isFibrePrestataire(): boolean {
     
     const payload = token.split('.')[1];
     const decoded = JSON.parse(atob(payload));
-    
+    /* 
     console.log('Token décodé:', decoded);
-    console.log('Rôles fibre:', decoded?.resource_access?.fibre?.roles);
+    console.log('Rôles fibre:', decoded?.resource_access?.fibre?.roles); */
     
     return decoded?.resource_access?.fibre?.roles?.includes('ROLE_FIBRE_PRESTATAIRE') || false;
     
