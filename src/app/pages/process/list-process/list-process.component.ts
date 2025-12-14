@@ -129,6 +129,8 @@ export class ListProcessComponent implements OnInit {
         "elhadjialassane.fall@orange-sonatel.com",
         "madiou.ba@orange-sonatel.com",
         "ibrahima.ndiaye2@orange-sonatel.com",
+        "fatou.sylla@orange-sonatel.com",
+        "idy.watt@orange-sonatel.com",
       ];
       this.isAdmin = adminEmails.includes(email);
 
