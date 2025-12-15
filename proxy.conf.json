@@ -25,7 +25,7 @@
   },
 
   "/nurb": {
-    "target": "http://localhost:3012",
+    "target": "https://gateway.jambars-rec.orange-sonatel.com",
     "secure": false,
     "changeOrigin": true,
     "logLevel": "debug",
