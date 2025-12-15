@@ -28,7 +28,7 @@ export class HeatmapDataService {
  
   getHeatmapData(): Observable<any> {
     const today = formatDate(new Date(), 'yyyy-MM-dd', 'en');
-    const url = `mobile/nurT/heatmap/${today}`;
+    const url = `mobile/nurT-optimized/heatmap/${today}`;
 
     return this.nurbService.get(url).pipe(
       map(response => {
