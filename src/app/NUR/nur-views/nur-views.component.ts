@@ -1305,10 +1305,7 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     const cacheKey = 'nurDay+' + this.formatDate(new Date(date), 0);
     if (this.cacheService.has(cacheKey)) {
       const data: any = this.cacheService.get(cacheKey)?.value;
-      // Les données jour sont déjà en cache, on considère la vue comme prête
-      this.showChart = true;
-      this.isLoadingChart = false;
-      this.chartLoadError = false;
+      this.buildDailyEvolutionChart(data);
       return;
     }
 
@@ -1318,16 +1315,66 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       10
     ).subscribe(
       (response: any) => {
-        // Ici on pourrait alimenter un graphique jour dédié si nécessaire
-        this.showChart = true;
-        this.isLoadingChart = false;
-        this.chartLoadError = false;
+        this.buildDailyEvolutionChart(response);
       },
       (error: HttpErrorResponse) => {
         this.isLoadingChart = false;
         this.chartLoadError = true;
       }
     );
+  }
+
+  private buildDailyEvolutionChart(response: any): void {
+    const currentData: any[] = Array.isArray(response?.data) ? response.data : [];
+    const previousData: any[] = Array.isArray(response?.lastData) ? response.lastData : [];
+
+    const generateHalfHourTimes = (): string[] => {
+      const times: string[] = [];
+      for (let h = 0; h < 24; h++) {
+        const hh = String(h).padStart(2, '0');
+        times.push(`${hh}:00`);
+        times.push(`${hh}:30`);
+      }
+      return times;
+    };
+
+    const mapNurData = (times: string[], nurData: any[]): number[] => {
+      const nurMap: Record<string, number> = {};
+      nurData.forEach((d: any) => {
+        const dateStr: string | undefined = d?.date;
+        if (!dateStr || typeof dateStr !== 'string') return;
+        const timeKey = dateStr.includes('T') ? dateStr.split('T')[1].substring(0, 5) : '';
+        if (!timeKey) return;
+        nurMap[timeKey] = parseFloat((d?.nur ?? 0).toFixed(1));
+      });
+      return times.map(t => nurMap[t] ?? 0);
+    };
+
+    const fullTimes = generateHalfHourTimes();
+    const nurVals = mapNurData(fullTimes, currentData);
+    const nurValsPrev = mapNurData(fullTimes, previousData);
+
+    this.chartDays = {
+      title: 'Evolution NUR JOUR',
+      xlabel: 'Heures',
+      name1: 'NUR JOUR',
+      name2: 'NUR JOUR-1',
+      dates: fullTimes,
+      nur: nurVals,
+      nur2: nurValsPrev,
+      colors: ['#f39c12', '#3498db'],
+      seuil: response?.seuil,
+      buttons: [
+        {label: 'Jour', view: 'day'},
+        {label: 'Semaine', view: 'week'},
+        {label: 'Mois', view: 'month'},
+        {label: 'Année', view: 'year'},
+      ],
+    };
+
+    this.showChart = true;
+    this.isLoadingChart = false;
+    this.chartLoadError = false;
   }
 
   loadMonthlyData(date: string): void {
