@@ -22,6 +22,7 @@ import {
 import { Subject, BehaviorSubject, timer } from 'rxjs';
 import { Prediction } from '../models/prediction_model';
 import { WeatherDataService } from '../nurServices/nur-data-services';
+import { NurHourlyService } from '../nurServices/nur-hourly-service';
 import { PredictService } from '../nurServices/prediction_data_service';
 import { HttpErrorResponse } from '@angular/common/http';
 import {DatePipe} from "@angular/common";
@@ -127,7 +128,7 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
 
   constructor(private weatherService: WeatherDataService,private predictionService: PredictService,
     private datePipe: DatePipe, private cdr: ChangeDetectorRef, private cacheService: CacheService,
-    private nurRegionsService: NurRegionsService) {
+    private nurRegionsService: NurRegionsService, private nurHourlyService: NurHourlyService) {
     const todayDate = new Date();
     this.weatherData = new NurData()
     this.previousMonthData = new NurData()
@@ -213,6 +214,10 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     };
   }
   isLoadingChart: boolean = false;
+  chartLoadError: boolean = false;
+  // États spécifiques pour l'évolution horaire 30mn
+  isLoadingHourly: boolean = false;
+  hourlyLoadError: boolean = false;
 
 
   ngOnInit(): void {
@@ -252,10 +257,17 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
     };
     
     this.loadWeatherData(this.today);
-    this.scrollToToday();
-    this.loadData30mn(this.today)
-    this.loadDataAndPrepareCharts();
-    this.loadRegionsData();
+    // Vue par défaut de la carte d'évolution : Jour
+    this.currentView = 'day';
+    this.isLoadingChart = true;
+    this.chartLoadError = false;
+    // Chargement de la vue d'évolution (carte) Jour
+    this.loadDailyEvolution(this.today);
+    // Chargement de l'évolution horaire 30mn pour le bloc "Évolution horaire"
+    this.loadData30mn(this.today);
+    //this.scrollToToday();
+    //this.loadDataAndPrepareCharts();
+    //this.loadRegionsData();
 
     // Observer pour le scroll
     this.dataLoaded
@@ -580,7 +592,6 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       this.nur3G=data.nur3G.nur;
       this.nur4G=data.nur4G.nur;
       this.nur5G=data.nur5G.nur;
-      this.loadPreviousMonthData();
       this.appliStyle();
       const sortedDayRanges = data.dayRange ? data.dayRange.sort((a:any, b:any) => {
         const dateA = new Date(a.date as any);
@@ -590,7 +601,7 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
 
       const lastFiveDays = sortedDayRanges.slice(0, 15);
       this.dayRanges = lastFiveDays.reverse();
-      this.getPredictions();
+      //this.getPredictions();
       this.searchingDayRang = false;
       this.readyDayRang = true;
       this.ready = true;
@@ -614,7 +625,6 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       this.nur3G=data.nur3G.nur;
       this.nur4G=data.nur4G.nur;
       this.nur5G=data.nur5G.nur;
-      this.loadPreviousMonthData();
       this.appliStyle();
       const sortedDayRanges = data.dayRange ? data.dayRange.sort((a:any, b:any) => {
         const dateA = new Date(a.date as any);
@@ -657,10 +667,10 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
 
     // Créez un tableau d'Observables pour chaque appel API
     const observables: Observable<any>[] = last7Days.map(date => {
-      return this.weatherService.getDaily30mn(date).pipe(
+      return this.nurHourlyService.getDaily30mn(date).pipe(
         map((data: any) => {
-          this.buildChart(data); // Construire le graphique avec les données
-          return data?.nurByHourExclus || []; // Retourner nurByHourExclus ou un tableau vide
+          // data est déjà un tableau de documents {id, date, nur, ...}
+          return Array.isArray(data) ? data : [];
         }),
         catchError((error: HttpErrorResponse) => {
           return of([]); // En cas d'erreur, retourner un tableau vide
@@ -691,30 +701,43 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
   }
   loadData30mn(date:string):void{
     const cacheKey = 'nur30mn+'+this.formatDate(new Date(date),0);
+    this.isLoadingHourly = true;
+    this.hourlyLoadError = false;
     if (this.cacheService.has(cacheKey)) {
-      const data:any = this.cacheService.get(cacheKey)?.value;
-      this.nurByHour = data.nurByHourExclus
-      this.buildChart(data)
-      this.isLoadingChart = false;
+      const cached:any = this.cacheService.get(cacheKey)?.value;
+      const currentData = Array.isArray(cached)
+        ? cached
+        : (cached && Array.isArray(cached.data) ? cached.data : []);
+      this.nurByHour = currentData;
+      this.isLoadingHourly = false;
       return;
     }
     this.cacheService.cachedRequest(
       cacheKey,
-      this.weatherService.getDaily30mn(date),
+      this.nurHourlyService.getDaily30mn(date),
       10
-    ).subscribe((data:any) => {
-      this.nurByHour = data.nurByHourExclus
-      this.buildChart(data)
-      this.isLoadingChart = false;
-    });
+    ).subscribe(
+      (response:any) => {
+        const currentData = Array.isArray(response)
+          ? response
+          : (response && Array.isArray(response.data) ? response.data : []);
+        this.nurByHour = currentData;
+        this.isLoadingHourly = false;
+      },
+      (error: HttpErrorResponse) => {
+        this.isLoadingHourly = false;
+        this.hourlyLoadError = true;
+      }
+    );
   }
-  getFutureDate(i: number): string {
+ /*  getFutureDate(i: number): string {
     const today = this.weatherData.today ? new Date(this.weatherData?.today?.date as any) : new Date();
     const futureDate = new Date(today);
     futureDate.setDate(today.getDate() + i);
     return futureDate.toISOString();
-  }
+  } */
 
+  /**  Récupération des données NUR passée Intervalle 1 mois */
 
   loadPreviousMonthData(): void {
     const previousMonthDate = new Date();
@@ -733,7 +756,11 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
       }
     );
   }
-  loadDataAndPrepareCharts(): void {
+
+
+
+
+  /* loadDataAndPrepareCharts(): void {
     forkJoin([
       this.weatherService.getDailyData(this.today),
       this.predictionService.getPredictions({ ds: this.today })
@@ -748,7 +775,9 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
 
       }
     );
-  }
+  } */
+
+
   prepareChartData(): void {
     const dayRanges = this.weatherData?.dayRange || [];
     const previousDayRanges = this.previousMonthData?.dayRange || [];
@@ -1004,6 +1033,8 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
   
 
   setChartView(view: string, event: Event): void {
+    this.isLoadingChart = true;
+    this.chartLoadError = false;
     this.currentView = view;
     this.isLoadingChart = true;
 
@@ -1016,19 +1047,19 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
 
     switch (view) {
       case 'month':
-        this.loadMonthlyData(this.currentDate + " 23:59:59");
+        this.loadMonthlyData(this.currentDate);
         
         break;
       case 'day':
-        this.loadData30mn(this.today + " 23:59:59");
+        this.loadDailyEvolution(this.today);
         break;
       case 'week':
-        this.loadWeeklyData(this.currentDate + " 23:59:59");
+        this.loadWeeklyData(this.currentDate);
         
         break;
       case 'year':
-        this.loadYearlyData(this.currentDate + " 23:59:59");
-        this.loadYearlyWeekData(this.currentDate + " 23:59:59");
+        this.loadYearlyData(this.currentDate);
+        this.loadYearlyWeekData(this.currentDate);
         
         
         break;
@@ -1057,6 +1088,8 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
         this.isLoadingChart = false;
       },
       (error: HttpErrorResponse) => {
+        this.isLoadingChart = false;
+        this.chartLoadError = true;
       }
     );
   }
@@ -1078,6 +1111,8 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
         this.isLoadingChart = false;
       },
       (error: HttpErrorResponse) => {
+        this.isLoadingChart = false;
+        this.chartLoadError = true;
       }
     );
   }
@@ -1104,9 +1139,8 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
         this.isLoadingChart = false;
       },
       (error: HttpErrorResponse) => {
-        console.error('❌ [loadYearlyWeekData] Erreur de l\'endpoint:', error);
-        console.error('❌ [loadYearlyWeekData] Status:', error.status);
-        console.error('❌ [loadYearlyWeekData] Message:', error.message);
+        this.isLoadingChart = false;
+        this.chartLoadError = true;
       }
     );
   }
@@ -1262,13 +1296,87 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
         },
         min: 0,
         tickAmount: 5, 
-      },
+      }
     };
-  
     this.showChart = true;
   }
-  
-   
+
+  loadDailyEvolution(date: string): void {
+    const cacheKey = 'nurDay+' + this.formatDate(new Date(date), 0);
+    if (this.cacheService.has(cacheKey)) {
+      const data: any = this.cacheService.get(cacheKey)?.value;
+      this.buildDailyEvolutionChart(data);
+      return;
+    }
+
+    this.cacheService.cachedRequest(
+      cacheKey,
+      this.weatherService.getEvolutionDataJour(date),
+      10
+    ).subscribe(
+      (response: any) => {
+        this.buildDailyEvolutionChart(response);
+      },
+      (error: HttpErrorResponse) => {
+        this.isLoadingChart = false;
+        this.chartLoadError = true;
+      }
+    );
+  }
+
+  private buildDailyEvolutionChart(response: any): void {
+    const currentData: any[] = Array.isArray(response?.data) ? response.data : [];
+    const previousData: any[] = Array.isArray(response?.lastData) ? response.lastData : [];
+
+    const generateHalfHourTimes = (): string[] => {
+      const times: string[] = [];
+      for (let h = 0; h < 24; h++) {
+        const hh = String(h).padStart(2, '0');
+        times.push(`${hh}:00`);
+        times.push(`${hh}:30`);
+      }
+      return times;
+    };
+
+    const mapNurData = (times: string[], nurData: any[]): number[] => {
+      const nurMap: Record<string, number> = {};
+      nurData.forEach((d: any) => {
+        const dateStr: string | undefined = d?.date;
+        if (!dateStr || typeof dateStr !== 'string') return;
+        const timeKey = dateStr.includes('T') ? dateStr.split('T')[1].substring(0, 5) : '';
+        if (!timeKey) return;
+        nurMap[timeKey] = parseFloat((d?.nur ?? 0).toFixed(1));
+      });
+      return times.map(t => nurMap[t] ?? 0);
+    };
+
+    const fullTimes = generateHalfHourTimes();
+    const nurVals = mapNurData(fullTimes, currentData);
+    const nurValsPrev = mapNurData(fullTimes, previousData);
+
+    this.chartDays = {
+      title: 'Evolution NUR JOUR',
+      xlabel: 'Heures',
+      name1: 'NUR JOUR',
+      name2: 'NUR JOUR-1',
+      dates: fullTimes,
+      nur: nurVals,
+      nur2: nurValsPrev,
+      colors: ['#f39c12', '#3498db'],
+      seuil: response?.seuil,
+      buttons: [
+        {label: 'Jour', view: 'day'},
+        {label: 'Semaine', view: 'week'},
+        {label: 'Mois', view: 'month'},
+        {label: 'Année', view: 'year'},
+      ],
+    };
+
+    this.showChart = true;
+    this.isLoadingChart = false;
+    this.chartLoadError = false;
+  }
+
   loadMonthlyData(date: string): void {
     const cacheKey = 'nurMonth+'+this.formatDate(new Date(date),0);
     if (this.cacheService.has(cacheKey)) {
@@ -1287,14 +1395,17 @@ export class NurViewsComponent implements OnInit,AfterViewInit {
         this.isLoadingChart = false;
       },
       (error: HttpErrorResponse) => {
+        this.isLoadingChart = false;
+        this.chartLoadError = true;
       }
     );
   }
   buildMonthlyChart(response: any): void {
-    console.log('📊 [buildMonthlyChart] Response complète:', response);
-    console.log('📊 [buildMonthlyChart] response.data:', response.data);
-    console.log('📊 [buildMonthlyChart] response.data.length:', response.data.length);
-    console.log('📊 [buildMonthlyChart] Dernier élément (index ' + (response.data.length - 1) + '):', response.data[response.data.length - 1]);
+    console.log(' [buildMonthlyChart] Response complète:', response);
+    console.log(' [buildMonthlyChart] response.data:', response.data);
+    console.log(' [buildMonthlyChart] response.data.length:', response.data.length);
+    console.log(' [buildMonthlyChart] Dernier élément (index ' + (response.data.length - 1) + '):', response.data[response.data.length - 1]);
+    console.log(' [buildMonthlyChart] response.lastData:', response.lastData);
     console.log('📊 [buildMonthlyChart] response.lastData:', response.lastData);
 
     const generateMonthDays = () => {

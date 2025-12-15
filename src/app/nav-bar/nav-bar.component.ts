@@ -65,8 +65,8 @@ export class NavbarComponent implements OnInit {
   }
  
   debugUserInfo(): void {
-    console.log('Current User:', this.currentUser);
-    console.log('isFibrePrestataire:', this.isFibrePrestataire());
+   /*  console.log('Current User:', this.currentUser);
+    console.log('isFibrePrestataire:', this.isFibrePrestataire()); */
   }
   
   isFibrePrestataire(): boolean {

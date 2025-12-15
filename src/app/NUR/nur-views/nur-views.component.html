@@ -8,7 +8,7 @@
 </ion-header>
 <ion-content class="loading-screen">
   <div class="background-color">
-    <div class="container" *ngIf="!searching && ready && (dayRanges && dayRanges.length > 0)">
+    <div class="container" *ngIf="dayRanges && dayRanges.length > 0">
 
       <div class="weather-container" *ngIf="(dayRanges && dayRanges.length > 0)">
         <div class="weather-scroll-container">
@@ -117,8 +117,20 @@
         <div class="forecast-header">Évolution horaire</div>
 
         <div class="forecast-container scrollable shadow-sm border border-gray-200 rounded-lg">
-          <div class="forecast-item" *ngFor="let forecast of nurByHour">
-            <div class="forecast-content">
+          <!-- État chargement -->
+          <p *ngIf="isLoadingHourly" class="text-center text-sm text-gray-500 p-2">
+            Chargement des données horaires...
+          </p>
+
+          <!-- État erreur -->
+          <p *ngIf="!isLoadingHourly && hourlyLoadError" class="text-center text-sm text-red-500 p-2">
+            Échec du chargement des données horaires.
+          </p>
+
+          <!-- Liste des points horaires uniquement si pas en erreur et pas en chargement -->
+          <ng-container *ngIf="!isLoadingHourly && !hourlyLoadError">
+            <div class="forecast-item" *ngFor="let forecast of nurByHour">
+              <div class="forecast-content">
               <div class="temperature">{{ round(forecast.nur) }}</div>
 
               <div class="weather-icon">
@@ -144,14 +156,17 @@
               }">
                 </div>
               </div>
+              </div>
             </div>
-
-
-          </div>
+          </ng-container>
+          <p *ngIf="!isLoadingHourly && !hourlyLoadError && (!nurByHour || nurByHour.length === 0)" 
+             class="text-center text-sm text-gray-500 p-2">
+            Aucune donnée horaire disponible pour cette date.
+          </p>
         </div>
       </div>
-      <app-heatmap *ngIf="showChart"></app-heatmap>
-      <app-skeleton *ngIf="!showChart" [impact]="true"></app-skeleton>
+      <app-heatmap></app-heatmap>
+      <!-- <app-skeleton *ngIf="!showChart" [impact]="true"></app-skeleton> -->
       <div class="button-group" style="margin-top: 10px;">
         <button *ngFor="let button of chartDays.buttons"
                 (click)="setChartView(button.view, $event)"
@@ -160,8 +175,8 @@
         </button>
       </div>
 
-      <div *ngIf="showChart && !isLoadingChart">
-        <app-chart-double *ngIf="currentView === 'day'"
+      <div>
+        <app-chart-double *ngIf="currentView === 'day' && chartDays"
           [colors]="chartDays.colors"
           [xlabel]="chartDays.xlabel"
           [name1]="chartDays.name1"
@@ -174,7 +189,7 @@
         </app-chart-double>
 
         <!-- Vue mensuelle -->
-        <app-chart-double *ngIf="currentView === 'month'"
+        <app-chart-double *ngIf="currentView === 'month' && chartMonth"
           [colors]="chartMonth.colors"
           [xlabel]="chartMonth.xlabel"
           [name1]="chartMonth.name1"
@@ -186,7 +201,7 @@
         </app-chart-double>
 
         <!-- Vue hebdomadaire -->
-        <app-chart-double *ngIf="currentView === 'week'"
+        <app-chart-double *ngIf="currentView === 'week' && chartWeek"
           [colors]="chartWeek.colors"
           [xlabel]="chartWeek.xlabel"
           [name1]="chartWeek.name1"
@@ -198,7 +213,7 @@
           [title]="chartWeek.title">
         </app-chart-double>
 
-        <app-chart-double *ngIf="currentView === 'year' &&  filtreChartYearSelected == 'Mois'"
+        <app-chart-double *ngIf="currentView === 'year' && filtreChartYearSelected == 'Mois' && chartYear"
           [colors]="chartYear.colors"
           [xlabel]="chartYear.xlabel"
           [name1]="chartYear.name1"
@@ -207,9 +222,10 @@
           [seuil]="chartYear.seuil"
           [nur]="chartYear.nur"
           [nur2]="chartYear.nur2"
-          [title]="chartYear.title">
+          [title]="chartYear.title"> 
         </app-chart-double>
-        <app-chart-double *ngIf="currentView === 'year' &&  filtreChartYearSelected == 'Semaine'"
+
+        <app-chart-double *ngIf="currentView === 'year' && filtreChartYearSelected == 'Semaine' && chartYearWeek"
           [colors]="chartYearWeek.colors"
           [xlabel]="chartYearWeek.xlabel"
           [name1]="chartYearWeek.name1"
@@ -227,12 +243,17 @@
             {{ button}}
           </button>
         </div>
-        
+        <p *ngIf="isLoadingChart" class="text-center text-sm text-gray-500 mt-2">
+          Chargement des données pour cette vue...
+        </p>
+        <p *ngIf="!isLoadingChart && chartLoadError" class="text-center text-sm text-red-500 mt-2">
+          Échec du chargement des données pour cette vue.
+        </p>
 
         <!-- Message pour les autres vues -->
       </div>
-      <app-skeleton *ngIf="isLoadingChart" [impact]="true"></app-skeleton>
-      <div *ngIf="!showChart" role="status" class="max-w-sm animate-pulse mt-4">
+      <!-- <app-skeleton *ngIf="isLoadingChart" [impact]="true"></app-skeleton> -->
+      <!-- <div *ngIf="!showChart" role="status" class="max-w-sm animate-pulse mt-4">
         <div class="h-2.5 bg-gray-200 w-48 mb-4"></div>
         <div class="h-2 bg-gray-200 max-w-[360px] mb-2.5"></div>
         <div class="h-2 bg-gray-200 mb-2.5"></div>
@@ -240,25 +261,15 @@
         <div class="h-2 bg-gray-200 max-w-[300px] mb-2.5"></div>
         <div class="h-2 bg-gray-200 max-w-[360px]"></div>
         <span class="sr-only">Loading...</span>
-      </div>
-      <div class="p-6">
+      </div> -->
+      <!-- <div class="p-6">
         <app-map></app-map>
-      </div>
+      </div> -->
 
      
     </div>
 
 
   </div>
-  <app-skeleton *ngIf="searching && !ready" [impact]="true"></app-skeleton>
-  <app-skeleton *ngIf="searching && !ready" [impact]="true"></app-skeleton>
-  <app-skeleton *ngIf="searching && !ready" [impact]="true"></app-skeleton>
-
-
- 
- 
-    
-
-    
 </ion-content>
 <app-chat [application]="'nur'"></app-chat>
