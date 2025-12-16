@@ -127,7 +127,7 @@ export class ListProcessComponent implements OnInit {
       const adminEmails = [
         "mouhamadoumoustapha.sy2@orange-sonatel.com",
         "elhadjialassane.fall@orange-sonatel.com",
-        "madiou.ba@orange-sonatel.com",
+        "Madiou.BA@orange-sonatel.com",
         "ibrahima.ndiaye2@orange-sonatel.com",
         "fatou.sylla@orange-sonatel.com",
         "idy.watt@orange-sonatel.com",
